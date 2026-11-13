@@ -33,7 +33,7 @@ app).
 | [D20](D20-tailwind-tokens.md)               | Tailwind v4 with CSS-variable tokens                      | decided                                         | styling, frontend                         |
 | [D21](D21-zod-at-boundaries.md)             | zod at every boundary                                     | decided                                         | validation, security                      |
 | [D22](D22-i18next.md)                       | i18next for translations                                  | decided                                         | i18n, frontend                            |
-| [D23](D23-client-side-search.md)            | Client-side search with MiniSearch                        | decided · revisit when building search          | search, performance                       |
+| [D23](D23-client-side-search.md)            | Client-side search with MiniSearch                        | decided · updated by D43                        | search, performance                       |
 | [D24](D24-cloudflare-pages.md)              | Hosting on Cloudflare Pages                               | decided                                         | hosting, security                         |
 | [D25](D25-worker-in-workspace.md)           | song-worker is a workspace package (launcher only)        | decided                                         | worker, structure                         |
 | [D26](D26-worker-polls-jobs.md)             | The worker polls for jobs                                 | decided · updated by D35                        | worker, backend                           |
@@ -53,3 +53,4 @@ app).
 | [D40](D40-lyrics-format-in-lyrics-core.md)  | The synced lyrics format lives in lyrics-core             | decided                                         | lyrics, architecture, validation          |
 | [D41](D41-highlight-follows-timestamps.md)  | The word highlight follows the JSON timestamps exactly    | decided · revisit with real data                | lyrics, player                            |
 | [D42](D42-switch-audio-source.md)           | The player switches the audio source (demo)               | decided · mix level and pitch later             | audio, player, performance                |
+| [D43](D43-search-two-indexes.md)            | Search: two indexes, one search box                       | decided                                         | search, performance, lyrics               |
