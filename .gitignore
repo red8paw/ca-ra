@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# No audio in git (D10): songs live in a private Supabase Storage bucket.
+*.mp3
+*.wav
+*.flac
+*.m4a
+*.ogg
