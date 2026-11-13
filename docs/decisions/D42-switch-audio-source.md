@@ -2,7 +2,7 @@
 
 - **Status:** decided · 2026-11-13 · for the demo; a vocal mix level and pitch shift come later
 - **Tags:** audio, player, performance
-- **Code:** — (player slice)
+- **Code:** `apps/web/src/player/switch-source.ts`, `apps/web/src/player/player.tsx`
 - **Related:** D10, D30, D41
 
 ## Decision

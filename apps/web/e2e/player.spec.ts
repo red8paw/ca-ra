@@ -1,0 +1,44 @@
+import { expect, test } from "@playwright/test";
+
+// D30: the audio and lyrics come from the public sample bucket, so this test needs the network.
+test("a song shows its lyrics on the canvas and switches sound at the same position", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
+  await expect(page.getByRole("heading", { name: "Ngã Tư Không Đèn" })).toBeVisible();
+
+  // The canvas has drawn the first lines: some pixels are no longer transparent.
+  const canvas = page.getByLabel("Synced lyrics");
+  await expect
+    .poll(() =>
+      canvas.evaluate((c: HTMLCanvasElement) => {
+        const pixels = c.getContext("2d")?.getImageData(0, 0, c.width, c.height).data ?? [];
+        return pixels.some((value, i) => i % 4 === 3 && value > 0);
+      }),
+    )
+    .toBe(true);
+
+  const audio = page.locator("audio");
+  await audio.evaluate(async (a: HTMLAudioElement) => {
+    if (a.readyState < 1) {
+      await new Promise((resolve) => a.addEventListener("loadedmetadata", resolve, { once: true }));
+    }
+    a.currentTime = 30;
+  });
+
+  await page.getByRole("button", { name: "Original" }).click();
+
+  await expect(page.getByRole("button", { name: "Original" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect
+    .poll(() =>
+      audio.evaluate((a: HTMLAudioElement) => ({
+        original: a.src.endsWith("/original.mp3"),
+        samePosition: Math.abs(a.currentTime - 30) < 0.5,
+      })),
+    )
+    .toEqual({ original: true, samePosition: true });
+});

@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 /* D14, D20: the one theme. Clearing Tailwind's palette means the UI can only use these tokens;
-   a second theme would redefine the same variables under a selector. */
-@theme {
+   a second theme would redefine the same variables under a selector.
+   `static` keeps every token in the CSS, even unused by classes: the lyrics canvas reads them. */
+@theme static {
   --color-*: initial;
   --color-bg: oklch(0.17 0.02 280);
   --color-surface: oklch(0.22 0.025 280);

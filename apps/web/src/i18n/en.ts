@@ -5,4 +5,11 @@ export const en = {
     loading: "Loading songs…",
     loadError: "Could not load songs.",
   },
+  player: {
+    loading: "Loading the song…",
+    loadError: "Could not load this song.",
+    lyrics: "Synced lyrics",
+    sound: "Sound",
+    sounds: { instrumental: "Instrumental", original: "Original", vocals: "Vocals only" },
+  },
 };

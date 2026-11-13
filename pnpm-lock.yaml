@@ -181,6 +181,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@ca-ra/lyrics-core':
+        specifier: workspace:*
+        version: link:../../packages/lyrics-core
       '@ca-ra/supabase-api':
         specifier: workspace:*
         version: link:../../packages/supabase-api
