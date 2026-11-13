@@ -39,5 +39,7 @@ real API and that the fake mirrors it, with one test tool. httpOnly cookies woul
 
 - Admin read models filter with `is_admin()`, so a user gets an empty list, not an error. The fake must match
   (it throws `forbidden` today): decide in the contract-test step.
+- The Security Advisor warns that signed-in users can execute the `security definer` admin actions (lint 0029).
+  That is intended: they are the only write path, and each checks `is_admin()` first (contract tests).
 - Admins are promoted by hand in SQL (`update profiles set role = 'admin' …`).
 - The worker functions (`claim_job`, `complete_job`, `fail_job`, D36) come with the worker.
