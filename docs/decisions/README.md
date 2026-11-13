@@ -50,3 +50,5 @@ app).
 | [D37](D37-named-exports-no-barrels.md)      | Named exports only; no index files that re-export         | decided                                         | tooling, style, structure                 |
 | [D38](D38-file-based-routes.md)             | File-based routes                                         | decided                                         | frontend, routing, performance            |
 | [D39](D39-api-module.md)                    | The app imports one `api` module; each test file mocks it | decided                                         | architecture, frontend, testing           |
+| [D40](D40-lyrics-format-in-lyrics-core.md)  | The synced lyrics format lives in lyrics-core             | decided                                         | lyrics, architecture, validation          |
+| [D41](D41-highlight-follows-timestamps.md)  | The word highlight follows the JSON timestamps exactly    | decided · revisit with real data                | lyrics, player                            |
