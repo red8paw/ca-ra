@@ -9,7 +9,7 @@ export const toProfile = (row: ProfileRow): Profile => ({
   createdAt: new Date(row.created_at),
 });
 
-export function toSong(row: SongRow): Song {
+export const toSong = (row: SongRow): Song => {
   const base = {
     id: row.id,
     youtubeVideoId: row.youtube_video_id,
@@ -24,7 +24,7 @@ export function toSong(row: SongRow): Song {
   return row.status === "ready"
     ? { ...base, status: "ready", durationSeconds: row.duration_seconds }
     : { ...base, status: "processing" };
-}
+};
 
 export const toSongLyrics = (row: SongLyricsRow): SongLyrics => ({
   songId: row.song_id,

@@ -16,15 +16,15 @@ import { createSeed } from "./seed";
 // shortcut: placeholder host, swap in the real CDN once the samples are uploaded.
 const CDN_BASE_URL = "https://cdn.example.com";
 
-export interface FakeApiOptions {
+export type FakeApiOptions = {
   /** Who is signed in when the fake starts. `signIn()` always signs in as the user. */
   signedInAs?: Role | null;
   /** Delay for every call, to see loading states in dev. */
   latencyMs?: number;
-}
+};
 
 /** In-memory Api. Stores rows like the database and maps them like the real implementation. */
-export function createFakeApi({ signedInAs = null, latencyMs = 0 }: FakeApiOptions = {}): Api {
+export const createFakeApi = ({ signedInAs = null, latencyMs = 0 }: FakeApiOptions = {}): Api => {
   // Parsing the seed through the DTO schemas keeps the fake data honest.
   const seed = createSeed();
   const db = {
@@ -37,40 +37,40 @@ export function createFakeApi({ signedInAs = null, latencyMs = 0 }: FakeApiOptio
   const profileWithRole = (role: Role) => db.profiles.find((p) => p.role === role) ?? null;
   let current = signedInAs && profileWithRole(signedInAs);
 
-  async function run<T>(fn: () => T): Promise<T> {
+  const run = async <T>(fn: () => T): Promise<T> => {
     if (latencyMs > 0) await new Promise((resolve) => setTimeout(resolve, latencyMs));
     return fn();
-  }
+  };
 
   // The checks below mirror the RLS policies.
-  function requireUser(): ProfileRow {
+  const requireUser = (): ProfileRow => {
     if (!current) throw new ApiError("unauthenticated");
     return current;
-  }
+  };
 
-  function requireAdmin(): ProfileRow {
+  const requireAdmin = (): ProfileRow => {
     const user = requireUser();
     if (user.role !== "admin") throw new ApiError("forbidden");
     return user;
-  }
+  };
 
-  function visibleSongs(): SongRow[] {
+  const visibleSongs = (): SongRow[] => {
     const user = requireUser();
     return db.songs.filter((song) => user.role === "admin" || song.status === "ready");
-  }
+  };
 
-  function findVisibleSong(id: string): SongRow {
+  const findVisibleSong = (id: string): SongRow => {
     const song = visibleSongs().find((s) => s.id === id);
     if (!song) throw new ApiError("not_found", `Song ${id} not found`);
     return song;
-  }
+  };
 
-  function findPendingRequest(requestId: string) {
+  const findPendingRequest = (requestId: string) => {
     const request = db.songRequests.find((r) => r.id === requestId);
     if (!request) throw new ApiError("not_found", `Request ${requestId} not found`);
     if (request.status !== "pending") throw new ApiError("conflict", "Request is not pending");
     return request;
-  }
+  };
 
   const now = () => new Date().toISOString();
 
@@ -181,4 +181,4 @@ export function createFakeApi({ signedInAs = null, latencyMs = 0 }: FakeApiOptio
         return db.jobs.map(toJob);
       }),
   };
-}
+};

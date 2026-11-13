@@ -11,15 +11,15 @@ export type Role = (typeof roles)[number];
 export type SongRequestStatus = (typeof songRequestStatuses)[number];
 export type JobStatus = (typeof jobStatuses)[number];
 
-export interface Profile {
+export type Profile = {
   id: string;
   displayName: string;
   avatarUrl: string | null;
   role: Role;
   createdAt: Date;
-}
+};
 
-interface SongBase {
+type SongBase = {
   id: string;
   youtubeVideoId: string;
   title: string;
@@ -28,17 +28,17 @@ interface SongBase {
   thumbnailUrl: string;
   createdAt: Date;
   updatedAt: Date;
-}
+};
 
 export type Song =
   (SongBase & { status: "processing" }) | (SongBase & { status: "ready"; durationSeconds: number });
 
-export interface SongLyrics {
+export type SongLyrics = {
   songId: string;
   text: string;
-}
+};
 
-export interface SongRequest {
+export type SongRequest = {
   id: string;
   youtubeVideoId: string;
   requestedBy: string;
@@ -47,9 +47,9 @@ export interface SongRequest {
   status: SongRequestStatus;
   songId: string | null;
   createdAt: Date;
-}
+};
 
-export interface Job {
+export type Job = {
   id: string;
   songId: string;
   status: JobStatus;
@@ -57,4 +57,4 @@ export interface Job {
   attempts: number;
   createdAt: Date;
   updatedAt: Date;
-}
+};
