@@ -1,0 +1,85 @@
+# AGENTS.md
+
+Coding standard for ca-ra: a karaoke web app (Vietnamese + English songs), built as a source-code demo.
+Every file must be easy to explain: small, clean and well tested beats big.
+
+## Working with Sam
+
+- Sam decides. Before adding a library or a pattern, give a recommendation with one reason and ask.
+- No features, options or abstractions nobody asked for.
+- Small slices, small conventional commits (`feat(web): …`, `chore: …`, `test(…): …`), straight on `main`.
+- Short sentences, standard terms (English is Sam's second language).
+
+## Commands
+
+```sh
+pnpm install            # Node 24 (.node-version), pnpm (packageManager)
+pnpm lint               # oxlint --type-aware
+pnpm format             # prettier --write .
+pnpm typecheck          # tsc in every package
+pnpm test               # Vitest in every package
+pnpm e2e                # Playwright against the production build of apps/web
+pnpm --filter @ca-ra/web dev
+```
+
+CI (`.github/workflows/ci.yml`) runs lint, format check, typecheck, unit and E2E tests.
+
+## Layout
+
+```
+apps/web               React + Vite SPA
+packages/lyrics-core   pure lyrics timeline logic + canvas renderer
+packages/supabase-api  the only package that talks to Supabase
+services/song-worker   Python pipeline (download, vocal separation, lyric alignment)
+supabase/              schema, RLS policies, SQL functions
+```
+
+## TypeScript
+
+- **`type`, not `interface`.** Exception: declaration merging (module augmentation such as TanStack Router's
+  `Register`), which only works with `interface`. Mark it with
+  `// oxlint-disable-next-line typescript/consistent-type-definitions -- declaration merging`.
+- **Arrow functions, not `function`.** `const toSong = (row: SongRow): Song => …`. Never `const f = function () {}`.
+  Exceptions, where an arrow can't do it: generators (`function*`) and overloads. Classes keep normal methods
+  (only when a class is needed, e.g. `class ApiError extends Error`, for `instanceof`).
+  Arrows are not hoisted: define helpers before the code that runs them.
+- **Function-typed members as properties**, not methods: `getSong: (id: string) => Promise<Song>`.
+  (Property style also checks parameters strictly; method style does not.)
+- **No `enum`, no `namespace`** (`erasableSyntaxOnly`). Use `as const` arrays and derive the union:
+  `const languages = ["en", "vi"] as const; type Language = (typeof languages)[number];`
+- Strict mode plus `noUncheckedIndexedAccess`: `arr[i]` is `T | undefined`. Handle it; don't cast it away.
+- No `as` casts on data from outside the app. Parse it with zod at the boundary.
+- Generic arrow functions in `.tsx` need a trailing comma: `const first = <T,>(items: T[]) => items[0];`
+
+## Formatting and lint
+
+- Prettier: `printWidth: 100`, double quotes, semicolons, `trailingComma: "all"`. Don't hand-format.
+- oxlint (`.oxlintrc.json`) enforces the rules above plus React hooks, React Compiler rules, jsx-a11y and
+  type-aware rules (`no-floating-promises`, `no-misused-promises`). Fix the code; don't disable a rule
+  without a `-- reason`.
+- Comments explain _why_, not _what_. One line where possible.
+
+## Architecture
+
+- Only `packages/supabase-api` may import `@supabase/*` (lint-enforced).
+- `supabase-api` has three layers:
+  - `dto.ts`: zod schemas for rows exactly as PostgREST returns them. Only the columns the frontend reads.
+  - `domain.ts`: what the app uses. camelCase, `Date`s, no storage paths. The domain owns the allowed
+    values; DTOs reuse them (the domain never imports from DTOs).
+  - `mappers.ts`: DTO → domain.
+- The app depends on the `Api` type only. Implementations: Supabase (real) and `@ca-ra/supabase-api/fake`
+  (in-memory, mirrors the RLS rules). Errors are `ApiError` with a `code`; the UI checks `code`, never the
+  message.
+- Joins happen in the query (embedded select, view or SQL function), not in JavaScript.
+- Player: playback time lives in a ref / the audio clock, never in React state per frame. The canvas draws in its
+  own `requestAnimationFrame` loop. Resize with a `ResizeObserver`, only when the size changes.
+
+## Tests
+
+- Unit and component tests: Vitest, next to the code as `*.test.ts(x)`. Components use Testing Library +
+  `user-event` in jsdom; query by role and accessible name.
+- Prefer table-driven tests (`test.each`) for rules with many cases.
+- Tests use the fake `Api` (`createFakeApi`); to force an error, override one method in the test.
+- E2E: Playwright in `apps/web/e2e`, against the production build. For critical paths and real-browser
+  behaviour (canvas, audio).
+- No audio files in git.
