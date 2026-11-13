@@ -1,8 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { useApi } from "../api/use-api";
+import { api } from "../api/api";
 
 export const SongList = () => {
-  const api = useApi();
   const songs = useQuery({ queryKey: ["songs"], queryFn: api.listSongs });
 
   if (songs.isPending) return <p className="text-ink-muted">Loading songs…</p>;

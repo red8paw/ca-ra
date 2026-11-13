@@ -38,7 +38,7 @@ app).
 | [D25](D25-worker-in-workspace.md)           | song-worker is a workspace package (launcher only)      | decided                                         | worker, structure                         |
 | [D26](D26-worker-polls-jobs.md)             | The worker polls for jobs                               | decided · updated by D35                        | worker, backend                           |
 | [D27](D27-oxlint-typescript-7.md)           | oxlint and TypeScript 7                                 | decided                                         | tooling, lint                             |
-| [D28](D28-supabase-api-dto-domain-fake.md)  | supabase-api: DTOs, domain models, one Api, a fake      | decided · see D36                               | architecture, supabase-api, data, testing |
+| [D28](D28-supabase-api-dto-domain-fake.md)  | supabase-api: DTOs, domain models, one Api, a fake      | decided · see D36 · context part: D39           | architecture, supabase-api, data, testing |
 | [D29](D29-lyrics-storage-split.md)          | Synced lyrics in Storage, plain lyrics in Postgres      | decided · updated by D35                        | lyrics, data, storage, search             |
 | [D30](D30-fake-uses-cdn-urls.md)            | The fake Api uses CDN URLs for samples                  | decided                                         | testing, audio                            |
 | [D31](D31-data-model-rules.md)              | Data model rules                                        | partly superseded by D35                        | data, auth, security, admin               |
@@ -49,3 +49,4 @@ app).
 | [D36](D36-api-and-database-practices.md)    | API shape and database practices                        | decided                                         | backend, supabase, security, architecture |
 | [D37](D37-named-exports-no-barrels.md)      | Named exports only; no index files that re-export       | decided                                         | tooling, style, structure                 |
 | [D38](D38-file-based-routes.md)             | File-based routes                                       | decided                                         | frontend, routing, performance            |
+| [D39](D39-api-module-not-context.md)        | The app imports one `api` module, not a React context   | decided                                         | architecture, frontend, testing           |

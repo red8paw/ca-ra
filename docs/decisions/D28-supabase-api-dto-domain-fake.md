@@ -1,6 +1,6 @@
 # D28: supabase-api: DTOs, domain models, one Api, a fake
 
-- **Status:** decided · 2026-11-13 · DTOs per read model: D36
+- **Status:** decided · 2026-11-13 · DTOs per read model: D36 · React context superseded by D39
 - **Tags:** architecture, supabase-api, data, testing
 - **Code:** `packages/supabase-api`
 - **Related:** D06b, D19, D21, D29, D30, D31
