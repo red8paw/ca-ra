@@ -52,3 +52,14 @@ test("the logo clears the search, and Back brings it back", async ({ page }) => 
   await page.goBack();
   await expect(search).toHaveValue("lac");
 });
+
+test("?songs=1000 adds made-up songs to search at scale (D44)", async ({ page }) => {
+  const songLinks = page.locator("main a[href^='/songs/']");
+
+  await page.goto("/?songs=1000");
+  await expect(songLinks).toHaveCount(9 + 1000);
+
+  // A bad value is ignored.
+  await page.goto("/?songs=lots");
+  await expect(songLinks).toHaveCount(9);
+});

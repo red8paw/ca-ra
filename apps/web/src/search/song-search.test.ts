@@ -1,4 +1,5 @@
 import type { Song } from "@ca-ra/supabase-api";
+import { createFakeApi } from "@ca-ra/supabase-api/fake";
 import { describe, expect, test } from "vitest";
 import { createSongSearch } from "./song-search";
 
@@ -23,7 +24,8 @@ const search = createSongSearch([
   song("Someone Like You", "Adele"),
 ]);
 
-const titles = (query: string) => search(query).map((match) => match.song.title);
+const titles = (query: string, searchIn = search) =>
+  searchIn(query).map((match) => match.song.title);
 
 describe("finds", () => {
   test.each([
@@ -66,4 +68,16 @@ describe("finds nothing", () => {
   ])("%s", (_, query) => {
     expect(search(query)).toEqual([]);
   });
+});
+
+test("a real song still comes first among 1000 generated songs (D44)", async () => {
+  const songs = await createFakeApi({ signedInAs: "user", generatedSongs: 1000 }).listSongs();
+  const searchAll = createSongSearch(songs);
+
+  for (const query of ["lac troi", "lac tr"]) {
+    const found = titles(query, searchAll);
+    // Generated titles like "Trôi Hồng Lạc Quê" match too: the ranking must choose.
+    expect(found.length).toBeGreaterThan(1);
+    expect(found[0]).toBe("Lạc Trôi");
+  }
 });

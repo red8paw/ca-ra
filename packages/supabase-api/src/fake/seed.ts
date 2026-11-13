@@ -45,7 +45,7 @@ const song = (
 };
 
 // D30 has only 2 samples, so these real songs (title, artist, video id) play the published sample.
-const searchSong = (
+export const searchSong = (
   id: string,
   youtubeVideoId: string,
   title: string,

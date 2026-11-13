@@ -14,6 +14,7 @@ import {
   type SongRow,
 } from "../dto";
 import { toAdminSong, toJob, toOpenRequest, toProfile, toSong, toSongRequest } from "../mappers";
+import { generateSongs } from "./generate-songs";
 import { createSeed } from "./seed";
 import { isPipelineStep, stageOf, toAdminSongRow, toOpenRequestRows } from "./views";
 
@@ -25,6 +26,8 @@ export type FakeApiOptions = {
   signedInAs?: Role | null;
   /** Delay for every call, to see loading states in dev. */
   latencyMs?: number;
+  /** Made-up published songs added after the seed, to test search at scale (D44). */
+  generatedSongs?: number;
 };
 
 /**
@@ -32,12 +35,16 @@ export type FakeApiOptions = {
  * applies the same rules as the RLS policies and SQL functions. Jobs stay queued: there is
  * no fake worker.
  */
-export const createFakeApi = ({ signedInAs = null, latencyMs = 0 }: FakeApiOptions = {}): Api => {
+export const createFakeApi = ({
+  signedInAs = null,
+  latencyMs = 0,
+  generatedSongs = 0,
+}: FakeApiOptions = {}): Api => {
   // Parsing the seed through the DTO schemas keeps the fake data honest.
   const seed = createSeed();
   const db = {
     profiles: z.array(profileRowSchema).parse(seed.profiles),
-    songs: z.array(songRowSchema).parse(seed.songs),
+    songs: z.array(songRowSchema).parse([...seed.songs, ...generateSongs(generatedSongs)]),
     songRequests: z.array(songRequestRowSchema).parse(seed.songRequests),
     jobs: z.array(jobRowSchema).parse(seed.jobs),
   };
