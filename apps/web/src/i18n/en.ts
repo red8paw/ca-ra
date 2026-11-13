@@ -1,6 +1,13 @@
 // English is the source catalog: its keys type `t()` (D22). `vi.ts` must have the same keys.
 export const en = {
   language: { label: "Language" },
+  search: {
+    label: "Search songs",
+    placeholder: "Title or artist",
+    results: "Songs",
+    noResults: "No songs match “{{query}}”.",
+    request: "Request this song",
+  },
   songs: {
     loading: "Loading songs…",
     loadError: "Could not load songs.",
