@@ -71,6 +71,9 @@ export const createFakeApi = ({
     return user;
   };
 
+  // The admin views and the jobs policy filter rows: a user gets an empty list, not an error (D45).
+  const isAdmin = () => requireUser().role === "admin";
+
   const findSong = (id: string): SongRow => {
     const song = db.songs.find((s) => s.id === id);
     if (!song) throw new ApiError("not_found", `Song ${id} not found`);
@@ -143,8 +146,7 @@ export const createFakeApi = ({
     // Storage policy: files of published songs; the admin also previews songs in review.
     getPlaybackSources: (songId) =>
       run(() => {
-        const user = requireUser();
-        const song = user.role === "admin" ? findSong(songId) : findPublishedSong(songId);
+        const song = isAdmin() ? findSong(songId) : findPublishedSong(songId);
         const files = playbackFilesRowSchema.safeParse(song);
         if (!files.success) throw new ApiError("conflict", "Song files are not ready");
         return {
@@ -175,7 +177,7 @@ export const createFakeApi = ({
 
     listOpenRequests: () =>
       run(() => {
-        requireAdmin();
+        if (!isAdmin()) return [];
         return toOpenRequestRows(db.songRequests, db.songs)
           .map((row) => toOpenRequest(openRequestRowSchema.parse(row)))
           .sort((a, b) => b.requestCount - a.requestCount);
@@ -209,26 +211,20 @@ export const createFakeApi = ({
         return adminSong(song);
       }),
 
-    listAdminSongs: () =>
-      run(() => {
-        requireAdmin();
-        return db.songs.map(adminSong);
-      }),
+    listAdminSongs: () => run(() => (isAdmin() ? db.songs.map(adminSong) : [])),
 
     listJobs: (songId) =>
       run(() => {
-        requireAdmin();
+        if (!isAdmin()) return [];
         return db.jobs
           .filter((j) => j.song_id === songId)
           .map(toJob)
           .reverse();
       }),
 
+    // Users read the columns of the songs they can see (RLS), so the lyrics of published songs.
     getSongLyrics: (songId) =>
-      run(() => {
-        requireAdmin();
-        return findSong(songId).lyrics;
-      }),
+      run(() => (isAdmin() ? findSong(songId) : findPublishedSong(songId)).lyrics),
 
     updateSongInfo: ({ songId, ...info }: { songId: string } & SongInfo) =>
       run(() => {

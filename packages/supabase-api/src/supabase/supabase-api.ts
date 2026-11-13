@@ -1,0 +1,206 @@
+import type {
+  PostgrestError,
+  PostgrestSingleResponse,
+  SupabaseClient,
+} from "@supabase/supabase-js";
+import { z } from "zod";
+import { ApiError, type Api, type ApiErrorCode } from "../api";
+import {
+  adminSongRowSchema,
+  jobRowSchema,
+  openRequestRowSchema,
+  playbackFilesRowSchema,
+  profileRowSchema,
+  publishedSongRowSchema,
+  songRequestRowSchema,
+  songRowSchema,
+} from "../dto";
+import { toAdminSong, toJob, toOpenRequest, toProfile, toSong, toSongRequest } from "../mappers";
+
+// PostgREST turns database errors into HTTP statuses: 42501 (no grant, RLS) → 401 signed out or
+// 403 signed in; our PT403/404/409/422 → that status; 23505 (unique) → 409; 23514 (check) → 400.
+const codeByStatus: Partial<Record<number, ApiErrorCode>> = {
+  400: "invalid_input",
+  401: "unauthenticated",
+  403: "forbidden",
+  404: "not_found",
+  409: "conflict",
+  422: "invalid_input",
+};
+
+export const toApiError = (error: PostgrestError, status: number): Error => {
+  const code = codeByStatus[status];
+  // PGRST… errors come from PostgREST itself (bad query, unknown function): a bug, not user input.
+  // 401 is the exception: an expired or missing token.
+  if (code && (status === 401 || !error.code.startsWith("PGRST"))) {
+    return new ApiError(code, error.message);
+  }
+  return new Error(error.message, { cause: error });
+};
+
+const data = async <T>(request: PromiseLike<PostgrestSingleResponse<T>>): Promise<T> => {
+  const response = await request;
+  if (response.error) throw toApiError(response.error, response.status);
+  return response.data;
+};
+
+const found = <T>(row: T | null, what: string): T => {
+  if (row === null) throw new ApiError("not_found", `${what} not found`);
+  return row;
+};
+
+/** Select exactly the columns a DTO schema reads. */
+const columns = (schema: z.ZodObject) => Object.keys(schema.shape).join(",");
+
+// Long enough to sing a song and seek in it; the player asks again for the next song.
+const signedUrlSeconds = 60 * 60;
+
+export const createSupabaseApi = (client: SupabaseClient): Api => ({
+  getCurrentProfile: async () => {
+    const { data: auth } = await client.auth.getSession();
+    if (!auth.session) return null;
+    const row = await data(
+      client
+        .from("profiles")
+        .select(columns(profileRowSchema))
+        .eq("id", auth.session.user.id)
+        .single(),
+    );
+    return toProfile(profileRowSchema.parse(row));
+  },
+
+  signIn: async () => {
+    const { error } = await client.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin },
+    });
+    if (error) throw error;
+  },
+
+  signOut: async () => {
+    const { error } = await client.auth.signOut();
+    if (error) throw error;
+  },
+
+  // Admins can read every song (RLS), so the published filter is explicit.
+  listSongs: async () => {
+    const rows = await data(
+      client
+        .from("songs")
+        .select(columns(publishedSongRowSchema))
+        .not("published_at", "is", null)
+        .order("published_at"),
+    );
+    return z.array(publishedSongRowSchema).parse(rows).map(toSong);
+  },
+
+  getSong: async (id) => {
+    const row = await data(
+      client
+        .from("songs")
+        .select(columns(publishedSongRowSchema))
+        .eq("id", id)
+        .not("published_at", "is", null)
+        .maybeSingle(),
+    );
+    return toSong(publishedSongRowSchema.parse(found(row, `Song ${id}`)));
+  },
+
+  // RLS returns no row for a song the user can't see; the storage policy follows the same rule.
+  getPlaybackSources: async (songId) => {
+    const row = await data(
+      client.from("songs").select(columns(playbackFilesRowSchema)).eq("id", songId).maybeSingle(),
+    );
+    const files = playbackFilesRowSchema.safeParse(found(row, `Song ${songId}`));
+    if (!files.success) throw new ApiError("conflict", "Song files are not ready");
+    const paths = Object.values(files.data);
+    const signed = await client.storage.from("songs").createSignedUrls(paths, signedUrlSeconds);
+    if (signed.error) throw signed.error;
+    const url = (path: string) => {
+      const entry = signed.data.find((s) => s.path === path);
+      if (!entry?.signedUrl) throw new Error(`No signed URL for ${path}: ${entry?.error}`);
+      return entry.signedUrl;
+    };
+    return {
+      originalUrl: url(files.data.original_audio_path),
+      instrumentalUrl: url(files.data.instrumental_path),
+      vocalsUrl: url(files.data.vocals_path),
+      syncedLyricsUrl: url(files.data.synced_lyrics_path),
+    };
+  },
+
+  // requested_by defaults to auth.uid(); the insert policy rejects anyone else.
+  requestSong: async (youtubeVideoId) => {
+    const row = await data(
+      client
+        .from("song_requests")
+        .insert({ youtube_video_id: youtubeVideoId })
+        .select(columns(songRequestRowSchema))
+        .single(),
+    );
+    return toSongRequest(songRequestRowSchema.parse(row));
+  },
+
+  listOpenRequests: async () => {
+    const rows = await data(
+      client
+        .from("admin_open_requests")
+        .select(columns(openRequestRowSchema))
+        .order("request_count", { ascending: false }),
+    );
+    return z.array(openRequestRowSchema).parse(rows).map(toOpenRequest);
+  },
+
+  approveRequest: async ({ youtubeVideoId, title, artist, language }) => {
+    const row = await data(
+      client.rpc("approve_request", { youtube_video_id: youtubeVideoId, title, artist, language }),
+    );
+    return toAdminSong(adminSongRowSchema.parse(row));
+  },
+
+  listAdminSongs: async () => {
+    const rows = await data(
+      client.from("admin_songs").select(columns(adminSongRowSchema)).order("created_at"),
+    );
+    return z.array(adminSongRowSchema).parse(rows).map(toAdminSong);
+  },
+
+  listJobs: async (songId) => {
+    const rows = await data(
+      client
+        .from("jobs")
+        .select(columns(jobRowSchema))
+        .eq("song_id", songId)
+        .order("created_at", { ascending: false }),
+    );
+    return z.array(jobRowSchema).parse(rows).map(toJob);
+  },
+
+  getSongLyrics: async (songId) => {
+    const lyricsRowSchema = songRowSchema.pick({ lyrics: true });
+    const row = await data(
+      client.from("songs").select(columns(lyricsRowSchema)).eq("id", songId).maybeSingle(),
+    );
+    return lyricsRowSchema.parse(found(row, `Song ${songId}`)).lyrics;
+  },
+
+  updateSongInfo: async ({ songId, title, artist, language }) => {
+    await data(client.rpc("update_song_info", { song_id: songId, title, artist, language }));
+  },
+
+  saveLyrics: async ({ songId, lyrics }) => {
+    await data(client.rpc("save_lyrics", { song_id: songId, lyrics }));
+  },
+
+  retryStep: async ({ songId, step }) => {
+    await data(client.rpc("retry_step", { song_id: songId, step }));
+  },
+
+  publishSong: async (songId) => {
+    await data(client.rpc("publish_song", { song_id: songId }));
+  },
+
+  unpublishSong: async (songId) => {
+    await data(client.rpc("unpublish_song", { song_id: songId }));
+  },
+});
