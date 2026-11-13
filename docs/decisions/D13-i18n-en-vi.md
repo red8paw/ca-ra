@@ -2,7 +2,7 @@
 
 - **Status:** decided · 2026-11-13
 - **Tags:** i18n, frontend
-- **Code:** —
+- **Code:** `apps/web/src/i18n`
 - **Related:** D22
 
 ## Decision
