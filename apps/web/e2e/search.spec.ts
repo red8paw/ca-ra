@@ -27,9 +27,28 @@ test("the query comes back from the URL", async ({ page }) => {
   await expect(page.getByRole("option", { name: /Lạc Trôi/ })).toBeVisible();
 });
 
+test("a query of digits typed in the URL is kept", async ({ page }) => {
+  // The router reads `?q=3107` as JSON: a number. "3107" is a song title.
+  await page.goto("/?q=3107");
+
+  await expect(page.getByRole("combobox", { name: "Search songs" })).toHaveValue("3107");
+});
+
 test("a bad query in the URL is ignored", async ({ page }) => {
-  // Router search params are JSON: this `q` is a number, not a string.
-  await page.goto("/?q=123");
+  await page.goto(`/?q=${encodeURIComponent('{"a":1}')}`);
 
   await expect(page.getByRole("combobox", { name: "Search songs" })).toHaveValue("");
+});
+
+test("the logo clears the search, and Back brings it back", async ({ page }) => {
+  await page.goto("/");
+  const search = page.getByRole("combobox", { name: "Search songs" });
+  await search.fill("lac");
+  await expect(page).toHaveURL(/\?q=lac$/);
+
+  await page.getByRole("link", { name: "ca-ra" }).click();
+  await expect(search).toHaveValue("");
+
+  await page.goBack();
+  await expect(search).toHaveValue("lac");
 });
