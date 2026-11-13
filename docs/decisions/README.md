@@ -53,5 +53,5 @@ app).
 | [D40](D40-lyrics-format-in-lyrics-core.md)  | The synced lyrics format lives in lyrics-core             | decided                                         | lyrics, architecture, validation          |
 | [D41](D41-highlight-follows-timestamps.md)  | The word highlight follows the JSON timestamps exactly    | decided · revisit with real data                | lyrics, player                            |
 | [D42](D42-switch-audio-source.md)           | The player switches the audio source (demo)               | decided · mix level and pitch later             | audio, player, performance                |
-| [D43](D43-search-two-indexes.md)            | Search: two indexes, one search box                       | decided                                         | search, performance, lyrics               |
+| [D43](D43-search-two-indexes.md)            | Search: two indexes, one search box                       | decided · lyrics search low priority            | search, performance, lyrics               |
 | [D44](D44-generated-songs.md)               | Generated songs to test search at scale                   | decided                                         | search, performance, testing              |

@@ -1,6 +1,6 @@
 # D43: Search: two indexes, one search box
 
-- **Status:** decided · 2026-11-13
+- **Status:** decided · 2026-11-13 · lyrics search: low priority, after admin
 - **Tags:** search, performance, lyrics
 - **Code:** `apps/web/src/search`
 - **Related:** D23, D29, D35
@@ -12,7 +12,7 @@ Title/artist search and lyrics search are two features in code, with one search 
 - **Title/artist:** a MiniSearch index built from `listSongs` on the main thread (D23). Vietnamese text is folded
   with `normalise()` (`processTerm`). Prefix search, typo tolerance by word length (none under 4 letters, 1 under 8,
   else 2), title boosted ×2, every word must match (`AND`).
-- **Lyrics** (a later slice): a second index, loaded lazily. Its results show as a second group with a snippet,
+- **Lyrics** (low priority, after admin; Api: a new `listSongLyrics()` call, `listSongs` stays small): a second index, loaded lazily. Its results show as a second group with a snippet,
   when the index is ready; typing never waits for it. Build it on the main thread first and measure with a large
   dataset; move it to a Web Worker only if the numbers show long tasks.
 - **"No results → request this song":** a stub until the auth slice (`requestSong` needs a signed-in user and a
@@ -33,3 +33,5 @@ search instant and makes the heavy part a clear, measured piece of frontend work
 
 - The fake seeds 8 more published songs (real metadata) that play the published sample (D30), so their lyrics
   are that sample's lyrics.
+- Lyrics search is low priority (Sam, 2026-11-13): auth, RLS and CSP come first. D44 already generates lyrics,
+  so it is one slice later.

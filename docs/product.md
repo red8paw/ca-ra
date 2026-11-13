@@ -9,7 +9,7 @@ Technical decisions are in [`decisions/`](decisions/README.md).
 ## Core flows
 
 1. Sign in (Google).
-2. Search for a song, by title, artist or lyrics.
+2. Search for a song, by title or artist; by lyrics later (low priority, D43).
 3. Play: instrumental + synced lyrics on a canvas.
 4. Switch to the original sound (with vocals).
 5. Pitch shift.
@@ -69,9 +69,9 @@ Admin: approve song requests, follow each song through the pipeline (audio → l
 ## Open questions
 
 - **D16:** the exact Supabase method to create a session in E2E tests.
-- **D43:** lyrics search: whether the lyrics index needs a Web Worker (measure first).
+- **D43:** lyrics search (low priority, after admin): whether its index needs a Web Worker (measure first).
 - **D30:** a player E2E test in CI would depend on the sample CDN.
 - **D35:** prefill title / artist on approval from YouTube: in the browser (oEmbed allows CORS) or the backend.
 - **Player:** whether the lyrics domain type lives in `lyrics-core`; how "switch to the original sound" works
   (original file, or instrumental + vocals stems).
-- **Search:** the lyrics query (D29: plain lyrics in `songs.lyrics`) comes with the lyrics slice (D43).
+- **Search:** the lyrics query (D29: plain lyrics in `songs.lyrics`) comes with the lyrics slice (D43, low priority).
