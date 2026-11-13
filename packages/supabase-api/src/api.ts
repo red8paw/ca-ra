@@ -5,7 +5,7 @@ import type { Job, Language, Profile, Song, SongLyrics, SongRequest } from "./do
 export type PlaybackSources = {
   instrumentalUrl: string;
   originalUrl: string;
-  lyricsUrl: string;
+  syncedLyricsUrl: string;
 };
 
 export type ApproveSongRequestInput = {

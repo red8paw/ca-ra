@@ -46,7 +46,7 @@ describe("songs", () => {
 
     const sources = await api.getPlaybackSources(song?.id ?? "");
 
-    expect(sources.lyricsUrl).toMatch(/^https:\/\/.+\/karaoke\.json$/);
+    expect(sources.syncedLyricsUrl).toMatch(/^https:\/\/.+\/karaoke\.json$/);
   });
 
   test("lyrics text only for songs the user can see", async () => {

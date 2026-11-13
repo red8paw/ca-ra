@@ -25,7 +25,7 @@ const readySong = (
   duration_seconds: durationSeconds,
   instrumental_path: `samples/${youtubeVideoId}/instrumental.mp3`,
   original_path: `samples/${youtubeVideoId}/original.mp3`,
-  lyrics_path: `samples/${youtubeVideoId}/karaoke.json`,
+  synced_lyrics_path: `samples/${youtubeVideoId}/karaoke.json`,
   created_at: createdAt,
   updated_at: createdAt,
 });
@@ -70,7 +70,7 @@ export const createSeed = () => ({
       duration_seconds: null,
       instrumental_path: null,
       original_path: null,
-      lyrics_path: null,
+      synced_lyrics_path: null,
       created_at: createdAt,
       updated_at: createdAt,
     },

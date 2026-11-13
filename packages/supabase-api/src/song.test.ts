@@ -12,7 +12,7 @@ const readyRow = {
   duration_seconds: 217,
   instrumental_path: "songs/5b0f6c1e/instrumental.mp3",
   original_path: "songs/5b0f6c1e/original.mp3",
-  lyrics_path: "songs/5b0f6c1e/lyrics.v1.json",
+  synced_lyrics_path: "songs/5b0f6c1e/synced-lyrics.v1.json",
   created_at: "2026-11-13T03:28:24.123456+00:00",
   updated_at: "2026-11-13T03:30:00+00:00",
   unknown_new_column: "ignored",
@@ -24,7 +24,7 @@ const processingRow = {
   duration_seconds: null,
   instrumental_path: null,
   original_path: null,
-  lyrics_path: null,
+  synced_lyrics_path: null,
 };
 
 describe("songRowSchema", () => {
@@ -36,7 +36,7 @@ describe("songRowSchema", () => {
   });
 
   test.each([
-    ["a ready row without a lyrics file", { ...readyRow, lyrics_path: null }],
+    ["a ready row without a synced lyrics file", { ...readyRow, synced_lyrics_path: null }],
     ["a ready row without a duration", { ...readyRow, duration_seconds: null }],
     ["an unknown status", { ...readyRow, status: "deleted" }],
     ["an unknown language", { ...readyRow, language: "ja" }],

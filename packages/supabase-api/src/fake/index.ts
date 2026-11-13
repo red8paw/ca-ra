@@ -98,7 +98,7 @@ export const createFakeApi = ({ signedInAs = null, latencyMs = 0 }: FakeApiOptio
         return {
           instrumentalUrl: `${CDN_BASE_URL}/${song.instrumental_path}`,
           originalUrl: `${CDN_BASE_URL}/${song.original_path}`,
-          lyricsUrl: `${CDN_BASE_URL}/${song.lyrics_path}`,
+          syncedLyricsUrl: `${CDN_BASE_URL}/${song.synced_lyrics_path}`,
         };
       }),
 
@@ -151,7 +151,7 @@ export const createFakeApi = ({ signedInAs = null, latencyMs = 0 }: FakeApiOptio
           duration_seconds: null,
           instrumental_path: null,
           original_path: null,
-          lyrics_path: null,
+          synced_lyrics_path: null,
           created_at: now(),
           updated_at: now(),
         };

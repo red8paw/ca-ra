@@ -7,7 +7,9 @@
 
 ## Decision
 
-The synced lyrics JSON (timings) is a file in Storage. The plain lyrics text is in Postgres (`song_lyrics`, 1:1 with `songs`).
+The synced lyrics JSON (timings) is a file in Storage, referenced by `songs.synced_lyrics_path` (the `Api` returns it as `syncedLyricsUrl`). The plain lyrics text is in Postgres (`song_lyrics`, 1:1 with `songs`).
+
+Naming: "synced lyrics" = with timestamps (the standard term, as in LRC files); "lyrics" alone = plain text.
 
 ## Why
 

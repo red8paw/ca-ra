@@ -36,7 +36,7 @@ export const songRowSchema = z.discriminatedUnion("status", [
     duration_seconds: z.number().positive().nullable(),
     instrumental_path: z.string().nullable(),
     original_path: z.string().nullable(),
-    lyrics_path: z.string().nullable(),
+    synced_lyrics_path: z.string().nullable(),
   }),
   z.object({
     ...songRowBase,
@@ -44,7 +44,7 @@ export const songRowSchema = z.discriminatedUnion("status", [
     duration_seconds: z.number().positive(),
     instrumental_path: z.string().min(1),
     original_path: z.string().min(1),
-    lyrics_path: z.string().min(1),
+    synced_lyrics_path: z.string().min(1),
   }),
 ]);
 
