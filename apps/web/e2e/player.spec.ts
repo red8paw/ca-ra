@@ -28,7 +28,10 @@ test("a song shows its lyrics on the canvas and switches sound at the same posit
     await new Promise((resolve) => a.addEventListener("seeked", resolve, { once: true }));
   });
   const canvasPixels = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
-  await page.waitForTimeout(100); // a frame at 30 s
+  // Two animation frames: the canvas has drawn at 30 s.
+  await canvas.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
   const at30 = await canvasPixels();
 
   // Two quick clicks: the second is ignored while the first file loads, so the song keeps its place.

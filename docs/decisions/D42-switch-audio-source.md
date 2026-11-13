@@ -12,7 +12,7 @@ remember `currentTime`, set the new `src`, set `currentTime` on `loadedmetadata`
 
 A new `src` resets `currentTime` to 0 until the file's metadata loads. So the canvas keeps the last time read while
 the audio has metadata (it freezes during the load), and a second switch during the load is ignored (it would
-restart the song).
+restart the song). After a failed load (`audio.error`), a switch is allowed again; it starts from 0.
 
 ## Why
 
