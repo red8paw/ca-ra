@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    // arr[i] is `T | undefined`: the lyrics timeline does index lookups (binary search).
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    // Only types that strip away cleanly: no enums, no namespaces.
+    "erasableSyntaxOnly": true,
+    "skipLibCheck": true,
+    // Vite bundles the app; packages are consumed as TS source, so tsc only type-checks.
+    "noEmit": true
+  }
+}

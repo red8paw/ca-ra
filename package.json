@@ -1,5 +1,18 @@
 {
   "name": "ca-ra",
   "private": true,
-  "packageManager": "pnpm@12.14.0"
+  "type": "module",
+  "packageManager": "pnpm@12.14.0",
+  "scripts": {
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.14.0",
+    "prettier": "^3.10.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.72.2"
+  }
 }
