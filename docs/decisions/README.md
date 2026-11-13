@@ -48,3 +48,4 @@ app).
 | [D35](D35-song-pipeline.md)                 | Song pipeline: requests, songs, jobs                    | decided                                         | data, worker, admin, lyrics               |
 | [D36](D36-api-and-database-practices.md)    | API shape and database practices                        | decided                                         | backend, supabase, security, architecture |
 | [D37](D37-named-exports-no-barrels.md)      | Named exports only; no index files that re-export       | decided                                         | tooling, style, structure                 |
+| [D38](D38-file-based-routes.md)             | File-based routes                                       | decided                                         | frontend, routing, performance            |
