@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { saveLanguage, uiLanguages, type UiLanguage } from "./language";
+import { isUiLanguage, saveLanguage, uiLanguages, type UiLanguage } from "./language";
 
 // Each language is named in itself, so a reader can find their own.
 const names: Record<UiLanguage, string> = { en: "English", vi: "Tiếng Việt" };
@@ -8,10 +8,9 @@ export const LanguageSelect = () => {
   const { t, i18n } = useTranslation();
 
   const change = (value: string) => {
-    const language = uiLanguages.find((l) => l === value);
-    if (!language) return;
-    saveLanguage(language);
-    void i18n.changeLanguage(language);
+    if (!isUiLanguage(value)) return;
+    saveLanguage(value);
+    void i18n.changeLanguage(value);
   };
 
   return (
