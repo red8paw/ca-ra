@@ -17,8 +17,8 @@ import { toAdminSong, toJob, toOpenRequest, toProfile, toSong, toSongRequest } f
 import { createSeed } from "./seed";
 import { isPipelineStep, stageOf, toAdminSongRow, toOpenRequestRows } from "./views";
 
-// shortcut: placeholder host, swap in the real CDN once the samples are uploaded.
-const CDN_BASE_URL = "https://cdn.example.com";
+// D30: a public bucket for the samples only; real songs use a private bucket (D10).
+const CDN_BASE_URL = "https://mplwdhfrjjnurtzhckdx.supabase.co/storage/v1/object/public";
 
 export type FakeApiOptions = {
   /** Who is signed in when the fake starts. `signIn()` always signs in as the first user. */
