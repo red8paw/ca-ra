@@ -2,7 +2,7 @@
 
 - **Status:** decided · 2026-11-13
 - **Tags:** styling, frontend
-- **Code:** —
+- **Code:** `apps/web/src/index.css`
 - **Related:** D20
 
 ## Decision
