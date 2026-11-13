@@ -20,7 +20,7 @@
         "patterns": [
           {
             "group": ["@supabase/*"],
-            "message": "Import from @ca-ra/supabase-api instead (D6b)."
+            "message": "Import from @ca-ra/supabase-api instead (D06b)."
           }
         ]
       }
@@ -28,7 +28,7 @@
   },
   "overrides": [
     {
-      // D6b: packages/supabase-api is the only place that talks to Supabase.
+      // D06b: packages/supabase-api is the only place that talks to Supabase.
       "files": ["packages/supabase-api/**"],
       "rules": { "no-restricted-imports": "off" }
     }

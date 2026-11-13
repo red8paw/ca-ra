@@ -1,0 +1,47 @@
+# Decisions
+
+One file per decision: what we chose, why, what we rejected, and what follows from it.
+Product scope, priorities and the performance budget are in [`../product.md`](../product.md).
+
+**Before changing code a decision covers, read that decision.** If the change contradicts it, ask Sam first.
+To find one: search this folder for a path, a tag or an ID (code comments cite IDs, e.g. `(D06b)`).
+
+**New decision:** add the next number and a row below. **Changed decision:** set the old one's status to
+`superseded by Dxx` and add a new file. Don't rewrite history.
+
+IDs are stable and match Sam's notes, so some numbers are missing (D01, D09 and D11 are about the interview, not the
+app).
+
+| ID                                          | Decision                                                | Status                                          | Tags                                      |
+| ------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------- | ----------------------------------------- |
+| [D02](D02-frontend-first.md)                | Frontend first, thin backend                            | decided                                         | scope                                     |
+| [D03](D03-rewrite-from-prd.md)              | Rewrite v2 from the PRD                                 | decided                                         | scope                                     |
+| [D04](D04-vite-react-spa.md)                | Vite + React SPA, not Next.js                           | decided                                         | stack, frontend                           |
+| [D05](D05-hosted-supabase.md)               | Hosted Supabase, not local                              | decided                                         | backend, supabase                         |
+| [D06](D06-pnpm-workspace.md)                | pnpm workspace, split by system type                    | decided                                         | stack, structure                          |
+| [D06b](D06b-supabase-is-the-backend.md)     | Supabase is the whole backend; one package talks to it  | decided                                         | backend, supabase, architecture, security |
+| [D07](D07-admin-lyric-sync-lowest.md)       | Admin lyric-sync editing: lowest priority               | decided, lowest priority                        | scope, admin, lyrics                      |
+| [D08](D08-alignment-on-gpu-pc.md)           | The alignment model runs on a local GPU PC              | decided                                         | worker, testing                           |
+| [D10](D10-audio-private-bucket.md)          | Audio: private bucket, signed URLs, never in git        | decided                                         | audio, security, storage                  |
+| [D13](D13-i18n-en-vi.md)                    | English and Vietnamese UI                               | decided                                         | i18n, frontend                            |
+| [D14](D14-theme-system.md)                  | One theme, built as a theme system                      | decided                                         | styling, frontend                         |
+| [D15](D15-error-tracking-later.md)          | Error tracking (Sentry) later                           | deferred                                        | observability                             |
+| [D16](D16-google-only-sign-in.md)           | Google-only sign-in; E2E signs in without Google        | decided (Google-only) · proposed (test sign-in) | auth, security, testing                   |
+| [D17](D17-fresh-supabase-schema-as-code.md) | Fresh Supabase project; schema as SQL files             | decided                                         | backend, supabase                         |
+| [D18](D18-tanstack-router.md)               | TanStack Router                                         | decided                                         | frontend, routing                         |
+| [D19](D19-tanstack-query.md)                | TanStack Query for server state                         | decided                                         | frontend, data                            |
+| [D20](D20-tailwind-tokens.md)               | Tailwind v4 with CSS-variable tokens                    | decided                                         | styling, frontend                         |
+| [D21](D21-zod-at-boundaries.md)             | zod at every boundary                                   | decided                                         | validation, security                      |
+| [D22](D22-i18next.md)                       | i18next for translations                                | decided                                         | i18n, frontend                            |
+| [D23](D23-client-side-search.md)            | Client-side search with MiniSearch                      | decided · revisit when building search          | search, performance                       |
+| [D24](D24-cloudflare-pages.md)              | Hosting on Cloudflare Pages                             | decided                                         | hosting, security                         |
+| [D25](D25-worker-in-workspace.md)           | song-worker is a workspace package (launcher only)      | decided                                         | worker, structure                         |
+| [D26](D26-worker-polls-jobs.md)             | The worker polls for jobs                               | decided                                         | worker, backend                           |
+| [D27](D27-oxlint-typescript-7.md)           | oxlint and TypeScript 7                                 | decided                                         | tooling, lint                             |
+| [D28](D28-supabase-api-dto-domain-fake.md)  | supabase-api: DTOs, domain models, one Api, a fake      | decided                                         | architecture, supabase-api, data, testing |
+| [D29](D29-lyrics-storage-split.md)          | Synced lyrics in Storage, plain lyrics in Postgres      | decided                                         | lyrics, data, storage, search             |
+| [D30](D30-fake-uses-cdn-urls.md)            | The fake Api uses CDN URLs for samples                  | decided                                         | testing, audio                            |
+| [D31](D31-data-model-rules.md)              | Data model rules                                        | decided                                         | data, auth, security, admin               |
+| [D32](D32-component-tests-in-jsdom.md)      | Component tests run in jsdom                            | decided                                         | testing                                   |
+| [D33](D33-e2e-against-production-build.md)  | E2E tests run against the production build              | accepted (Claude's default)                     | testing, ci                               |
+| [D34](D34-code-style.md)                    | Code style: Prettier, `type` only, arrow functions only | decided                                         | tooling, style                            |

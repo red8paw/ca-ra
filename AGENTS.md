@@ -10,6 +10,15 @@ Every file must be easy to explain: small, clean and well tested beats big.
 - Small slices, small conventional commits (`feat(web): …`, `chore: …`, `test(…): …`), straight on `main`.
 - Short sentences, standard terms (English is Sam's second language).
 
+## Decisions
+
+- Product scope, flows, priorities and the performance budget: [`docs/product.md`](docs/product.md).
+- Technical and product decisions: [`docs/decisions/`](docs/decisions/README.md), one file per decision.
+- Before changing code a decision covers, read it: search `docs/decisions` for the file path, a tag or the ID.
+  If the change goes against a decision, stop and ask Sam.
+- When Sam makes a new decision, add a decision file and an index row in the same commit as the code.
+- Cite the ID in code comments only where the reason isn't obvious, e.g. `// D06b: …`.
+
 ## Commands
 
 ```sh

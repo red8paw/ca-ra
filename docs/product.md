@@ -1,0 +1,74 @@
+# Product
+
+ca-ra is a karaoke web app for Vietnamese and English songs: search → play the instrumental → sing with synced
+lyrics on a canvas. Songs come from a Python pipeline (download, vocal separation, lyric alignment).
+
+v2 is a rewrite from the v1 PRD (`docs/overall-prd.md` in the `ca-ra-legacy` repo), cut down to what is below.
+Technical decisions are in [`decisions/`](decisions/README.md).
+
+## Core flows
+
+1. Sign in (Google).
+2. Search for a song, by title, artist or lyrics.
+3. Play: instrumental + synced lyrics on a canvas.
+4. Switch to the original sound (with vocals).
+5. Pitch shift.
+
+Admin: song management, song requests (approve / reject) and job status from the worker.
+
+## Scope (PRD review, 2026-11-13)
+
+| PRD item                                    | v2                                                                                                |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| 500 curated songs                           | At least 100 songs of metadata for search. Low priority.                                          |
+| Search                                      | Kept, as a showcase (see Priorities).                                                             |
+| Instrumental + synced lyrics on canvas      | Kept. Highest priority.                                                                           |
+| Pitch shift                                 | Built last, only if time allows: unknowns in the WASM / AudioWorklet libraries.                   |
+| Themes                                      | One theme, built as a theme system (D14).                                                         |
+| Google OAuth                                | Google-only (D16).                                                                                |
+| Mixpanel, AdSense                           | Cut. Error tracking later instead (D15).                                                          |
+| English + Vietnamese UI                     | Kept (D13).                                                                                       |
+| Cloudflare R2 storage                       | Replaced by Supabase Storage.                                                                     |
+| Lyrics as `.ass` files                      | Replaced by the custom JSON format (`docs/custom-lyrics-json.md` in `ca-ra-legacy`).              |
+| Data model                                  | Song (no `spotifyId`, no `originalKey`), Supabase Auth + `profiles.role`, no theme presets (D31). |
+| Admin lyric sync                            | Admin song review kept; timing editing lowest priority (D07).                                     |
+| Performance requirements                    | Kept as the performance budget (below).                                                           |
+| Monetisation, analytics plan, legal, phases | Cut.                                                                                              |
+| Quality standards                           | Raised: unit + component + E2E tests, all in CI (D32, D33).                                       |
+
+## Priorities (high → low)
+
+1. **Player:** instrumental + synced lyrics on canvas; switch to the original sound.
+2. **Search:** Vietnamese normalisation (`đ → d`, strip accents), typo tolerance and ranking, a responsive input, the
+   query in the URL, combobox keyboard and ARIA, match highlighting without `innerHTML`, "no results → request
+   this song", table-driven unit tests.
+3. **Auth, roles, RLS and CSP**, with E2E tests for signed-out, user and admin.
+4. **i18n** (EN / VI) and the **theme system**.
+5. **Admin:** songs, song requests, job status.
+6. **Pitch shift** (WASM + AudioWorklet), only if time.
+7. **Admin lyric-sync editing** (lowest); error tracking (later).
+
+## Performance budget
+
+- Audio starts in < 3 s on 4G.
+- Lyrics in sync within ±100 ms.
+- 60 fps on budget phones (check with 6× CPU throttling).
+- CLS < 0.1.
+
+## Lessons from v1 (don't repeat)
+
+- React state set in the `requestAnimationFrame` loop → the whole player page re-rendered 60 times a second.
+  Keep playback time in a ref / the audio clock; the canvas draws in its own loop; React state only for UI changes.
+- A canvas resize effect depended on a draw function rebuilt every frame → `getBoundingClientRect()` and a canvas
+  reallocation every frame. Use a `ResizeObserver`; resize only when the size changes; cache layout.
+- One 322-line hook mixing the audio graph, transport, pitch and analytics.
+- Highlighting by word text: a word that appears twice in a line lit up twice. Highlight by `wordIndex`.
+- Supabase rows cast with `as`, no validation. No RLS policies.
+
+## Open questions
+
+- **D16:** the exact Supabase method to create a session in E2E tests.
+- **D23 / D29:** search design once lyrics are included (client index in a worker, or Postgres full-text search).
+- **D30:** a player E2E test in CI would depend on the sample CDN.
+- **D31:** who reads the YouTube title for a request (browser oEmbed or the worker).
+- **Player:** whether the lyrics domain type lives in `lyrics-core` (decide when building the player).
