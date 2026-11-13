@@ -1,5 +1,5 @@
 // Rows shaped like the database tables, so they can become supabase/seed.sql later.
-// One song per pipeline stage, from the v1 samples.
+// One song per pipeline stage, from the v1 samples, plus published songs to search.
 
 import { seedLyrics } from "./seed-lyrics";
 
@@ -43,6 +43,79 @@ const song = (
     updated_at: at(30),
   };
 };
+
+// D30 has only 2 samples, so these real songs (title, artist, video id) play the published sample.
+const searchSong = (
+  id: string,
+  youtubeVideoId: string,
+  title: string,
+  artist: string,
+  language: string,
+) => ({
+  ...song(id, "gq5rusq-u2s", title, artist, {
+    durationSeconds: 222,
+    lyrics: seedLyrics.ngaTuKhongDen,
+    aligned: true,
+    published: true,
+  }),
+  youtube_video_id: youtubeVideoId,
+  language,
+});
+
+const searchSongs = [
+  searchSong(
+    "81689398-eda7-4c11-b1a8-0ebc4497b60b",
+    "Llw9Q6akRo4",
+    "Lạc Trôi",
+    "Sơn Tùng M-TP",
+    "vi",
+  ),
+  searchSong(
+    "75d3847c-45d1-4280-a215-80fb5f52f242",
+    "FN7ALfpGxiI",
+    "Nơi Này Có Anh",
+    "Sơn Tùng M-TP",
+    "vi",
+  ),
+  searchSong(
+    "2156f635-e463-44f9-8551-b9169ee2bcbd",
+    "32sYGCOYJUM",
+    "Chạy Ngay Đi",
+    "Sơn Tùng M-TP",
+    "vi",
+  ),
+  searchSong(
+    "3e14ded7-5431-4de4-ad45-2a6c7b399ea3",
+    "vTJdVE_gjI0",
+    "Đi Về Nhà",
+    "Đen, JustaTee",
+    "vi",
+  ),
+  searchSong(
+    "e02e6bb7-0602-42d4-9cad-0a78c3de0448",
+    "ddaEtFOsFeM",
+    "Bài Này Chill Phết",
+    "Đen, MIN",
+    "vi",
+  ),
+  searchSong(
+    "ed9bdd69-fcbb-45d5-ad41-cc2ca1161c75",
+    "JGwWNGJdvx8",
+    "Shape of You",
+    "Ed Sheeran",
+    "en",
+  ),
+  searchSong("844a713e-9a13-493c-80e3-04d6516fe98a", "2Vv-BfVoq4g", "Perfect", "Ed Sheeran", "en"),
+  searchSong(
+    "7e4caddc-6e51-40ed-b80c-55c2d178c887",
+    "hLQl3WQQoQ0",
+    "Someone Like You",
+    "Adele",
+    "en",
+  ),
+];
+
+export const searchSongIds = searchSongs.map((s) => s.id);
 
 const job = (
   songId: string,
@@ -100,10 +173,12 @@ export const createSeed = () => ({
       durationSeconds: 184,
     }),
     song(songIds.audioRunning, "LSMDNL4n0kM", "Hai Triệu Năm", "Đen", {}),
+    ...searchSongs,
   ],
   jobs: [
     ...allStepsSucceeded(songIds.published),
     ...allStepsSucceeded(songIds.review),
+    ...searchSongIds.flatMap(allStepsSucceeded),
     job(songIds.alignmentFailed, "audio", "succeeded", 1),
     job(songIds.alignmentFailed, "lyrics", "succeeded", 3),
     job(songIds.alignmentFailed, "alignment", "failed", 5, "align subprocess exited with code 1"),

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { createFakeApi } from "./fake-api";
-import { songIds } from "./seed";
+import { searchSongIds, songIds } from "./seed";
 
 const asUser = () => createFakeApi({ signedInAs: "user" });
 const asAdmin = () => createFakeApi({ signedInAs: "admin" });
@@ -39,7 +39,7 @@ describe("songs (user)", () => {
   test("lists only published songs", async () => {
     const songs = await asUser().listSongs();
 
-    expect(songs.map((s) => s.id)).toEqual([songIds.published]);
+    expect(songs.map((s) => s.id)).toEqual([songIds.published, ...searchSongIds]);
   });
 
   test("an unpublished song is not found, for the song and its files", async () => {
@@ -114,7 +114,7 @@ describe("pipeline (admin)", () => {
   });
 
   test("seed: one song per stage, with the current step's latest job", async () => {
-    const songs = await asAdmin().listAdminSongs();
+    const songs = (await asAdmin().listAdminSongs()).filter((s) => !searchSongIds.includes(s.id));
 
     expect(songs.map((s) => [s.stage, s.currentJob?.status ?? null])).toEqual([
       ["published", null],
