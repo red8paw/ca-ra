@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { userEvent } from "@testing-library/user-event";
 import { expect, test } from "vitest";
-import App from "./App";
+import { App } from "./App";
 
 test("the counter goes up on click", async () => {
   const user = userEvent.setup();

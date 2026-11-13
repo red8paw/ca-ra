@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { createFakeApi } from ".";
+import { createFakeApi } from "./fake-api";
 import { songIds } from "./seed";
 
 const asUser = () => createFakeApi({ signedInAs: "user" });

@@ -62,6 +62,14 @@ supabase/              schema, RLS policies, SQL functions
 - No `as` casts on data from outside the app. Parse it with zod at the boundary.
 - Generic arrow functions in `.tsx` need a trailing comma: `const first = <T,>(items: T[]) => items[0];`
 
+## Imports and exports (D37)
+
+- **Named exports only.** No `export default`, so never a default import of our code. For libraries, prefer the
+  named export when there is one. Exception: tool configs (`*.config.ts`) that the tool reads by default export.
+- **No `index.ts` that re-exports.** Import from the file that defines the thing: `from "./mappers"`, never
+  `from "."`.
+- **Exception:** a package's entry point in `package.json` `"exports"` (`packages/supabase-api/src/index.ts`).
+
 ## Formatting and lint
 
 - Prettier: `printWidth: 100`, double quotes, semicolons, `trailingComma: "all"`. Don't hand-format.

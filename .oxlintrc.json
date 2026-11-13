@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "react", "jsx-a11y", "oxc"],
+  "plugins": ["typescript", "react", "jsx-a11y", "oxc", "import"],
   "categories": { "correctness": "error" },
   "ignorePatterns": [".agents/**", ".claude/**"],
   "rules": {
@@ -14,10 +14,21 @@
     "typescript/method-signature-style": ["error", "property"],
     "func-style": ["error", "expression"],
     "prefer-arrow-callback": "error",
+    // D37: named exports only; no index files that re-export.
+    "import/no-default-export": "error",
+    "oxc/no-barrel-file": ["error", { "threshold": 0 }],
     "no-restricted-imports": [
       "error",
       {
+        "paths": [
+          { "name": ".", "message": "Import from the file directly (D37)." },
+          { "name": "..", "message": "Import from the file directly (D37)." }
+        ],
         "patterns": [
+          {
+            "group": ["**/index", "**/index.js", "**/index.ts", "**/index.tsx"],
+            "message": "Import from the file directly (D37)."
+          },
           {
             "group": ["@supabase/*"],
             "message": "Import from @ca-ra/supabase-api instead (D06b)."
@@ -30,7 +41,33 @@
     {
       // D06b: packages/supabase-api is the only place that talks to Supabase.
       "files": ["packages/supabase-api/**"],
-      "rules": { "no-restricted-imports": "off" }
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              { "name": ".", "message": "Import from the file directly (D37)." },
+              { "name": "..", "message": "Import from the file directly (D37)." }
+            ],
+            "patterns": [
+              {
+                "group": ["**/index", "**/index.js", "**/index.ts", "**/index.tsx"],
+                "message": "Import from the file directly (D37)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // D37: the package entry point (package.json "exports") is the one allowed re-export file.
+      "files": ["packages/supabase-api/src/index.ts"],
+      "rules": { "oxc/no-barrel-file": "off" }
+    },
+    {
+      // Vite and Playwright read the config from the default export.
+      "files": ["**/*.config.ts"],
+      "rules": { "import/no-default-export": "off" }
     }
   ]
 }

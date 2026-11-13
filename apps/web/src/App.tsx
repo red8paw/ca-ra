@@ -4,7 +4,7 @@ import reactLogo from "./assets/react.svg";
 import viteLogo from "./assets/vite.svg";
 import "./App.css";
 
-const App = () => {
+export const App = () => {
   const [count, setCount] = useState(0);
 
   return (
@@ -98,5 +98,3 @@ const App = () => {
     </>
   );
 };
-
-export default App;
