@@ -1,13 +1,13 @@
 # D28: supabase-api: DTOs, domain models, one Api, a fake
 
-- **Status:** decided · 2026-11-13 · DTOs per read model: D36 · React context superseded by D39
+- **Status:** decided · 2026-11-13 · DTOs per read model: D36 · how the app gets the Api: D39
 - **Tags:** architecture, supabase-api, data, testing
 - **Code:** `packages/supabase-api`
 - **Related:** D06b, D19, D21, D29, D30, D31
 
 ## Decision
 
-`dto.ts`: zod schemas for rows as PostgREST returns them. `domain.ts`: what the app uses. `mappers.ts`: DTO → domain. The app depends only on the `Api` type, provided through React context. Two implementations: Supabase, and an in-memory fake (`@ca-ra/supabase-api/fake`). Errors are `ApiError` with a `code`.
+`dto.ts`: zod schemas for rows as PostgREST returns them. `domain.ts`: what the app uses. `mappers.ts`: DTO → domain. The app depends only on the `Api` type. Two implementations: Supabase, and an in-memory fake (`@ca-ra/supabase-api/fake`). Errors are `ApiError` with a `code`.
 
 ## Why
 

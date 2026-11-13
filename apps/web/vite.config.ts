@@ -11,7 +11,7 @@ export default defineConfig({
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["./src/test/setup.ts"],
-    // D39: tests spy on the shared `api`; undo the spies after each test.
+    // D39: tests spy on the mocked `api`; undo the spies after each test.
     restoreMocks: true,
   },
 });

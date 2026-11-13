@@ -1,9 +1,12 @@
 import { ApiError } from "@ca-ra/supabase-api";
+import { createFakeApi } from "@ca-ra/supabase-api/fake";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { api } from "../api/api";
 import { SongList } from "./song-list";
+
+vi.mock(import("../api/api"), () => ({ api: createFakeApi({ signedInAs: "user" }) }));
 
 const renderSongList = () => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });

@@ -99,8 +99,10 @@ supabase/              schema, RLS policies, SQL functions
 - Unit and component tests: Vitest, next to the code as `*.test.ts(x)`. Components use Testing Library +
   `user-event` in jsdom; query by role and accessible name.
 - Prefer table-driven tests (`test.each`) for rules with many cases.
-- The app imports `api` from `apps/web/src/api/api.ts` (D39). Component tests use that fake; to force an error,
-  `vi.spyOn` one method; for another user, `vi.mock` the module for the file.
+- The app imports `api` from `apps/web/src/api/api.ts` (D39). Each component test file mocks it on its first line:
+  `vi.mock(import("../api/api"), () => ({ api: createFakeApi({ signedInAs: "user" }) }));`
+  Always `import(…)`, never a string path (a wrong string fails silently). Another user → another file. To force
+  an error, `vi.spyOn(api, "method")` in the same file. Tests in one file share the fake: don't depend on order.
 - E2E: Playwright in `apps/web/e2e`, against the production build. For critical paths and real-browser
   behaviour (canvas, audio).
 - No audio files in git.
