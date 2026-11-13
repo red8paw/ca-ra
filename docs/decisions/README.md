@@ -52,3 +52,4 @@ app).
 | [D39](D39-api-module.md)                    | The app imports one `api` module; each test file mocks it | decided                                         | architecture, frontend, testing           |
 | [D40](D40-lyrics-format-in-lyrics-core.md)  | The synced lyrics format lives in lyrics-core             | decided                                         | lyrics, architecture, validation          |
 | [D41](D41-highlight-follows-timestamps.md)  | The word highlight follows the JSON timestamps exactly    | decided · revisit with real data                | lyrics, player                            |
+| [D42](D42-switch-audio-source.md)           | The player switches the audio source (demo)               | decided · mix level and pitch later             | audio, player, performance                |

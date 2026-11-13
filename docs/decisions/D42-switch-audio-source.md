@@ -1,0 +1,34 @@
+# D42: The player switches the audio source (demo)
+
+- **Status:** decided · 2026-11-13 · for the demo; a vocal mix level and pitch shift come later
+- **Tags:** audio, player, performance
+- **Code:** — (player slice)
+- **Related:** D10, D30, D41
+
+## Decision
+
+One `<audio>` element plays one source at a time: instrumental (default), original, or vocals only. Switching:
+remember `currentTime`, set the new `src`, set `currentTime` on `loadedmetadata`, `play()` on `canplay`.
+The canvas reads its time from the audio, so it freezes while the new source loads and stays in sync after.
+
+## Why
+
+Least code, and the audio streams, so it starts fast. Vocals only is useful to check the alignment against the
+canvas. The short pause on a switch (~0.3–1 s on 4G) is fine for a demo.
+
+## Rejected (for now)
+
+A vocal level (e.g. 30% vocal, 100% instrumental) by mixing original + instrumental: the two tracks must be
+sample-locked or the shared music sounds phased. Options for later, with pitch shift applied once, after the mix:
+
+- **Two decoded Web Audio buffers** (the legacy design): perfect sync, but a full download before playback, and
+  ~85 MB of memory per decoded track (~170 MB for two).
+- **One 4-channel file, streamed** (instrumental L/R + original L/R): sync by construction, fast start, little
+  memory. Unchecked: whether Safari gives Web Audio the 4 channels separately.
+- **Instrumental + vocals stem, two streams with resync:** tolerates small drift, but 100% is not the real original.
+
+## Consequences
+
+- Reuse the same `<audio>` element: iOS Safari allows `play()` without a new tap only on an element the user has
+  already started.
+- The sample files are 320 kbps (~8.9 MB): measure the start time against the < 3 s budget.
