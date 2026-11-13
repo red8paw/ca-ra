@@ -1,6 +1,6 @@
 # D31: Data model rules
 
-- **Status:** decided · 2026-11-13
+- **Status:** partly superseded by D35 (requests, song lifecycle, profiles) · 2026-11-13
 - **Tags:** data, auth, security, admin
 - **Code:** `packages/supabase-api/src/dto.ts`, `domain.ts`
 - **Related:** D26, D28

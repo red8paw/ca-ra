@@ -74,7 +74,8 @@ supabase/              schema, RLS policies, SQL functions
 
 - Only `packages/supabase-api` may import `@supabase/*` (lint-enforced).
 - `supabase-api` has three layers:
-  - `dto.ts`: zod schemas for rows exactly as PostgREST returns them. Only the columns the frontend reads.
+  - `dto.ts`: zod schemas for rows exactly as PostgREST returns them: one per table, plus one per read model
+    (query or view), built with `.pick()` / `.extend()`.
   - `domain.ts`: what the app uses. camelCase, `Date`s, no storage paths. The domain owns the allowed
     values; DTOs reuse them (the domain never imports from DTOs).
   - `mappers.ts`: DTO → domain.

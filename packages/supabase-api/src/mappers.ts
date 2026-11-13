@@ -1,53 +1,70 @@
-import type { Job, Profile, Song, SongLyrics, SongRequest } from "./domain";
-import type { JobRow, ProfileRow, SongLyricsRow, SongRequestRow, SongRow } from "./dto";
+import type { AdminSong, Job, OpenRequest, Profile, Song, SongRequest } from "./domain";
+import type {
+  AdminSongRow,
+  JobRow,
+  OpenRequestRow,
+  ProfileRow,
+  PublishedSongRow,
+  SongRequestRow,
+} from "./dto";
 
-export const toProfile = (row: ProfileRow): Profile => ({
+// YouTube hosts the thumbnail, so we store nothing.
+const thumbnailUrl = (youtubeVideoId: string) =>
+  `https://i.ytimg.com/vi/${youtubeVideoId}/mqdefault.jpg`;
+
+const toDateOrNull = (value: string | null) => (value === null ? null : new Date(value));
+
+export const toProfile = (row: ProfileRow): Profile => ({ id: row.id, role: row.role });
+
+export const toSong = (row: PublishedSongRow): Song => ({
   id: row.id,
-  displayName: row.display_name,
-  avatarUrl: row.avatar_url,
-  role: row.role,
-  createdAt: new Date(row.created_at),
-});
-
-export const toSong = (row: SongRow): Song => {
-  const base = {
-    id: row.id,
-    youtubeVideoId: row.youtube_video_id,
-    title: row.title,
-    artist: row.artist,
-    language: row.language,
-    // YouTube hosts the thumbnail, so we store nothing.
-    thumbnailUrl: `https://i.ytimg.com/vi/${row.youtube_video_id}/mqdefault.jpg`,
-    createdAt: new Date(row.created_at),
-    updatedAt: new Date(row.updated_at),
-  };
-  return row.status === "ready"
-    ? { ...base, status: "ready", durationSeconds: row.duration_seconds }
-    : { ...base, status: "processing" };
-};
-
-export const toSongLyrics = (row: SongLyricsRow): SongLyrics => ({
-  songId: row.song_id,
-  text: row.text,
+  youtubeVideoId: row.youtube_video_id,
+  title: row.title,
+  artist: row.artist,
+  language: row.language,
+  durationSeconds: row.duration_seconds,
+  thumbnailUrl: thumbnailUrl(row.youtube_video_id),
+  publishedAt: new Date(row.published_at),
 });
 
 export const toSongRequest = (row: SongRequestRow): SongRequest => ({
   id: row.id,
   youtubeVideoId: row.youtube_video_id,
-  requestedBy: row.requested_by,
-  title: row.title,
-  artist: row.artist,
-  status: row.status,
-  songId: row.song_id,
   createdAt: new Date(row.created_at),
+});
+
+export const toOpenRequest = (row: OpenRequestRow): OpenRequest => ({
+  youtubeVideoId: row.youtube_video_id,
+  thumbnailUrl: thumbnailUrl(row.youtube_video_id),
+  requestCount: row.request_count,
+  firstRequestedAt: new Date(row.first_requested_at),
+  lastRequestedAt: new Date(row.last_requested_at),
 });
 
 export const toJob = (row: JobRow): Job => ({
   id: row.id,
   songId: row.song_id,
+  step: row.step,
   status: row.status,
   error: row.error,
-  attempts: row.attempts,
   createdAt: new Date(row.created_at),
+  startedAt: toDateOrNull(row.started_at),
+  finishedAt: toDateOrNull(row.finished_at),
+});
+
+export const toAdminSong = (row: AdminSongRow): AdminSong => ({
+  id: row.id,
+  youtubeVideoId: row.youtube_video_id,
+  title: row.title,
+  artist: row.artist,
+  language: row.language,
+  durationSeconds: row.duration_seconds,
+  thumbnailUrl: thumbnailUrl(row.youtube_video_id),
+  stage: row.stage,
+  currentJob:
+    row.current_job_status === null
+      ? null
+      : { status: row.current_job_status, error: row.current_job_error },
+  publishedAt: toDateOrNull(row.published_at),
   updatedAt: new Date(row.updated_at),
 });

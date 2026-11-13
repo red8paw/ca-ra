@@ -3,58 +3,72 @@
 
 export const languages = ["en", "vi"] as const;
 export const roles = ["user", "admin"] as const;
-export const songRequestStatuses = ["pending", "approved", "rejected"] as const;
-export const jobStatuses = ["queued", "processing", "done", "failed"] as const;
+export const pipelineSteps = ["audio", "lyrics", "alignment"] as const;
+export const jobStatuses = ["queued", "running", "succeeded", "failed"] as const;
+export const songStages = [...pipelineSteps, "review", "published"] as const;
 
 export type Language = (typeof languages)[number];
 export type Role = (typeof roles)[number];
-export type SongRequestStatus = (typeof songRequestStatuses)[number];
+/** audio = download + separate stems; lyrics = find plain lyrics; alignment = synced lyrics. */
+export type PipelineStep = (typeof pipelineSteps)[number];
 export type JobStatus = (typeof jobStatuses)[number];
+/** The first step whose output is missing; then review (admin checks) and published. */
+export type SongStage = (typeof songStages)[number];
 
 export type Profile = {
   id: string;
-  displayName: string;
-  avatarUrl: string | null;
   role: Role;
-  createdAt: Date;
 };
 
-type SongBase = {
+/** A published song: the only kind users see, so every field is present. */
+export type Song = {
   id: string;
   youtubeVideoId: string;
   title: string;
   artist: string;
   language: Language;
+  durationSeconds: number;
   thumbnailUrl: string;
-  createdAt: Date;
-  updatedAt: Date;
-};
-
-export type Song =
-  (SongBase & { status: "processing" }) | (SongBase & { status: "ready"; durationSeconds: number });
-
-export type SongLyrics = {
-  songId: string;
-  text: string;
+  publishedAt: Date;
 };
 
 export type SongRequest = {
   id: string;
   youtubeVideoId: string;
-  requestedBy: string;
-  title: string | null;
-  artist: string | null;
-  status: SongRequestStatus;
-  songId: string | null;
   createdAt: Date;
+};
+
+/** Requests grouped by video, for videos that have no song yet. */
+export type OpenRequest = {
+  youtubeVideoId: string;
+  thumbnailUrl: string;
+  requestCount: number;
+  firstRequestedAt: Date;
+  lastRequestedAt: Date;
 };
 
 export type Job = {
   id: string;
   songId: string;
+  step: PipelineStep;
   status: JobStatus;
   error: string | null;
-  attempts: number;
   createdAt: Date;
+  startedAt: Date | null;
+  finishedAt: Date | null;
+};
+
+/** A song as the admin sees it: any stage, with the latest job of its current step. */
+export type AdminSong = {
+  id: string;
+  youtubeVideoId: string;
+  title: string;
+  artist: string;
+  language: Language;
+  durationSeconds: number | null;
+  thumbnailUrl: string;
+  stage: SongStage;
+  currentJob: { status: JobStatus; error: string | null } | null;
+  publishedAt: Date | null;
   updatedAt: Date;
 };

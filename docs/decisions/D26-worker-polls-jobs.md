@@ -1,6 +1,6 @@
 # D26: The worker polls for jobs
 
-- **Status:** decided · 2026-11-13
+- **Status:** decided · 2026-11-13 · flow updated by D35 (one job per step)
 - **Tags:** worker, backend
 - **Code:** `services/song-worker`
 - **Related:** D08, D31

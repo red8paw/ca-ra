@@ -14,7 +14,8 @@ Technical decisions are in [`decisions/`](decisions/README.md).
 4. Switch to the original sound (with vocals).
 5. Pitch shift.
 
-Admin: song management, song requests (approve / reject) and job status from the worker.
+Admin: approve song requests, follow each song through the pipeline (audio → lyrics → alignment), fix what failed
+(retry, edit title / artist, type lyrics), review and publish (D35).
 
 ## Scope (PRD review, 2026-11-13)
 
@@ -70,5 +71,7 @@ Admin: song management, song requests (approve / reject) and job status from the
 - **D16:** the exact Supabase method to create a session in E2E tests.
 - **D23 / D29:** search design once lyrics are included (client index in a worker, or Postgres full-text search).
 - **D30:** a player E2E test in CI would depend on the sample CDN.
-- **D31:** who reads the YouTube title for a request (browser oEmbed or the worker).
-- **Player:** whether the lyrics domain type lives in `lyrics-core` (decide when building the player).
+- **D35:** prefill title / artist on approval from YouTube: in the browser (oEmbed allows CORS) or the backend.
+- **Player:** whether the lyrics domain type lives in `lyrics-core`; how "switch to the original sound" works
+  (original file, or instrumental + vocals stems).
+- **Search:** `listSongs` has no lyrics yet; the lyrics query comes with the search design (D23).

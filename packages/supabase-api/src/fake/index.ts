@@ -1,36 +1,43 @@
 import { z } from "zod";
-import { ApiError, type Api } from "../api";
-import type { Role } from "../domain";
+import { ApiError, type Api, type SongInfo } from "../api";
+import type { PipelineStep, Role } from "../domain";
 import {
+  adminSongRowSchema,
   jobRowSchema,
+  openRequestRowSchema,
+  playbackFilesRowSchema,
   profileRowSchema,
-  songLyricsRowSchema,
+  publishedSongRowSchema,
   songRequestRowSchema,
   songRowSchema,
   type ProfileRow,
   type SongRow,
 } from "../dto";
-import { toJob, toProfile, toSong, toSongLyrics, toSongRequest } from "../mappers";
+import { toAdminSong, toJob, toOpenRequest, toProfile, toSong, toSongRequest } from "../mappers";
 import { createSeed } from "./seed";
+import { isPipelineStep, stageOf, toAdminSongRow, toOpenRequestRows } from "./views";
 
 // shortcut: placeholder host, swap in the real CDN once the samples are uploaded.
 const CDN_BASE_URL = "https://cdn.example.com";
 
 export type FakeApiOptions = {
-  /** Who is signed in when the fake starts. `signIn()` always signs in as the user. */
+  /** Who is signed in when the fake starts. `signIn()` always signs in as the first user. */
   signedInAs?: Role | null;
   /** Delay for every call, to see loading states in dev. */
   latencyMs?: number;
 };
 
-/** In-memory Api. Stores rows like the database and maps them like the real implementation. */
+/**
+ * In-memory Api. Stores rows like the database tables, computes the views like SQL, and
+ * applies the same rules as the RLS policies and SQL functions. Jobs stay queued: there is
+ * no fake worker.
+ */
 export const createFakeApi = ({ signedInAs = null, latencyMs = 0 }: FakeApiOptions = {}): Api => {
   // Parsing the seed through the DTO schemas keeps the fake data honest.
   const seed = createSeed();
   const db = {
     profiles: z.array(profileRowSchema).parse(seed.profiles),
     songs: z.array(songRowSchema).parse(seed.songs),
-    songLyrics: z.array(songLyricsRowSchema).parse(seed.songLyrics),
     songRequests: z.array(songRequestRowSchema).parse(seed.songRequests),
     jobs: z.array(jobRowSchema).parse(seed.jobs),
   };
@@ -42,7 +49,10 @@ export const createFakeApi = ({ signedInAs = null, latencyMs = 0 }: FakeApiOptio
     return fn();
   };
 
-  // The checks below mirror the RLS policies.
+  const now = () => new Date().toISOString();
+
+  // ---- RLS ----
+
   const requireUser = (): ProfileRow => {
     if (!current) throw new ApiError("unauthenticated");
     return current;
@@ -54,25 +64,51 @@ export const createFakeApi = ({ signedInAs = null, latencyMs = 0 }: FakeApiOptio
     return user;
   };
 
-  const visibleSongs = (): SongRow[] => {
-    const user = requireUser();
-    return db.songs.filter((song) => user.role === "admin" || song.status === "ready");
-  };
-
-  const findVisibleSong = (id: string): SongRow => {
-    const song = visibleSongs().find((s) => s.id === id);
+  const findSong = (id: string): SongRow => {
+    const song = db.songs.find((s) => s.id === id);
     if (!song) throw new ApiError("not_found", `Song ${id} not found`);
     return song;
   };
 
-  const findPendingRequest = (requestId: string) => {
-    const request = db.songRequests.find((r) => r.id === requestId);
-    if (!request) throw new ApiError("not_found", `Request ${requestId} not found`);
-    if (request.status !== "pending") throw new ApiError("conflict", "Request is not pending");
-    return request;
+  /** Users only see published songs. */
+  const findPublishedSong = (id: string): SongRow => {
+    requireUser();
+    const song = findSong(id);
+    if (song.published_at === null) throw new ApiError("not_found", `Song ${id} not found`);
+    return song;
   };
 
-  const now = () => new Date().toISOString();
+  // ---- SQL function rules ----
+
+  const parseOrThrow = <T>(schema: z.ZodType<T>, value: unknown): T => {
+    const parsed = schema.safeParse(value);
+    if (!parsed.success) throw new ApiError("invalid_input", z.prettifyError(parsed.error));
+    return parsed.data;
+  };
+
+  const queueJob = (songId: string, step: PipelineStep) => {
+    const active = db.jobs.some(
+      (j) => j.song_id === songId && (j.status === "queued" || j.status === "running"),
+    );
+    if (active) throw new ApiError("conflict", "A job is already queued or running");
+    db.jobs.push({
+      id: crypto.randomUUID(),
+      song_id: songId,
+      step,
+      status: "queued",
+      error: null,
+      created_at: now(),
+      started_at: null,
+      finished_at: null,
+    });
+  };
+
+  const updateSong = (song: SongRow, changes: Partial<SongRow>) => {
+    Object.assign(song, parseOrThrow(songRowSchema, { ...song, ...changes, updated_at: now() }));
+  };
+
+  const adminSong = (song: SongRow) =>
+    toAdminSong(adminSongRowSchema.parse(toAdminSongRow(song, db.jobs)));
 
   return {
     getCurrentProfile: () => run(() => (current ? toProfile(current) : null)),
@@ -87,98 +123,150 @@ export const createFakeApi = ({ signedInAs = null, latencyMs = 0 }: FakeApiOptio
         current = null;
       }),
 
-    listSongs: () => run(() => visibleSongs().map(toSong)),
-
-    getSong: (id) => run(() => toSong(findVisibleSong(id))),
-
-    getPlaybackSources: (songId) =>
+    listSongs: () =>
       run(() => {
-        const song = findVisibleSong(songId);
-        if (song.status !== "ready") throw new ApiError("conflict", "Song is still processing");
-        return {
-          instrumentalUrl: `${CDN_BASE_URL}/${song.instrumental_path}`,
-          originalUrl: `${CDN_BASE_URL}/${song.original_path}`,
-          syncedLyricsUrl: `${CDN_BASE_URL}/${song.synced_lyrics_path}`,
-        };
+        requireUser();
+        return db.songs
+          .filter((s) => s.published_at !== null)
+          .map((s) => toSong(publishedSongRowSchema.parse(s)));
       }),
 
-    listSongLyrics: () =>
+    getSong: (id) => run(() => toSong(publishedSongRowSchema.parse(findPublishedSong(id)))),
+
+    // Storage policy: files of published songs; the admin also previews songs in review.
+    getPlaybackSources: (songId) =>
       run(() => {
-        const visibleIds = new Set(visibleSongs().map((song) => song.id));
-        return db.songLyrics.filter((row) => visibleIds.has(row.song_id)).map(toSongLyrics);
+        const user = requireUser();
+        const song = user.role === "admin" ? findSong(songId) : findPublishedSong(songId);
+        const files = playbackFilesRowSchema.safeParse(song);
+        if (!files.success) throw new ApiError("conflict", "Song files are not ready");
+        return {
+          originalUrl: `${CDN_BASE_URL}/${files.data.original_audio_path}`,
+          instrumentalUrl: `${CDN_BASE_URL}/${files.data.instrumental_path}`,
+          vocalsUrl: `${CDN_BASE_URL}/${files.data.vocals_path}`,
+          syncedLyricsUrl: `${CDN_BASE_URL}/${files.data.synced_lyrics_path}`,
+        };
       }),
 
     requestSong: (youtubeVideoId) =>
       run(() => {
         const user = requireUser();
-        const known =
-          db.songs.some((s) => s.youtube_video_id === youtubeVideoId) ||
-          db.songRequests.some((r) => r.youtube_video_id === youtubeVideoId);
-        if (known) throw new ApiError("conflict", "This song is already requested");
-
-        const parsed = songRequestRowSchema.safeParse({
+        // unique (requested_by, youtube_video_id)
+        const duplicate = db.songRequests.some(
+          (r) => r.requested_by === user.id && r.youtube_video_id === youtubeVideoId,
+        );
+        if (duplicate) throw new ApiError("conflict", "You already requested this song");
+        const row = parseOrThrow(songRequestRowSchema, {
           id: crypto.randomUUID(),
           youtube_video_id: youtubeVideoId,
           requested_by: user.id,
-          title: null,
-          artist: null,
-          status: "pending",
-          song_id: null,
           created_at: now(),
         });
-        if (!parsed.success) throw new ApiError("invalid_input", "Invalid YouTube video id");
-        db.songRequests.push(parsed.data);
-        return toSongRequest(parsed.data);
+        db.songRequests.push(row);
+        return toSongRequest(row);
       }),
 
-    listSongRequests: () =>
+    listOpenRequests: () =>
       run(() => {
         requireAdmin();
-        return db.songRequests.map(toSongRequest);
+        return toOpenRequestRows(db.songRequests, db.songs)
+          .map((row) => toOpenRequest(openRequestRowSchema.parse(row)))
+          .sort((a, b) => b.requestCount - a.requestCount);
       }),
 
-    approveSongRequest: ({ requestId, title, artist, language }) =>
+    approveRequest: ({ youtubeVideoId, ...info }) =>
       run(() => {
         requireAdmin();
-        const request = findPendingRequest(requestId);
-        const song: SongRow = {
+        if (!db.songRequests.some((r) => r.youtube_video_id === youtubeVideoId)) {
+          throw new ApiError("not_found", "No request for this video");
+        }
+        if (db.songs.some((s) => s.youtube_video_id === youtubeVideoId)) {
+          throw new ApiError("conflict", "This video already has a song");
+        }
+        const song = parseOrThrow(songRowSchema, {
           id: crypto.randomUUID(),
-          youtube_video_id: request.youtube_video_id,
-          title,
-          artist,
-          language,
-          status: "processing",
+          youtube_video_id: youtubeVideoId,
+          ...info,
           duration_seconds: null,
+          original_audio_path: null,
           instrumental_path: null,
-          original_path: null,
+          vocals_path: null,
+          lyrics: null,
           synced_lyrics_path: null,
+          published_at: null,
           created_at: now(),
           updated_at: now(),
-        };
+        } satisfies Record<keyof SongRow, unknown>);
         db.songs.push(song);
-        db.jobs.push({
-          id: crypto.randomUUID(),
-          song_id: song.id,
-          status: "queued",
-          error: null,
-          attempts: 0,
-          created_at: now(),
-          updated_at: now(),
-        });
-        Object.assign(request, { status: "approved", song_id: song.id, title, artist });
-        return toSong(song);
+        queueJob(song.id, "audio");
+        return adminSong(song);
       }),
 
-    rejectSongRequest: (requestId) =>
+    listAdminSongs: () =>
       run(() => {
         requireAdmin();
-        findPendingRequest(requestId).status = "rejected";
+        return db.songs.map(adminSong);
       }),
 
-    listJobs: () =>
+    listJobs: (songId) =>
       run(() => {
         requireAdmin();
-        return db.jobs.map(toJob);
+        return db.jobs
+          .filter((j) => j.song_id === songId)
+          .map(toJob)
+          .reverse();
+      }),
+
+    getSongLyrics: (songId) =>
+      run(() => {
+        requireAdmin();
+        return findSong(songId).lyrics;
+      }),
+
+    updateSongInfo: ({ songId, ...info }: { songId: string } & SongInfo) =>
+      run(() => {
+        requireAdmin();
+        updateSong(findSong(songId), info);
+      }),
+
+    // Synced lyrics come from the lyrics text, so new text invalidates them.
+    saveLyrics: ({ songId, lyrics }) =>
+      run(() => {
+        requireAdmin();
+        const song = findSong(songId);
+        if (song.published_at !== null) {
+          throw new ApiError("conflict", "Unpublish the song before editing its lyrics");
+        }
+        const text = lyrics.trim();
+        if (text === "") throw new ApiError("invalid_input", "Lyrics are empty");
+        updateSong(song, { lyrics: text, synced_lyrics_path: null });
+        if (stageOf(song) === "alignment") queueJob(song.id, "alignment");
+      }),
+
+    retryStep: ({ songId, step }) =>
+      run(() => {
+        requireAdmin();
+        const stage = stageOf(findSong(songId));
+        if (!isPipelineStep(stage) || stage !== step) {
+          throw new ApiError("conflict", `The song is at the ${stage} stage, not ${step}`);
+        }
+        queueJob(songId, step);
+      }),
+
+    publishSong: (songId) =>
+      run(() => {
+        requireAdmin();
+        const song = findSong(songId);
+        if (stageOf(song) !== "review") throw new ApiError("conflict", "Only songs in review");
+        updateSong(song, { published_at: now() });
+      }),
+
+    unpublishSong: (songId) =>
+      run(() => {
+        requireAdmin();
+        const song = findSong(songId);
+        if (song.published_at === null) throw new ApiError("conflict", "Song is not published");
+        updateSong(song, { published_at: null });
       }),
   };
 };

@@ -1,6 +1,6 @@
 # D29: Synced lyrics in Storage, plain lyrics in Postgres
 
-- **Status:** decided · 2026-11-13
+- **Status:** decided · 2026-11-13 · plain lyrics moved to `songs.lyrics` by D35
 - **Tags:** lyrics, data, storage, search
 - **Code:** `packages/supabase-api/src/dto.ts`
 - **Related:** D07, D23, D28

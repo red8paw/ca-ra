@@ -1,15 +1,25 @@
-import type { Job, Language, Profile, Song, SongLyrics, SongRequest } from "./domain";
+import type {
+  AdminSong,
+  Job,
+  Language,
+  OpenRequest,
+  PipelineStep,
+  Profile,
+  Song,
+  SongRequest,
+} from "./domain";
 
 // The app depends on this type only. Two implementations: Supabase, and an in-memory fake.
+// Reads map to tables and views; admin actions map to SQL functions (one transaction each).
 
 export type PlaybackSources = {
-  instrumentalUrl: string;
   originalUrl: string;
+  instrumentalUrl: string;
+  vocalsUrl: string;
   syncedLyricsUrl: string;
 };
 
-export type ApproveSongRequestInput = {
-  requestId: string;
+export type SongInfo = {
   title: string;
   artist: string;
   language: Language;
@@ -23,14 +33,19 @@ export type Api = {
   listSongs: () => Promise<Song[]>;
   getSong: (id: string) => Promise<Song>;
   getPlaybackSources: (songId: string) => Promise<PlaybackSources>;
-  listSongLyrics: () => Promise<SongLyrics[]>;
   requestSong: (youtubeVideoId: string) => Promise<SongRequest>;
 
   // Admin only.
-  listSongRequests: () => Promise<SongRequest[]>;
-  approveSongRequest: (input: ApproveSongRequestInput) => Promise<Song>;
-  rejectSongRequest: (requestId: string) => Promise<void>;
-  listJobs: () => Promise<Job[]>;
+  listOpenRequests: () => Promise<OpenRequest[]>;
+  approveRequest: (input: { youtubeVideoId: string } & SongInfo) => Promise<AdminSong>;
+  listAdminSongs: () => Promise<AdminSong[]>;
+  listJobs: (songId: string) => Promise<Job[]>;
+  getSongLyrics: (songId: string) => Promise<string | null>;
+  updateSongInfo: (input: { songId: string } & SongInfo) => Promise<void>;
+  saveLyrics: (input: { songId: string; lyrics: string }) => Promise<void>;
+  retryStep: (input: { songId: string; step: PipelineStep }) => Promise<void>;
+  publishSong: (songId: string) => Promise<void>;
+  unpublishSong: (songId: string) => Promise<void>;
 };
 
 export type ApiErrorCode =

@@ -1,134 +1,130 @@
 // Rows shaped like the database tables, so they can become supabase/seed.sql later.
+// One song per pipeline stage, from the v1 samples.
 
-export const userId = "0b8a3c2e-1f4d-4e6a-9b7c-5d2e8f1a3c40";
-export const adminId = "7e1d9c4b-3a2f-4b8e-8c6d-1f5a9e2b7d31";
+export const userId = "eee75180-49b2-4e7b-887b-2ca1a9c7ba03";
+export const otherUserId = "bcdb0ebd-d144-46bc-842a-9a0eaf2a2eb6";
+export const adminId = "b522ab33-7a9c-41b7-9253-79c4ec193e7a";
 
-const haiTrieuNamId = "5b0f6c1e-8d3a-4c2e-9f4b-2a6d1e7c3b90";
-const chuyenDoDangId = "c3e7a9d1-6b2f-4f8a-a1c5-9d4e2b7f6a08";
-const tenTromId = "9f2d4b6a-7c1e-4a3d-b8f5-3e6a1c9d2b74";
+export const songIds = {
+  published: "4e85bfd1-0e9a-441a-8486-c6f0054edaf2",
+  review: "f4ae10b5-3848-4b5f-938c-7517a613882e",
+  alignmentFailed: "fb06c461-06f9-47cf-8464-6bab55c4e4c6",
+  lyricsFailed: "866f996f-b1ad-4e62-b30d-027110a8e07c",
+  audioRunning: "a2aabef7-888c-4e0c-b201-b3147dbb960e",
+};
 
-const createdAt = "2026-11-01T09:00:00+00:00";
+const at = (minute: number) => `2026-11-01T09:${String(minute).padStart(2, "0")}:00+00:00`;
 
-const readySong = (
+const lyrics = {
+  haiTrieuNam:
+    "Anh cô đơn giữa tinh không này\nMuôn con sóng cuốn xô vào đây\nEm cô đơn giữa mênh mông người\nVà ta cô đơn đã hai triệu năm",
+  chuyenDoDang:
+    "Câu chuyện nghe suýt hay\nMột ai bắt tay đi tìm một hạnh phúc suýt tới\nCó một ai suýt vui\nMột ai đã kết hôn em trong đầu",
+  tenTrom: "Ta là tên trộm\nĐánh cắp trái tim em",
+};
+
+const song = (
   id: string,
   youtubeVideoId: string,
   title: string,
   artist: string,
-  durationSeconds: number,
+  done: { audio?: boolean; lyrics?: string; aligned?: boolean; published?: boolean },
+) => {
+  const file = (name: string) => `samples/${youtubeVideoId}/${name}`;
+  return {
+    id,
+    youtube_video_id: youtubeVideoId,
+    title,
+    artist,
+    language: "vi",
+    duration_seconds: done.audio ? 217 : null,
+    original_audio_path: done.audio ? file("original.mp3") : null,
+    instrumental_path: done.audio ? file("instrumental.mp3") : null,
+    vocals_path: done.audio ? file("vocals.mp3") : null,
+    lyrics: done.lyrics ?? null,
+    synced_lyrics_path: done.aligned ? file("karaoke.json") : null,
+    published_at: done.published ? at(30) : null,
+    created_at: at(0),
+    updated_at: at(30),
+  };
+};
+
+const job = (
+  songId: string,
+  step: string,
+  status: string,
+  minute: number,
+  error: string | null = null,
 ) => ({
-  id,
-  youtube_video_id: youtubeVideoId,
-  title,
-  artist,
-  language: "vi",
-  status: "ready",
-  duration_seconds: durationSeconds,
-  instrumental_path: `samples/${youtubeVideoId}/instrumental.mp3`,
-  original_path: `samples/${youtubeVideoId}/original.mp3`,
-  synced_lyrics_path: `samples/${youtubeVideoId}/karaoke.json`,
-  created_at: createdAt,
-  updated_at: createdAt,
+  id: crypto.randomUUID(),
+  song_id: songId,
+  step,
+  status,
+  error,
+  created_at: at(minute),
+  started_at: status === "queued" ? null : at(minute),
+  finished_at: status === "succeeded" || status === "failed" ? at(minute + 1) : null,
 });
 
-const doneJob = (id: string, songId: string) => ({
-  id,
-  song_id: songId,
-  status: "done",
-  error: null,
-  attempts: 1,
-  created_at: createdAt,
-  updated_at: createdAt,
+const allStepsSucceeded = (songId: string) => [
+  job(songId, "audio", "succeeded", 1),
+  job(songId, "lyrics", "succeeded", 3),
+  job(songId, "alignment", "succeeded", 5),
+];
+
+const request = (youtubeVideoId: string, requestedBy: string, minute: number) => ({
+  id: crypto.randomUUID(),
+  youtube_video_id: youtubeVideoId,
+  requested_by: requestedBy,
+  created_at: at(minute),
 });
 
 export const createSeed = () => ({
   profiles: [
-    {
-      id: userId,
-      display_name: "Sam User",
-      avatar_url: null,
-      role: "user",
-      created_at: createdAt,
-    },
-    {
-      id: adminId,
-      display_name: "Sam Admin",
-      avatar_url: null,
-      role: "admin",
-      created_at: createdAt,
-    },
+    { id: userId, role: "user" },
+    { id: otherUserId, role: "user" },
+    { id: adminId, role: "admin" },
   ],
   songs: [
-    readySong(haiTrieuNamId, "LSMDNL4n0kM", "Hai Triệu Năm", "Đen", 217),
-    readySong(chuyenDoDangId, "o1RG7x4-WXM", "Chuyện Dở Dang", "Ngọt", 212),
-    {
-      id: tenTromId,
-      youtube_video_id: "lpXf305Qd_8",
-      title: "Tên Trộm",
-      artist: "Lope Dope",
-      language: "vi",
-      status: "processing",
-      duration_seconds: null,
-      instrumental_path: null,
-      original_path: null,
-      synced_lyrics_path: null,
-      created_at: createdAt,
-      updated_at: createdAt,
-    },
-  ],
-  songLyrics: [
-    {
-      song_id: haiTrieuNamId,
-      text: "Anh cô đơn giữa tinh không này\nMuôn con sóng cuốn xô vào đây\nEm cô đơn giữa mênh mông người\nVà ta cô đơn đã hai triệu năm",
-    },
-    {
-      song_id: chuyenDoDangId,
-      text: "Câu chuyện nghe suýt hay\nMột ai bắt tay đi tìm một hạnh phúc suýt tới\nCó một ai suýt vui\nMột ai đã kết hôn em trong đầu",
-    },
-  ],
-  songRequests: [
-    {
-      id: "2d6f8a1c-4b3e-4c7d-9a2f-6e1b8d3c5a97",
-      youtube_video_id: "lpXf305Qd_8",
-      requested_by: userId,
-      title: "Tên Trộm",
-      artist: "Lope Dope",
-      status: "approved",
-      song_id: tenTromId,
-      created_at: createdAt,
-    },
-    {
-      id: "8a4c2e6f-1d3b-4f9a-b7e5-2c8d6a1f4e39",
-      youtube_video_id: "nHxXzMDmSEQ",
-      requested_by: userId,
-      title: "Beertalks",
-      artist: "Cá Hồi Hoang",
-      status: "pending",
-      song_id: null,
-      created_at: createdAt,
-    },
-    {
-      // The YouTube title couldn't be read: the admin fills title and artist on approval.
-      id: "f1b3d5a7-9c2e-4a6b-8d4f-7e9a1c3b5d62",
-      youtube_video_id: "HrkPWpB4JFg",
-      requested_by: userId,
-      title: null,
-      artist: null,
-      status: "pending",
-      song_id: null,
-      created_at: createdAt,
-    },
+    song(songIds.published, "LSMDNL4n0kM", "Hai Triệu Năm", "Đen", {
+      audio: true,
+      lyrics: lyrics.haiTrieuNam,
+      aligned: true,
+      published: true,
+    }),
+    song(songIds.review, "o1RG7x4-WXM", "Chuyện Dở Dang", "Ngọt", {
+      audio: true,
+      lyrics: lyrics.chuyenDoDang,
+      aligned: true,
+    }),
+    song(songIds.alignmentFailed, "lpXf305Qd_8", "Tên Trộm", "Lope Dope", {
+      audio: true,
+      lyrics: lyrics.tenTrom,
+    }),
+    song(songIds.lyricsFailed, "nHxXzMDmSEQ", "Beertalks", "Cá Hồi Hoang", { audio: true }),
+    song(songIds.audioRunning, "gq5rusq-u2s", "Ngã Tư Không Đèn", "Trang", {}),
   ],
   jobs: [
-    doneJob("4c8e2a6d-3b1f-4d7a-9e5c-8a2f6d1b3e40", haiTrieuNamId),
-    doneJob("6e2a4c8f-5d3b-4f9c-a1e7-3b5d9f2a6c81", chuyenDoDangId),
-    {
-      id: "a9c1e3b5-7d2f-4b6a-8c4e-1f3a5d7b9e12",
-      song_id: tenTromId,
-      status: "failed",
-      error: "align subprocess exited with code 1",
-      attempts: 1,
-      created_at: createdAt,
-      updated_at: createdAt,
-    },
+    ...allStepsSucceeded(songIds.published),
+    ...allStepsSucceeded(songIds.review),
+    job(songIds.alignmentFailed, "audio", "succeeded", 1),
+    job(songIds.alignmentFailed, "lyrics", "succeeded", 3),
+    job(songIds.alignmentFailed, "alignment", "failed", 5, "align subprocess exited with code 1"),
+    job(songIds.lyricsFailed, "audio", "succeeded", 1),
+    job(
+      songIds.lyricsFailed,
+      "lyrics",
+      "failed",
+      3,
+      "No lyrics found on LRCLIB for 'Cá Hồi Hoang — Beertalks'",
+    ),
+    job(songIds.audioRunning, "audio", "running", 1),
+  ],
+  songRequests: [
+    request("HrkPWpB4JFg", userId, 10),
+    request("HrkPWpB4JFg", otherUserId, 12),
+    request("PeQqjlu1zp8", otherUserId, 11),
+    // Already a song: hidden from the open requests.
+    request("LSMDNL4n0kM", otherUserId, 13),
   ],
 });

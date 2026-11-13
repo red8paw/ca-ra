@@ -1,82 +1,104 @@
 import { z } from "zod";
-import { jobStatuses, languages, roles, songRequestStatuses } from "./domain";
+import { jobStatuses, languages, pipelineSteps, roles, songStages } from "./domain";
 
 // DTOs: rows exactly as PostgREST returns them. z.object strips unknown keys, so a new
-// column in the database never breaks the client. Only columns the frontend reads are listed.
+// column in the database never breaks the client.
 
 // Postgres timestamptz comes back as "2026-11-13T03:28:24.123456+00:00".
 const timestamp = z.iso.datetime({ offset: true });
+// Same rule as the check constraint on the tables.
 const youtubeVideoId = z.string().regex(/^[\w-]{11}$/);
-
 const language = z.enum(languages);
+const step = z.enum(pipelineSteps);
+const jobStatus = z.enum(jobStatuses);
+
+// ---- Tables: one schema per table, every column. ----
 
 export const profileRowSchema = z.object({
   id: z.uuid(),
-  display_name: z.string(),
-  avatar_url: z.url().nullable(),
   role: z.enum(roles),
-  created_at: timestamp,
 });
 
-const songRowBase = {
+export const songRowSchema = z.object({
   id: z.uuid(),
   youtube_video_id: youtubeVideoId,
   title: z.string().min(1),
   artist: z.string().min(1),
   language,
+  duration_seconds: z.int().positive().nullable(),
+  original_audio_path: z.string().nullable(),
+  instrumental_path: z.string().nullable(),
+  vocals_path: z.string().nullable(),
+  lyrics: z.string().nullable(),
+  synced_lyrics_path: z.string().nullable(),
+  published_at: timestamp.nullable(),
   created_at: timestamp,
   updated_at: timestamp,
-};
-
-// Mirrors the table's check constraint: a ready song has a duration and all file paths.
-export const songRowSchema = z.discriminatedUnion("status", [
-  z.object({
-    ...songRowBase,
-    status: z.literal("processing"),
-    duration_seconds: z.number().positive().nullable(),
-    instrumental_path: z.string().nullable(),
-    original_path: z.string().nullable(),
-    synced_lyrics_path: z.string().nullable(),
-  }),
-  z.object({
-    ...songRowBase,
-    status: z.literal("ready"),
-    duration_seconds: z.number().positive(),
-    instrumental_path: z.string().min(1),
-    original_path: z.string().min(1),
-    synced_lyrics_path: z.string().min(1),
-  }),
-]);
-
-export const songLyricsRowSchema = z.object({
-  song_id: z.uuid(),
-  text: z.string(),
 });
 
 export const songRequestRowSchema = z.object({
   id: z.uuid(),
   youtube_video_id: youtubeVideoId,
   requested_by: z.uuid(),
-  // Filled from the YouTube title when possible; the admin fills them on approval otherwise.
-  title: z.string().nullable(),
-  artist: z.string().nullable(),
-  status: z.enum(songRequestStatuses),
-  song_id: z.uuid().nullable(),
   created_at: timestamp,
 });
 
 export const jobRowSchema = z.object({
   id: z.uuid(),
   song_id: z.uuid(),
-  status: z.enum(jobStatuses),
+  step,
+  status: jobStatus,
   error: z.string().nullable(),
-  attempts: z.int().nonnegative(),
   created_at: timestamp,
-  updated_at: timestamp,
+  started_at: timestamp.nullable(),
+  finished_at: timestamp.nullable(),
 });
+
+// ---- Read models: one schema per query or view, only what the screen needs. ----
+
+/** `songs` where `published_at is not null`: the check constraint makes every field present. */
+export const publishedSongRowSchema = songRowSchema
+  .pick({ id: true, youtube_video_id: true, title: true, artist: true, language: true })
+  .extend({ duration_seconds: z.int().positive(), published_at: timestamp });
+
+export const playbackFilesRowSchema = z.object({
+  original_audio_path: z.string().min(1),
+  instrumental_path: z.string().min(1),
+  vocals_path: z.string().min(1),
+  synced_lyrics_path: z.string().min(1),
+});
+
+/** View `admin_open_requests`. */
+export const openRequestRowSchema = z.object({
+  youtube_video_id: youtubeVideoId,
+  request_count: z.int().positive(),
+  first_requested_at: timestamp,
+  last_requested_at: timestamp,
+});
+
+/** View `admin_songs`: the stage and the latest job of the current step are computed in SQL. */
+export const adminSongRowSchema = songRowSchema
+  .pick({
+    id: true,
+    youtube_video_id: true,
+    title: true,
+    artist: true,
+    language: true,
+    duration_seconds: true,
+    published_at: true,
+    updated_at: true,
+  })
+  .extend({
+    stage: z.enum(songStages),
+    current_job_status: jobStatus.nullable(),
+    current_job_error: z.string().nullable(),
+  });
 
 export type ProfileRow = z.infer<typeof profileRowSchema>;
 export type SongRow = z.infer<typeof songRowSchema>;
-export type SongLyricsRow = z.infer<typeof songLyricsRowSchema>;
 export type SongRequestRow = z.infer<typeof songRequestRowSchema>;
 export type JobRow = z.infer<typeof jobRowSchema>;
+export type PublishedSongRow = z.infer<typeof publishedSongRowSchema>;
+export type PlaybackFilesRow = z.infer<typeof playbackFilesRowSchema>;
+export type OpenRequestRow = z.infer<typeof openRequestRowSchema>;
+export type AdminSongRow = z.infer<typeof adminSongRowSchema>;
