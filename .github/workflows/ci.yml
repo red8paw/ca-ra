@@ -11,6 +11,8 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # D46: the contract tests share test rows on the hosted project, so one run at a time.
+    concurrency: supabase-test-data
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -23,6 +25,11 @@ jobs:
       - run: pnpm format:check
       - run: pnpm typecheck
       - run: pnpm test
+        env:
+          # Without the secrets (a fork's PR), the Supabase contract tests are skipped.
+          VITE_SUPABASE_URL: https://mplwdhfrjjnurtzhckdx.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
 
   e2e:
     runs-on: ubuntu-latest
