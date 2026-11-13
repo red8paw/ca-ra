@@ -30,7 +30,7 @@ pnpm format             # prettier --write .
 pnpm typecheck          # tsc in every package
 pnpm test               # Vitest in every package
 pnpm e2e                # Playwright against the production build of apps/web
-pnpm --filter @ca-ra/web dev
+pnpm dev                # Vite dev server for apps/web (http://localhost:5173)
 ```
 
 CI (`.github/workflows/ci.yml`) runs lint, format check, typecheck, unit and E2E tests.
