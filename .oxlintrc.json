@@ -2,7 +2,7 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "react", "jsx-a11y", "oxc", "import"],
   "categories": { "correctness": "error" },
-  "ignorePatterns": [".agents/**", ".claude/**"],
+  "ignorePatterns": [".agents/**", ".claude/**", "**/routeTree.gen.ts"],
   "rules": {
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }],

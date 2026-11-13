@@ -2,7 +2,7 @@
 
 - **Status:** decided · 2026-11-13
 - **Tags:** frontend, routing
-- **Code:** —
+- **Code:** `apps/web/src/main.tsx`, `apps/web/src/routes`
 - **Related:** D21, D23, D38
 
 ## Decision

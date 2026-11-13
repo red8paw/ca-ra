@@ -2,7 +2,7 @@
 
 - **Status:** decided · 2026-11-13
 - **Tags:** frontend, data
-- **Code:** —
+- **Code:** `apps/web/src/main.tsx`, `apps/web/src/api`
 - **Related:** D28
 
 ## Decision

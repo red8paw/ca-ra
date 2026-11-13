@@ -2,7 +2,7 @@
 
 - **Status:** decided · 2026-11-13
 - **Tags:** frontend, routing, performance
-- **Code:** `apps/web/src/routes` (when written)
+- **Code:** `apps/web/src/routes`
 - **Related:** D18
 
 ## Decision
