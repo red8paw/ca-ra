@@ -1,12 +1,17 @@
 import { ApiError } from "@ca-ra/supabase-api";
 import { createFakeApi } from "@ca-ra/supabase-api/fake";
 import { screen } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { expect, test, vi } from "vitest";
 import { api } from "../api/api";
 import { renderWithProviders } from "../test/render";
 import { SongList } from "./song-list";
 
 vi.mock(import("../api/api"), () => ({ api: createFakeApi({ signedInAs: "user" }) }));
+// Spies keep the real code. SongList calls useQuery once per render, so the calls count renders.
+vi.mock(import("@tanstack/react-query"), { spy: true });
 
 test("lists the published songs, each linking to its player", async () => {
   renderWithProviders(<SongList />);
@@ -21,4 +26,23 @@ test("shows an error when the songs fail to load", async () => {
   renderWithProviders(<SongList />);
 
   expect(await screen.findByRole("alert")).toHaveTextContent("Could not load songs.");
+});
+
+test("does not render again when its parent does", async () => {
+  const Parent = () => {
+    const [count, setCount] = useState(0);
+    return (
+      <>
+        <button onClick={() => setCount(count + 1)}>Render the parent</button>
+        <SongList />
+      </>
+    );
+  };
+  renderWithProviders(<Parent />);
+  await screen.findByRole("link", { name: /Ngã Tư Không Đèn/ });
+  const renders = vi.mocked(useQuery).mock.calls.length;
+
+  await userEvent.click(screen.getByRole("button", { name: "Render the parent" }));
+
+  expect(useQuery).toHaveBeenCalledTimes(renders);
 });

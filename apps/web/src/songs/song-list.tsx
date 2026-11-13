@@ -1,9 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 
-export const SongList = () => {
+// memo: the home page renders again on every key in the search box. With 1000 songs that cost
+// 40–100 ms per key at 6× CPU slowdown; with memo, one frame (D44).
+export const SongList = memo(() => {
   const { t } = useTranslation();
   const songs = useQuery({ queryKey: ["songs"], queryFn: api.listSongs });
 
@@ -22,4 +25,4 @@ export const SongList = () => {
       ))}
     </ul>
   );
-};
+});
