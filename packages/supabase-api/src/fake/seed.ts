@@ -1,6 +1,8 @@
 // Rows shaped like the database tables, so they can become supabase/seed.sql later.
 // One song per pipeline stage, from the v1 samples.
 
+import { seedLyrics } from "./seed-lyrics";
+
 export const userId = "eee75180-49b2-4e7b-887b-2ca1a9c7ba03";
 export const otherUserId = "bcdb0ebd-d144-46bc-842a-9a0eaf2a2eb6";
 export const adminId = "b522ab33-7a9c-41b7-9253-79c4ec193e7a";
@@ -15,21 +17,14 @@ export const songIds = {
 
 const at = (minute: number) => `2026-11-01T09:${String(minute).padStart(2, "0")}:00+00:00`;
 
-const lyrics = {
-  haiTrieuNam:
-    "Anh cô đơn giữa tinh không này\nMuôn con sóng cuốn xô vào đây\nEm cô đơn giữa mênh mông người\nVà ta cô đơn đã hai triệu năm",
-  chuyenDoDang:
-    "Câu chuyện nghe suýt hay\nMột ai bắt tay đi tìm một hạnh phúc suýt tới\nCó một ai suýt vui\nMột ai đã kết hôn em trong đầu",
-  tenTrom: "Ta là tên trộm\nĐánh cắp trái tim em",
-};
-
 const song = (
   id: string,
   youtubeVideoId: string,
   title: string,
   artist: string,
-  done: { audio?: boolean; lyrics?: string; aligned?: boolean; published?: boolean },
+  done: { durationSeconds?: number; lyrics?: string; aligned?: boolean; published?: boolean },
 ) => {
+  const audio = done.durationSeconds !== undefined;
   const file = (name: string) => `samples/${youtubeVideoId}/${name}`;
   return {
     id,
@@ -37,10 +32,10 @@ const song = (
     title,
     artist,
     language: "vi",
-    duration_seconds: done.audio ? 217 : null,
-    original_audio_path: done.audio ? file("original.mp3") : null,
-    instrumental_path: done.audio ? file("instrumental.mp3") : null,
-    vocals_path: done.audio ? file("vocals.mp3") : null,
+    duration_seconds: done.durationSeconds ?? null,
+    original_audio_path: audio ? file("original.mp3") : null,
+    instrumental_path: audio ? file("instrumental.mp3") : null,
+    vocals_path: audio ? file("vocals.mp3") : null,
     lyrics: done.lyrics ?? null,
     synced_lyrics_path: done.aligned ? file("karaoke.json") : null,
     published_at: done.published ? at(30) : null,
@@ -86,23 +81,25 @@ export const createSeed = () => ({
     { id: adminId, role: "admin" },
   ],
   songs: [
-    song(songIds.published, "LSMDNL4n0kM", "Hai Triệu Năm", "Đen", {
-      audio: true,
-      lyrics: lyrics.haiTrieuNam,
+    song(songIds.published, "gq5rusq-u2s", "Ngã Tư Không Đèn", "Trang", {
+      durationSeconds: 222,
+      lyrics: seedLyrics.ngaTuKhongDen,
       aligned: true,
       published: true,
     }),
     song(songIds.review, "o1RG7x4-WXM", "Chuyện Dở Dang", "Ngọt", {
-      audio: true,
-      lyrics: lyrics.chuyenDoDang,
+      durationSeconds: 212,
+      lyrics: seedLyrics.chuyenDoDang,
       aligned: true,
     }),
     song(songIds.alignmentFailed, "lpXf305Qd_8", "Tên Trộm", "Lope Dope", {
-      audio: true,
-      lyrics: lyrics.tenTrom,
+      durationSeconds: 271,
+      lyrics: seedLyrics.tenTrom,
     }),
-    song(songIds.lyricsFailed, "nHxXzMDmSEQ", "Beertalks", "Cá Hồi Hoang", { audio: true }),
-    song(songIds.audioRunning, "gq5rusq-u2s", "Ngã Tư Không Đèn", "Trang", {}),
+    song(songIds.lyricsFailed, "nHxXzMDmSEQ", "Beertalks", "Cá Hồi Hoang", {
+      durationSeconds: 184,
+    }),
+    song(songIds.audioRunning, "LSMDNL4n0kM", "Hai Triệu Năm", "Đen", {}),
   ],
   jobs: [
     ...allStepsSucceeded(songIds.published),
