@@ -20,3 +20,8 @@ Good feature, but not needed for the core flows.
 ## Consequences
 
 If built, it uploads a new lyrics file version (D29).
+
+- The admin saves the plain lyrics and the synced lyrics file together. Unlike `save_lyrics`, this queues no
+  alignment job (2026-11-13).
+- The database part comes with the feature, as a new migration: a `save_synced_lyrics` action and a rule that lets
+  admins upload into `songs/<song id>/` (D45).
