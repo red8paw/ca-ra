@@ -1,0 +1,31 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y", "oxc"],
+  "categories": { "correctness": "error" },
+  "ignorePatterns": [".agents/**", ".claude/**"],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+    // async handlers passed where a void callback is expected (e.g. onClick)
+    "typescript/no-misused-promises": "error",
+    "typescript/switch-exhaustiveness-check": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["@supabase/*"],
+            "message": "Import from @ca-ra/supabase-api instead (D6b)."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      // D6b: packages/supabase-api is the only place that talks to Supabase.
+      "files": ["packages/supabase-api/**"],
+      "rules": { "no-restricted-imports": "off" }
+    }
+  ]
+}
