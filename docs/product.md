@@ -68,7 +68,6 @@ Admin: approve song requests, follow each song through the pipeline (audio → l
 
 ## Open questions
 
-- **D16:** the exact Supabase method to create a session in E2E tests.
 - **D43:** lyrics search (low priority, after admin): whether its index needs a Web Worker (measure first).
 - **D30:** a player E2E test in CI would depend on the sample CDN.
 - **D35:** prefill title / artist on approval from YouTube: in the browser (oEmbed allows CORS) or the backend.
