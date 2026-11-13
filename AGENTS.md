@@ -12,6 +12,8 @@ Every file must be easy to explain: small, clean and well tested beats big.
 
 ## Decisions
 
+These files are the source of truth. If notes elsewhere disagree, the repo wins.
+
 - Product scope, flows, priorities and the performance budget: [`docs/product.md`](docs/product.md).
 - Technical and product decisions: [`docs/decisions/`](docs/decisions/README.md), one file per decision.
 - Before changing code a decision covers, read it: search `docs/decisions` for the file path, a tag or the ID.
