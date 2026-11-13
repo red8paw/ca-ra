@@ -9,7 +9,10 @@
 
 One `<audio>` element plays one source at a time: instrumental (default), original, or vocals only. Switching:
 remember `currentTime`, set the new `src`, set `currentTime` on `loadedmetadata`, `play()` on `canplay`.
-The canvas reads its time from the audio, so it freezes while the new source loads and stays in sync after.
+
+A new `src` resets `currentTime` to 0 until the file's metadata loads. So the canvas keeps the last time read while
+the audio has metadata (it freezes during the load), and a second switch during the load is ignored (it would
+restart the song).
 
 ## Why
 

@@ -22,8 +22,7 @@ export const Player = ({ sources, lyrics }: { sources: PlaybackSources; lyrics: 
   const choose = (next: Sound) => {
     const audio = audioRef.current;
     if (!audio || next === sound) return;
-    switchSource(audio, urls[next]);
-    setSound(next);
+    if (switchSource(audio, urls[next])) setSound(next);
   };
 
   return (

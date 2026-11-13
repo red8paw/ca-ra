@@ -1,10 +1,13 @@
-type Media = Pick<HTMLMediaElement, "src" | "currentTime" | "paused" | "play"> & EventTarget;
+type Media = Pick<HTMLMediaElement, "src" | "currentTime" | "paused" | "play" | "readyState"> &
+  EventTarget;
 
 /**
  * D42: plays another file from the same position. Same element, so iOS Safari still allows `play()`.
- * The lyrics canvas reads `currentTime`, so it waits while the new file loads.
+ * Returns false, and does nothing, while a file is still loading: its `currentTime` reads 0 then,
+ * so a second switch would restart the song.
  */
-export const switchSource = (audio: Media, src: string) => {
+export const switchSource = (audio: Media, src: string): boolean => {
+  if (audio.readyState === HTMLMediaElement.HAVE_NOTHING) return false;
   const time = audio.currentTime;
   const wasPlaying = !audio.paused;
   audio.src = src;
@@ -20,4 +23,5 @@ export const switchSource = (audio: Media, src: string) => {
       { once: true },
     );
   }
+  return true;
 };

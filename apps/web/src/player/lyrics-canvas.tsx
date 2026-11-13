@@ -38,9 +38,13 @@ export const LyricsCanvas = ({
     observer.observe(canvas);
 
     // The time comes from the audio clock, not React state, so React doesn't re-render per frame (v1 lesson).
+    // While a new source loads (D42), `currentTime` reads 0: keep the last good time instead.
+    let time = 0;
     let frame = 0;
     const loop = () => {
-      renderer.draw(audioRef.current?.currentTime ?? 0);
+      const audio = audioRef.current;
+      if (audio && audio.readyState > HTMLMediaElement.HAVE_NOTHING) time = audio.currentTime;
+      renderer.draw(time);
       frame = requestAnimationFrame(loop);
     };
     frame = requestAnimationFrame(loop);

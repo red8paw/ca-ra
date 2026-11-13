@@ -25,9 +25,18 @@ test("a song shows its lyrics on the canvas and switches sound at the same posit
       await new Promise((resolve) => a.addEventListener("loadedmetadata", resolve, { once: true }));
     }
     a.currentTime = 30;
+    await new Promise((resolve) => a.addEventListener("seeked", resolve, { once: true }));
   });
+  const canvasPixels = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  await page.waitForTimeout(100); // a frame at 30 s
+  const at30 = await canvasPixels();
 
+  // Two quick clicks: the second is ignored while the first file loads, so the song keeps its place.
   await page.getByRole("button", { name: "Original" }).click();
+  await page.getByRole("button", { name: "Vocals only" }).click();
+
+  // While the new file loads, the canvas keeps showing 30 s, not the first line.
+  expect(await canvasPixels()).toBe(at30);
 
   await expect(page.getByRole("button", { name: "Original" })).toHaveAttribute(
     "aria-pressed",
