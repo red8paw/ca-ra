@@ -1,4 +1,5 @@
-import { createFileRoute, useLocation } from "@tanstack/react-router";
+import { languages } from "@ca-ra/supabase-api";
+import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { SearchBox } from "../search/search-box";
@@ -12,6 +13,7 @@ const homeSearchSchema = z.object({
     .union([z.string(), z.number().transform(String)])
     .optional()
     .catch(undefined),
+  lang: z.enum(languages).optional().catch(undefined),
 });
 
 // oxlint-disable-next-line react/only-export-components -- a route file exports `Route` with its component (D38)
@@ -21,11 +23,11 @@ const HomePage = () => {
   // Typing uses replace, which keeps the history index; a push (the logo, Back) changes it.
   // A new key builds a fresh box that reads `q` again. Both come from one location:
   // Route.useSearch() updates one render after the location, so the box would get the old `q`.
-  const { historyIndex, q } = useLocation({
-    select: (location) => ({
-      historyIndex: location.state.__TSR_index,
-      q: homeSearchSchema.parse(location.search).q ?? "",
-    }),
+  const { historyIndex, q, lang } = useLocation({
+    select: (location) => {
+      const search = homeSearchSchema.parse(location.search);
+      return { historyIndex: location.state.__TSR_index, q: search.q ?? "", lang: search.lang };
+    },
   });
   return (
     <>
@@ -41,8 +43,25 @@ const HomePage = () => {
         }
       />
       <FavoriteSongs />
-      <h2 className="mb-4 text-lg font-semibold">{t("songs.all")}</h2>
-      <SongList />
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold">{t("songs.all")}</h2>
+        {/* The language filter lives in the URL, like the admin filters (D49). */}
+        <nav aria-label={t("songs.language")} className="flex gap-1 text-sm">
+          {([undefined, ...languages] as const).map((language) => (
+            <Link
+              key={language ?? "all"}
+              to="/"
+              search={(prev) => ({ ...prev, lang: language })}
+              // Active only on its own language: "All" (lang undefined) isn't a match for ?lang=vi.
+              activeOptions={{ explicitUndefined: true }}
+              className="rounded-full px-3 py-1 text-ink-muted transition-colors hover:text-ink aria-[current=page]:bg-ink aria-[current=page]:text-bg aria-[current=page]:outline aria-[current=page]:outline-transparent"
+            >
+              {t(`songs.languages.${language ?? "all"}`)}
+            </Link>
+          ))}
+        </nav>
+      </div>
+      <SongList language={lang} />
     </>
   );
 };

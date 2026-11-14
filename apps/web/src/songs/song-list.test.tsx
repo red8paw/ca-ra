@@ -46,3 +46,13 @@ test("does not render again when its parent does", async () => {
 
   expect(useQuery).toHaveBeenCalledTimes(renders);
 });
+
+test("a language shows only that language's songs, each with its length", async () => {
+  renderWithProviders(<SongList language="en" />);
+
+  expect(await screen.findByRole("link", { name: /Shape of You/ })).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: /Ngã Tư Không Đèn/ })).not.toBeInTheDocument();
+  expect(
+    screen.getByRole("link", { name: /Shape of You.*Ed Sheeran · \d+:\d\d/ }),
+  ).toBeInTheDocument();
+});

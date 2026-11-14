@@ -37,6 +37,8 @@ export const en = {
     title: "What do you want to sing?",
     all: "All songs",
     favorites: "Your favourites",
+    language: "Song language",
+    languages: { all: "All", vi: "Vietnamese", en: "English" },
   },
   player: {
     loading: "Loading the song…",

@@ -38,8 +38,8 @@ export const AdminSongList = ({ filter }: { filter: SongFilter }) => {
             key={f}
             to="/admin/songs"
             search={{ filter: f === "all" ? undefined : f }}
-            // The router marks the link active on the path alone; the filter decides here.
-            aria-current={f === filter ? "page" : undefined}
+            // "All" (filter undefined) isn't a match for ?filter=failed.
+            activeOptions={{ explicitUndefined: true }}
             className="rounded-full border border-line px-3 py-1 text-sm aria-[current=page]:bg-accent aria-[current=page]:text-bg"
           >
             {t(`admin.songs.filters.${f}`)} (

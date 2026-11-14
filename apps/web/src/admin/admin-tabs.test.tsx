@@ -25,3 +25,23 @@ test("the active admin tab is marked as the current page, with a filter too", as
   );
   expect(screen.getByRole("link", { name: "Requests" })).not.toHaveAttribute("aria-current");
 });
+
+test.each([
+  ["/admin/songs", /^All/],
+  ["/admin/songs?filter=failed", /^Failed/],
+])("at %s only the chosen song filter is current", async (path, current) => {
+  const router = createRouter({
+    routeTree,
+    history: createMemoryHistory({ initialEntries: [path] }),
+  });
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+
+  const filters = await screen.findByRole("navigation", { name: "Filter songs" });
+  const active = filters.querySelectorAll("[aria-current=page]");
+  expect(active).toHaveLength(1);
+  expect(active[0]?.textContent).toMatch(current);
+});

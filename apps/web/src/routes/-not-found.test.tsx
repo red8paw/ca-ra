@@ -46,3 +46,14 @@ test("the player names the browser tab after the song", async () => {
 
   await vi.waitFor(() => expect(document.title).toBe(`${song.title} · ca-ra`));
 });
+
+test.each([
+  ["/", "All"],
+  ["/?lang=vi", "Vietnamese"],
+])("at %s only the chosen language is current", async (path, current) => {
+  renderAt(path);
+
+  const languages = await screen.findByRole("navigation", { name: "Song language" });
+  const active = languages.querySelectorAll("[aria-current=page]");
+  expect([...active].map((link) => link.textContent)).toEqual([current]);
+});
