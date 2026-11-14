@@ -6,7 +6,7 @@ import { formatTime } from "./format-time";
 
 type Lines = readonly Pick<LyricLine, "start">[];
 
-const seekStepSeconds = 5;
+export const seekStepSeconds = 5;
 
 /** Where ← / → (5 s) and ↑ / ↓ (the previous / next line) move the song from `now`. */
 const keyTarget = (key: string, now: number, lines: Lines): number | undefined => {

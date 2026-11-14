@@ -91,3 +91,19 @@ test.describe("on a 320 px phone", () => {
     );
   });
 });
+
+test("the shortcuts list opens; Space still plays; Escape closes it", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
+  const audio = page.locator("audio");
+  await audio.evaluate((a: HTMLAudioElement) => (a.muted = true));
+
+  await page.getByRole("button", { name: "Keyboard shortcuts" }).click();
+  const title = page.getByRole("heading", { name: "Keyboard shortcuts" });
+  await expect(title).toBeVisible();
+
+  await page.keyboard.press("Space");
+  await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.paused)).toBe(false);
+  await page.keyboard.press("Escape");
+  await expect(title).toBeHidden();
+});

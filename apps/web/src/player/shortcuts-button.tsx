@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { seekStepSeconds } from "./playback-controls";
 
 const keys = [
   ["Space", "playPause"],
@@ -11,13 +12,18 @@ const keys = [
 export const ShortcutsButton = () => {
   const { t } = useTranslation();
   const id = useId();
+  // Older Safari (< 17) shows a [popover] element all the time and the button does nothing.
+  if (!("popover" in HTMLElement.prototype)) return null;
   return (
     <>
       <button
         type="button"
         popoverTarget={id}
         aria-label={t("player.shortcuts.title")}
-        className="grid size-10 place-items-center rounded-full text-ink/80 transition-colors hover:bg-ink/10 hover:text-ink"
+        // After a mouse click the focus leaves, so Space plays the song instead of closing the list.
+        onClick={(event) => event.detail > 0 && event.currentTarget.blur()}
+        // Keys need a keyboard: not on touch screens (and the row stays on one line on phones).
+        className="hidden size-10 pointer-fine:grid place-items-center rounded-full text-ink/80 transition-colors hover:bg-ink/10 hover:text-ink"
       >
         <svg
           viewBox="0 0 24 24"
@@ -46,7 +52,9 @@ export const ShortcutsButton = () => {
                   {key}
                 </kbd>
               </dt>
-              <dd className="text-ink-muted">{t(`player.shortcuts.${action}`)}</dd>
+              <dd className="text-ink-muted">
+                {t(`player.shortcuts.${action}`, { seconds: seekStepSeconds })}
+              </dd>
             </div>
           ))}
         </dl>

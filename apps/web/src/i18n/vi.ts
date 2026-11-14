@@ -59,7 +59,7 @@ export const vi: typeof en = {
     shortcuts: {
       title: "Phím tắt",
       playPause: "Phát / tạm dừng",
-      seek: "Lùi / tới 5 giây",
+      seek: "Lùi / tới {{seconds}} giây",
       lines: "Dòng trước / dòng sau",
     },
     copyLink: "Sao chép liên kết",

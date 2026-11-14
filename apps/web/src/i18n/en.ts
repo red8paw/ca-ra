@@ -58,7 +58,7 @@ export const en = {
     shortcuts: {
       title: "Keyboard shortcuts",
       playPause: "Play / pause",
-      seek: "Back / forward 5 seconds",
+      seek: "Back / forward {{seconds}} seconds",
       lines: "Previous / next line",
     },
     copyLink: "Copy link",
