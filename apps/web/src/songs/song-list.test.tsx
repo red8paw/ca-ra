@@ -63,5 +63,5 @@ test("a language with no songs says so", async () => {
   );
   renderWithProviders(<SongList language="en" />);
 
-  expect(await screen.findByText("No songs in this language yet.")).toBeInTheDocument();
+  expect(await screen.findByText("No songs here yet.")).toBeInTheDocument();
 });

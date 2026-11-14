@@ -9,6 +9,14 @@ import { routeTree } from "./routeTree.gen";
 
 // A short cross-fade between pages (View Transitions; off with reduced motion, in index.css).
 const router = createRouter({ routeTree, defaultViewTransition: true });
+// A swipe back on iPhone already animates: don't cross-fade after it (capture: before the router's listener).
+addEventListener(
+  "popstate",
+  (event) => {
+    if (event.hasUAVisualTransition) router.shouldViewTransition = false;
+  },
+  { capture: true },
+);
 
 declare module "@tanstack/react-router" {
   // oxlint-disable-next-line typescript/consistent-type-definitions -- declaration merging
