@@ -139,7 +139,7 @@ export const SearchBox = ({ initialQuery, onQueryChange }: SearchBoxProps) => {
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
         ref={inputRef}
-        className="w-full rounded-full border border-line bg-surface py-3 pr-12 pl-12 text-lg placeholder:text-ink-muted focus:border-accent focus:outline-none [&::-ms-clear]:hidden"
+        className="w-full rounded-full border border-line bg-surface py-3 pr-12 pl-12 text-lg placeholder:text-ink-muted focus:border-accent focus:outline-none"
       />
       <svg
         viewBox="0 0 24 24"
@@ -157,6 +157,8 @@ export const SearchBox = ({ initialQuery, onQueryChange }: SearchBoxProps) => {
         <button
           type="button"
           aria-label={t("search.clear")}
+          // Keep the focus (and a phone's keyboard) in the input; the click puts it back for keyboard users.
+          onMouseDown={(event) => event.preventDefault()}
           onClick={() => {
             change("");
             inputRef.current?.focus();

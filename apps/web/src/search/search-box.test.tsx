@@ -117,5 +117,13 @@ describe("shortcuts", () => {
 
     await userEvent.type(input, "a/");
     expect(input).toHaveValue("a/");
+
+    // No match: the request form shows; a YouTube link has slashes.
+    await userEvent.clear(input);
+    await userEvent.type(input, "xyz");
+    const link = await screen.findByRole("textbox", { name: "YouTube link" });
+    await userEvent.type(link, "a/");
+    expect(link).toHaveValue("a/");
+    expect(link).toHaveFocus();
   });
 });
