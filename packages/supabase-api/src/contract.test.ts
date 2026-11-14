@@ -460,6 +460,29 @@ describe.runIf(testEnv)("supabase: worker functions", () => {
     expect((await p.admin.listAdminSongs()).find((s) => s.id === song.id)?.stage).toBe("review");
   });
 
+  test("a job running for over 2 hours is failed, a newer one is not (rule 18)", async () => {
+    const song = await approve();
+    const job = await claim(song.id);
+    const startedHoursAgo = async (hours: number) => {
+      const started = new Date(Date.now() - hours * 3_600_000).toISOString();
+      const { error } = await p.clients.service
+        .from("jobs")
+        .update({ started_at: started })
+        .eq("id", job?.job_id ?? "");
+      if (error) throw error;
+    };
+
+    await startedHoursAgo(1.5);
+    const recent = await call("fail_stale_jobs", { only_song_id: song.id });
+    await startedHoursAgo(2.5);
+    const stale = await call("fail_stale_jobs", { only_song_id: song.id });
+
+    expect([recent.data, stale.data]).toEqual([0, 1]);
+    expect(await jobs(song.id)).toEqual([
+      { step: "audio", status: "failed", error: "Timed out: the worker stopped during this job" },
+    ]);
+  });
+
   test("complete_job needs the step's outputs and a running job (rule 18)", async () => {
     const song = await approve();
     const job = await claim(song.id);

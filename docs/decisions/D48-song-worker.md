@@ -4,7 +4,8 @@
   2026-11-14
 - **Tags:** worker, backend, supabase, testing, ci
 - **Code:** `services/song-worker`, `supabase/migrations/20261114120000_worker_functions.sql`,
-  `supabase/migrations/20261114140000_stale_jobs_after_two_hours.sql`, `.github/workflows/ci.yml`
+  `supabase/migrations/20261114140000_stale_jobs_after_two_hours.sql`,
+  `supabase/migrations/20261114150000_fail_stale_jobs_for_one_song.sql`, `.github/workflows/ci.yml`
 - **Related:** D08, D25, D26, D35, D36, D46
 
 ## Decision
@@ -56,6 +57,11 @@ memory or hangs: Python's `try` can't catch a crash in native code. The worker e
 
 ## Consequences
 
+- Songs over about 8½ min fail right after the download: an mp3 at 320 kbps passes the bucket's 20 MB limit.
+  Raising the limit or the bitrate is a separate decision.
+- A worker whose computer sleeps during a job (a Mac's timers stop while asleep) can be failed as stale while it
+  still runs. When it wakes, its `complete_job` is refused, but its upload has already replaced the song's files.
+  Rare (two workers and a long sleep). Accepted for now: a path per job would leave old files in the bucket.
 - The GPU PC needs Miniforge, yt-dlp and ffmpeg on PATH, Node + pnpm (D25), and `services/song-worker/.env`.
 - First alignment downloads `large-v3` (3 GB) and the first demucs run its model: the first job is slow.
 - Open: whether `stable-ts` or `whisperx` aligns better, and if `max_word_dur` / `token_step` help (v1 docs, not
