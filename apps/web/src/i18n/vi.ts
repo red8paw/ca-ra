@@ -55,6 +55,7 @@ export const vi: typeof en = {
       loading: "Đang tải bài hát…",
       loadError: "Không tải được bài hát này.",
       notFound: "Bài hát này không tồn tại.",
+      playerError: "Không tải được âm thanh hoặc lời đã căn.",
       info: "Thông tin bài hát",
       save: "Lưu",
       saved: "Đã lưu.",

@@ -5,6 +5,7 @@ import { api } from "../api/api";
 import { adminSongsQuery } from "./admin-songs-query";
 import { LyricsSection } from "./lyrics-section";
 import { PublishSection } from "./publish-section";
+import { ReviewPlayer } from "./review-player";
 import { refetchWhileActive } from "./refetch";
 import { parseSongInfo } from "./song-info";
 import { SongInfoForm } from "./song-info-form";
@@ -104,6 +105,9 @@ export const AdminSongPage = ({ songId }: { songId: string }) => {
           {song.data.artist} · {t(`admin.stages.${song.data.stage}`)}
         </p>
       </header>
+      {(song.data.stage === "review" || song.data.stage === "published") && (
+        <ReviewPlayer songId={song.data.id} />
+      )}
       <PublishSection song={song.data} />
       <SongInfoSection song={song.data} />
       <LyricsSection song={song.data} />

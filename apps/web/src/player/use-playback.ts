@@ -1,0 +1,21 @@
+import { skipToken, useQuery } from "@tanstack/react-query";
+import { api } from "../api/api";
+import { fetchSyncedLyrics } from "./fetch-synced-lyrics";
+
+/** The audio URLs and the synced lyrics of one song: what <Player> needs. */
+export const usePlayback = (songId: string) => {
+  const sources = useQuery({
+    queryKey: ["playback-sources", songId],
+    queryFn: () => api.getPlaybackSources(songId),
+    // A refetch could return new signed URLs and restart the audio mid-song.
+    staleTime: Infinity,
+  });
+  const lyricsUrl = sources.data?.syncedLyricsUrl;
+  const lyrics = useQuery({
+    queryKey: ["synced-lyrics", lyricsUrl],
+    queryFn: lyricsUrl ? () => fetchSyncedLyrics(lyricsUrl) : skipToken,
+    // D29: a new timing edit is a new file, so a URL's content never changes.
+    staleTime: Infinity,
+  });
+  return { sources, lyrics };
+};

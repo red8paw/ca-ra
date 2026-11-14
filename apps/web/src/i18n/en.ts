@@ -54,6 +54,7 @@ export const en = {
       loading: "Loading the song…",
       loadError: "Could not load this song.",
       notFound: "This song does not exist.",
+      playerError: "Could not load the audio or the synced lyrics.",
       info: "Song info",
       save: "Save",
       saved: "Saved.",

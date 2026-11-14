@@ -22,7 +22,12 @@ export const LyricsSection = ({ song }: { song: AdminSong }) => {
   });
   const save = useMutation({
     mutationFn: (text: string) => api.saveLyrics({ songId: song.id, lyrics: text }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin"] }),
+    // New lyrics mean a new synced lyrics file: the review player must not keep the old URL.
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["admin"] }),
+        queryClient.invalidateQueries({ queryKey: ["playback-sources", song.id] }),
+      ]),
   });
   // D35: new lyrics clear the synced lyrics, so a published song must be unpublished first.
   const locked = song.stage === "published";

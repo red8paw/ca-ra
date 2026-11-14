@@ -8,6 +8,11 @@ import { renderWithProviders } from "../test/render";
 import { AdminSongPage } from "./admin-song-page";
 
 vi.mock(import("../api/api"), () => ({ api: createFakeApi({ signedInAs: "admin" }) }));
+// jsdom has no ResizeObserver or audio: the player itself is tested in E2E (player.spec.ts).
+vi.mock(import("../player/player"), () => ({ Player: () => <p>Player</p> }));
+vi.mock(import("../player/fetch-synced-lyrics"), () => ({
+  fetchSyncedLyrics: async () => ({ version: "2.0", words: [], lines: [] }),
+}));
 
 // Seed songs by YouTube id: a test may change a title, never the id. Tests share the fake.
 const seed = {
@@ -151,4 +156,17 @@ test("songs at a pipeline step can't be published", async () => {
   await renderSong(seed.audioRunning);
 
   expect(screen.queryByRole("button", { name: /Publish/ })).not.toBeInTheDocument();
+});
+
+test("a song in review or published plays on its page", async () => {
+  await renderSong(seed.published);
+
+  expect(await screen.findByText("Player")).toBeInTheDocument();
+});
+
+test("a song at a pipeline step has no player: it doesn't ask for files that aren't ready", async () => {
+  const getPlaybackSources = vi.spyOn(api, "getPlaybackSources");
+  await renderSong(seed.audioRunning);
+
+  expect(getPlaybackSources).not.toHaveBeenCalled();
 });
