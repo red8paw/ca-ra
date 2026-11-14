@@ -7,7 +7,8 @@ import "./i18n/i18n";
 import "./index.css";
 import { routeTree } from "./routeTree.gen";
 
-const router = createRouter({ routeTree });
+// A short cross-fade between pages (View Transitions; off with reduced motion, in index.css).
+const router = createRouter({ routeTree, defaultViewTransition: true });
 
 declare module "@tanstack/react-router" {
   // oxlint-disable-next-line typescript/consistent-type-definitions -- declaration merging

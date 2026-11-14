@@ -39,7 +39,12 @@ const HomePage = () => {
         initialQuery={q}
         // replace: one history entry per search, not per key.
         onQueryChange={(query) =>
-          void navigate({ search: (prev) => ({ ...prev, q: query || undefined }), replace: true })
+          void navigate({
+            search: (prev) => ({ ...prev, q: query || undefined }),
+            replace: true,
+            // Not on every key: a transition would hold the page while the user types.
+            viewTransition: false,
+          })
         }
       />
       <FavoriteSongs />

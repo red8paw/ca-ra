@@ -32,6 +32,19 @@
   }
 }
 
+/* Page changes cross-fade quickly (the router's View Transitions); not with reduced motion. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
+
 /* D52: the time slider. A thin track filled up to the time (--progress, set by the component); the thumb
    shows on hover, focus and drag, and always on touch screens. */
 @layer components {
