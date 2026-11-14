@@ -18,3 +18,7 @@ test-results/
 playwright-report/
 # E2E sessions (D45): real tokens of the test user.
 apps/web/e2e/.auth/
+
+# Python (services/song-worker)
+__pycache__/
+.pytest_cache/

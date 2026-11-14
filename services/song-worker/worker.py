@@ -1,0 +1,101 @@
+"""The song worker (D26, D48): every 10 s it claims the next queued job and runs its step.
+
+A step that fails, crashes or hangs fails its job; the worker goes on with the next one.
+Start it with `pnpm --filter @ca-ra/song-worker start` (README.md).
+"""
+
+import os
+import shutil
+import sys
+import tempfile
+import time
+import traceback
+from collections.abc import Callable
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, Field, HttpUrl
+
+from api import Api, Job
+from steps import CONDA, STEPS
+
+HERE = Path(__file__).parent
+POLL_SECONDS = 10
+
+Step = Callable[[Job, Api, Path], dict[str, Any]]
+
+
+class Env(BaseModel):
+    SUPABASE_URL: HttpUrl
+    SUPABASE_SECRET_KEY: str = Field(min_length=1)
+
+
+def load_env(file: Path) -> Env:
+    """KEY=value lines from the .env file; variables already set win."""
+    values: dict[str, str] = {}
+    if file.exists():
+        for line in file.read_text(encoding="utf-8").splitlines():
+            key, equals, value = line.partition("=")
+            if equals and not key.strip().startswith("#"):
+                values[key.strip()] = value.strip()
+    return Env.model_validate({**values, **os.environ})
+
+
+def log(message: str) -> None:
+    print(f"{datetime.now():%H:%M:%S} {message}", flush=True)
+
+
+def run_once(api: Api, steps: dict[str, Step] = STEPS) -> bool:
+    """Runs the next queued job. False when there is none."""
+    if stale := api.fail_stale_jobs():
+        log(f"Failed {stale} job(s) that ran for over an hour")
+    job = api.claim_job()
+    if job is None:
+        return False
+
+    try:
+        log(f"{job.step}: {job.song.artist} - {job.song.title} (job {job.job_id})")
+        # The models write big files: an empty folder per job, deleted after it.
+        with tempfile.TemporaryDirectory(prefix="ca-ra-", ignore_cleanup_errors=True) as work:
+            outputs = steps[job.step](job, api, Path(work))
+        api.complete_job(job.job_id, outputs)
+    except KeyboardInterrupt:
+        api.fail_job(job.job_id, "The worker was stopped during this job.")
+        raise
+    except Exception as error:
+        traceback.print_exc()
+        api.fail_job(job.job_id, f"{type(error).__name__}: {error}")
+        log(f"{job.step} failed")
+        return True
+
+    log(f"{job.step} done")
+    return True
+
+
+def main() -> None:
+    # Vietnamese titles in the log must not crash a Windows console.
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[union-attr]
+    env = load_env(HERE / ".env")
+    missing = [tool for tool in ("yt-dlp", "ffmpeg", CONDA) if shutil.which(tool) is None]
+    if missing:
+        sys.exit(f"Not found: {', '.join(missing)}. Install it and add it to PATH (README.md).")
+
+    api = Api(str(env.SUPABASE_URL).rstrip("/"), env.SUPABASE_SECRET_KEY)
+    log("Waiting for jobs (Ctrl+C to stop)")
+    try:
+        while True:
+            try:
+                ran = run_once(api)
+            except Exception:
+                # Supabase or the network is down: try again later.
+                traceback.print_exc()
+                ran = False
+            if not ran:
+                time.sleep(POLL_SECONDS)
+    except KeyboardInterrupt:
+        log("Stopped")
+
+
+if __name__ == "__main__":
+    main()

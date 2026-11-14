@@ -1,5 +1,10 @@
 {
   "name": "@ca-ra/song-worker",
   "version": "0.0.0",
-  "private": true
+  "private": true,
+  "scripts": {
+    "envs": "conda env update -f envs/worker.yml --prune && conda env update -f envs/models.yml --prune",
+    "start": "conda run --no-capture-output -n ca-ra-worker python worker.py",
+    "py:test": "conda run --no-capture-output -n ca-ra-worker python -m pytest"
+  }
 }

@@ -1,0 +1,19 @@
+# The AI models: demucs (vocal separation) and stable-ts (lyric alignment). The worker runs them
+# in a child process, so a crash here never stops the worker.
+name: ca-ra-models
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      # Windows and Linux get the CUDA 12.8 build of torch from here; macOS gets the CPU build from PyPI.
+      - --extra-index-url https://download.pytorch.org/whl/cu128
+      - torch==2.8.0
+      - torchaudio==2.8.0
+      - demucs==4.0.1
+      - stable-ts==2.19.1
+      - openai-whisper==20250625
+variables:
+  # torch >= 2.6 refuses to load demucs' pickled models without this.
+  TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD: "true"

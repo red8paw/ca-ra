@@ -1,0 +1,124 @@
+from pathlib import Path
+
+import pytest
+
+from api import Job, Song
+from worker import load_env, run_once
+
+
+class FakeApi:
+    """The Supabase side, in memory: the job queue and what the worker reported."""
+
+    def __init__(self, *jobs: Job) -> None:
+        self.queue = list(jobs)
+        self.completed: list[tuple[str, dict]] = []
+        self.failed: list[tuple[str, str]] = []
+
+    def fail_stale_jobs(self) -> int:
+        return 0
+
+    def claim_job(self) -> Job | None:
+        return self.queue.pop(0) if self.queue else None
+
+    def complete_job(self, job_id: str, outputs: dict) -> None:
+        self.completed.append((job_id, outputs))
+
+    def fail_job(self, job_id: str, error: str) -> None:
+        self.failed.append((job_id, error))
+
+
+def job(job_id: str, step: str = "lyrics") -> Job:
+    song = Song(id="s1", youtube_video_id="gq5rusq-u2s", title="T", artist="A", language="vi")
+    return Job(job_id=job_id, step=step, song=song)
+
+
+def lyrics_step(job, api, work):
+    return {"lyrics": "la la"}
+
+
+def crashing_step(job, api, work):
+    raise RuntimeError("CUDA error: an illegal memory access")
+
+
+def test_no_job_means_wait():
+    assert run_once(FakeApi(), {}) is False
+
+
+def test_a_job_that_works_is_completed():
+    api = FakeApi(job("j1"))
+
+    assert run_once(api, {"lyrics": lyrics_step}) is True
+    assert api.completed == [("j1", {"lyrics": "la la"})]
+    assert api.failed == []
+
+
+def test_a_crash_fails_the_job_and_the_next_job_still_runs():
+    api = FakeApi(job("j1", "alignment"), job("j2"))
+    steps = {"alignment": crashing_step, "lyrics": lyrics_step}
+
+    run_once(api, steps)
+    run_once(api, steps)
+
+    assert api.failed == [("j1", "RuntimeError: CUDA error: an illegal memory access")]
+    assert api.completed == [("j2", {"lyrics": "la la"})]
+
+
+def test_rejected_outputs_fail_the_job():
+    api = FakeApi(job("j1"))
+
+    def reject(job_id, outputs):
+        raise ValueError("Lyrics are empty")
+
+    api.complete_job = reject
+
+    run_once(api, {"lyrics": lyrics_step})
+
+    assert api.failed == [("j1", "ValueError: Lyrics are empty")]
+
+
+def test_ctrl_c_fails_the_job_then_stops():
+    api = FakeApi(job("j1"))
+
+    def interrupted(job, api, work):
+        raise KeyboardInterrupt
+
+    with pytest.raises(KeyboardInterrupt):
+        run_once(api, {"lyrics": interrupted})
+    assert api.failed == [("j1", "The worker was stopped during this job.")]
+
+
+def test_each_job_gets_an_empty_folder_that_is_deleted_after():
+    folders: list[Path] = []
+
+    def step(job, api, work):
+        folders.append(work)
+        assert list(work.iterdir()) == []
+        (work / "original.mp3").write_bytes(b"x")
+        return {}
+
+    api = FakeApi(job("j1"), job("j2"))
+    run_once(api, {"lyrics": step})
+    run_once(api, {"lyrics": step})
+
+    assert len(set(folders)) == 2
+    assert not any(folder.exists() for folder in folders)
+
+
+def test_env_file_values_and_variables(tmp_path, monkeypatch):
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        "# comment\nSUPABASE_URL=https://x.supabase.co\nSUPABASE_SECRET_KEY=from-file\n"
+    )
+    monkeypatch.setenv("SUPABASE_SECRET_KEY", "from-env")
+
+    env = load_env(env_file)
+
+    assert (str(env.SUPABASE_URL), env.SUPABASE_SECRET_KEY) == ("https://x.supabase.co/", "from-env")
+
+
+def test_env_without_the_key_fails_clearly(tmp_path, monkeypatch):
+    monkeypatch.delenv("SUPABASE_SECRET_KEY", raising=False)
+    monkeypatch.delenv("SUPABASE_URL", raising=False)
+
+    with pytest.raises(ValueError, match="SUPABASE_SECRET_KEY"):
+        load_env(tmp_path / "missing.env")

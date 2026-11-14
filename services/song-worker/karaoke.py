@@ -1,0 +1,90 @@
+"""stable-ts align.json → karaoke.json v2.0 (D40, v1 step 05), with checks for a bad alignment.
+
+The structure checks mirror syncedLyricsSchema in packages/lyrics-core: the player rejects a file
+that fails them, so the job fails here instead, with a message the admin can act on.
+"""
+
+from typing import Any
+
+from api import Song
+
+# Shorter gaps are noise between words, too short for a countdown.
+MIN_BREAK_SECONDS = 3.0
+# align.py drops the last words stable-ts can't align (v1 did too); more lost than this is a bad match.
+MIN_ALIGNED_SHARE = 0.9
+
+
+class BadAlignment(Exception):
+    pass
+
+
+def ms(seconds: float) -> float:
+    return round(seconds * 1000) / 1000
+
+
+def convert(aligned: dict[str, Any], song: Song) -> dict[str, Any]:
+    words: list[dict[str, Any]] = []
+    lines: list[dict[str, Any]] = []
+    for segment in aligned["segments"]:
+        segment_words = segment.get("words") or []
+        # A line without words would point to words that don't exist.
+        if not segment_words:
+            continue
+        first = len(words)
+        for index, word in enumerate(segment_words):
+            words.append(
+                {
+                    "text": word["word"].strip(),
+                    "start": ms(word["start"]),
+                    "end": ms(word["end"]),
+                    "lineIndex": len(lines),
+                    "wordIndex": index,
+                }
+            )
+        lines.append(
+            {
+                "text": segment["text"].strip(),
+                "start": ms(segment["start"]),
+                "end": ms(segment["end"]),
+                "wordStartIndex": first,
+                "wordEndIndex": len(words) - 1,
+            }
+        )
+
+    check(lines, len(words), song.lyrics or "")
+    return {
+        "version": "2.0",
+        "metadata": {
+            "songId": song.id,
+            "title": song.title,
+            "artist": song.artist,
+            "language": song.language,
+            "duration": float(song.duration_seconds or 0),
+        },
+        "words": words,
+        "lines": lines,
+        "breaks": [
+            {"start": ms(section["start"]), "end": ms(section["end"])}
+            for section in aligned.get("nonspeech_sections") or []
+            if section["end"] - section["start"] >= MIN_BREAK_SECONDS
+        ],
+    }
+
+
+def check(lines: list[dict[str, Any]], word_count: int, lyrics: str) -> None:
+    lyric_lines = [line for line in lyrics.splitlines() if line.strip()]
+    lyric_words = sum(len(line.split()) for line in lyric_lines)
+
+    if word_count == 0:
+        raise BadAlignment("The alignment found no words. Check that the lyrics match the song.")
+    if len(lyric_lines) > 1 and len(lines) == 1:
+        raise BadAlignment(
+            f"The alignment lost the line breaks (1 line instead of {len(lyric_lines)}). Retry."
+        )
+    if word_count < MIN_ALIGNED_SHARE * lyric_words:
+        raise BadAlignment(
+            f"Only {word_count} of {lyric_words} words were aligned. "
+            "Check that the lyrics match the song."
+        )
+    if any(previous["start"] > line["start"] for previous, line in zip(lines, lines[1:])):
+        raise BadAlignment("The aligned lines are not in time order. Retry.")
