@@ -68,19 +68,18 @@ export const PlayerPage = ({ songId }: { songId: string }) => {
         </div>
         <div className="flex min-w-0 flex-1 items-center justify-between gap-2 md:w-full md:max-w-80 md:flex-col md:gap-3">
           {song.data ? (
-            <>
-              <div className="min-w-0 md:w-full md:text-center">
-                <h1 className="truncate text-xl font-bold md:text-lg">{song.data.title}</h1>
-                <p className="truncate text-ink/70">{song.data.artist}</p>
-              </div>
-              <SongActions />
-            </>
+            <div className="min-w-0 md:w-full md:text-center">
+              <h1 className="truncate text-xl font-bold md:text-lg">{song.data.title}</h1>
+              <p className="truncate text-ink/70">{song.data.artist}</p>
+            </div>
           ) : (
-            <div className="grid w-full gap-2 md:justify-items-center">
+            // The title and artist's height, so nothing moves when they arrive.
+            <div className="grid h-13 w-full content-center gap-2 md:justify-items-center">
               <div className={`h-6 w-40 ${placeholder}`} />
               <div className={`h-4 w-24 ${placeholder}`} />
             </div>
           )}
+          <SongActions />
         </div>
       </header>
       {sources.data && lyrics.data ? (

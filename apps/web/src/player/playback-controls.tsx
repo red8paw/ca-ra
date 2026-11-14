@@ -14,7 +14,8 @@ const keyTarget = (key: string, now: number, lines: Lines): number | undefined =
   if (key === "ArrowLeft") return Math.max(0, now - seekStepSeconds);
   // The browser stops a seek at the end.
   if (key === "ArrowRight") return now + seekStepSeconds;
-  if (key === "ArrowUp") return lines[Math.max(0, line - 1)]?.start;
+  // Before the first line or in it, ↑ goes to the song's start.
+  if (key === "ArrowUp") return line > 0 ? lines[line - 1]?.start : 0;
   if (key === "ArrowDown") return lines[line + 1]?.start;
   return undefined;
 };

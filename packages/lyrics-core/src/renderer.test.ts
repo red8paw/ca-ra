@@ -131,7 +131,7 @@ describe("createLyricsRenderer", () => {
   });
 
   // 400 px canvas: font 25 px, rows 31.25 px, gaps 20 px, the current item's top at 80 px. At 0 s: "ab" at 80,
-  // "ef" at 131.25, the countdown at 182.5, "gh" at 213.75.
+  // "ef" at 131.25, the countdown at 182.5, "gh" at 233.75.
   test.each([
     [0, 147, 5], // the middle of "ef"
     [0, 122, 5], // in the half gap above "ef"
@@ -140,6 +140,16 @@ describe("createLyricsRenderer", () => {
     [9, 147, 12], // later: the countdown is current, so "gh" is where "ef" was
   ])("at %s s, a click at y = %s px is on the line that starts at %s s", (time, y, start) => {
     expect(renderAt(time).lineStartAt(y)).toBe(start);
+  });
+
+  test("a click on the faded bottom 10% does nothing, even on a line", () => {
+    // 220 px tall: "gh" is drawn at 197.75 px (its half gap from 187.75 px); the cut is at 198 px.
+    const renderer = createLyricsRenderer(fake.ctx, lyrics, { colors, fontFamily: "sans-serif" });
+    renderer.resize(400, 220, 1);
+    renderer.draw(0);
+
+    expect(renderer.lineStartAt(190)).toBe(12);
+    expect(renderer.lineStartAt(200)).toBeUndefined();
   });
 
   test("resize sizes the canvas in device pixels", () => {

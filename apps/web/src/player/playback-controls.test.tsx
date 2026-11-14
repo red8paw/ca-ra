@@ -65,16 +65,16 @@ const KeysPage = () => (
 );
 
 /** Presses `key` on `target` and says what the player did. */
-const press = (target: (audio: HTMLAudioElement) => Element, key: string, init = {}) => {
+const press = (target: (audio: HTMLAudioElement) => Element, key: string, init = {}, now = 42) => {
   render(<KeysPage />);
   const audio = screen.getByTestId<HTMLAudioElement>("audio");
   const play = vi.fn(() => Promise.resolve());
   Object.defineProperty(audio, "play", { value: play, configurable: true });
-  report(audio, { currentTime: 42, readyState: HTMLMediaElement.HAVE_ENOUGH_DATA });
+  report(audio, { currentTime: now, readyState: HTMLMediaElement.HAVE_ENOUGH_DATA });
   fireEvent.keyDown(target(audio), { key, ...init });
   return play.mock.calls.length > 0
     ? "play"
-    : audio.currentTime === 42
+    : audio.currentTime === now
       ? "nothing"
       : `seek to ${audio.currentTime}`;
 };
@@ -102,4 +102,13 @@ test.each([
   ["the page", page, "ArrowRight", { metaKey: true }, "nothing"],
 ])("on %s, %j %j → %s", (_name, target, key, init, expected) => {
   expect(press(target, key, init)).toBe(expected);
+});
+
+test.each([
+  [5, "ArrowUp", "seek to 0"], // before the first line: back to the start, not forward
+  [12, "ArrowUp", "seek to 0"], // in the first line
+  [5, "ArrowDown", "seek to 10"],
+  [55, "ArrowDown", "nothing"], // the last line has no next one
+])("at %s s, %s → %s", (now, key, expected) => {
+  expect(press(page, key, {}, now)).toBe(expected);
 });
