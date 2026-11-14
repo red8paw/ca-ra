@@ -2,8 +2,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
+import { favoritesQuery } from "../songs/favorites-query";
 
-const favoritesKey = ["favorites"];
+const favoritesKey = favoritesQuery.queryKey;
 
 const buttonClass =
   "grid size-10 place-items-center rounded-full text-ink/80 transition-colors hover:bg-ink/10 hover:text-ink aria-pressed:text-accent";
@@ -12,7 +13,7 @@ const buttonClass =
 export const SongActions = ({ songId }: { songId: string }) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const favorites = useQuery({ queryKey: favoritesKey, queryFn: api.listFavoriteSongIds });
+  const favorites = useQuery(favoritesQuery);
   const favorite = favorites.data?.includes(songId) ?? false;
   // D53: the star changes at once and rolls back if the save fails.
   const toggle = (ids: string[] = [], on: boolean) =>

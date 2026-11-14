@@ -36,6 +36,7 @@ export const vi: typeof en = {
     loadError: "Không tải được danh sách bài hát.",
     title: "Hôm nay hát bài gì?",
     all: "Tất cả bài hát",
+    favorites: "Bài hát yêu thích",
   },
   player: {
     loading: "Đang tải bài hát…",

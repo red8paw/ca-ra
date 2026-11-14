@@ -35,6 +35,7 @@ export const en = {
     loadError: "Could not load songs.",
     title: "What do you want to sing?",
     all: "All songs",
+    favorites: "Your favourites",
   },
   player: {
     loading: "Loading the song…",

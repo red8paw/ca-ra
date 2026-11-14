@@ -2,6 +2,7 @@ import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { SearchBox } from "../search/search-box";
+import { FavoriteSongs } from "../songs/favorite-songs";
 import { SongList } from "../songs/song-list";
 
 // D21: the URL is user input. A bad `q` becomes no query, not an error page.
@@ -39,6 +40,7 @@ const HomePage = () => {
           void navigate({ search: { q: query || undefined }, replace: true })
         }
       />
+      <FavoriteSongs />
       <h2 className="mb-4 text-lg font-semibold">{t("songs.all")}</h2>
       <SongList />
     </>
