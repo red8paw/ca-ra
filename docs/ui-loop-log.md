@@ -30,7 +30,7 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 - [x] Search / home page (first pass): review against industry apps (empty state, results, request flow), then fix
 - [x] Sign-in page: review and polish
 - [x] Admin pages (first pass): review and polish
-- [ ] Global (header round 7, page transitions round 17, focus round 18): consistent spacing and type scale, VI strings checked
+- [x] Global (header round 7, page transitions round 17, focus round 18, VI strings round 24): consistent spacing and type scale, VI strings checked
 
 ## Done
 
@@ -76,6 +76,7 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 | 22        | (measure only)            | Performance budget on the **production build** (fake Api): 60 fps at 1×, 4× and 6× CPU; on a 390 px, 3× DPR phone at 6× CPU the main thread is busy 38% of the time (our JavaScript 4%, the rest paint), 19 layouts in 5 s (the 4/s time display)                     |
 | 23        | 9fa0311                   | Admin song page: each section (publish, info, lyrics, timings, jobs) as a card, from one rule on the page                                                                                                                                                             |
 | 23 review | dd9103d                   | Shortcuts button with any fine pointer (hybrid devices). Kept: the admin review player stays outside the cards                                                                                                                                                        |
+| 24        | 2e9c185                   | Vietnamese strings reviewed: "Chuyển đến nội dung chính", "Lùi / tiến", "Hãy …" in errors; the language feature line made clear in both languages                                                                                                                     |
 
 ## Claude's decisions (Sam to review)
 
