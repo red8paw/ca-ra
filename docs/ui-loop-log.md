@@ -69,6 +69,8 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 | 18        | c16e9e5, 4344174          | Keyboard focus audit. **Bug found:** the current filter chip and admin tab had no focus ring (my forced-colours `outline-transparent` overrode it) — now a transparent border; E2E. Clearer search focus. A "Skip to content" link (WCAG 2.4.1), E2E                  |
 | 18 review | 3ff3869                   | Skip link focuses `<main>` (a `#main` jump added a history entry and a cross-fade); the current chip / tab stand out in forced colours again (outline only when not focused); search focus visible in forced colours; stronger E2E                                    |
 | 19        | 9c95bc0                   | "Request this song" as a card: "Can't find your song?", a hint, a full-width link field (URL keyboard on phones), green success, red errors                                                                                                                           |
+| 19 review | 68b6af3                   | The request link field doesn't capitalise or correct a typed video id                                                                                                                                                                                                 |
+| 20        | e3eb4a6                   | A "Keyboard shortcuts" button on the player: a native popover listing Space, ← →, ↑ ↓                                                                                                                                                                                 |
 
 ## Claude's decisions (Sam to review)
 
@@ -150,6 +152,7 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 
 ## UX ideas done without asking
 
+- Round 20: a keyboard-shortcuts list on the player (the keys were invisible).
 - Round 18: "Skip to content" link.
 - Round 17: a short cross-fade between pages.
 - Round 16: language filter on the home page; song length on the cards.
