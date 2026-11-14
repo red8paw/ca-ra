@@ -4,7 +4,9 @@ import { adminState } from "./states";
 
 // D45: the admin flow through the real RLS and SQL functions. The worker isn't part of the test:
 // if it runs, it fails the job (the video doesn't exist), and the song stays at the audio step.
-test.use({ storageState: adminState });
+test.use({ storageState: adminState, trace: "retain-on-failure" });
+// A retry can't pass: the first run already approved the request. Show the first error, with its trace.
+test.describe.configure({ retries: 0 });
 
 test("the admin approves a request: the song starts at the audio step", async ({ page }) => {
   await page.goto("/admin");
