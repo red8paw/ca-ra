@@ -5,14 +5,25 @@ import { useTranslation } from "react-i18next";
 import { LyricsCanvas } from "./lyrics-canvas";
 import { PlaybackControls } from "./playback-controls";
 import { switchSource } from "./switch-source";
+import { useMediaSession, type MediaInfo } from "./use-media-session";
 
 const sounds = ["instrumental", "original", "vocals"] as const;
 type Sound = (typeof sounds)[number];
 
-export const Player = ({ sources, lyrics }: { sources: PlaybackSources; lyrics: SyncedLyrics }) => {
+export const Player = ({
+  sources,
+  lyrics,
+  media,
+}: {
+  sources: PlaybackSources;
+  lyrics: SyncedLyrics;
+  /** The song for the lock screen and media keys; the admin review player has none. */
+  media?: MediaInfo;
+}) => {
   const { t } = useTranslation();
   const audioRef = useRef<HTMLAudioElement>(null);
   const [sound, setSound] = useState<Sound>("instrumental");
+  useMediaSession(audioRef, media);
 
   const urls: Record<Sound, string> = {
     instrumental: sources.instrumentalUrl,

@@ -83,7 +83,17 @@ export const PlayerPage = ({ songId }: { songId: string }) => {
         </div>
       </header>
       {sources.data && lyrics.data ? (
-        <Player sources={sources.data} lyrics={lyrics.data} />
+        <Player
+          sources={sources.data}
+          lyrics={lyrics.data}
+          media={
+            song.data && {
+              title: song.data.title,
+              artist: song.data.artist,
+              artworkUrl: song.data.thumbnail.src,
+            }
+          }
+        />
       ) : (
         <PlayerSkeleton />
       )}
