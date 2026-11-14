@@ -58,7 +58,7 @@ memory or hangs: Python's `try` can't catch a crash in native code. The worker e
 ## Consequences
 
 - Songs over about 8½ min fail right after the download: an mp3 at 320 kbps passes the bucket's 20 MB limit.
-  Raising the limit or the bitrate is a separate decision.
+  The limit stays (Sam, 2026-11-14: "20MB limit is hard limit"; no song in the catalogue is over 8 min).
 - A worker whose computer sleeps during a job (a Mac's timers stop while asleep) can be failed as stale while it
   still runs. When it wakes, its `complete_job` is refused, but its upload has already replaced the song's files.
   Rare (two workers and a long sleep). Accepted for now: a path per job would leave old files in the bucket.
