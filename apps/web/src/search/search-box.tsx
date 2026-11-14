@@ -1,6 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Fragment, useDeferredValue, useId, useMemo, useState, type KeyboardEvent } from "react";
+import {
+  Fragment,
+  useDeferredValue,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { Thumbnail } from "../songs/thumbnail";
@@ -49,6 +58,21 @@ export const SearchBox = ({ initialQuery, onQueryChange }: SearchBoxProps) => {
   );
 
   const [open, setOpen] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // "/" focuses the search from anywhere on the page (as on GitHub and YouTube), unless the user is typing.
+  useEffect(() => {
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      const typing =
+        event.target instanceof Element &&
+        event.target.closest("input, textarea, select, [contenteditable]");
+      if (event.key !== "/" || typing || event.ctrlKey || event.metaKey || event.altKey) return;
+      event.preventDefault();
+      inputRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const [active, setActive] = useState({ query: "", index: 0 });
   // New results start on the first song, so Enter opens the best match.
   const activeIndex = active.query === deferredQuery ? active.index : 0;
@@ -106,6 +130,7 @@ export const SearchBox = ({ initialQuery, onQueryChange }: SearchBoxProps) => {
         aria-activedescendant={expanded ? optionId(activeIndex) : undefined}
         autoComplete="off"
         enterKeyHint="search"
+        aria-keyshortcuts="/"
         spellCheck={false}
         placeholder={t("search.placeholder")}
         value={query}
@@ -113,8 +138,44 @@ export const SearchBox = ({ initialQuery, onQueryChange }: SearchBoxProps) => {
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
-        className="w-full rounded-lg border border-line bg-surface px-4 py-3 placeholder:text-ink-muted focus:border-accent focus:outline-none"
+        ref={inputRef}
+        className="w-full rounded-full border border-line bg-surface py-3 pr-12 pl-12 text-lg placeholder:text-ink-muted focus:border-accent focus:outline-none [&::-ms-clear]:hidden"
       />
+      <svg
+        viewBox="0 0 24 24"
+        className="pointer-events-none absolute top-3.5 left-4 size-6 text-ink-muted"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        aria-hidden
+      >
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-3.5-3.5" />
+      </svg>
+      {query && (
+        <button
+          type="button"
+          aria-label={t("search.clear")}
+          onClick={() => {
+            change("");
+            inputRef.current?.focus();
+          }}
+          className="absolute top-2 right-2 grid size-10 place-items-center rounded-full text-ink-muted hover:bg-ink/10 hover:text-ink"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="size-5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            aria-hidden
+          >
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      )}
       {/* oxlint-disable jsx-a11y/prefer-tag-over-role, jsx-a11y/interactive-supports-focus, jsx-a11y/click-events-have-key-events -- focus and keys stay in the input (aria-activedescendant); <datalist> can't hold markup */}
       {expanded && (
         <div
@@ -123,7 +184,7 @@ export const SearchBox = ({ initialQuery, onQueryChange }: SearchBoxProps) => {
           aria-label={t("search.results")}
           // Keep the focus in the input, so blur doesn't close the list before the click lands.
           onMouseDown={(event) => event.preventDefault()}
-          className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-line bg-surface"
+          className="absolute z-10 mt-2 w-full overflow-hidden rounded-2xl border border-line bg-surface/95 py-1 shadow-2xl backdrop-blur"
         >
           {matches.map((match, index) => (
             <div
@@ -132,7 +193,7 @@ export const SearchBox = ({ initialQuery, onQueryChange }: SearchBoxProps) => {
               role="option"
               aria-selected={index === activeIndex}
               onClick={() => choose(match.song.id)}
-              className="flex cursor-pointer items-center gap-3 px-4 py-2 aria-selected:bg-line"
+              className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-line/60 aria-selected:bg-line"
             >
               <Thumbnail thumbnail={match.song.thumbnail} sizes="64px" className="w-16" />
               <span className="min-w-0">

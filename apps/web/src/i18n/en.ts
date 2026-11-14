@@ -14,6 +14,7 @@ export const en = {
     placeholder: "Title or artist",
     results: "Songs",
     noResults: "No songs match “{{query}}”.",
+    clear: "Clear the search",
   },
   request: {
     link: "YouTube link",
@@ -26,6 +27,8 @@ export const en = {
   songs: {
     loading: "Loading songs…",
     loadError: "Could not load songs.",
+    title: "What do you want to sing?",
+    all: "All songs",
   },
   player: {
     loading: "Loading the song…",

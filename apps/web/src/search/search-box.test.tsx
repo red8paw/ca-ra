@@ -95,3 +95,27 @@ test("starts with the query from the URL and opens on focus", async () => {
 
   expect(await screen.findByRole("option", { name: /Perfect/ })).toBeInTheDocument();
 });
+
+describe("shortcuts", () => {
+  test("the clear button empties the search and keeps the focus in it", async () => {
+    const { input, onQueryChange } = await renderSearchBox("son tung");
+
+    await userEvent.click(screen.getByRole("button", { name: "Clear the search" }));
+
+    expect(input).toHaveValue("");
+    expect(input).toHaveFocus();
+    expect(onQueryChange).toHaveBeenLastCalledWith("");
+    expect(screen.queryByRole("button", { name: "Clear the search" })).not.toBeInTheDocument();
+  });
+
+  test("/ focuses the search from the page, but types a / in another field", async () => {
+    const { input } = await renderSearchBox();
+
+    await userEvent.keyboard("/");
+    expect(input).toHaveFocus();
+    expect(input).toHaveValue("");
+
+    await userEvent.type(input, "a/");
+    expect(input).toHaveValue("a/");
+  });
+});

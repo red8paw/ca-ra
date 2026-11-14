@@ -24,14 +24,22 @@ export const SongList = memo(() => {
             className="group flex items-center gap-3 py-3 sm:flex-col sm:items-stretch sm:gap-2 sm:py-0"
           >
             {/* The first rows are on screen at once: load them first. 3 columns of ~15rem from 40rem. */}
-            <Thumbnail
-              thumbnail={song.thumbnail}
-              sizes="(min-width: 40rem) 15rem, 7rem"
-              priority={index < 3}
-              className="w-28 transition-transform group-hover:scale-[1.02] motion-reduce:transition-none sm:w-full"
-            />
+            <span className="relative w-28 shrink-0 overflow-hidden rounded-xl sm:w-full">
+              <Thumbnail
+                thumbnail={song.thumbnail}
+                sizes="(min-width: 40rem) 15rem, 7rem"
+                priority={index < 3}
+                className="w-full transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
+              />
+              {/* A play badge on hover / keyboard focus: the card opens the player. */}
+              <span className="absolute right-2 bottom-2 hidden size-10 place-items-center rounded-full bg-accent text-bg opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 sm:grid">
+                <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden>
+                  <path d="M8 5.5v13l11-6.5z" />
+                </svg>
+              </span>
+            </span>
             <span className="min-w-0">
-              <span className="block truncate font-medium">{song.title}</span>
+              <span className="block truncate font-semibold">{song.title}</span>
               <span className="block truncate text-sm text-ink-muted">{song.artist}</span>
             </span>
           </Link>
