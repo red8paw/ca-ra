@@ -1,8 +1,9 @@
-import { ApiError, isPipelineStep, type AdminSong, type PipelineStep } from "@ca-ra/supabase-api";
+import { ApiError, type AdminSong } from "@ca-ra/supabase-api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { adminSongsQuery } from "./admin-songs-query";
+import { RetryButton, StopButton } from "./job-buttons";
 import { LyricsSection } from "./lyrics-section";
 import { PublishSection } from "./publish-section";
 import { ReviewPlayer } from "./review-player";
@@ -41,39 +42,20 @@ const SongInfoSection = ({ song }: { song: AdminSong }) => {
 
 const JobsSection = ({ song }: { song: AdminSong }) => {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
   const jobs = useQuery({
     queryKey: ["admin", "jobs", song.id],
     queryFn: () => api.listJobs(song.id),
     refetchInterval: (query) =>
       refetchWhileActive(query.state.data?.map((job) => job.status) ?? []),
   });
-  const retry = useMutation({
-    mutationFn: (step: PipelineStep) => api.retryStep({ songId: song.id, step }),
-    // On error too: a conflict means a job the page doesn't show yet.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["admin"] }),
-  });
-  const jobActive = retry.error instanceof ApiError && retry.error.code === "conflict";
-  // No job is a stuck step too: the worker can stop between two steps.
-  const step = isPipelineStep(song.stage) ? song.stage : null;
-  const canRetry = step && (song.currentJob === null || song.currentJob.status === "failed");
 
   return (
     <section>
       <h2 className={heading}>{t("admin.song.jobs")}</h2>
-      {canRetry && (
-        <button
-          type="button"
-          onClick={() => retry.mutate(step)}
-          disabled={retry.isPending}
-          className="mb-3 rounded-lg bg-accent px-4 py-2 font-medium text-bg disabled:opacity-60"
-        >
-          {t("admin.song.retry", { step: t(`admin.stages.${step}`) })}
-        </button>
-      )}
-      {retry.isError && (
-        <p role="alert">{t(jobActive ? "admin.song.jobActive" : "admin.song.retryError")}</p>
-      )}
+      <div className="mb-3 flex flex-wrap gap-2 empty:hidden">
+        <RetryButton song={song} />
+        <StopButton song={song} />
+      </div>
       {jobs.isError && <p role="alert">{t("admin.song.loadError")}</p>}
       {jobs.data?.length === 0 && <p>{t("admin.song.noJobs")}</p>}
       <ol className="divide-y divide-line">

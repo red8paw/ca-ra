@@ -59,3 +59,4 @@ app).
 | [D46](D46-contract-tests-on-hosted-project.md) | Contract tests on the hosted project                                  | decided                              | testing, supabase, security, ci           |
 | [D47](D47-admin-access.md)                     | Admin pages: guarded in the UI and by RLS; the fake signs in as admin | decided                              | admin, auth, security, testing            |
 | [D48](D48-song-worker.md)                      | The song worker: one loop, models in child processes                  | accepted (Claude's recommendation)   | worker, backend, supabase, testing, ci    |
+| [D49](D49-admin-job-actions.md)                | Admin song list: filters in the URL, retry and stop from the list     | accepted (Claude's recommendation)   | admin, worker, supabase, frontend         |

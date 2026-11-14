@@ -50,6 +50,15 @@ export const vi: typeof en = {
       title: "Bài hát",
       loading: "Đang tải bài hát…",
       loadError: "Không tải được bài hát.",
+      filter: "Lọc bài hát",
+      filters: {
+        all: "Tất cả",
+        failed: "Lỗi",
+        active: "Đang xử lý",
+        review: "Duyệt lại",
+        published: "Đã đăng",
+      },
+      none: "Không có bài hát nào.",
     },
     song: {
       loading: "Đang tải bài hát…",
@@ -65,6 +74,9 @@ export const vi: typeof en = {
       retry: "Chạy lại bước {{step}}",
       retryError: "Không chạy lại được. Thử lại.",
       jobActive: "Đang có công việc chờ hoặc đang chạy. Đợi nó xong.",
+      stop: "Dừng công việc",
+      stopError: "Không dừng được công việc. Thử lại.",
+      jobFinished: "Công việc đã xong rồi.",
     },
     lyrics: {
       title: "Lời bài hát",

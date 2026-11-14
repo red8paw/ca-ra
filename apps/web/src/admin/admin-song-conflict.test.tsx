@@ -1,4 +1,4 @@
-import type { PipelineStep } from "@ca-ra/supabase-api";
+import { ApiError, type PipelineStep } from "@ca-ra/supabase-api";
 import { createFakeApi } from "@ca-ra/supabase-api/fake";
 import { screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -39,4 +39,16 @@ test("lyrics saved while a job is queued elsewhere: shows that job, and the type
   expect(await screen.findByText("Lyrics · queued")).toBeInTheDocument();
   expect(screen.getByRole("alert")).toHaveTextContent("Wait for it to finish.");
   expect(lyrics).toHaveValue("Một hai ba");
+});
+
+test("a job that finished before the stop says so", async () => {
+  vi.spyOn(api, "stopJob").mockRejectedValueOnce(new ApiError("conflict"));
+  const song = (await api.listAdminSongs()).find((s) => s.youtubeVideoId === "LSMDNL4n0kM");
+  if (!song) throw new Error("No running seed song");
+  const user = userEvent.setup();
+  renderWithProviders(<AdminSongPage songId={song.id} />);
+
+  await user.click(await screen.findByRole("button", { name: "Stop the job" }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("The job has already finished.");
 });

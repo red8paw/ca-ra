@@ -49,6 +49,15 @@ export const en = {
       title: "Songs",
       loading: "Loading songs…",
       loadError: "Could not load songs.",
+      filter: "Filter songs",
+      filters: {
+        all: "All",
+        failed: "Failed",
+        active: "In progress",
+        review: "Review",
+        published: "Published",
+      },
+      none: "No songs here.",
     },
     song: {
       loading: "Loading the song…",
@@ -64,6 +73,9 @@ export const en = {
       retry: "Retry the {{step}} step",
       retryError: "Could not retry. Try again.",
       jobActive: "A job is already queued or running. Wait for it to finish.",
+      stop: "Stop the job",
+      stopError: "Could not stop the job. Try again.",
+      jobFinished: "The job has already finished.",
     },
     lyrics: {
       title: "Lyrics",
