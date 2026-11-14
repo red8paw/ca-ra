@@ -1,8 +1,8 @@
 import { useEffect, type RefObject } from "react";
+import { seekStepSeconds } from "./playback-controls";
+import { seek } from "./switch-source";
 
 export type MediaInfo = { title: string; artist: string; artworkUrl: string };
-
-const seekStepSeconds = 5;
 
 /**
  * The song on the lock screen, in the OS media controls and on media keys (Media Session API): title, artist,
@@ -28,11 +28,13 @@ export const useMediaSession = (
     const handlers: [MediaSessionAction, MediaSessionActionHandler][] = [
       [
         "seekbackward",
-        ({ seekOffset }) =>
-          (audio.currentTime = Math.max(0, audio.currentTime - (seekOffset ?? seekStepSeconds))),
+        ({ seekOffset }) => seek(audio, audio.currentTime - (seekOffset ?? seekStepSeconds)),
       ],
-      ["seekforward", ({ seekOffset }) => (audio.currentTime += seekOffset ?? seekStepSeconds)],
-      ["seekto", ({ seekTime }) => seekTime !== undefined && (audio.currentTime = seekTime)],
+      [
+        "seekforward",
+        ({ seekOffset }) => seek(audio, audio.currentTime + (seekOffset ?? seekStepSeconds)),
+      ],
+      ["seekto", ({ seekTime }) => seekTime !== undefined && seek(audio, seekTime)],
     ];
     for (const [action, handler] of handlers) session.setActionHandler(action, handler);
     return () => {

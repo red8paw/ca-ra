@@ -4,6 +4,7 @@ import { useEffect, useState, type CSSProperties, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { isTyping } from "../ui/controls";
 import { formatTime } from "./format-time";
+import { seek } from "./switch-source";
 
 type Lines = readonly Pick<LyricLine, "start">[];
 
@@ -12,7 +13,7 @@ export const seekStepSeconds = 5;
 /** Where ← / → (5 s) and ↑ / ↓ (the previous / next line) move the song from `now`. */
 const keyTarget = (key: string, now: number, lines: Lines): number | undefined => {
   const line = currentLineIndex(lines, now);
-  if (key === "ArrowLeft") return Math.max(0, now - seekStepSeconds);
+  if (key === "ArrowLeft") return now - seekStepSeconds;
   // The browser stops a seek at the end.
   if (key === "ArrowRight") return now + seekStepSeconds;
   // Before the first line or in it, ↑ goes to the song's start.
@@ -89,10 +90,7 @@ export const PlaybackControls = ({
         }
         const seekTo = keyTarget(event.key, audio.currentTime, lines);
         if (event.key === " ") togglePlay(audio);
-        // D42: no seek while a new source loads.
-        else if (seekTo !== undefined && audio.readyState > HTMLMediaElement.HAVE_NOTHING) {
-          audio.currentTime = seekTo;
-        } else return;
+        else if (seekTo === undefined || !seek(audio, seekTo)) return;
         event.preventDefault();
       },
       { signal },
@@ -104,12 +102,8 @@ export const PlaybackControls = ({
     if (audioRef.current) togglePlay(audioRef.current);
   };
 
-  const seek = (seconds: number) => {
-    const audio = audioRef.current;
-    // D42: while a new source loads, switchSource restores the old time on `loadedmetadata`.
-    if (!audio || audio.readyState === HTMLMediaElement.HAVE_NOTHING) return;
-    audio.currentTime = seconds;
-    setTime(seconds);
+  const seekSlider = (seconds: number) => {
+    if (audioRef.current && seek(audioRef.current, seconds)) setTime(seconds);
   };
 
   return (
@@ -136,7 +130,7 @@ export const PlaybackControls = ({
         max={duration}
         step="any"
         value={time}
-        onChange={(e) => seek(e.currentTarget.valueAsNumber)}
+        onChange={(e) => seekSlider(e.currentTarget.valueAsNumber)}
         aria-label={t("player.position")}
         aria-valuetext={`${formatTime(time)} / ${formatTime(duration)}`}
         // React's style type has no custom properties.

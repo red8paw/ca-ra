@@ -34,6 +34,10 @@ test("shows the song and answers the media keys; cleans up on unmount", () => {
   const { unmount } = render(<Audio media={info} />);
   const audio = screen.getByTestId<HTMLAudioElement>("audio");
   Object.defineProperty(audio, "currentTime", { value: 42, writable: true });
+  Object.defineProperty(audio, "readyState", {
+    value: HTMLMediaElement.HAVE_ENOUGH_DATA,
+    writable: true,
+  });
 
   expect(session.metadata).toMatchObject({ title: "Ngã Tư Không Đèn", artist: "Trang" });
   handlers.get("seekbackward")?.({ action: "seekbackward" });
@@ -41,6 +45,10 @@ test("shows the song and answers the media keys; cleans up on unmount", () => {
   handlers.get("seekforward")?.({ action: "seekforward", seekOffset: 10 }); // the OS's own step
   expect(audio.currentTime).toBe(47);
   handlers.get("seekto")?.({ action: "seekto", seekTime: 90 });
+  expect(audio.currentTime).toBe(90);
+  // D42: while a new sound loads, a seek would be undone: it is ignored.
+  Object.defineProperty(audio, "readyState", { value: HTMLMediaElement.HAVE_NOTHING });
+  handlers.get("seekto")?.({ action: "seekto", seekTime: 10 });
   expect(audio.currentTime).toBe(90);
 
   unmount();

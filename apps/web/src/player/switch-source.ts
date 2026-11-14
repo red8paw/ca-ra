@@ -29,3 +29,13 @@ export const switchSource = (audio: Media, src: string): boolean => {
   }
   return true;
 };
+
+/**
+ * Moves the song to `seconds` (not below 0; the browser stops at the end). Not while a new file loads (D42):
+ * switchSource puts the old time back on `loadedmetadata`, so the seek would be lost. Returns whether it seeked.
+ */
+export const seek = (audio: HTMLMediaElement, seconds: number): boolean => {
+  if (audio.readyState === HTMLMediaElement.HAVE_NOTHING) return false;
+  audio.currentTime = Math.max(0, seconds);
+  return true;
+};

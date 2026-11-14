@@ -2,6 +2,7 @@ import { createLyricsRenderer } from "@ca-ra/lyrics-core/renderer";
 import type { SyncedLyrics } from "@ca-ra/lyrics-core/synced-lyrics";
 import { useEffect, useRef, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
+import { seek } from "./switch-source";
 
 export const LyricsCanvas = ({
   lyrics,
@@ -45,17 +46,14 @@ export const LyricsCanvas = ({
     };
     frame = requestAnimationFrame(loop);
 
-    // Click a line to sing from it. Not while a new source loads (D42): switchSource restores the old time.
+    // Click a line to sing from it.
     const controller = new AbortController();
     canvas.addEventListener(
       "click",
       (event) => {
         const audio = audioRef.current;
         const start = renderer.lineStartAt(event.offsetY);
-        if (!audio || start === undefined || audio.readyState === HTMLMediaElement.HAVE_NOTHING) {
-          return;
-        }
-        audio.currentTime = start;
+        if (audio && start !== undefined) seek(audio, start);
       },
       { signal: controller.signal },
     );
