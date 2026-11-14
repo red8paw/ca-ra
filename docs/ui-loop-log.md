@@ -30,7 +30,7 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 - [x] Search / home page (first pass): review against industry apps (empty state, results, request flow), then fix
 - [x] Sign-in page: review and polish
 - [x] Admin pages (first pass): review and polish
-- [ ] Global (header done in round 7): focus states, transitions, consistent spacing and type scale, VI strings checked
+- [ ] Global (header round 7, page transitions round 17): focus states, consistent spacing and type scale, VI strings checked
 
 ## Done
 
@@ -64,6 +64,7 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 | 15 review | 5d0bdfa                   | Full-screen button starts from the real state (the next song in full screen); after a mouse click Space plays instead of leaving full screen                                                                                                                          |
 | 16        | d6bffe8, 7b5c55c          | Home: filter songs by language (`?lang=vi`), cards show the length. **Bug found:** "All" looked active next to the chosen filter (here and in the admin filters; the router matched search params as a subset) — fixed with `explicitUndefined`, tests for both       |
 | 16 review | ed2c808                   | Typing a search kept only `q` (dropped `lang`) — fixed; a language chip no longer scrolls to the top. **Not done (usage limit):** an empty-language message ("No songs here."), a test for the search + language case, and removing the double marking of admin chips |
+| 17        | 1dfc3d6                   | Pages cross-fade in 180 ms (the router's View Transitions); off while typing a search (it navigates per key) and with reduced motion                                                                                                                                  |
 
 ## Claude's decisions (Sam to review)
 
@@ -100,6 +101,8 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 - Round 15: full screen is the whole page (header included), not only the player.
 - Round 16: the language filter is chips "All · English · Vietnamese" next to "All songs", in the URL; it filters
   "All songs" only (not the favourites row, not the search box).
+- Round 17: View Transitions on by default for every navigation, 180 ms cross-fade; browsers without them just
+  switch pages as before.
 
 ## Not checked
 
@@ -137,6 +140,7 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 
 ## UX ideas done without asking
 
+- Round 17: a short cross-fade between pages.
 - Round 16: language filter on the home page; song length on the cards.
 - Round 15: a full-screen button (karaoke on a TV).
 - Round 14: song name in the browser tab; a 404 page.
