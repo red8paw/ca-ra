@@ -130,6 +130,17 @@ describe("createLyricsRenderer", () => {
     expect(find("ab")).toBeUndefined();
   });
 
+  test("finds the line under a click, from where it was last drawn", () => {
+    const renderer = renderAt(0);
+    const ef = find("ef")?.y ?? Number.NaN; // a row's middle
+
+    expect(renderer.lineStartAt(ef)).toBe(5);
+    expect(renderer.lineStartAt(-1)).toBeUndefined();
+
+    renderer.draw(9); // the countdown before "gh" is current: "ef" is gone, "gh" moved up
+    expect(renderer.lineStartAt(ef)).not.toBe(5);
+  });
+
   test("resize sizes the canvas in device pixels", () => {
     renderAt(0);
 

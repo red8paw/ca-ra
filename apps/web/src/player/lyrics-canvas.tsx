@@ -45,9 +45,25 @@ export const LyricsCanvas = ({
     };
     frame = requestAnimationFrame(loop);
 
+    // Click a line to sing from it. Not while a new source loads (D42): switchSource restores the old time.
+    const controller = new AbortController();
+    canvas.addEventListener(
+      "click",
+      (event) => {
+        const audio = audioRef.current;
+        const start = renderer.lineStartAt(event.offsetY);
+        if (!audio || start === undefined || audio.readyState === HTMLMediaElement.HAVE_NOTHING) {
+          return;
+        }
+        audio.currentTime = start;
+      },
+      { signal: controller.signal },
+    );
+
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      controller.abort();
     };
   }, [lyrics, audioRef]);
 
@@ -56,7 +72,7 @@ export const LyricsCanvas = ({
       ref={canvasRef}
       aria-label={t("player.lyrics")}
       // D52: lines fade out towards the bottom edge.
-      className="h-[60svh] min-h-80 w-full mix-blend-plus-lighter [mask-image:linear-gradient(black_65%,transparent)]"
+      className="h-[60svh] min-h-80 w-full cursor-pointer mix-blend-plus-lighter [mask-image:linear-gradient(black_65%,transparent)]"
     >
       {/* Screen readers read this text instead of the pixels. */}
       {lyrics.lines.map((line, i) => (

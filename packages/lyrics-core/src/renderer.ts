@@ -26,6 +26,8 @@ export type LyricsRenderer = {
   resize: (cssWidth: number, cssHeight: number, pixelRatio: number) => void;
   /** Call every animation frame with the audio time. Draws the visible part of the list. */
   draw: (time: number) => void;
+  /** The start time of the line drawn at `y` (CSS px from the canvas top) in the last frame, if any. */
+  lineStartAt: (y: number) => number | undefined;
 };
 
 // D52 (docs/player-style.md). Everything on screen is a function of the audio time, so a seek or a pause
@@ -53,7 +55,9 @@ export const createLyricsRenderer = (
   let layouts: LineLayout[] = [];
   let tops: number[] = [];
   let heights: number[] = [];
+  let gap = 0; // between items
   let lastTime = Number.NaN;
+  let drawnTops: number[] = []; // per item, NaN when not drawn
 
   // Built once, not per frame.
   const wordsByLine = lyrics.lines.map((line) =>
@@ -86,7 +90,7 @@ export const createLyricsRenderer = (
     heights = items.map((item) =>
       item.kind === "line" ? (layouts[item.line]?.rows ?? 0) * rowHeight : rowHeight,
     );
-    const gap = fontSize * 0.8;
+    gap = fontSize * 0.8;
     let top = 0;
     tops = heights.map((h) => {
       const itemTop = top;
@@ -147,6 +151,7 @@ export const createLyricsRenderer = (
     if (time === lastTime) return;
     lastTime = time;
     ctx.clearRect(0, 0, width, height);
+    drawnTops = items.map(() => Number.NaN);
 
     const current = Math.max(0, currentLineIndex(items, time + leadSeconds));
     const start = items[current]?.start ?? 0;
@@ -167,11 +172,22 @@ export const createLyricsRenderer = (
       if (alpha <= 0 || top > height || top + (heights[i] ?? 0) < 0) return;
 
       ctx.globalAlpha = alpha;
+      drawnTops[i] = top;
       if (item.kind === "line") drawLine(item.line, top, time);
       else drawCountdown(item, top, time);
     });
     ctx.globalAlpha = 1;
   };
 
-  return { resize, draw };
+  const lineStartAt: LyricsRenderer["lineStartAt"] = (y) => {
+    // Half the gap above and below each line counts too, so there is no dead space between lines.
+    const i = items.findIndex((item, i) => {
+      const top = (drawnTops[i] ?? Number.NaN) - gap / 2;
+      return item.kind === "line" && y >= top && y < top + (heights[i] ?? 0) + gap;
+    });
+    const item = items[i];
+    return item?.kind === "line" ? lyrics.lines[item.line]?.start : undefined;
+  };
+
+  return { resize, draw, lineStartAt };
 };
