@@ -6,7 +6,7 @@ const seekStepSeconds = 5;
 
 /**
  * The song on the lock screen, in the OS media controls and on media keys (Media Session API): title, artist,
- * cover, play / pause and ±5 s. Browsers without it are skipped.
+ * cover, ±5 s (or the OS's step) and seeking. Browsers without it are skipped.
  */
 export const useMediaSession = (
   audioRef: RefObject<HTMLAudioElement | null>,
@@ -18,16 +18,20 @@ export const useMediaSession = (
     const audio = audioRef.current;
     if (!audio || title === undefined || !("mediaSession" in navigator)) return;
     const session = navigator.mediaSession;
-    session.metadata = new MediaMetadata({ title, artist, artwork: [{ src: artworkUrl ?? "" }] });
+    session.metadata = new MediaMetadata({
+      title,
+      artist,
+      artwork: [{ src: artworkUrl ?? "", sizes: "320x180", type: "image/jpeg" }],
+    });
 
+    // Play and pause: the browser already handles them on the playing <audio>.
     const handlers: [MediaSessionAction, MediaSessionActionHandler][] = [
-      ["play", () => void audio.play().catch(() => {})],
-      ["pause", () => audio.pause()],
       [
         "seekbackward",
-        () => (audio.currentTime = Math.max(0, audio.currentTime - seekStepSeconds)),
+        ({ seekOffset }) =>
+          (audio.currentTime = Math.max(0, audio.currentTime - (seekOffset ?? seekStepSeconds))),
       ],
-      ["seekforward", () => (audio.currentTime += seekStepSeconds)],
+      ["seekforward", ({ seekOffset }) => (audio.currentTime += seekOffset ?? seekStepSeconds)],
       ["seekto", ({ seekTime }) => seekTime !== undefined && (audio.currentTime = seekTime)],
     ];
     for (const [action, handler] of handlers) session.setActionHandler(action, handler);

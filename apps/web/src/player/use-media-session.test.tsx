@@ -34,24 +34,26 @@ test("shows the song and answers the media keys; cleans up on unmount", () => {
   const { unmount } = render(<Audio media={info} />);
   const audio = screen.getByTestId<HTMLAudioElement>("audio");
   Object.defineProperty(audio, "currentTime", { value: 42, writable: true });
-  const play = vi.spyOn(audio, "play").mockResolvedValue();
 
   expect(session.metadata).toMatchObject({ title: "Ngã Tư Không Đèn", artist: "Trang" });
-  handlers.get("play")?.({ action: "play" });
-  expect(play).toHaveBeenCalled();
   handlers.get("seekbackward")?.({ action: "seekbackward" });
   expect(audio.currentTime).toBe(37);
+  handlers.get("seekforward")?.({ action: "seekforward", seekOffset: 10 }); // the OS's own step
+  expect(audio.currentTime).toBe(47);
   handlers.get("seekto")?.({ action: "seekto", seekTime: 90 });
   expect(audio.currentTime).toBe(90);
 
   unmount();
   expect(session.metadata).toBeNull();
-  expect(handlers.get("play")).toBeNull();
+  expect(handlers.get("seekto")).toBeNull();
 });
 
-test("without song info (the admin review player) it sets nothing", () => {
-  render(<Audio />);
+test("without song info (the admin review player) it sets nothing; info that comes later is shown", () => {
+  const { rerender } = render(<Audio />);
 
   expect(session.metadata).toBeNull();
   expect(handlers.size).toBe(0);
+
+  rerender(<Audio media={info} />); // the song query answers after the player mounted
+  expect(session.metadata).toMatchObject({ title: "Ngã Tư Không Đèn" });
 });
