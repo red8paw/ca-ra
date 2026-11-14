@@ -5,7 +5,7 @@ import { LanguageSelect } from "../i18n/language-select";
 
 export const Route = createRootRoute({
   component: () => (
-    <div className="mx-auto min-h-svh max-w-3xl px-4 py-6 sm:px-6">
+    <div className="mx-auto min-h-svh max-w-3xl px-4 py-6 sm:px-6 has-data-wide:max-w-6xl">
       <header className="mb-6 flex items-center justify-between gap-3">
         <Link to="/" className="text-3xl font-bold whitespace-nowrap text-accent">
           ca-ra

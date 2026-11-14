@@ -34,6 +34,12 @@ export const vi: typeof en = {
     lyrics: "Lời bài hát",
     sound: "Âm thanh",
     sounds: { instrumental: "Nhạc beat", original: "Bản gốc", vocals: "Chỉ giọng hát" },
+    favorite: "Yêu thích",
+    copyLink: "Sao chép liên kết",
+    linkCopied: "Đã sao chép liên kết",
+    play: "Phát",
+    pause: "Tạm dừng",
+    position: "Vị trí",
   },
   admin: {
     link: "Quản trị",

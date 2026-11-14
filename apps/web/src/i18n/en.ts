@@ -33,6 +33,12 @@ export const en = {
     lyrics: "Synced lyrics",
     sound: "Sound",
     sounds: { instrumental: "Instrumental", original: "Original", vocals: "Vocals only" },
+    favorite: "Favourite",
+    copyLink: "Copy link",
+    linkCopied: "Link copied",
+    play: "Play",
+    pause: "Pause",
+    position: "Position",
   },
   admin: {
     link: "Admin",

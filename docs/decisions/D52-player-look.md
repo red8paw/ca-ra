@@ -1,0 +1,39 @@
+# D52: The player looks like Apple Music's lyrics view
+
+- **Status:** decided (Sam: the reference video, Canvas 2D not PixiJS, full width with the header, a square
+  cover; the details are Claude's) · 2026-11-14
+- **Tags:** player, frontend, performance, lyrics
+- **Code:** `apps/web/src/player/cover-background.tsx`, `apps/web/src/player/cover-sprites.ts`,
+  `apps/web/src/player/player-page.tsx`, `apps/web/src/player/playback-controls.tsx`,
+  `apps/web/src/routes/__root.tsx`
+- **Related:** D14, D41, D42, D50, [`../player-style.md`](../player-style.md)
+
+## Decision
+
+1. **Target look:** the reference video and its effect names in [`player-style.md`](../player-style.md).
+2. **Background:** Apple's recipe (4 rotating copies of the cover, blurred, more saturated), drawn with
+   **Canvas 2D** on a 64 px wide canvas that CSS stretches to the window, at 15 fps. The filter values are
+   tuned against the reference: Apple's contrast 1.9 and 50% black layer turn darker YouTube thumbnails black.
+3. **Layout:** the player page is wider (`max-w-6xl`, via `data-wide` on the page); the site header stays. Two
+   columns from 768 px (cover, title, artist, star, copy link | lyrics, controls); one column on phones.
+4. **Cover:** the middle square of the 16:9 YouTube thumbnail (D50).
+5. **Controls:** our own play / pause, time slider and times instead of the browser's `<audio controls>`.
+   They read the audio's `timeupdate` (~4 per second), so React re-renders only the controls.
+6. **Star and copy link:** UI first. The star isn't saved yet.
+
+## Why
+
+Sam picked the look. PixiJS (WebGL) would add a large library for one background; on a tiny canvas the big
+blur costs almost nothing in Canvas 2D. If a browser can't animate it well, a simpler background replaces it.
+
+## Rejected
+
+- **PixiJS** (what Apple uses): too much for one background.
+- **CSS blur on a full-size image:** the blur is computed at the full window size on every frame.
+- **The twist filter:** not in Canvas 2D, and hardly visible after the blur.
+
+## Consequences
+
+- Unchecked: `ctx.filter` in Safari. Without it the copies are drawn sharp; then move the filter to CSS on the
+  canvas.
+- A song change doesn't cross-fade the background: the page fades it in once.

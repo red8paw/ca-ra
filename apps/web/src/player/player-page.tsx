@@ -2,7 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { Thumbnail } from "../songs/thumbnail";
+import { CoverBackground } from "./cover-background";
 import { Player } from "./player";
+import { SongActions } from "./song-actions";
 import { usePlayback } from "./use-playback";
 
 export const PlayerPage = ({ songId }: { songId: string }) => {
@@ -18,12 +20,28 @@ export const PlayerPage = ({ songId }: { songId: string }) => {
   }
 
   return (
-    <article className="space-y-4">
-      <header className="flex items-center gap-4">
-        <Thumbnail thumbnail={song.data.thumbnail} sizes="128px" priority className="w-32" />
-        <div className="min-w-0">
-          <h1 className="text-2xl font-bold">{song.data.title}</h1>
-          <p className="text-ink-muted">{song.data.artist}</p>
+    // data-wide: the root layout widens for the player (D52).
+    <article
+      data-wide
+      className="grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-start md:gap-12"
+    >
+      <CoverBackground src={song.data.thumbnail.src} />
+      <header className="flex items-center gap-4 md:sticky md:top-6 md:flex-col md:items-stretch">
+        {/* D52: a square crop of the 16:9 thumbnail, which fills the square's height. */}
+        <div className="relative aspect-square w-20 shrink-0 overflow-hidden rounded-lg shadow-2xl md:w-full">
+          <Thumbnail
+            thumbnail={song.data.thumbnail}
+            sizes="(min-width: 768px) 480px, 160px"
+            priority
+            className="absolute top-0 left-1/2 h-full -translate-x-1/2"
+          />
+        </div>
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h1 className="truncate text-xl font-bold md:text-2xl">{song.data.title}</h1>
+            <p className="truncate text-ink/70">{song.data.artist}</p>
+          </div>
+          <SongActions />
         </div>
       </header>
       <Player sources={sources.data} lyrics={lyrics.data} />
