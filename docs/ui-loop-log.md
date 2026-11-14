@@ -56,6 +56,9 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 | 11        | a40d51c                   | Favourites (D53): `favorites` table + RLS + Api + fake + contract test (rule 20); the player's star saves, optimistic with undo on error                                                                  |
 | 11 review | 5168f34                   | Star saves run one at a time (TanStack mutation scope) and refetch after the last (no flicker); contract test: another user's unstar leaves yours                                                         |
 | 12        | e1a30be                   | Home: a "Your favourites" row above "All songs" (hidden when empty); `SongCard` shared by both lists                                                                                                      |
+| 12 review | f7d5691                   | Song list waits for favourites (no layout shift), favourites load with high priority, test isolation; search E2E read the title from an empty span (matched any heading) — fixed                          |
+| 13        | (check only)              | Admin review page with the new player, and the player / home in Vietnamese at 390 px: fine                                                                                                                |
+| 14        | d34527f                   | The browser tab names the song ("Ngã Tư Không Đèn · ca-ra", also on the admin song page); a 404 page for unknown URLs                                                                                     |
 
 ## Claude's decisions (Sam to review)
 
@@ -86,9 +89,13 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
   star updates at once and undoes itself on an error ("Could not save your favourite").
 - Round 12: favourites show as their own row on the home page, from the published list (an unpublished starred
   song drops out); no separate favourites page.
+- Round 14: tab title format "<song> · ca-ra"; the 404 page reuses "Back to the songs".
 
 ## Not checked
 
+- Round 12 review: no E2E for the favourites row (the fake's favourites reset on every page load); two links with
+  the same name once a song is starred (allowed by WCAG 2.4.4; a future E2E that stars and goes home must look
+  inside a section).
 - Round 11 review: PostgREST accepting `on_conflict=user_id,song_id` when the body has no `user_id` (the default
   fills it); the hosted rule-20 contract test shows it once the migration is applied.
 - Round 9: the sign-in page against the Supabase E2E (`e2e/supabase/auth.spec.ts`, needs the hosted project); the
@@ -110,10 +117,10 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 - `ctx.filter` in Safari (without it the background shapes are sharp).
 - 60 fps on a real phone (measured only in headless Chrome on the Mac, dev build: 60 fps at 6× CPU throttling).
 - Reference details: do sung words lift a little; do the countdown dots pulse.
-- The admin review page with the new player (same component, not looked at).
 
 ## UX ideas done without asking
 
+- Round 14: song name in the browser tab; a 404 page.
 - Round 12: a "Your favourites" row on the home page, so the star is useful.
 - Round 8: lock screen / media keys control the song (Media Session).
 - Round 6: `/` focuses the search; a clear × in the search; a play badge on card hover / focus.
