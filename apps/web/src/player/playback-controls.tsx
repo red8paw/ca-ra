@@ -34,6 +34,8 @@ export const PlaybackControls = ({
     audio.addEventListener("durationchange", readDuration, { signal });
     audio.addEventListener("play", () => setPlaying(true), { signal });
     audio.addEventListener("pause", () => setPlaying(false), { signal });
+    // A new source (D42) pauses the element without a `pause` event; `canplay` plays it again.
+    audio.addEventListener("emptied", () => setPlaying(false), { signal });
     return () => controller.abort();
   }, [audioRef]);
 
@@ -47,7 +49,8 @@ export const PlaybackControls = ({
 
   const seek = (seconds: number) => {
     const audio = audioRef.current;
-    if (!audio) return;
+    // D42: while a new source loads, switchSource restores the old time on `loadedmetadata`.
+    if (!audio || audio.readyState === HTMLMediaElement.HAVE_NOTHING) return;
     audio.currentTime = seconds;
     setTime(seconds);
   };

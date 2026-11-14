@@ -37,6 +37,7 @@ export const vi: typeof en = {
     favorite: "Yêu thích",
     copyLink: "Sao chép liên kết",
     linkCopied: "Đã sao chép liên kết",
+    copyFailed: "Không sao chép được liên kết",
     play: "Phát",
     pause: "Tạm dừng",
     position: "Vị trí",

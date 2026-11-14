@@ -57,8 +57,8 @@ describe("createLyricsRenderer", () => {
     fake = createFakeContext();
   });
 
-  const renderAt = (time: number) => {
-    const renderer = createLyricsRenderer(fake.ctx, lyrics, { colors, fontFamily: "sans-serif" });
+  const renderAt = (time: number, source = lyrics) => {
+    const renderer = createLyricsRenderer(fake.ctx, source, { colors, fontFamily: "sans-serif" });
     renderer.resize(400, 400, 2);
     renderer.draw(time);
     return renderer;
@@ -102,6 +102,23 @@ describe("createLyricsRenderer", () => {
 
     // Done: line 1 is where line 0 was.
     expect(yAt("ef", 5.7)).toBe(yAt("ab", 0));
+  });
+
+  test("lines closer together than a whole move finish moving before the next one starts", () => {
+    const word = (text: string, start: number, i: number) =>
+      ({ text, start, end: start + 0.3, lineIndex: i, wordIndex: 0 }) as const;
+    const line = (text: string, start: number, i: number) =>
+      ({ text, start, end: start + 0.3, wordStartIndex: i, wordEndIndex: i }) as const;
+    const quick: SyncedLyrics = {
+      version: "2.0",
+      words: [word("ab", 1, 0), word("cd", 1.3, 1), word("ef", 1.6, 2)],
+      lines: [line("ab", 1, 0), line("cd", 1.3, 1), line("ef", 1.6, 2)],
+    };
+
+    renderAt(0, quick);
+    const first = find("ab")?.y;
+    renderAt(1.6 - 0.25 - 0.001, quick); // just before the move to "ef"
+    expect(find("cd")?.y).toBeCloseTo(first ?? Number.NaN);
   });
 
   test("the line before fades out as it leaves, then isn't drawn", () => {

@@ -36,6 +36,7 @@ export const en = {
     favorite: "Favourite",
     copyLink: "Copy link",
     linkCopied: "Link copied",
+    copyFailed: "Could not copy the link",
     play: "Play",
     pause: "Pause",
     position: "Position",

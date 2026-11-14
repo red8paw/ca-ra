@@ -9,12 +9,16 @@ export const SongActions = () => {
   const { t } = useTranslation();
   // shortcut: the star is UI only, not saved (Sam: UI first); store it with the favourites slice.
   const [favorite, setFavorite] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<"copied" | "copyFailed" | null>(null);
 
   const copyLink = async () => {
-    await navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    // `navigator.clipboard` is missing on a non-secure page (http on a phone), and writing can be refused.
+    const copied = await navigator.clipboard?.writeText(window.location.href).then(
+      () => true,
+      () => false,
+    );
+    setCopyStatus(copied ? "copied" : "copyFailed");
+    setTimeout(() => setCopyStatus(null), 2000);
   };
 
   return (
@@ -55,7 +59,10 @@ export const SongActions = () => {
           <path d="M14 10a4.5 4.5 0 00-6.4 0l-3 3a4.5 4.5 0 006.4 6.4l1-1" />
         </svg>
       </button>
-      <output className="text-sm text-ink/80">{copied && t("player.linkCopied")}</output>
+      <output className="text-sm text-ink/80">
+        {copyStatus === "copied" && t("player.linkCopied")}
+        {copyStatus === "copyFailed" && t("player.copyFailed")}
+      </output>
     </div>
   );
 };

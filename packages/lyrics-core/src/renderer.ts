@@ -33,6 +33,8 @@ export type LyricsRenderer = {
 const leadSeconds = 0.25; // the list starts to move a little before the next line starts
 const scrollSeconds = 0.5;
 const staggerSeconds = 0.05; // each line further down starts to move this much later
+const maxStaggeredLines = 4; // lines further down move with the 4th
+const longestMoveSeconds = scrollSeconds + maxStaggeredLines * staggerSeconds;
 const anchor = 0.2; // the current item's top, as a share of the canvas height
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
@@ -53,10 +55,11 @@ export const createLyricsRenderer = (
   let heights: number[] = [];
   let lastTime = Number.NaN;
 
-  const lineWords = (index: number) => {
-    const line = lyrics.lines[index];
-    return line ? lyrics.words.slice(line.wordStartIndex, line.wordEndIndex + 1) : [];
-  };
+  // Built once, not per frame.
+  const wordsByLine = lyrics.lines.map((line) =>
+    lyrics.words.slice(line.wordStartIndex, line.wordEndIndex + 1),
+  );
+  const lineWords = (index: number) => wordsByLine[index] ?? [];
 
   const resize: LyricsRenderer["resize"] = (cssWidth, cssHeight, pixelRatio) => {
     width = cssWidth;
@@ -146,14 +149,18 @@ export const createLyricsRenderer = (
     ctx.clearRect(0, 0, width, height);
 
     const current = Math.max(0, currentLineIndex(items, time + leadSeconds));
-    const movedAt = (items[current]?.start ?? 0) - leadSeconds;
+    const start = items[current]?.start ?? 0;
+    const movedAt = start - leadSeconds;
     const to = tops[current] ?? 0;
     const from = tops[current - 1] ?? to;
+    // Lines closer together than a whole move: speed it up, so it ends before the next move starts.
+    const room = start - (items[current - 1]?.start ?? -Infinity);
+    const speed = Math.max(1, longestMoveSeconds / room);
 
     items.forEach((item, i) => {
       // Staggered scroll: lines further down follow a little later.
-      const delay = Math.max(0, i - current + 1) * staggerSeconds;
-      const moved = easeOut(clamp01((time - movedAt - delay) / scrollSeconds));
+      const delay = Math.min(maxStaggeredLines, Math.max(0, i - current + 1)) * staggerSeconds;
+      const moved = easeOut(clamp01(((time - movedAt) * speed - delay) / scrollSeconds));
       const top = height * anchor + (tops[i] ?? 0) - (from + (to - from) * moved);
       // Lines above the current one fade out as they leave.
       const alpha = i >= current ? 1 : i === current - 1 ? 1 - moved : 0;
