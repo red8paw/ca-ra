@@ -63,7 +63,7 @@ export const SignOutButton = () => {
         type="button"
         onClick={() => signOut.mutate()}
         disabled={signOut.isPending}
-        className="text-ink-muted"
+        className="rounded-full px-3 py-1.5 text-ink-muted transition-colors hover:bg-ink/10 hover:text-ink disabled:opacity-60"
       >
         {t("auth.signOut")}
       </button>

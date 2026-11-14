@@ -16,7 +16,10 @@ export const AdminLink = () => {
   const { t } = useTranslation();
   if (useProfile().data?.role !== "admin") return null;
   return (
-    <Link to="/admin/requests" className="text-ink-muted">
+    <Link
+      to="/admin/requests"
+      className="rounded-full px-3 py-1.5 text-ink-muted transition-colors hover:bg-ink/10 hover:text-ink"
+    >
       {t("admin.link")}
     </Link>
   );
