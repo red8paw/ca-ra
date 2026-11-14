@@ -1,12 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
-
-const profileKey = ["profile"];
-
-// `() => api.x()` looks the method up at call time, so a test can spy on it after the first render (D39).
-const useProfile = () => useQuery({ queryKey: profileKey, queryFn: () => api.getCurrentProfile() });
+import { profileKey, useProfile } from "./use-profile";
 
 const SignIn = () => {
   const { t } = useTranslation();

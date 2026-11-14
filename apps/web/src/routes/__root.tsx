@@ -1,4 +1,5 @@
 import { createRootRoute, Link, Outlet } from "@tanstack/react-router";
+import { AdminLink } from "../admin/admin-gate";
 import { AuthGate, SignOutButton } from "../auth/auth-gate";
 import { LanguageSelect } from "../i18n/language-select";
 
@@ -10,6 +11,7 @@ export const Route = createRootRoute({
           ca-ra
         </Link>
         <div className="flex items-center gap-4">
+          <AdminLink />
           <LanguageSelect />
           <SignOutButton />
         </div>

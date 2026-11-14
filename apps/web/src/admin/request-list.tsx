@@ -1,0 +1,89 @@
+import { ApiError, type OpenRequest } from "@ca-ra/supabase-api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { api } from "../api/api";
+import { parseSongInfo } from "./song-info";
+import { SongInfoForm } from "./song-info-form";
+
+const approveErrorKey = (error: Error) => {
+  if (!(error instanceof ApiError)) return "admin.requests.approveError";
+  if (error.code === "invalid_input") return "admin.requests.invalid";
+  if (error.code === "conflict") return "admin.requests.conflict";
+  return "admin.requests.approveError";
+};
+
+const RequestItem = ({ request }: { request: OpenRequest }) => {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const [approving, setApproving] = useState(false);
+  const approve = useMutation({
+    mutationFn: (form: FormData) =>
+      api.approveRequest({ youtubeVideoId: request.youtubeVideoId, ...parseSongInfo(form) }),
+    // ["admin"]: the request leaves this list and the song joins the songs list.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin"] }),
+  });
+
+  return (
+    <li className="py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <a
+            href={`https://www.youtube.com/watch?v=${request.youtubeVideoId}`}
+            target="_blank"
+            rel="noreferrer"
+            className="font-medium underline"
+          >
+            {t("admin.requests.video", { id: request.youtubeVideoId })}
+          </a>
+          <span className="block text-sm text-ink-muted">
+            {t("admin.requests.count", { count: request.requestCount })} ·{" "}
+            {t("admin.requests.lastRequested", { date: request.lastRequestedAt })}
+          </span>
+        </div>
+        <button
+          type="button"
+          aria-expanded={approving}
+          // Every row has this button: the label tells screen readers which video.
+          aria-label={t("admin.requests.approveVideo", { id: request.youtubeVideoId })}
+          onClick={() => setApproving(!approving)}
+          className="rounded-lg border border-line px-3 py-1"
+        >
+          {t("admin.requests.approve")}
+        </button>
+      </div>
+      {approving && (
+        <SongInfoForm
+          submitLabel={t("admin.requests.create")}
+          pending={approve.isPending}
+          onSubmit={(form) => approve.mutate(form)}
+        />
+      )}
+      {approve.isError && (
+        <p role="alert" className="mt-2">
+          {t(approveErrorKey(approve.error))}
+        </p>
+      )}
+    </li>
+  );
+};
+
+export const RequestList = () => {
+  const { t } = useTranslation();
+  const requests = useQuery({
+    queryKey: ["admin", "requests"],
+    queryFn: () => api.listOpenRequests(),
+  });
+
+  if (requests.isPending) return <p className="text-ink-muted">{t("admin.requests.loading")}</p>;
+  if (requests.isError) return <p role="alert">{t("admin.requests.loadError")}</p>;
+  if (requests.data.length === 0) return <p>{t("admin.requests.empty")}</p>;
+
+  return (
+    <ul className="divide-y divide-line">
+      {requests.data.map((request) => (
+        <RequestItem key={request.youtubeVideoId} request={request} />
+      ))}
+    </ul>
+  );
+};

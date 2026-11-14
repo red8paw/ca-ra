@@ -1,0 +1,23 @@
+import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { useProfile } from "../auth/use-profile";
+
+/** Admin pages show only to admins. RLS is the real guard; this is the UI, like AuthGate. */
+export const AdminGate = ({ children }: { children: ReactNode }) => {
+  const { t } = useTranslation();
+  const profile = useProfile();
+
+  if (!profile.data) return null;
+  return profile.data.role === "admin" ? children : <p role="alert">{t("admin.adminsOnly")}</p>;
+};
+
+export const AdminLink = () => {
+  const { t } = useTranslation();
+  if (useProfile().data?.role !== "admin") return null;
+  return (
+    <Link to="/admin/requests" className="text-ink-muted">
+      {t("admin.link")}
+    </Link>
+  );
+};
