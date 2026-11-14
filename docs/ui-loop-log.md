@@ -28,7 +28,7 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 - [x] Player: loading skeleton with the final layout (no layout shift), a proper error state
 - [x] Player: Media Session API (title, artist, cover, play/pause/seek from the lock screen and media keys)
 - [x] Search / home page (first pass): review against industry apps (empty state, results, request flow), then fix
-- [ ] Sign-in page: review and polish
+- [x] Sign-in page: review and polish
 - [ ] Admin pages: review and polish
 - [ ] Global (header done in round 7): focus states, transitions, consistent spacing and type scale, VI strings checked
 
@@ -48,6 +48,8 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 | 6        | 38fe6b6, d74c311          | Home: heading, "All songs", a bigger search (icon, clear ×, `/` to focus), cards rounder with a play badge and zoom; review: clear keeps the phone keyboard, `/` tested in the request field              |
 | 7        | 65f8639, e29135b          | Header: mic logo mark, language pill with a globe (label for screen readers only), ghost-style links; review: wraps on 320 px phones (E2E), visible in high-contrast mode, sign-out error on its own line |
 | 8        | f468a45                   | Media Session: title, artist, cover on the lock screen and OS media controls; play / pause, ±5 s, seek                                                                                                    |
+| 8 review | eb8115d                   | Media Session: the OS's skip step, a sized cover, play / pause left to the browser, a late-info test                                                                                                      |
+| 9        | 0888940                   | Sign-in page: big logo, headline + pitch, Google's white sign-in button with the "G", three features, warm glow                                                                                           |
 
 ## Claude's decisions (Sam to review)
 
@@ -69,9 +71,14 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 - Round 7: a mic SVG as the logo mark (no logo existed); the "Language" label is now screen-reader only on all
   sizes (the globe and the language name say it).
 - Round 8: the lock-screen artwork is the 16:9 `mqdefault` thumbnail (320×180), not a square crop.
+- Round 9: sign-in copy ("Sing Vietnamese and English songs with lyrics that follow the music, word by word." / VI)
+  and three feature points; the Google button uses Google's white style and "G" logo (brand colours, not theme
+  tokens).
 
 ## Not checked
 
+- Round 9: the sign-in page against the Supabase E2E (`e2e/supabase/auth.spec.ts`, needs the hosted project); the
+  button's accessible name is unchanged ("Sign in with Google").
 - Round 7: the header in real Windows high-contrast mode (only Chromium's forced-colors emulation); touch
   targets are 32–36 px (pass WCAG 2.2 AA's 24 px, below the 44 px guideline).
 - Round 8: the lock screen on a real iPhone / Android phone.
@@ -103,5 +110,8 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 
 ## Questions for Sam
 
+- Round 8 review: a pause from the lock screen / headset during a sound switch is undone when the new file can
+  play (`switchSource` plays on `canplay`). The page's Pause button had the same gap. The D42 change above
+  (`play()` right after the new `src`) fixes both.
 - D42: call `play()` right after setting the new `src`, instead of waiting for `canplay`? Simpler, and the button
   state would never flicker. It changes D42, so not done.
