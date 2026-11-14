@@ -19,6 +19,9 @@ export const SongActions = ({ songId }: { songId: string }) => {
   const toggle = (ids: string[] = [], on: boolean) =>
     on ? [...ids.filter((id) => id !== songId), songId] : ids.filter((id) => id !== songId);
   const setFavorite = useMutation({
+    // One save at a time, in click order: a quick star then unstar reaches the server in that order.
+    mutationKey: favoritesKey,
+    scope: { id: "favorites" },
     mutationFn: (next: boolean) => api.setFavorite({ songId, favorite: next }),
     onMutate: async (next) => {
       await queryClient.cancelQueries({ queryKey: favoritesKey });
@@ -27,7 +30,11 @@ export const SongActions = ({ songId }: { songId: string }) => {
     // Undo this change only (not a snapshot), so it works even before the list had loaded.
     onError: (_error, next) =>
       queryClient.setQueryData<string[]>(favoritesKey, (ids) => toggle(ids, !next)),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: favoritesKey }),
+    // Refetch after the last save only: an earlier answer would flip the star back for a moment.
+    onSettled: () =>
+      queryClient.isMutating({ mutationKey: favoritesKey }) === 1
+        ? queryClient.invalidateQueries({ queryKey: favoritesKey })
+        : undefined,
   });
   const [copyStatus, setCopyStatus] = useState<"copied" | "copyFailed" | null>(null);
 

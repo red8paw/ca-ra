@@ -121,6 +121,9 @@ describe.each(backends)("$name", (backend) => {
       await api.user.setFavorite({ songId: songIds.published, favorite: true });
       expect(await api.user.listFavoriteSongIds()).toEqual([songIds.published]);
       expect(await api.admin.listFavoriteSongIds()).toEqual([]);
+      // Another user's unstar deletes only their own row.
+      await api.admin.setFavorite({ songId: songIds.published, favorite: false });
+      expect(await api.user.listFavoriteSongIds()).toEqual([songIds.published]);
 
       await expect(
         api.user.setFavorite({ songId: songIds.review, favorite: true }),
