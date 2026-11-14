@@ -1,4 +1,5 @@
 import { createRootRoute, Link, Outlet } from "@tanstack/react-router";
+import { AuthGate, SignOutButton } from "../auth/auth-gate";
 import { LanguageSelect } from "../i18n/language-select";
 
 export const Route = createRootRoute({
@@ -8,10 +9,15 @@ export const Route = createRootRoute({
         <Link to="/" className="text-3xl font-bold">
           ca-ra
         </Link>
-        <LanguageSelect />
+        <div className="flex items-center gap-4">
+          <LanguageSelect />
+          <SignOutButton />
+        </div>
       </header>
       <main>
-        <Outlet />
+        <AuthGate>
+          <Outlet />
+        </AuthGate>
       </main>
     </div>
   ),

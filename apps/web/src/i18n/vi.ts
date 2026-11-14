@@ -2,6 +2,13 @@ import type { en } from "./en";
 
 export const vi: typeof en = {
   language: { label: "Ngôn ngữ" },
+  auth: {
+    title: "Đăng nhập để hát",
+    signIn: "Đăng nhập bằng Google",
+    signInError: "Không thể đăng nhập.",
+    signOut: "Đăng xuất",
+    loadError: "Không thể kiểm tra phiên đăng nhập.",
+  },
   search: {
     label: "Tìm bài hát",
     placeholder: "Tên bài hoặc ca sĩ",

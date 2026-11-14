@@ -1,6 +1,13 @@
 // English is the source catalog: its keys type `t()` (D22). `vi.ts` must have the same keys.
 export const en = {
   language: { label: "Language" },
+  auth: {
+    title: "Sign in to sing",
+    signIn: "Sign in with Google",
+    signInError: "Could not sign in.",
+    signOut: "Sign out",
+    loadError: "Could not check your session.",
+  },
   search: {
     label: "Search songs",
     placeholder: "Title or artist",

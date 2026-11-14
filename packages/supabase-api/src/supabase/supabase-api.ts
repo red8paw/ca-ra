@@ -70,10 +70,11 @@ export const createSupabaseApi = (client: SupabaseClient): Api => ({
     return toProfile(profileRowSchema.parse(row));
   },
 
+  // Google comes back to the same page, so a deep link still works after signing in.
   signIn: async () => {
     const { error } = await client.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: window.location.origin },
+      options: { redirectTo: window.location.href },
     });
     if (error) throw error;
   },
@@ -208,4 +209,5 @@ export const createSupabaseApi = (client: SupabaseClient): Api => ({
 
 /** The app's Api: a browser client that keeps the session in localStorage (D45). */
 export const connectSupabase = (url: string, publishableKey: string): Api =>
-  createSupabaseApi(createClient(url, publishableKey));
+  // PKCE: Google sends back a one-time code, not the tokens, so no token lands in the URL or history.
+  createSupabaseApi(createClient(url, publishableKey, { auth: { flowType: "pkce" } }));
