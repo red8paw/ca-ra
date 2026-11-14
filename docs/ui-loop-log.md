@@ -65,9 +65,6 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 | 16        | d6bffe8, 7b5c55c          | Home: filter songs by language (`?lang=vi`), cards show the length. **Bug found:** "All" looked active next to the chosen filter (here and in the admin filters; the router matched search params as a subset) — fixed with `explicitUndefined`, tests for both       |
 | 16 review | ed2c808                   | Typing a search kept only `q` (dropped `lang`) — fixed; a language chip no longer scrolls to the top. **Not done (usage limit):** an empty-language message ("No songs here."), a test for the search + language case, and removing the double marking of admin chips |
 
-**Loop stopped: usage limit reached (2026-11-15, round 16).** Next backlog: the 3 open items above, then
-"Global: focus states, transitions, spacing and type scale".
-
 ## Claude's decisions (Sam to review)
 
 - Round 0: a countdown shows for pauses ≥ 4 s; the list scrolls 0.25 s early, in 0.5 s, 50 ms stagger per line;
@@ -106,6 +103,7 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 
 ## Not checked
 
+- 2026-11-15: the loop paused at a usage limit after round 16 and resumed when it reset.
 - Process: in round 16 I committed d6bffe8 with one admin test failing (my command checked a grep, not the test's
   exit code); 7b5c55c fixed it. Commits since then run only when the tests pass.
 - Process: running `pnpm test` and the Supabase E2E locally creates and deletes test rows in the hosted project
