@@ -11,7 +11,11 @@ const envSchema = z.discriminatedUnion("VITE_API", [
 ]);
 
 // D39: the build picks the Api; it never changes at runtime. A typo fails here, at startup.
-const env = envSchema.parse({ ...import.meta.env, VITE_API: import.meta.env.VITE_API ?? "fake" });
+// Only dev falls back to the fake: a deploy that forgets VITE_API must not ship fake data.
+export const parseApiEnv = (env: Record<string, unknown>, dev: boolean) =>
+  envSchema.parse({ ...env, VITE_API: env.VITE_API ?? (dev ? "fake" : undefined) });
+
+const env = parseApiEnv(import.meta.env, import.meta.env.DEV);
 
 // Dynamic imports: each build downloads only its own Api, so production never loads the fake
 // (seed lyrics, generator) and the fake build never loads supabase-js.

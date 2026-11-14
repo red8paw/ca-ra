@@ -8,7 +8,8 @@
 ## Decision
 
 `apps/web/src/api/api.ts` exports one `api`. App code imports it directly. The build picks the implementation (fake
-or Supabase) with an env variable; the Api never changes at runtime.
+or Supabase) with an env variable; the Api never changes at runtime. Only `pnpm dev` falls back to the fake when
+`VITE_API` is missing; a build without it stops at startup, so a deploy can't ship fake data by mistake (2026-11-14).
 
 Component tests:
 
