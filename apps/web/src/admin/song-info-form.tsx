@@ -1,13 +1,19 @@
-import { languages } from "@ca-ra/supabase-api";
+import { languages, type SongInfo } from "@ca-ra/supabase-api";
 import { useTranslation } from "react-i18next";
 
 type SongInfoFormProps = {
+  defaultValues?: SongInfo;
   submitLabel: string;
   pending: boolean;
   onSubmit: (form: FormData) => void;
 };
 
-export const SongInfoForm = ({ submitLabel, pending, onSubmit }: SongInfoFormProps) => {
+export const SongInfoForm = ({
+  defaultValues,
+  submitLabel,
+  pending,
+  onSubmit,
+}: SongInfoFormProps) => {
   const { t } = useTranslation();
   const field = "rounded border border-line bg-surface px-2 py-1 text-ink";
 
@@ -21,15 +27,27 @@ export const SongInfoForm = ({ submitLabel, pending, onSubmit }: SongInfoFormPro
     >
       <label className="grid gap-1 text-sm">
         {t("admin.songInfo.title")}
-        <input name="title" required autoComplete="off" className={field} />
+        <input
+          name="title"
+          defaultValue={defaultValues?.title}
+          required
+          autoComplete="off"
+          className={field}
+        />
       </label>
       <label className="grid gap-1 text-sm">
         {t("admin.songInfo.artist")}
-        <input name="artist" required autoComplete="off" className={field} />
+        <input
+          name="artist"
+          defaultValue={defaultValues?.artist}
+          required
+          autoComplete="off"
+          className={field}
+        />
       </label>
       <label className="grid gap-1 text-sm">
         {t("admin.songInfo.language")}
-        <select name="language" className={field}>
+        <select name="language" defaultValue={defaultValues?.language} className={field}>
           {languages.map((language) => (
             <option key={language} value={language}>
               {t(`admin.songInfo.languages.${language}`)}

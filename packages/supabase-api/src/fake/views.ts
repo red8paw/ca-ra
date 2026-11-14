@@ -1,4 +1,4 @@
-import type { PipelineStep, SongStage } from "../domain";
+import { isPipelineStep, type PipelineStep, type SongStage } from "../domain";
 import type { AdminSongRow, JobRow, OpenRequestRow, SongRequestRow, SongRow } from "../dto";
 
 // The two admin views, computed the same way the SQL views will compute them.
@@ -21,9 +21,6 @@ export const stageOf = (song: SongRow): SongStage => {
   if (!isDone.alignment(song)) return "alignment";
   return "review";
 };
-
-export const isPipelineStep = (stage: SongStage): stage is PipelineStep =>
-  stage === "audio" || stage === "lyrics" || stage === "alignment";
 
 /** View `admin_songs`. Jobs are in insertion order, so the last match is the latest. */
 export const toAdminSongRow = (song: SongRow, jobs: JobRow[]): AdminSongRow => {

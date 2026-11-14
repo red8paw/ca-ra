@@ -21,9 +21,9 @@ const App = () => (
 
 const openForm = async (youtubeVideoId: string) => {
   const user = userEvent.setup();
-  renderWithProviders(<App />);
+  const { router } = renderWithProviders(<App />);
   await user.click(await screen.findByRole("button", { name: `Approve ${youtubeVideoId}` }));
-  return user;
+  return { user, router };
 };
 
 test("the admin sees the Admin link and open requests grouped by video, not videos with a song", async () => {
@@ -38,8 +38,8 @@ test("the admin sees the Admin link and open requests grouped by video, not vide
   expect(screen.queryByText(/LSMDNL4n0kM/)).not.toBeInTheDocument();
 });
 
-test("approving creates the song at the audio step and removes the request", async () => {
-  const user = await openForm("PeQqjlu1zp8");
+test("approving creates the song at the audio step and opens its page", async () => {
+  const { user, router } = await openForm("PeQqjlu1zp8");
 
   await user.type(screen.getByLabelText("Title"), " Hẹn Một Mai ");
   await user.type(screen.getByLabelText("Artist"), "Bùi Anh Tuấn");
@@ -47,19 +47,14 @@ test("approving creates the song at the audio step and removes the request", asy
   await user.click(screen.getByRole("button", { name: "Create song" }));
 
   await vi.waitFor(() => expect(screen.queryByText(/PeQqjlu1zp8/)).not.toBeInTheDocument());
-  expect(await api.listAdminSongs()).toContainEqual(
-    expect.objectContaining({
-      youtubeVideoId: "PeQqjlu1zp8",
-      title: "Hẹn Một Mai",
-      language: "vi",
-      stage: "audio",
-    }),
-  );
+  const song = (await api.listAdminSongs()).find((s) => s.youtubeVideoId === "PeQqjlu1zp8");
+  expect(song).toMatchObject({ title: "Hẹn Một Mai", language: "vi", stage: "audio" });
+  expect(router.state.location.pathname).toBe(`/admin/songs/${song?.id}`);
 });
 
 test("a blank title is not sent", async () => {
   const approve = vi.spyOn(api, "approveRequest");
-  const user = await openForm("HrkPWpB4JFg");
+  const { user } = await openForm("HrkPWpB4JFg");
 
   await user.type(screen.getByLabelText("Title"), "   ");
   await user.type(screen.getByLabelText("Artist"), "Someone");
@@ -71,7 +66,7 @@ test("a blank title is not sent", async () => {
 
 test("a video that already has a song says so", async () => {
   vi.spyOn(api, "approveRequest").mockRejectedValue(new ApiError("conflict"));
-  const user = await openForm("HrkPWpB4JFg");
+  const { user } = await openForm("HrkPWpB4JFg");
 
   await user.type(screen.getByLabelText("Title"), "Title");
   await user.type(screen.getByLabelText("Artist"), "Artist");

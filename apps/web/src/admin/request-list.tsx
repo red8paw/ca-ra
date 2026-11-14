@@ -1,5 +1,6 @@
 import { ApiError, type OpenRequest } from "@ca-ra/supabase-api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
@@ -8,7 +9,7 @@ import { SongInfoForm } from "./song-info-form";
 
 const approveErrorKey = (error: Error) => {
   if (!(error instanceof ApiError)) return "admin.requests.approveError";
-  if (error.code === "invalid_input") return "admin.requests.invalid";
+  if (error.code === "invalid_input") return "admin.songInfo.invalid";
   if (error.code === "conflict") return "admin.requests.conflict";
   return "admin.requests.approveError";
 };
@@ -16,12 +17,16 @@ const approveErrorKey = (error: Error) => {
 const RequestItem = ({ request }: { request: OpenRequest }) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [approving, setApproving] = useState(false);
   const approve = useMutation({
     mutationFn: (form: FormData) =>
       api.approveRequest({ youtubeVideoId: request.youtubeVideoId, ...parseSongInfo(form) }),
     // ["admin"]: the request leaves this list and the song joins the songs list.
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin"] }),
+    onSuccess: async (song) => {
+      await queryClient.invalidateQueries({ queryKey: ["admin"] });
+      await navigate({ to: "/admin/songs/$songId", params: { songId: song.id } });
+    },
   });
 
   return (

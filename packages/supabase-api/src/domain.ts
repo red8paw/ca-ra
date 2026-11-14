@@ -15,6 +15,9 @@ export type JobStatus = (typeof jobStatuses)[number];
 /** The first step whose output is missing; then review (admin checks) and published. */
 export type SongStage = (typeof songStages)[number];
 
+export const isPipelineStep = (stage: SongStage): stage is PipelineStep =>
+  stage === "audio" || stage === "lyrics" || stage === "alignment";
+
 export type Profile = {
   id: string;
   role: Role;

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ApiError, type Api, type SongInfo } from "../api";
-import type { PipelineStep, Role } from "../domain";
+import { isPipelineStep, type PipelineStep, type Role } from "../domain";
 import {
   adminSongRowSchema,
   jobRowSchema,
@@ -16,7 +16,7 @@ import {
 import { toAdminSong, toJob, toOpenRequest, toProfile, toSong, toSongRequest } from "../mappers";
 import { generateSongs } from "./generate-songs";
 import { createSeed } from "./seed";
-import { isPipelineStep, stageOf, toAdminSongRow, toOpenRequestRows } from "./views";
+import { stageOf, toAdminSongRow, toOpenRequestRows } from "./views";
 
 // D30: a public bucket for the samples only; real songs use a private bucket (D10).
 const CDN_BASE_URL = "https://mplwdhfrjjnurtzhckdx.supabase.co/storage/v1/object/public";
