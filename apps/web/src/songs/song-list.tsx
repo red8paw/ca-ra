@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
+import { favoritesQuery } from "./favorites-query";
 import { Thumbnail } from "./thumbnail";
 
 /** A song as a card (a row on phones), linking to its player. */
@@ -40,8 +41,11 @@ export const SongCard = ({ song, priority = false }: { song: Song; priority?: bo
 export const SongList = memo(() => {
   const { t } = useTranslation();
   const songs = useQuery({ queryKey: ["songs"], queryFn: api.listSongs });
+  // The favourites row goes above this list: wait for it too, so it can't push the list down (CLS).
+  const favorites = useQuery(favoritesQuery);
 
-  if (songs.isPending) return <p className="text-ink-muted">{t("songs.loading")}</p>;
+  if (songs.isPending || favorites.isPending)
+    return <p className="text-ink-muted">{t("songs.loading")}</p>;
   if (songs.isError) return <p role="alert">{t("songs.loadError")}</p>;
 
   return (

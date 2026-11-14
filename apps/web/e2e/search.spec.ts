@@ -12,10 +12,15 @@ test("search by keyboard: type, move down, Enter opens the song", async ({ page 
   await search.press("ArrowDown");
   const second = options.nth(1);
   await expect(second).toHaveAttribute("aria-selected", "true");
-  const title = await second.locator("span").first().textContent();
+  const option = (await second.textContent()) ?? "";
 
   await search.press("Enter");
-  await expect(page.getByRole("heading", { name: title ?? "" })).toBeVisible();
+  // The player's title is the chosen song's (the option shows title and artist).
+  const title = page.getByRole("heading", { level: 1 });
+  await expect(page).toHaveURL(/\/songs\//);
+  await expect
+    .poll(async () => option.includes((await title.textContent()) || "no title yet"))
+    .toBe(true);
 });
 
 test("the query comes back from the URL", async ({ page }) => {

@@ -23,9 +23,10 @@ export const FavoriteSongs = memo(() => {
         {t("songs.favorites")}
       </h2>
       <ul className="divide-y divide-line sm:grid sm:grid-cols-3 sm:gap-x-4 sm:gap-y-6 sm:divide-y-0">
-        {starred.map((song) => (
+        {starred.map((song, index) => (
           <li key={song.id}>
-            <SongCard song={song} />
+            {/* The first row on the page: its first images load first (D50). */}
+            <SongCard song={song} priority={index < 3} />
           </li>
         ))}
       </ul>

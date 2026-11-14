@@ -26,4 +26,7 @@ test("lists the starred songs under their own heading", async () => {
   const section = await screen.findByRole("region", { name: "Your favourites" });
   expect(section).toHaveTextContent("Ngã Tư Không Đèn");
   expect(section.querySelectorAll("li")).toHaveLength(1);
+
+  // Tests in this file share the fake: leave it as it was.
+  await api.setFavorite({ songId: song.id, favorite: false });
 });
