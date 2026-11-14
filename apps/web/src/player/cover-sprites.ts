@@ -1,4 +1,4 @@
-export type CoverSprite = { x: number; y: number; size: number; rotation: number };
+type CoverSprite = { x: number; y: number; size: number; rotation: number };
 
 // D52: Apple Music's lyrics background. Speeds are radians per 33 ms frame, as in their code.
 const speeds = {

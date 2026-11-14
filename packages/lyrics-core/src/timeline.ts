@@ -31,7 +31,7 @@ export const currentLineIndex = (
 };
 
 // D52: a pause this long (or an intro) shows the countdown dots in the list.
-export const countdownMinSeconds = 4;
+const countdownMinSeconds = 4;
 
 export type LyricItem =
   { kind: "line"; line: number; start: number } | { kind: "countdown"; start: number; end: number };

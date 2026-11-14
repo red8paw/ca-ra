@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
-import { formatTime } from "../player/format-time";
+import { formatTime } from "../ui/format-time";
 import { favoritesQuery } from "./favorites-query";
 import { Thumbnail } from "./thumbnail";
 

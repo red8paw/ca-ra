@@ -3,7 +3,7 @@ import { currentLineIndex } from "@ca-ra/lyrics-core/timeline";
 import { useEffect, useState, type CSSProperties, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { isTyping } from "../ui/controls";
-import { formatTime } from "./format-time";
+import { formatTime } from "../ui/format-time";
 import { seek } from "./switch-source";
 
 type Lines = readonly Pick<LyricLine, "start">[];
