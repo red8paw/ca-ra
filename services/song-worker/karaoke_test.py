@@ -94,3 +94,36 @@ def test_accepts_a_few_dropped_last_words():
     aligned = {"segments": [segment(" a", *words[:5]), segment(" b", *words[5:])]}
 
     assert len(convert(aligned, song.model_copy(update={"lyrics": lyrics}))["words"]) == 9
+
+
+def test_drops_the_unaligned_ending_and_its_text():
+    # stable-ts puts the words it couldn't align at the end of the song (200 s), with no duration.
+    first = [word(f" a{i}", i, i + 1) for i in range(10)]
+    second = [word(f" b{i}", 20 + i, 21 + i) for i in range(9)]
+    aligned = {
+        "segments": [
+            segment(" a0 … a9", *first),
+            segment(" b0 … b9", *second, word(" b9", 200.0, 200.0)),
+            segment(" c", word(" c", 200.0, 200.0)),
+        ]
+    }
+    lyrics = "\n".join(
+        [" ".join(f"a{i}" for i in range(10)), " ".join(f"b{i}" for i in range(10)), "c"]
+    )
+
+    result = convert(aligned, song.model_copy(update={"lyrics": lyrics}))
+
+    assert [line["text"] for line in result["lines"]][1:] == ["b0 b1 b2 b3 b4 b5 b6 b7 b8"]
+    assert result["lines"][1]["end"] == 29.0
+    assert len(result["words"]) == 19
+
+
+def test_keeps_a_word_with_no_duration_before_the_ending():
+    aligned = {
+        "segments": [
+            segment(" một hai", word(" một", 1.0, 1.0), word(" hai", 1.5, 2.0)),
+            segment(" ba", word(" ba", 5.0, 5.5)),
+        ]
+    }
+
+    assert len(convert(aligned, song)["words"]) == 3

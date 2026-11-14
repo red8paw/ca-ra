@@ -10,7 +10,8 @@ from api import Song
 
 # Shorter gaps are noise between words, too short for a countdown.
 MIN_BREAK_SECONDS = 3.0
-# align.py drops the last words stable-ts can't align (v1 did too); more lost than this is a bad match.
+# The last words stable-ts can't align are dropped (drop_unaligned_ending); more lost than this is a
+# bad match.
 MIN_ALIGNED_SHARE = 0.9
 
 
@@ -22,10 +23,28 @@ def ms(seconds: float) -> float:
     return round(seconds * 1000) / 1000
 
 
+def drop_unaligned_ending(segments: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """stable-ts puts the last words it couldn't align at the very end of the song, with no
+    duration (align.py). Nobody sings them there: they go, and so does their text."""
+    kept = [{**segment, "words": list(segment.get("words") or [])} for segment in segments]
+    for segment in reversed(kept):
+        words = segment["words"]
+        dropped = False
+        while words and words[-1]["end"] <= words[-1]["start"]:
+            words.pop()
+            dropped = True
+        if dropped and words:
+            segment["text"] = "".join(word["word"] for word in words)
+            segment["end"] = words[-1]["end"]
+        if words:
+            break
+    return kept
+
+
 def convert(aligned: dict[str, Any], song: Song) -> dict[str, Any]:
     words: list[dict[str, Any]] = []
     lines: list[dict[str, Any]] = []
-    for segment in aligned["segments"]:
+    for segment in drop_unaligned_ending(aligned["segments"]):
         segment_words = segment.get("words") or []
         # A line without words would point to words that don't exist.
         if not segment_words:

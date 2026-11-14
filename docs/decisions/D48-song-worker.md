@@ -30,8 +30,10 @@
    (Miniforge), so no Anaconda terms prompt.
 6. **Steps, as in v1.** Audio: yt-dlp (mp3 320k) + demucs `htdemucs_ft --two-stems=vocals --shifts 4`. Lyrics:
    LRCLIB exact match, then search, but only a result whose name contains the title (v1 took the first result,
-   which could be another song). Alignment: stable-ts `large-v3` on the vocals (v1's settings; when it crashes on
-   the last words, drop them and retry), then `karaoke.json`.
+   which could be another song). Alignment: stable-ts `large-v3` on the vocals (v1's settings, but
+   `remove_instant_words=False`), then `karaoke.json`. The last words stable-ts can't align (an outro the singer
+   doesn't sing) come at the end with no duration, and `karaoke.py` drops them. v1's way (skip them, crash, drop
+   them and retry) failed on a real song: each retry failed earlier (2026-11-14).
 7. **The alignment checks its output** and fails the job with a message the admin can act on: no words; one line
    for many-line lyrics (line breaks lost); under 90% of the words aligned; lines not in time order. Lines with no
    words are dropped (they would break the player's schema).
