@@ -3,11 +3,11 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { favoritesQuery } from "../songs/favorites-query";
+import { blurAfterMouseClick, iconButton } from "../ui/controls";
 
 const favoritesKey = favoritesQuery.queryKey;
 
-const buttonClass =
-  "grid size-10 place-items-center rounded-full text-ink/80 transition-colors hover:bg-ink/10 hover:text-ink aria-pressed:text-accent";
+const buttonClass = `${iconButton} aria-pressed:text-accent`;
 
 /** Favourite and copy link, next to the song's title. */
 export const SongActions = ({ songId }: { songId: string }) => {
@@ -54,7 +54,10 @@ export const SongActions = ({ songId }: { songId: string }) => {
         type="button"
         aria-label={t("player.favorite")}
         aria-pressed={favorite}
-        onClick={() => setFavorite.mutate(!favorite)}
+        onClick={(event) => {
+          blurAfterMouseClick(event);
+          setFavorite.mutate(!favorite);
+        }}
         className={buttonClass}
       >
         <svg viewBox="0 0 24 24" className="size-6" aria-hidden>
@@ -70,7 +73,10 @@ export const SongActions = ({ songId }: { songId: string }) => {
       <button
         type="button"
         aria-label={t("player.copyLink")}
-        onClick={() => void copyLink()}
+        onClick={(event) => {
+          blurAfterMouseClick(event);
+          void copyLink();
+        }}
         className={buttonClass}
       >
         <svg

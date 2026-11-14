@@ -2,6 +2,7 @@ import type { LyricLine } from "@ca-ra/lyrics-core/synced-lyrics";
 import { currentLineIndex } from "@ca-ra/lyrics-core/timeline";
 import { useEffect, useState, type CSSProperties, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
+import { isTyping } from "../ui/controls";
 import { formatTime } from "./format-time";
 
 type Lines = readonly Pick<LyricLine, "start">[];
@@ -72,7 +73,7 @@ export const PlaybackControls = ({
       (event) => {
         const target = event.target instanceof Element ? event.target : null;
         const keepsKey =
-          target?.closest("input:not([type=range]), textarea, select, [contenteditable]") ||
+          isTyping(target) ||
           (event.key === " " && target?.closest("button, a")) ||
           (event.key !== " " && target?.closest("input[type=range]"));
         if (

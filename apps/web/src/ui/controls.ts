@@ -1,0 +1,28 @@
+import type { MouseEvent } from "react";
+
+/** A round 40 px icon button (star, copy link, full screen, shortcuts). */
+export const iconButton =
+  "grid size-10 place-items-center rounded-full text-ink/80 transition-colors hover:bg-ink/10 hover:text-ink";
+
+/**
+ * A pill in a row of choices: filters, tabs, the sound switch. The current (aria-current) or pressed one is
+ * filled. Its transparent outline shows only in forced colours (Windows high contrast), where the fill goes; not
+ * while focused, so the focus ring stays. Full class names: Tailwind finds classes by reading the source.
+ */
+export const chip =
+  "rounded-full px-3 py-1.5 text-sm text-ink-muted transition-colors hover:text-ink " +
+  "aria-[current=page]:bg-ink aria-[current=page]:text-bg aria-[current=page]:not-focus-visible:outline aria-[current=page]:not-focus-visible:outline-transparent " +
+  "aria-pressed:bg-ink aria-pressed:text-bg aria-pressed:not-focus-visible:outline aria-pressed:not-focus-visible:outline-transparent";
+
+/**
+ * After a mouse click the focus leaves the button, so the next Space plays the song (the player's key) instead of
+ * pressing the button again. A keyboard press (detail 0) keeps the focus where the user put it.
+ */
+export const blurAfterMouseClick = (event: MouseEvent<HTMLElement>) => {
+  if (event.detail > 0) event.currentTarget.blur();
+};
+
+/** The key is for a field the user types in (a slider isn't one). */
+export const isTyping = (target: EventTarget | null) =>
+  target instanceof Element &&
+  target.closest("input:not([type=range]), textarea, select, [contenteditable]") !== null;

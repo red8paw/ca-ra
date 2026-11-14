@@ -1,7 +1,8 @@
-import type { PlaybackSources } from "@ca-ra/supabase-api";
 import type { SyncedLyrics } from "@ca-ra/lyrics-core/synced-lyrics";
+import type { PlaybackSources } from "@ca-ra/supabase-api";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { blurAfterMouseClick, chip } from "../ui/controls";
 import { FullscreenButton } from "./fullscreen-button";
 import { LyricsCanvas } from "./lyrics-canvas";
 import { PlaybackControls } from "./playback-controls";
@@ -54,8 +55,11 @@ export const Player = ({
               key={s}
               type="button"
               aria-pressed={s === sound}
-              onClick={() => choose(s)}
-              className="rounded-full px-3 py-1.5 text-sm sm:px-4 text-ink/70 transition-colors hover:text-ink aria-pressed:bg-ink aria-pressed:text-bg"
+              onClick={(event) => {
+                blurAfterMouseClick(event);
+                choose(s);
+              }}
+              className={chip}
             >
               {t(`player.sounds.${s}`)}
             </button>

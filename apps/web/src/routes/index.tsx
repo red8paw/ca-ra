@@ -5,6 +5,7 @@ import { z } from "zod";
 import { SearchBox } from "../search/search-box";
 import { FavoriteSongs } from "../songs/favorite-songs";
 import { SongList } from "../songs/song-list";
+import { chip } from "../ui/controls";
 
 // D21: the URL is user input. A bad `q` becomes no query, not an error page.
 // The router reads values as JSON, so a typed `?q=3107` (a song title) arrives as a number.
@@ -51,7 +52,7 @@ const HomePage = () => {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">{t("songs.all")}</h2>
         {/* The language filter lives in the URL, like the admin filters (D49). */}
-        <nav aria-label={t("songs.language")} className="flex gap-1 text-sm">
+        <nav aria-label={t("songs.language")} className="flex gap-1">
           {([undefined, ...languages] as const).map((language) => (
             <Link
               key={language ?? "all"}
@@ -61,7 +62,7 @@ const HomePage = () => {
               activeOptions={{ explicitUndefined: true }}
               // Stay where the list is (a phone has scrolled past the search).
               resetScroll={false}
-              className="rounded-full px-3 py-1 text-ink-muted transition-colors hover:text-ink aria-[current=page]:bg-ink aria-[current=page]:text-bg aria-[current=page]:not-focus-visible:outline aria-[current=page]:not-focus-visible:outline-transparent"
+              className={chip}
             >
               {t(`songs.languages.${language ?? "all"}`)}
             </Link>

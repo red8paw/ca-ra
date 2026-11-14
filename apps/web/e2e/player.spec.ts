@@ -107,3 +107,20 @@ test("the shortcuts list opens; Space still plays; Escape closes it", async ({ p
   await page.keyboard.press("Escape");
   await expect(title).toBeHidden();
 });
+
+test("after a click on the star, Space plays the song and leaves the star alone", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
+  const audio = page.locator("audio");
+  await audio.evaluate((a: HTMLAudioElement) => (a.muted = true));
+  const star = page.getByRole("button", { name: "Favourite" });
+
+  await star.click();
+  await expect(star).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Space");
+
+  await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.paused)).toBe(false);
+  await expect(star).toHaveAttribute("aria-pressed", "true");
+});

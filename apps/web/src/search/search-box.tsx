@@ -13,6 +13,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { Thumbnail } from "../songs/thumbnail";
+import { isTyping } from "../ui/controls";
 import { highlight } from "./highlight";
 import { RequestSong } from "./request-song";
 import { createSongSearch } from "./song-search";
@@ -63,10 +64,14 @@ export const SearchBox = ({ initialQuery, onQueryChange }: SearchBoxProps) => {
   // "/" focuses the search from anywhere on the page (as on GitHub and YouTube), unless the user is typing.
   useEffect(() => {
     const onKey = (event: globalThis.KeyboardEvent) => {
-      const typing =
-        event.target instanceof Element &&
-        event.target.closest("input, textarea, select, [contenteditable]");
-      if (event.key !== "/" || typing || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (
+        event.key !== "/" ||
+        isTyping(event.target) ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey
+      )
+        return;
       event.preventDefault();
       inputRef.current?.focus();
     };

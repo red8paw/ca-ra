@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { blurAfterMouseClick, iconButton } from "../ui/controls";
 
 /** Full screen for singing in front of a TV. Hidden where the browser can't (iPhone Safari). */
 export const FullscreenButton = () => {
@@ -26,12 +27,10 @@ export const FullscreenButton = () => {
       aria-label={t("player.fullscreen")}
       aria-pressed={fullscreen}
       onClick={(event) => {
-        // After a mouse click the focus leaves, so the next Space plays the song (the player's key),
-        // not this button. A keyboard press (detail 0) keeps the focus where the user put it.
-        if (event.detail > 0) event.currentTarget.blur();
+        blurAfterMouseClick(event);
         void toggle();
       }}
-      className="grid size-10 place-items-center rounded-full text-ink/80 transition-colors hover:bg-ink/10 hover:text-ink"
+      className={iconButton}
     >
       <svg
         viewBox="0 0 24 24"

@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { blurAfterMouseClick, iconButton } from "../ui/controls";
 import { seekStepSeconds } from "./playback-controls";
 
 const keys = [
@@ -20,10 +21,9 @@ export const ShortcutsButton = () => {
         type="button"
         popoverTarget={id}
         aria-label={t("player.shortcuts.title")}
-        // After a mouse click the focus leaves, so Space plays the song instead of closing the list.
-        onClick={(event) => event.detail > 0 && event.currentTarget.blur()}
+        onClick={blurAfterMouseClick}
         // Keys need a keyboard: shown with any fine pointer (also an iPad with a trackpad), not on phones.
-        className="hidden size-10 any-pointer-fine:grid place-items-center rounded-full text-ink/80 transition-colors hover:bg-ink/10 hover:text-ink"
+        className={`${iconButton} hidden any-pointer-fine:grid`}
       >
         <svg
           viewBox="0 0 24 24"

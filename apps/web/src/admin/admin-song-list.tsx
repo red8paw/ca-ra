@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Thumbnail } from "../songs/thumbnail";
+import { chip } from "../ui/controls";
 import { adminSongsQuery } from "./admin-songs-query";
 import { RetryButton, StopButton } from "./job-buttons";
 import { matchesFilter, songFilters, type SongFilter } from "./song-filters";
@@ -42,7 +43,7 @@ export const AdminSongList = ({ filter }: { filter: SongFilter }) => {
             // "All" (filter undefined matched ?filter=failed as a subset).
             aria-current={f === filter ? "page" : undefined}
             activeOptions={{ explicitUndefined: true }}
-            className="rounded-full border border-line px-3 py-1 text-sm aria-[current=page]:bg-accent aria-[current=page]:text-bg"
+            className={chip}
           >
             {t(`admin.songs.filters.${f}`)} (
             {songs.data.filter((song) => matchesFilter(song, f)).length})
