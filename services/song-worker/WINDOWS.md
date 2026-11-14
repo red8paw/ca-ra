@@ -64,7 +64,7 @@ Project Settings → API Keys → secret). Only Sam pastes it; never commit it, 
 pnpm --filter @ca-ra/song-worker py:test
 ```
 
-Expected: `34 passed`. One test checks that a hung model is killed with all its child processes (`taskkill`):
+Expected: `37 passed`. One test checks that a hung model is killed with all its child processes (`taskkill`):
 this is the first time it runs on Windows.
 
 ## 6. First song: short, to check the whole chain
