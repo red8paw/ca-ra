@@ -22,3 +22,16 @@ test("the current filter chip shows the keyboard focus ring", async ({ page }) =
     /rgba\(0, 0, 0, 0\)|transparent/,
   );
 });
+
+test("the first Tab offers to skip the header (WCAG 2.4.1)", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "ca-ra" })).toBeVisible();
+
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "Skip to content" });
+  await expect(skip).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+
+  await expect(page.getByRole("combobox", { name: "Search songs" })).toBeFocused();
+});

@@ -1,6 +1,7 @@
 import type { en } from "./en";
 
 export const vi: typeof en = {
+  skipToContent: "Bỏ qua đến nội dung",
   language: { label: "Ngôn ngữ" },
   notFound: { title: "Trang này không tồn tại." },
   auth: {
