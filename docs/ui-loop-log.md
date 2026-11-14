@@ -67,6 +67,7 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 | 17        | 1dfc3d6                   | Pages cross-fade in 180 ms (the router's View Transitions); off while typing a search (it navigates per key) and with reduced motion                                                                                                                                  |
 | 17 review | 9f6d754                   | No cross-fade after an iPhone swipe back (`hasUAVisualTransition`); empty text "No songs here yet."; route tests renamed `-routes.test.tsx`                                                                                                                           |
 | 18        | c16e9e5, 4344174          | Keyboard focus audit. **Bug found:** the current filter chip and admin tab had no focus ring (my forced-colours `outline-transparent` overrode it) — now a transparent border; E2E. Clearer search focus. A "Skip to content" link (WCAG 2.4.1), E2E                  |
+| 18 review | 3ff3869                   | Skip link focuses `<main>` (a `#main` jump added a history entry and a cross-fade); the current chip / tab stand out in forced colours again (outline only when not focused); search focus visible in forced colours; stronger E2E                                    |
 
 ## Claude's decisions (Sam to review)
 
