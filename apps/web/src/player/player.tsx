@@ -41,7 +41,7 @@ export const Player = ({ sources, lyrics }: { sources: PlaybackSources; lyrics: 
             type="button"
             aria-pressed={s === sound}
             onClick={() => choose(s)}
-            className="rounded-full px-4 py-1.5 text-sm text-ink/70 transition-colors hover:text-ink aria-pressed:bg-ink aria-pressed:text-bg"
+            className="rounded-full px-3 py-1.5 text-sm sm:px-4 text-ink/70 transition-colors hover:text-ink aria-pressed:bg-ink aria-pressed:text-bg"
           >
             {t(`player.sounds.${s}`)}
           </button>

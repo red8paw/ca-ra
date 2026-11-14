@@ -34,7 +34,7 @@
    shows on hover, focus and drag, and always on touch screens. */
 @layer components {
   .time-slider {
-    --track: color-mix(in oklch, var(--color-ink) 25%, transparent);
+    --track: color-mix(in oklch, var(--color-ink) 40%, transparent);
     --fill: linear-gradient(
       to right,
       var(--color-ink) var(--progress),
@@ -43,7 +43,7 @@
     @apply h-5 cursor-pointer appearance-none bg-transparent;
   }
   .time-slider::-webkit-slider-runnable-track {
-    @apply h-1 rounded-full transition-[height];
+    @apply h-1 rounded-full;
     background: var(--fill);
   }
   .time-slider::-moz-range-track {
@@ -56,12 +56,17 @@
   .time-slider::-moz-range-thumb {
     @apply size-3 scale-0 rounded-full border-0 bg-ink transition-transform;
   }
-  .time-slider:is(:hover, :focus-visible, :active)::-webkit-slider-thumb,
+  /* One rule per engine: a browser drops a whole selector list with a pseudo-element it doesn't know. */
+  .time-slider:is(:hover, :focus-visible, :active)::-webkit-slider-thumb {
+    @apply scale-100;
+  }
   .time-slider:is(:hover, :focus-visible, :active)::-moz-range-thumb {
     @apply scale-100;
   }
   @media (hover: none) {
-    .time-slider::-webkit-slider-thumb,
+    .time-slider::-webkit-slider-thumb {
+      @apply scale-100;
+    }
     .time-slider::-moz-range-thumb {
       @apply scale-100;
     }
