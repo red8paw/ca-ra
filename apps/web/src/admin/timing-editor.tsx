@@ -2,7 +2,7 @@ import type { AdminSong } from "@ca-ra/supabase-api";
 import { retimeLine } from "@ca-ra/lyrics-core/retime";
 import type { SyncedLyrics } from "@ca-ra/lyrics-core/synced-lyrics";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { usePlayback } from "../player/use-playback";
@@ -31,8 +31,19 @@ const LineTapper = ({ songId, lyrics, onRetimed }: LineTapperProps) => {
   const { sources } = usePlayback(songId);
   const [tapping, setTapping] = useState<Tapping | null>(null);
   const [badTaps, setBadTaps] = useState(false);
+  const retapButtons = useRef<(HTMLButtonElement | null)[]>([]);
+  const tappedLine = useRef<number | null>(null);
+
+  // When tapping ends, the Tap button goes away: give the focus back to the line's Re-tap button, so the next
+  // Space doesn't land on the page (where it would play the review player).
+  useEffect(() => {
+    if (tapping !== null || tappedLine.current === null) return;
+    retapButtons.current[tappedLine.current]?.focus();
+    tappedLine.current = null;
+  }, [tapping]);
 
   const start = (lineIndex: number) => {
+    tappedLine.current = lineIndex;
     const audio = audioRef.current;
     const line = lyrics.lines[lineIndex];
     if (!audio || !line) return;
@@ -131,6 +142,9 @@ const LineTapper = ({ songId, lyrics, onRetimed }: LineTapperProps) => {
             <span className="min-w-0 flex-1">{line.text}</span>
             <button
               type="button"
+              ref={(button) => {
+                retapButtons.current[index] = button;
+              }}
               onClick={() => start(index)}
               disabled={tapping !== null || !sources.data}
               aria-label={t("admin.timing.retapLine", { line: line.text })}

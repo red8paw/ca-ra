@@ -58,6 +58,9 @@ test("re-tap plays the line slowly from 2 s before, and Space taps each word on 
   // 0.1 s reaction time × 0.75 speed: 9.6 → 9.525, 10.3 → 10.225.
   expect(screen.getByText("0:09.5")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Save timings" })).toBeInTheDocument();
+  // The Tap button is gone: the focus is back on the line's Re-tap button, not on the page, where Space would
+  // play the review player.
+  expect(screen.getByRole("button", { name: "Re-tap: Hẹn nhau" })).toHaveFocus();
 });
 
 test("taps that would move the line before the one before are refused", async () => {

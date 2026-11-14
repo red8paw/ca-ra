@@ -45,20 +45,25 @@ export const PlaybackControls = ({
     // A new source (D42) pauses the element without a `pause` event; `canplay` plays it again.
     audio.addEventListener("emptied", () => setPlaying(false), { signal });
 
-    // Space plays / pauses, ← / → seek. Not when the key is for a field or a button (the timing editor taps
-    // Space on its own button, D51), and not with a modifier (browser shortcuts).
+    // Space plays / pauses, ← / → seek. Each key keeps its own meaning where it has one: typing in a field,
+    // Space on a button or link (the timing editor taps Space on its own button, D51), arrows on the slider.
+    // Modifiers are browser shortcuts (Shift+Space scrolls up); a held key would toggle again and again.
     window.addEventListener(
       "keydown",
       (event) => {
-        const interactive =
-          event.target instanceof Element &&
-          event.target.closest("input, textarea, select, button, a, [contenteditable]");
+        const target = event.target instanceof Element ? event.target : null;
+        const keepsKey =
+          target?.closest("input:not([type=range]), textarea, select, [contenteditable]") ||
+          (event.key === " " && target?.closest("button, a")) ||
+          (event.key !== " " && target?.closest("input[type=range]"));
         if (
-          interactive ||
+          keepsKey ||
+          event.repeat ||
           event.defaultPrevented ||
           event.altKey ||
           event.ctrlKey ||
-          event.metaKey
+          event.metaKey ||
+          event.shiftKey
         ) {
           return;
         }

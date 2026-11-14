@@ -54,23 +54,46 @@ test("the button follows the audio: Pause while playing, Play after pause or a n
   expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
 });
 
-test("keys: Space plays / pauses, ← / → seek 5 s; not when the key is for a button", () => {
-  render(<Controls />);
+const KeysPage = () => (
+  <>
+    <Controls />
+    <input aria-label="Search" />
+  </>
+);
+
+/** Presses `key` on `target` and says what the player did. */
+const press = (target: (audio: HTMLAudioElement) => Element, key: string, init = {}) => {
+  render(<KeysPage />);
   const audio = screen.getByTestId<HTMLAudioElement>("audio");
   const play = vi.fn(() => Promise.resolve());
   Object.defineProperty(audio, "play", { value: play, configurable: true });
   report(audio, { currentTime: 42, readyState: HTMLMediaElement.HAVE_ENOUGH_DATA });
+  fireEvent.keyDown(target(audio), { key, ...init });
+  return play.mock.calls.length > 0
+    ? "play"
+    : audio.currentTime === 42
+      ? "nothing"
+      : `seek to ${audio.currentTime}`;
+};
 
-  fireEvent.keyDown(document.body, { key: " " });
-  expect(play).toHaveBeenCalledOnce();
+const page = () => document.body;
+const playButton = () => screen.getByRole("button", { name: "Play" });
+const slider = () => screen.getByRole("slider", { name: "Position" });
+const search = () => screen.getByRole("textbox", { name: "Search" });
 
-  fireEvent.keyDown(document.body, { key: "ArrowRight" });
-  expect(audio.currentTime).toBe(47);
-  fireEvent.keyDown(document.body, { key: "ArrowLeft" });
-  fireEvent.keyDown(document.body, { key: "ArrowLeft" });
-  expect(audio.currentTime).toBe(37);
-
-  // Space on a focused button clicks that button instead.
-  fireEvent.keyDown(screen.getByRole("button", { name: "Play" }), { key: " " });
-  expect(play).toHaveBeenCalledOnce();
+test.each([
+  ["the page", page, " ", {}, "play"],
+  ["the page", page, "ArrowRight", {}, "seek to 47"],
+  ["the page", page, "ArrowLeft", {}, "seek to 37"],
+  ["the Play button", playButton, "ArrowRight", {}, "seek to 47"], // after a click, focus stays on it
+  ["the Play button", playButton, " ", {}, "nothing"], // Space clicks the button itself
+  ["the slider", slider, " ", {}, "play"],
+  ["the slider", slider, "ArrowRight", {}, "nothing"], // the slider moves itself
+  ["a text field", search, " ", {}, "nothing"],
+  ["a text field", search, "ArrowLeft", {}, "nothing"],
+  ["the page", page, " ", { repeat: true }, "nothing"], // a held Space
+  ["the page", page, " ", { shiftKey: true }, "nothing"], // Shift+Space scrolls up
+  ["the page", page, "ArrowRight", { metaKey: true }, "nothing"],
+])("on %s, %j %j → %s", (_name, target, key, init, expected) => {
+  expect(press(target, key, init)).toBe(expected);
 });
