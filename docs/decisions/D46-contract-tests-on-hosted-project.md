@@ -28,6 +28,9 @@
   14. Publish only from review; unpublish only a published song.
   15. A published song has every file and the lyrics.
   16. A new user gets the role `user`.
+  17. Only the secret key calls the worker's functions (D48): signed out, a user and an admin get `42501`.
+  18. The worker: a claimed job runs; `complete_job` saves the step's outputs and queues the next missing step
+      (audio → lyrics → alignment → review); a missing output → `PT422`; a job that isn't running → `PT409`.
 - **Same project as the app.** The tests own their rows: three users (`contract-*@ca-ra.test`, kept between
   runs), the fake's five seed songs with `[test]` titles and made-up video ids (`t-…`), their jobs, requests and
   dummy files. Each test inserts them again; the end of the run deletes them. Deletes match these ids only.

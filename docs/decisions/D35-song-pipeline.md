@@ -65,5 +65,5 @@ stored because alignment (and every re-alignment) reads them; the audio step is 
 - Storing all three audio files costs space; dropping `original_audio_path` later is easy if the player
   doesn't need it (how the player switches to the original sound is decided with the player).
 - Open: prefill title / artist from YouTube in the browser (oEmbed allows CORS) or in the backend.
-- Open: a job stuck in `running` (the worker died) blocks Retry, and nothing cancels it yet. It belongs to
-  the worker design (D26), not the admin pages (2026-11-14).
+- ~~Open: a job stuck in `running` (the worker died) blocks Retry, and nothing cancels it yet.~~ Closed by D48:
+  a job running for over an hour is failed, so Retry works again.

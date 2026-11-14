@@ -36,7 +36,7 @@ app).
 | [D23](D23-client-side-search.md)               | Client-side search with MiniSearch                                    | decided · updated by D43             | search, performance                       |
 | [D24](D24-cloudflare-pages.md)                 | Hosting on Cloudflare Pages                                           | decided                              | hosting, security                         |
 | [D25](D25-worker-in-workspace.md)              | song-worker is a workspace package (launcher only)                    | decided                              | worker, structure                         |
-| [D26](D26-worker-polls-jobs.md)                | The worker polls for jobs                                             | decided · updated by D35             | worker, backend                           |
+| [D26](D26-worker-polls-jobs.md)                | The worker polls for jobs                                             | decided · updated by D35, D48        | worker, backend                           |
 | [D27](D27-oxlint-typescript-7.md)              | oxlint and TypeScript 7                                               | decided                              | tooling, lint                             |
 | [D28](D28-supabase-api-dto-domain-fake.md)     | supabase-api: DTOs, domain models, one Api, a fake                    | decided · see D36, D39               | architecture, supabase-api, data, testing |
 | [D29](D29-lyrics-storage-split.md)             | Synced lyrics in Storage, plain lyrics in Postgres                    | decided · updated by D35             | lyrics, data, storage, search             |
@@ -58,3 +58,4 @@ app).
 | [D45](D45-auth-slice.md)                       | Auth slice: database first, test sessions, session storage            | decided                              | auth, security, testing, supabase         |
 | [D46](D46-contract-tests-on-hosted-project.md) | Contract tests on the hosted project                                  | decided                              | testing, supabase, security, ci           |
 | [D47](D47-admin-access.md)                     | Admin pages: guarded in the UI and by RLS; the fake signs in as admin | decided                              | admin, auth, security, testing            |
+| [D48](D48-song-worker.md)                      | The song worker: one loop, models in child processes                  | accepted (Claude's recommendation)   | worker, backend, supabase, testing, ci    |

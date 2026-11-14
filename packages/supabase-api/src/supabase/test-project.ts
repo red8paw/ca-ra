@@ -68,7 +68,12 @@ export type TestProject = {
   admin: Api;
   signedOut: Api;
   /** Raw clients, to test what the Api never does (direct writes, other users' rows). */
-  clients: { user: SupabaseClient; signedOut: SupabaseClient; service: SupabaseClient };
+  clients: {
+    user: SupabaseClient;
+    admin: SupabaseClient;
+    signedOut: SupabaseClient;
+    service: SupabaseClient;
+  };
   userIds: { user: string; other: string; admin: string };
   files: string[];
   /** Deletes the test rows and inserts them again. */
@@ -126,7 +131,7 @@ export const connectTestProject = async (env: TestEnv): Promise<TestProject> => 
     user: createSupabaseApi(clients.user),
     admin: createSupabaseApi(clients.admin),
     signedOut: createSupabaseApi(clients.signedOut),
-    clients: { user: clients.user, signedOut: clients.signedOut, service },
+    clients: { ...clients, service },
     userIds: {
       user: realUserId(userId),
       other: realUserId(otherUserId),

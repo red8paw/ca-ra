@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
+import { z } from "zod";
 import type { Api } from "./api";
 import { createFakeApi } from "./fake/fake-api";
 import { songIds } from "./fake/seed";
@@ -377,5 +378,99 @@ describe.runIf(testEnv)("supabase: direct access", () => {
     });
 
     expect(error).toMatchObject({ code: "23514" });
+  });
+});
+
+// D48: the worker's functions, called with the secret key. The app never calls them, so the fake
+// has none. Tests claim only their own song's job (only_song_id), never a real one.
+describe.runIf(testEnv)("supabase: worker functions", () => {
+  let p: TestProject;
+
+  beforeAll(async () => {
+    if (testEnv) p = await connect(testEnv);
+  });
+  beforeEach(() => p.reset());
+  afterAll(() => p?.clear());
+
+  const claimSchema = z.object({ job_id: z.uuid(), step: z.string() });
+  const call = (fn: string, args?: object) => p.clients.service.rpc(fn, args);
+
+  const approve = () =>
+    p.admin.approveRequest({ youtubeVideoId: testVideoId("HrkPWpB4JFg"), ...info });
+  const claim = async (songId: string) => {
+    const { data, error } = await call("claim_job", { only_song_id: songId });
+    if (error) throw error;
+    return data === null ? null : claimSchema.parse(data);
+  };
+  const jobs = async (songId: string) =>
+    (
+      await p.clients.service
+        .from("jobs")
+        .select("step, status, error")
+        .eq("song_id", songId)
+        .order("created_at")
+    ).data;
+  const audioOutputs = (songId: string) => ({
+    duration_seconds: 222,
+    original_audio_path: `${songId}/original.mp3`,
+    instrumental_path: `${songId}/instrumental.mp3`,
+    vocals_path: `${songId}/vocals.mp3`,
+  });
+
+  test.each(["signedOut", "user", "admin"] as const)(
+    "%s can't call them (rule 17)",
+    async (who) => {
+      const client = p.clients[who];
+      const results = await Promise.all([
+        client.rpc("claim_job", { only_song_id: songIds.lyricsFailed }),
+        client.rpc("complete_job", { job_id: crypto.randomUUID() }),
+        client.rpc("fail_job", { job_id: crypto.randomUUID(), error: "x" }),
+        client.rpc("fail_stale_jobs"),
+      ]);
+
+      expect(results.map((r) => r.error?.code)).toEqual(Array(4).fill("42501"));
+    },
+  );
+
+  test("a song goes through audio, lyrics and alignment, then waits for review (rule 18)", async () => {
+    const song = await approve();
+
+    const audio = await claim(song.id);
+    const nothingElse = await claim(song.id);
+    await call("complete_job", { job_id: audio?.job_id, ...audioOutputs(song.id) });
+    const lyrics = await claim(song.id);
+    await call("complete_job", { job_id: lyrics?.job_id, lyrics: "  La la\nla  " });
+    const alignment = await claim(song.id);
+    await call("complete_job", {
+      job_id: alignment?.job_id,
+      synced_lyrics_path: `${song.id}/karaoke.json`,
+    });
+
+    expect([audio?.step, nothingElse, lyrics?.step, alignment?.step]).toEqual([
+      "audio",
+      null,
+      "lyrics",
+      "alignment",
+    ]);
+    expect(await jobs(song.id)).toEqual(
+      ["audio", "lyrics", "alignment"].map((step) => ({ step, status: "succeeded", error: null })),
+    );
+    const { data } = await p.clients.service.from("songs").select("lyrics").eq("id", song.id);
+    expect(data).toEqual([{ lyrics: "La la\nla" }]);
+    expect((await p.admin.listAdminSongs()).find((s) => s.id === song.id)?.stage).toBe("review");
+  });
+
+  test("complete_job needs the step's outputs and a running job (rule 18)", async () => {
+    const song = await approve();
+    const job = await claim(song.id);
+
+    const missing = await call("complete_job", { job_id: job?.job_id, duration_seconds: 60 });
+    const failed = await call("fail_job", { job_id: job?.job_id, error: "demucs crashed" });
+    const late = await call("complete_job", { job_id: job?.job_id, ...audioOutputs(song.id) });
+
+    expect([missing.error?.code, failed.error, late.error?.code]).toEqual(["PT422", null, "PT409"]);
+    expect(await jobs(song.id)).toEqual([
+      { step: "audio", status: "failed", error: "demucs crashed" },
+    ]);
   });
 });
