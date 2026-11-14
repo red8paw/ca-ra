@@ -59,6 +59,8 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 | 12 review | f7d5691                   | Song list waits for favourites (no layout shift), favourites load with high priority, test isolation; search E2E read the title from an empty span (matched any heading) — fixed                          |
 | 13        | (check only)              | Admin review page with the new player, and the player / home in Vietnamese at 390 px: fine                                                                                                                |
 | 14        | d34527f                   | The browser tab names the song ("Ngã Tư Không Đèn · ca-ra", also on the admin song page); a 404 page for unknown URLs                                                                                     |
+| 14 review | 79f5cdd                   | An unknown / unpublished song shows "This song does not exist." (one `NotFound` view; the Supabase E2E updated and run); route test file renamed so the router plugin skips it                            |
+| 15        | 955a8da, dad6378          | **Bug found:** the player page was 382 px wide on 320–360 px phones (the truncated title widened the grid column) — fixed, with an E2E at 320 px. A full-screen button (hidden where unsupported)         |
 
 ## Claude's decisions (Sam to review)
 
@@ -90,9 +92,16 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 - Round 12: favourites show as their own row on the home page, from the published list (an unpublished starred
   song drops out); no separate favourites page.
 - Round 14: tab title format "<song> · ca-ra"; the 404 page reuses "Back to the songs".
+- Round 14 review: an unpublished song shows the same "does not exist" page as an unknown one (RLS can't tell
+  them apart, and a user shouldn't learn that it exists).
+- Round 15: full screen is the whole page (header included), not only the player.
 
 ## Not checked
 
+- Process: running `pnpm test` and the Supabase E2E locally creates and deletes test rows in the hosted project
+  (D46's design; the schema was not changed). One review agent ran `git checkout` on `__root.tsx` against the
+  report-only instruction; nothing was lost (checked), and later prompts forbid it.
+- Round 15: full screen on a real TV / Android; iPhone Safari hides the button.
 - Round 12 review: no E2E for the favourites row (the fake's favourites reset on every page load); two links with
   the same name once a song is starred (allowed by WCAG 2.4.4; a future E2E that stars and goes home must look
   inside a section).
@@ -120,6 +129,7 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 
 ## UX ideas done without asking
 
+- Round 15: a full-screen button (karaoke on a TV).
 - Round 14: song name in the browser tab; a 404 page.
 - Round 12: a "Your favourites" row on the home page, so the star is useful.
 - Round 8: lock screen / media keys control the song (Media Session).
