@@ -7,10 +7,10 @@ const supabase = {
 };
 
 test.each([
-  ["dev without VITE_API", {}, true, "fake"],
-  ["a build with fake", { VITE_API: "fake" }, false, "fake"],
-  ["a build with supabase", { VITE_API: "supabase", ...supabase }, false, "supabase"],
-])("%s → %s", (_, env, dev, api) => {
+  ["dev without VITE_API", "fake", {}, true],
+  ["a build with fake", "fake", { VITE_API: "fake" }, false],
+  ["a build with supabase", "supabase", { VITE_API: "supabase", ...supabase }, false],
+])("%s → %s", (_, api, env, dev) => {
   expect(parseApiEnv(env, dev).VITE_API).toBe(api);
 });
 

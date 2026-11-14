@@ -15,6 +15,8 @@ const envSchema = z.discriminatedUnion("VITE_API", [
 export const parseApiEnv = (env: Record<string, unknown>, dev: boolean) =>
   envSchema.parse({ ...env, VITE_API: env.VITE_API ?? (dev ? "fake" : undefined) });
 
+// shortcut: checked in the browser, so a typo in a deploy setting breaks the live site, not the build;
+// also check it in vite.config.ts with the deploy slice.
 const env = parseApiEnv(import.meta.env, import.meta.env.DEV);
 
 // Dynamic imports: each build downloads only its own Api, so production never loads the fake
@@ -36,4 +38,6 @@ const createApi = async (): Promise<Api> => {
   return createFakeApi({ signedInAs: "user", generatedSongs });
 };
 
+// shortcut: the app waits for the Api chunk, one more round trip before the first render; measure it on
+// 4G on perf day, and if it matters, pick the file with a vite.config alias and import it statically.
 export const api = await createApi();
