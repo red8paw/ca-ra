@@ -74,6 +74,7 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 | 20 review | 928b75c                   | Shortcuts list: Space plays after a click (blur), hidden on touch screens and without popover support (Safari < 17), seek step from the code, an E2E                                                                                                                  |
 | 21        | (check only)              | Reference video re-checked at 10 fps: sung words don't lift, the countdown dots don't pulse (our renderer already matches); `docs/player-style.md` updated                                                                                                            |
 | 22        | (measure only)            | Performance budget on the **production build** (fake Api): 60 fps at 1×, 4× and 6× CPU; on a 390 px, 3× DPR phone at 6× CPU the main thread is busy 38% of the time (our JavaScript 4%, the rest paint), 19 layouts in 5 s (the 4/s time display)                     |
+| 23        | 9fa0311                   | Admin song page: each section (publish, info, lyrics, timings, jobs) as a card, from one rule on the page                                                                                                                                                             |
 
 ## Claude's decisions (Sam to review)
 
