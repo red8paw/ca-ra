@@ -20,7 +20,7 @@ app).
 | [D05](D05-hosted-supabase.md)                  | Hosted Supabase, not local                                            | decided                                  | backend, supabase                         |
 | [D06](D06-pnpm-workspace.md)                   | pnpm workspace, split by system type                                  | decided                                  | stack, structure                          |
 | [D06b](D06b-supabase-is-the-backend.md)        | Supabase is the whole backend; one package talks to it                | decided                                  | backend, supabase, architecture, security |
-| [D07](D07-admin-lyric-sync-lowest.md)          | Admin lyric-sync editing: lowest priority                             | decided, lowest priority                 | scope, admin, lyrics                      |
+| [D07](D07-admin-lyric-sync-lowest.md)          | Admin lyric-sync editing: lowest priority                             | decided · raised by D51                  | scope, admin, lyrics                      |
 | [D08](D08-alignment-on-gpu-pc.md)              | The alignment model runs on a local GPU PC                            | decided                                  | worker, testing                           |
 | [D10](D10-audio-private-bucket.md)             | Audio: private bucket, signed URLs, never in git                      | decided                                  | audio, security, storage                  |
 | [D13](D13-i18n-en-vi.md)                       | English and Vietnamese UI                                             | decided                                  | i18n, frontend                            |

@@ -10,6 +10,7 @@ import { ReviewPlayer } from "./review-player";
 import { refetchWhileActive } from "./refetch";
 import { parseSongInfo } from "./song-info";
 import { SongInfoForm } from "./song-info-form";
+import { TimingEditor } from "./timing-editor";
 
 const heading = "mb-3 text-lg font-bold";
 
@@ -93,6 +94,7 @@ export const AdminSongPage = ({ songId }: { songId: string }) => {
         <ReviewPlayer songId={song.data.id} />
       )}
       <PublishSection song={song.data} />
+      <TimingEditor song={song.data} />
       <SongInfoSection song={song.data} />
       <LyricsSection song={song.data} />
       <JobsSection song={song.data} />
