@@ -26,6 +26,8 @@ export const vi: typeof en = {
     clear: "Xoá tìm kiếm",
   },
   request: {
+    title: "Không tìm thấy bài hát?",
+    hint: "Dán link YouTube của bài. Quản trị viên sẽ thêm bài, kèm lời chạy theo nhạc.",
     link: "Link YouTube",
     submit: "Yêu cầu bài này",
     sent: "Cảm ơn! Quản trị viên sẽ thêm bài.",

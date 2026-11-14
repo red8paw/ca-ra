@@ -25,6 +25,8 @@ export const en = {
     clear: "Clear the search",
   },
   request: {
+    title: "Can’t find your song?",
+    hint: "Paste its YouTube link. An admin adds it, with lyrics that follow the music.",
     link: "YouTube link",
     submit: "Request this song",
     sent: "Thanks! An admin will add it.",
