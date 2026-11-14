@@ -2,7 +2,7 @@
 
 - **Status:** decided · 2026-11-13
 - **Tags:** hosting, security
-- **Code:** —
+- **Code:** `apps/web/public/_headers`, `apps/web/vite.config.ts` (preview sends the same headers)
 - **Related:** D15
 
 ## Decision
