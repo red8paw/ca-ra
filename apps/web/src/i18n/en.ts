@@ -14,7 +14,14 @@ export const en = {
     placeholder: "Title or artist",
     results: "Songs",
     noResults: "No songs match “{{query}}”.",
-    request: "Request this song",
+  },
+  request: {
+    link: "YouTube link",
+    submit: "Request this song",
+    sent: "Thanks! An admin will add it.",
+    invalid: "Paste a YouTube video link.",
+    duplicate: "You already requested this song.",
+    error: "Could not send the request. Try again.",
   },
   songs: {
     loading: "Loading songs…",

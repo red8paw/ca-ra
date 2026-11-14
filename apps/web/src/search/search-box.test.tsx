@@ -47,8 +47,7 @@ describe("typing", () => {
     await userEvent.type(input, "xyz");
 
     expect(await screen.findByRole("status")).toHaveTextContent("No songs match “xyz”.");
-    // A stub until the auth slice (D43).
-    expect(screen.getByRole("button", { name: "Request this song" })).toBeDisabled();
+    expect(screen.getByRole("textbox", { name: "YouTube link" })).toBeInTheDocument();
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
 });

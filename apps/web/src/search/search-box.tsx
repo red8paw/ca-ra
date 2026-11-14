@@ -4,6 +4,7 @@ import { Fragment, useDeferredValue, useId, useMemo, useState, type KeyboardEven
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { highlight } from "./highlight";
+import { RequestSong } from "./request-song";
 import { createSongSearch } from "./song-search";
 
 // Enough to choose from, and the DOM stays small with 1000 songs.
@@ -145,16 +146,9 @@ export const SearchBox = ({ initialQuery, onQueryChange }: SearchBoxProps) => {
       {/* oxlint-enable jsx-a11y/prefer-tag-over-role, jsx-a11y/interactive-supports-focus, jsx-a11y/click-events-have-key-events */}
       {/* <output> is a live region (role status). Always in the DOM, so screen readers announce the message. */}
       <output className="mt-3 block empty:hidden">
-        {noResults && (
-          <>
-            <span className="block">{t("search.noResults", { query: deferredQuery.trim() })}</span>
-            {/* shortcut: requestSong needs a signed-in user and a YouTube id; wire it in the auth slice (D43). */}
-            <button type="button" disabled className="mt-2 block text-ink-muted">
-              {t("search.request")}
-            </button>
-          </>
-        )}
+        {noResults && t("search.noResults", { query: deferredQuery.trim() })}
       </output>
+      {noResults && <RequestSong />}
     </div>
   );
 };

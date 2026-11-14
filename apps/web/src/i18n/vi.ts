@@ -15,7 +15,14 @@ export const vi: typeof en = {
     placeholder: "Tên bài hoặc ca sĩ",
     results: "Bài hát",
     noResults: "Không có bài nào khớp với “{{query}}”.",
-    request: "Yêu cầu bài này",
+  },
+  request: {
+    link: "Link YouTube",
+    submit: "Yêu cầu bài này",
+    sent: "Cảm ơn! Quản trị viên sẽ thêm bài.",
+    invalid: "Dán link video YouTube.",
+    duplicate: "Bạn đã yêu cầu bài này rồi.",
+    error: "Không gửi được yêu cầu. Thử lại.",
   },
   songs: {
     loading: "Đang tải bài hát…",

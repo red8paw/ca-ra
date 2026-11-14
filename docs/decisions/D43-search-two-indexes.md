@@ -15,8 +15,8 @@ Title/artist search and lyrics search are two features in code, with one search 
 - **Lyrics** (low priority, after admin; Api: a new `listSongLyrics()` call, `listSongs` stays small): a second index, loaded lazily. Its results show as a second group with a snippet,
   when the index is ready; typing never waits for it. Build it on the main thread first and measure with a large
   dataset; move it to a Web Worker only if the numbers show long tasks.
-- **"No results → request this song":** a stub until the auth slice (`requestSong` needs a signed-in user and a
-  YouTube id).
+- **"No results → request this song":** a YouTube link or id, read in the browser (`search/youtube-video-id.ts`);
+  the database checks the id format again.
 
 ## Why
 
