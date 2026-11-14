@@ -2,7 +2,7 @@ import { ApiError } from "@ca-ra/supabase-api";
 import { createFakeApi } from "@ca-ra/supabase-api/fake";
 import { screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { api } from "../api/api";
 import { renderWithProviders } from "../test/render";
 import { AdminSongPage } from "./admin-song-page";
@@ -113,6 +113,19 @@ test("new lyrics for a song in review: saved, and alignment is queued again", as
   expect(await screen.findByText("Lyrics saved.")).toBeInTheDocument();
   expect(await screen.findByText("Alignment · queued")).toBeInTheDocument();
   expect(await api.getSongLyrics((await adminSong(seed.review)).id)).toBe("Câu chuyện mới");
+});
+
+test("while a job is active, lyrics the worker finds show up without a reload", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  onTestFinished(() => vi.useRealTimers());
+  await renderSong(seed.audioRunning);
+  const lyrics = await screen.findByRole("textbox", { name: "Lyrics" });
+  expect(lyrics).toHaveValue("");
+
+  vi.spyOn(api, "getSongLyrics").mockResolvedValue("Lời bài hát tìm thấy");
+  await vi.advanceTimersByTimeAsync(5000);
+
+  expect(lyrics).toHaveValue("Lời bài hát tìm thấy");
 });
 
 test("blank lyrics are refused, and the typed text stays", async () => {

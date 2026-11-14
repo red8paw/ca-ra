@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
+import { refetchWhileActive } from "./refetch";
 
 const saveErrorKey = (error: Error) => {
   if (!(error instanceof ApiError)) return "admin.lyrics.saveError";
@@ -19,6 +20,8 @@ export const LyricsSection = ({ song }: { song: AdminSong }) => {
   const lyrics = useQuery({
     queryKey: ["admin", "lyrics", song.id],
     queryFn: () => api.getSongLyrics(song.id),
+    // The lyrics job may find them; the textarea is uncontrolled, so what the admin typed stays.
+    refetchInterval: refetchWhileActive([song.currentJob?.status]),
   });
   const save = useMutation({
     mutationFn: (text: string) => api.saveLyrics({ songId: song.id, lyrics: text }),
