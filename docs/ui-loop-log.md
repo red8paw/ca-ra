@@ -29,7 +29,7 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 - [x] Player: Media Session API (title, artist, cover, play/pause/seek from the lock screen and media keys)
 - [x] Search / home page (first pass): review against industry apps (empty state, results, request flow), then fix
 - [x] Sign-in page: review and polish
-- [ ] Admin pages: review and polish
+- [x] Admin pages (first pass): review and polish
 - [ ] Global (header done in round 7): focus states, transitions, consistent spacing and type scale, VI strings checked
 
 ## Done
@@ -50,6 +50,8 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 | 8        | f468a45                   | Media Session: title, artist, cover on the lock screen and OS media controls; play / pause, ±5 s, seek                                                                                                    |
 | 8 review | eb8115d                   | Media Session: the OS's skip step, a sized cover, play / pause left to the browser, a late-info test                                                                                                      |
 | 9        | 0888940                   | Sign-in page: big logo, headline + pitch, Google's white sign-in button with the "G", three features, warm glow                                                                                           |
+| 9 review | 710b79b                   | Google button border (high contrast + Google's spec), feature text in one language each, VI "nhạc tiếng Anh", one shared `MicIcon`                                                                        |
+| 10       | 4ffe863                   | Admin: Requests / Songs as a segmented control, a coloured status dot per song (text unchanged), job errors in red, links underline on hover                                                              |
 
 ## Claude's decisions (Sam to review)
 
@@ -74,6 +76,8 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 - Round 9: sign-in copy ("Sing Vietnamese and English songs with lyrics that follow the music, word by word." / VI)
   and three feature points; the Google button uses Google's white style and "G" logo (brand colours, not theme
   tokens).
+- Round 10: new theme tokens `--color-danger` (oklch 0.7 0.19 25) and `--color-success` (oklch 0.76 0.15 155);
+  status dot colours: failed red, queued / running amber pulsing, review amber, published green.
 
 ## Not checked
 
