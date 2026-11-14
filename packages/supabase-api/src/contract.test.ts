@@ -6,9 +6,9 @@ import {
   connectTestProject,
   testEnv,
   testVideoId,
-  type TestEnv,
   type TestProject,
 } from "./supabase/test-project";
+import type { TestEnv } from "./supabase/test-users";
 
 // D45: the same tests on the fake and on the real Supabase project, so the RLS rules are proven
 // through the real API and the fake can't drift from them. Rule numbers: D46.

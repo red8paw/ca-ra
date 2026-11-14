@@ -1,21 +1,21 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { z } from "zod";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Api } from "../api";
 import { adminId, createSeed, otherUserId, songIds, userId } from "../fake/seed";
 import { createSupabaseApi } from "./supabase-api";
+import {
+  ensureUser,
+  must,
+  newClient,
+  parseTestEnv,
+  signInWithToken,
+  type TestEnv,
+} from "./test-users";
 
 // D46: contract tests run on the hosted project. They own the rows below (fixed song ids, made-up
 // video ids, three test users) and never touch other rows.
 
-const envSchema = z.object({
-  VITE_SUPABASE_URL: z.url(),
-  VITE_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
-  SUPABASE_SECRET_KEY: z.string().min(1),
-});
-export type TestEnv = z.infer<typeof envSchema>;
-
 /** undefined without the keys (a fork's CI, or no .env): the Supabase tests are skipped. */
-export const testEnv: TestEnv | undefined = envSchema.safeParse(import.meta.env).data;
+export const testEnv = parseTestEnv(import.meta.env);
 
 /** Made-up video ids: a test song never clashes with a real one, and the worker can't download it. */
 export const testVideoId = (seedVideoId: string) => `t-${seedVideoId.slice(2)}`;
@@ -24,16 +24,6 @@ const emails = {
   [userId]: "contract-user@ca-ra.test",
   [otherUserId]: "contract-other@ca-ra.test",
   [adminId]: "contract-admin@ca-ra.test",
-};
-
-const newClient = (env: TestEnv, key: string) =>
-  createClient(env.VITE_SUPABASE_URL, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-
-const must = async (request: PromiseLike<{ error: Error | null }>) => {
-  const { error } = await request;
-  if (error) throw error;
 };
 
 /** The fake's seed songs, as test rows: "[test]" titles and files in the private bucket. */
@@ -90,19 +80,10 @@ export type TestProject = {
 export const connectTestProject = async (env: TestEnv): Promise<TestProject> => {
   const service = newClient(env, env.SUPABASE_SECRET_KEY);
 
-  const { data: list, error } = await service.auth.admin.listUsers({ perPage: 1000 });
-  if (error) throw error;
-  const ensureUser = async (email: string) => {
-    const existing = list.users.find((user) => user.email === email);
-    if (existing) return existing.id;
-    const created = await service.auth.admin.createUser({ email, email_confirm: true });
-    if (created.error) throw created.error;
-    return created.data.user.id;
-  };
   const realIds: Record<string, string> = {
-    [userId]: await ensureUser(emails[userId]),
-    [otherUserId]: await ensureUser(emails[otherUserId]),
-    [adminId]: await ensureUser(emails[adminId]),
+    [userId]: await ensureUser(service, emails[userId]),
+    [otherUserId]: await ensureUser(service, emails[otherUserId]),
+    [adminId]: await ensureUser(service, emails[adminId]),
   };
   const realUserId = (seedUserId: string) => {
     const id = realIds[seedUserId];
@@ -111,21 +92,9 @@ export const connectTestProject = async (env: TestEnv): Promise<TestProject> => 
   };
   await must(service.from("profiles").update({ role: "admin" }).eq("id", realUserId(adminId)));
 
-  // D45: a magic-link token exchanged in the test; no email is sent.
-  const signIn = async (email: string) => {
-    const link = await service.auth.admin.generateLink({ type: "magiclink", email });
-    if (link.error) throw link.error;
-    const client = newClient(env, env.VITE_SUPABASE_PUBLISHABLE_KEY);
-    const verified = await client.auth.verifyOtp({
-      type: "email",
-      token_hash: link.data.properties.hashed_token,
-    });
-    if (verified.error) throw verified.error;
-    return client;
-  };
   const clients = {
-    user: await signIn(emails[userId]),
-    admin: await signIn(emails[adminId]),
+    user: await signInWithToken(env, service, emails[userId]),
+    admin: await signInWithToken(env, service, emails[adminId]),
     signedOut: newClient(env, env.VITE_SUPABASE_PUBLISHABLE_KEY),
   };
 

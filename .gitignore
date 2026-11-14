@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-supabase/
 .env
 .env.*
 !.env.example
@@ -15,3 +16,5 @@ dist/
 # Playwright
 test-results/
 playwright-report/
+# E2E sessions (D45): real tokens of the test user.
+apps/web/e2e/.auth/

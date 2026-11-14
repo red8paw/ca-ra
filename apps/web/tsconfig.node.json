@@ -5,8 +5,8 @@
     // e2e: `evaluate()` callbacks run in the browser.
     "lib": ["ES2024", "DOM"],
     "types": ["node"],
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
+    // Like the rest of the repo (base: bundler): Vite and Playwright load these files with their
+    // own loaders, and e2e imports @ca-ra/supabase-api, written for bundler resolution.
     "allowImportingTsExtensions": true,
     "moduleDetection": "force"
   },

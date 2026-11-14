@@ -33,6 +33,8 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
+    # D45: the auth specs share the E2E rows on the hosted project, so one run at a time.
+    concurrency: supabase-e2e-data
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -43,6 +45,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @ca-ra/web exec playwright install --with-deps chromium
       - run: pnpm e2e
+        env:
+          # Without the secrets (a fork's PR), the Supabase project is left out.
+          VITE_SUPABASE_URL: https://mplwdhfrjjnurtzhckdx.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

@@ -1,0 +1,49 @@
+import { e2eSongs } from "@ca-ra/supabase-api/e2e";
+import { expect, test, type Page } from "@playwright/test";
+import { userState } from "./user-state";
+
+// D45: the real sign-in state, the real RLS, under the real CSP (vite preview sends public/_headers).
+
+const signInButton = (page: Page) => page.getByRole("button", { name: "Sign in with Google" });
+// A string name matches part of the text: the link also holds the artist.
+const songLink = (page: Page, title: string) => page.getByRole("link", { name: title });
+
+test("signed out: every page asks to sign in, even a song's", async ({ page }) => {
+  await page.goto(`/songs/${e2eSongs.published.id}`);
+
+  await expect(signInButton(page)).toBeVisible();
+  await expect(page.getByText(e2eSongs.published.title)).toHaveCount(0);
+});
+
+test.describe("user", () => {
+  test.use({ storageState: userState });
+
+  test("sees published songs only, with no CSP violation", async ({ page }) => {
+    const violations: string[] = [];
+    page.on("console", (message) => {
+      if (message.text().includes("Content Security Policy")) violations.push(message.text());
+    });
+
+    await page.goto("/");
+
+    await expect(songLink(page, e2eSongs.published.title)).toBeVisible();
+    await expect(songLink(page, e2eSongs.review.title)).toHaveCount(0);
+    expect(violations).toEqual([]);
+  });
+
+  test("an unpublished song is not found", async ({ page }) => {
+    await page.goto(`/songs/${e2eSongs.review.id}`);
+
+    await expect(page.getByRole("alert")).toHaveText("Could not load this song.");
+  });
+
+  // Last in the file: signing out ends this session on the server too.
+  test("signing out stays signed out after a reload", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(signInButton(page)).toBeVisible();
+
+    await page.reload();
+    await expect(signInButton(page)).toBeVisible();
+  });
+});
