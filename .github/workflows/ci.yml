@@ -31,6 +31,22 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
 
+  # D48: the song worker's pure parts and loop. No models, so its env installs in a minute.
+  worker:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+        working-directory: services/song-worker
+    steps:
+      - uses: actions/checkout@v7
+      - uses: conda-incubator/setup-miniconda@v4
+        with:
+          miniforge-version: latest
+          environment-file: services/song-worker/envs/worker.yml
+          activate-environment: ca-ra-worker
+      - run: python -m pytest
+
   e2e:
     runs-on: ubuntu-latest
     # D45: the auth specs share the E2E rows on the hosted project, so one run at a time.
