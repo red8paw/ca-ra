@@ -105,9 +105,11 @@ def audio(job: Job, api: Api, work: Path) -> dict[str, Any]:
     original = work / "original.mp3"
     duration = work / "duration.txt"
     url = f"https://www.youtube.com/watch?v={job.song.youtube_video_id}"
+    # YouTube needs a JS runtime; yt-dlp only looks for deno by default, and Node is already here.
     run(
         "yt-dlp",
-        ["yt-dlp", "--no-playlist", "--no-progress", "-f", "bestaudio", "-x", "--audio-format", "mp3"]
+        ["yt-dlp", "--no-playlist", "--no-progress", "--js-runtimes", "node"]
+        + ["-f", "bestaudio", "-x", "--audio-format", "mp3"]
         + ["--audio-quality", "320K", "-o", str(work / "original.%(ext)s")]
         + ["--print-to-file", "after_move:duration", str(duration), url],
         DOWNLOAD_SECONDS,
