@@ -85,7 +85,8 @@ export const AdminSongPage = ({ songId }: { songId: string }) => {
   if (!song.data) return <p role="alert">{t("admin.song.notFound")}</p>;
 
   return (
-    <article className="space-y-8">
+    // Each section (info, lyrics, timings, jobs…) as a card, styled here so the sections stay plain.
+    <article className="space-y-6 [&>section]:rounded-2xl [&>section]:border [&>section]:border-line [&>section]:bg-surface/40 [&>section]:p-5">
       <header>
         <h1 className="text-2xl font-bold">{song.data.title}</h1>
         <p className="text-ink-muted">
