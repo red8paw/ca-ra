@@ -11,6 +11,9 @@ const AdminLayout = () => {
         <Link to="/admin/requests" activeProps={{ className: "font-bold" }}>
           {t("admin.requests.title")}
         </Link>
+        <Link to="/admin/songs" activeProps={{ className: "font-bold" }}>
+          {t("admin.songs.title")}
+        </Link>
       </nav>
       <Outlet />
     </AdminGate>

@@ -38,6 +38,24 @@ export const vi: typeof en = {
       language: "Ngôn ngữ",
       languages: { en: "Tiếng Anh", vi: "Tiếng Việt" },
     },
+    songs: {
+      title: "Bài hát",
+      loading: "Đang tải bài hát…",
+      loadError: "Không tải được bài hát.",
+    },
+    stages: {
+      audio: "Âm thanh",
+      lyrics: "Lời",
+      alignment: "Căn lời",
+      review: "Duyệt lại",
+      published: "Đã đăng",
+    },
+    jobStatuses: {
+      queued: "đang chờ",
+      running: "đang chạy",
+      succeeded: "xong",
+      failed: "lỗi",
+    },
     requests: {
       title: "Yêu cầu",
       loading: "Đang tải yêu cầu…",

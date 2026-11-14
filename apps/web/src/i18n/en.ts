@@ -37,6 +37,24 @@ export const en = {
       language: "Language",
       languages: { en: "English", vi: "Vietnamese" },
     },
+    songs: {
+      title: "Songs",
+      loading: "Loading songs…",
+      loadError: "Could not load songs.",
+    },
+    stages: {
+      audio: "Audio",
+      lyrics: "Lyrics",
+      alignment: "Alignment",
+      review: "Review",
+      published: "Published",
+    },
+    jobStatuses: {
+      queued: "queued",
+      running: "running",
+      succeeded: "succeeded",
+      failed: "failed",
+    },
     requests: {
       title: "Requests",
       loading: "Loading requests…",
