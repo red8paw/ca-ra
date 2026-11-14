@@ -54,7 +54,8 @@ export const PlayerPage = ({ songId }: { songId: string }) => {
       className="grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-center md:gap-12"
     >
       {song.data && <CoverBackground src={song.data.thumbnail.src} />}
-      <header className="flex items-center gap-4 md:flex-col md:gap-5">
+      {/* min-w-0: a grid item is at least as wide as its content, and the truncated title doesn't wrap. */}
+      <header className="flex min-w-0 items-center gap-4 md:flex-col md:gap-5">
         {/* D52: a square crop of the 16:9 thumbnail, which fills the square's height. */}
         <div
           className={`relative aspect-square w-20 shrink-0 overflow-hidden rounded-lg shadow-2xl md:w-full md:max-w-80 ${song.data ? "" : "bg-ink/10 motion-safe:animate-pulse"}`}

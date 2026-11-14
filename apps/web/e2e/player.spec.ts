@@ -77,3 +77,17 @@ test("a song shows its lyrics on the canvas and switches sound at the same posit
     )
     .toBe(true);
 });
+
+test.describe("on a 320 px phone", () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  test("the player fits: no sideways scroll", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
+    await expect(page.getByLabel("Synced lyrics")).toBeVisible();
+
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      320,
+    );
+  });
+});
