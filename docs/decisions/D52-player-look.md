@@ -3,10 +3,11 @@
 - **Status:** decided (Sam: the reference video, Canvas 2D not PixiJS, full width with the header, a square
   cover; the details are Claude's) · 2026-11-14
 - **Tags:** player, frontend, performance, lyrics
-- **Code:** `apps/web/src/player/cover-background.tsx`, `apps/web/src/player/cover-sprites.ts`,
-  `apps/web/src/player/player-page.tsx`, `apps/web/src/player/playback-controls.tsx`,
-  `apps/web/src/routes/__root.tsx`, `packages/lyrics-core/src/renderer.ts`, `packages/lyrics-core/src/timeline.ts`
-  (`lyricItems`)
+- **Code:** `apps/web/src/player/` (`cover-background.tsx`, `cover-sprites.ts`, `player-page.tsx`, `player.tsx`,
+  `playback-controls.tsx`, `lyrics-canvas.tsx`, `song-actions.tsx`, `fullscreen-button.tsx`,
+  `shortcuts-button.tsx`, `use-media-session.ts`, `switch-source.ts` `seek`), `apps/web/src/ui/controls.ts`,
+  `apps/web/src/index.css`, `apps/web/src/routes/__root.tsx`, `packages/lyrics-core/src/renderer.ts`,
+  `packages/lyrics-core/src/layout.ts`, `packages/lyrics-core/src/timeline.ts` (`lyricItems`)
 - **Related:** D14, D41, D42, D50, [`../player-style.md`](../player-style.md)
 
 ## Decision
@@ -20,12 +21,16 @@
 4. **Cover:** the middle square of the 16:9 YouTube thumbnail (D50).
 5. **Controls:** our own play / pause, time slider and times instead of the browser's `<audio controls>`.
    They read the audio's `timeupdate` (~4 per second), so React re-renders only the controls.
-6. **Star and copy link:** UI first. The star isn't saved yet.
+6. **Star and copy link:** next to the title. The star saves a favourite (D53).
 7. **Lyrics:** left-aligned, white when sung, translucent white before (`--color-ink-faint`, with
    `mix-blend-mode: plus-lighter`, so it takes the background's colour). A soft gradient edge wipes each word
    (still exactly on its timestamps, D41). A pause of 4 s or more (and an intro) shows 3 countdown dots. On a
    line change the list scrolls up in 0.5 s, starting 0.25 s early; lower lines follow 50 ms later each, and the
    finished line fades out. All of it is computed from the audio time, so seeking and pausing need no state.
+8. **Keys and extras** (overnight UI loop, Claude's): Space plays / pauses, ← / → seek 5 s, ↑ / ↓ jump between
+   lines, a click on a line sings from it; every seek goes through one guarded `seek` (D42). A shortcuts list, a
+   full-screen button, and the song on the lock screen (Media Session). After a mouse click a player button gives
+   up focus, so the next Space plays the song.
 
 ## Why
 
