@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { profileKey, useProfile } from "./use-profile";
+import { MicIcon } from "../ui/mic-icon";
 
 const SignIn = () => {
   const { t } = useTranslation();
@@ -20,16 +21,7 @@ const SignIn = () => {
         aria-hidden
         className="pointer-events-none absolute -top-16 -z-10 size-[32rem] max-w-full bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--color-accent)_22%,transparent),transparent)]"
       />
-      <svg viewBox="0 0 24 24" className="mb-6 size-16 text-accent" fill="currentColor" aria-hidden>
-        <rect x="8.5" y="2.5" width="7" height="12" rx="3.5" />
-        <path
-          d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M8.5 21h7"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </svg>
+      <MicIcon className="mb-6 size-16 text-accent" />
       <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{t("auth.title")}</h1>
       <p className="mt-4 max-w-md text-lg text-ink-muted">{t("auth.pitch")}</p>
       <button
@@ -37,7 +29,7 @@ const SignIn = () => {
         onClick={() => signIn.mutate()}
         disabled={signIn.isPending}
         // Google's sign-in button style: white, with the "G". Not theme colours (D14): Google's own.
-        className="mt-8 flex items-center gap-3 rounded-full bg-[#fff] px-6 py-3 font-medium text-[#1f1f1f] shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60"
+        className="mt-8 flex items-center gap-3 rounded-full border border-[#747775] bg-[#fff] px-6 py-3 font-medium text-[#1f1f1f] shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60"
       >
         <svg viewBox="0 0 48 48" className="size-5" aria-hidden>
           <path
