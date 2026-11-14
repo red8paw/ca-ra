@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { adminSongsQuery } from "./admin-songs-query";
+import { LyricsSection } from "./lyrics-section";
+import { PublishSection } from "./publish-section";
 import { refetchWhileActive } from "./refetch";
 import { parseSongInfo } from "./song-info";
 import { SongInfoForm } from "./song-info-form";
@@ -102,7 +104,9 @@ export const AdminSongPage = ({ songId }: { songId: string }) => {
           {song.data.artist} · {t(`admin.stages.${song.data.stage}`)}
         </p>
       </header>
+      <PublishSection song={song.data} />
       <SongInfoSection song={song.data} />
+      <LyricsSection song={song.data} />
       <JobsSection song={song.data} />
     </article>
   );

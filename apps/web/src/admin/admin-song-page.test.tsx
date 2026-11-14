@@ -11,15 +11,21 @@ vi.mock(import("../api/api"), () => ({ api: createFakeApi({ signedInAs: "admin" 
 
 // Seed songs by YouTube id: a test may change a title, never the id. Tests share the fake.
 const seed = {
+  published: "gq5rusq-u2s",
   review: "o1RG7x4-WXM",
   alignmentFailed: "lpXf305Qd_8",
   lyricsFailed: "nHxXzMDmSEQ",
   audioRunning: "LSMDNL4n0kM",
 };
 
-const renderSong = async (youtubeVideoId: string) => {
+const adminSong = async (youtubeVideoId: string) => {
   const song = (await api.listAdminSongs()).find((s) => s.youtubeVideoId === youtubeVideoId);
   if (!song) throw new Error(`No seed song ${youtubeVideoId}`);
+  return song;
+};
+
+const renderSong = async (youtubeVideoId: string) => {
+  const song = await adminSong(youtubeVideoId);
   const user = userEvent.setup();
   renderWithProviders(<AdminSongPage songId={song.id} />);
   await screen.findByRole("heading", { level: 1 });
@@ -89,4 +95,60 @@ test("an unknown song says it does not exist", async () => {
   renderWithProviders(<AdminSongPage songId="00000000-0000-4000-8000-000000000000" />);
 
   expect(await screen.findByRole("alert")).toHaveTextContent("This song does not exist.");
+});
+
+test("new lyrics for a song in review: saved, and alignment is queued again", async () => {
+  const user = await renderSong(seed.review);
+  const lyrics = await screen.findByRole("textbox", { name: "Lyrics" });
+
+  await user.clear(lyrics);
+  await user.type(lyrics, "Câu chuyện mới");
+  await user.click(screen.getByRole("button", { name: "Save lyrics" }));
+
+  expect(await screen.findByText("Lyrics saved.")).toBeInTheDocument();
+  expect(await screen.findByText("Alignment · queued")).toBeInTheDocument();
+  expect(await api.getSongLyrics((await adminSong(seed.review)).id)).toBe("Câu chuyện mới");
+});
+
+test("blank lyrics are refused, and the typed text stays", async () => {
+  const user = await renderSong(seed.alignmentFailed);
+  const lyrics = await screen.findByRole("textbox", { name: "Lyrics" });
+
+  await user.clear(lyrics);
+  await user.type(lyrics, "   ");
+  await user.click(screen.getByRole("button", { name: "Save lyrics" }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("Lyrics can't be empty.");
+  expect(lyrics).toHaveValue("   ");
+});
+
+test("lyrics saved while a job is active: says to wait, and the typed text stays", async () => {
+  vi.spyOn(api, "saveLyrics").mockRejectedValue(new ApiError("conflict"));
+  const user = await renderSong(seed.lyricsFailed);
+  const lyrics = await screen.findByRole("textbox", { name: "Lyrics" });
+
+  await user.type(lyrics, "Một hai ba");
+  await user.click(screen.getByRole("button", { name: "Save lyrics" }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("Wait for it to finish.");
+  expect(lyrics).toHaveValue("Một hai ba");
+});
+
+test("a published song's lyrics are locked; unpublish and publish again", async () => {
+  const user = await renderSong(seed.published);
+
+  expect(await screen.findByRole("textbox", { name: "Lyrics" })).toBeDisabled();
+  await user.click(screen.getByRole("button", { name: "Unpublish" }));
+  expect(await screen.findByRole("textbox", { name: "Lyrics" })).toBeEnabled();
+  expect((await adminSong(seed.published)).stage).toBe("review");
+
+  await user.click(screen.getByRole("button", { name: "Publish" }));
+  expect(await screen.findByRole("button", { name: "Unpublish" })).toBeInTheDocument();
+  expect((await adminSong(seed.published)).stage).toBe("published");
+});
+
+test("songs at a pipeline step can't be published", async () => {
+  await renderSong(seed.audioRunning);
+
+  expect(screen.queryByRole("button", { name: /Publish/ })).not.toBeInTheDocument();
 });

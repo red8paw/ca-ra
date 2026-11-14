@@ -1,0 +1,73 @@
+import { ApiError, type AdminSong } from "@ca-ra/supabase-api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useId } from "react";
+import { useTranslation } from "react-i18next";
+import { api } from "../api/api";
+
+const saveErrorKey = (error: Error) => {
+  if (!(error instanceof ApiError)) return "admin.lyrics.saveError";
+  if (error.code === "invalid_input") return "admin.lyrics.empty";
+  // Saving lyrics queues alignment, and a song has one active job at a time.
+  if (error.code === "conflict") return "admin.song.jobActive";
+  return "admin.lyrics.saveError";
+};
+
+export const LyricsSection = ({ song }: { song: AdminSong }) => {
+  const { t } = useTranslation();
+  const headingId = useId();
+  const queryClient = useQueryClient();
+  const lyrics = useQuery({
+    queryKey: ["admin", "lyrics", song.id],
+    queryFn: () => api.getSongLyrics(song.id),
+  });
+  const save = useMutation({
+    mutationFn: (text: string) => api.saveLyrics({ songId: song.id, lyrics: text }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin"] }),
+  });
+  // D35: new lyrics clear the synced lyrics, so a published song must be unpublished first.
+  const locked = song.stage === "published";
+
+  return (
+    <section>
+      <h2 id={headingId} className="mb-3 text-lg font-bold">
+        {t("admin.lyrics.title")}
+      </h2>
+      {lyrics.isPending && <p className="text-ink-muted">{t("admin.song.loading")}</p>}
+      {lyrics.isError && <p role="alert">{t("admin.lyrics.loadError")}</p>}
+      {lyrics.isSuccess && (
+        // Uncontrolled: a failed save or a refetch keeps what the admin typed.
+        <form
+          className="grid gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const text = new FormData(e.currentTarget).get("lyrics");
+            if (typeof text === "string") save.mutate(text);
+          }}
+        >
+          <textarea
+            name="lyrics"
+            aria-labelledby={headingId}
+            defaultValue={lyrics.data ?? ""}
+            disabled={locked}
+            required
+            rows={12}
+            className="rounded border border-line bg-surface p-2 text-ink disabled:opacity-60"
+          />
+          {locked ? (
+            <p className="text-ink-muted">{t("admin.lyrics.locked")}</p>
+          ) : (
+            <button
+              type="submit"
+              disabled={save.isPending}
+              className="justify-self-start rounded-lg bg-accent px-4 py-2 font-medium text-bg disabled:opacity-60"
+            >
+              {t("admin.lyrics.save")}
+            </button>
+          )}
+        </form>
+      )}
+      {save.isSuccess && <output className="block">{t("admin.lyrics.saved")}</output>}
+      {save.isError && <p role="alert">{t(saveErrorKey(save.error))}</p>}
+    </section>
+  );
+};

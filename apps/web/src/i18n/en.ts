@@ -57,6 +57,20 @@ export const en = {
       retryError: "Could not retry. Try again.",
       jobActive: "A job is already queued or running. Wait for it to finish.",
     },
+    lyrics: {
+      title: "Lyrics",
+      loadError: "Could not load the lyrics.",
+      save: "Save lyrics",
+      saved: "Lyrics saved.",
+      saveError: "Could not save the lyrics. Try again.",
+      empty: "Lyrics can't be empty.",
+      locked: "Unpublish the song to edit its lyrics.",
+    },
+    publish: {
+      publish: "Publish",
+      unpublish: "Unpublish",
+      error: "Could not change it. Try again.",
+    },
     stages: {
       audio: "Audio",
       lyrics: "Lyrics",

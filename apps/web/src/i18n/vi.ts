@@ -58,6 +58,20 @@ export const vi: typeof en = {
       retryError: "Không chạy lại được. Thử lại.",
       jobActive: "Đang có công việc chờ hoặc đang chạy. Đợi nó xong.",
     },
+    lyrics: {
+      title: "Lời bài hát",
+      loadError: "Không tải được lời bài hát.",
+      save: "Lưu lời",
+      saved: "Đã lưu lời.",
+      saveError: "Không lưu được lời. Thử lại.",
+      empty: "Lời bài hát không được để trống.",
+      locked: "Gỡ bài xuống để sửa lời.",
+    },
+    publish: {
+      publish: "Đăng",
+      unpublish: "Gỡ xuống",
+      error: "Không đổi được. Thử lại.",
+    },
     stages: {
       audio: "Âm thanh",
       lyrics: "Lời",
