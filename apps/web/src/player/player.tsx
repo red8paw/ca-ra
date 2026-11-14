@@ -33,7 +33,7 @@ export const Player = ({ sources, lyrics }: { sources: PlaybackSources; lyrics: 
       {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- the lyrics are the captions: on the canvas, and as text inside it for screen readers */}
       <audio ref={audioRef} src={sources.instrumentalUrl} preload="auto" />
       <PlaybackControls audioRef={audioRef} />
-      <fieldset className="flex flex-wrap gap-2">
+      <fieldset className="inline-flex rounded-full bg-ink/10 p-1">
         <legend className="sr-only">{t("player.sound")}</legend>
         {sounds.map((s) => (
           <button
@@ -41,7 +41,7 @@ export const Player = ({ sources, lyrics }: { sources: PlaybackSources; lyrics: 
             type="button"
             aria-pressed={s === sound}
             onClick={() => choose(s)}
-            className="rounded-full border border-line px-4 py-1.5 text-sm aria-pressed:border-accent aria-pressed:text-accent"
+            className="rounded-full px-4 py-1.5 text-sm text-ink/70 transition-colors hover:text-ink aria-pressed:bg-ink aria-pressed:text-bg"
           >
             {t(`player.sounds.${s}`)}
           </button>

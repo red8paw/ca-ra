@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useState, type CSSProperties, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { formatTime } from "./format-time";
 
@@ -81,7 +81,9 @@ export const PlaybackControls = ({
         onChange={(e) => seek(e.currentTarget.valueAsNumber)}
         aria-label={t("player.position")}
         aria-valuetext={`${formatTime(time)} / ${formatTime(duration)}`}
-        className="h-1 min-w-0 flex-1 cursor-pointer accent-ink"
+        // React's style type has no custom properties.
+        style={{ "--progress": `${duration > 0 ? (time / duration) * 100 : 0}%` } as CSSProperties}
+        className="time-slider min-w-0 flex-1"
       />
       <span>{formatTime(duration)}</span>
     </div>
