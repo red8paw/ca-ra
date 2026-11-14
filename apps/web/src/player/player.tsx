@@ -3,6 +3,7 @@ import type { SyncedLyrics } from "@ca-ra/lyrics-core/synced-lyrics";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LyricsCanvas } from "./lyrics-canvas";
+import { PlaybackControls } from "./playback-controls";
 import { switchSource } from "./switch-source";
 
 const sounds = ["instrumental", "original", "vocals"] as const;
@@ -30,13 +31,8 @@ export const Player = ({ sources, lyrics }: { sources: PlaybackSources; lyrics: 
       <LyricsCanvas lyrics={lyrics} audioRef={audioRef} />
       {/* `src` is only the first source: switchSource changes it later, outside React (D42). */}
       {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- the lyrics are the captions: on the canvas, and as text inside it for screen readers */}
-      <audio
-        ref={audioRef}
-        src={sources.instrumentalUrl}
-        controls
-        preload="auto"
-        className="w-full"
-      />
+      <audio ref={audioRef} src={sources.instrumentalUrl} preload="auto" />
+      <PlaybackControls audioRef={audioRef} />
       <fieldset className="flex flex-wrap gap-2">
         <legend className="sr-only">{t("player.sound")}</legend>
         {sounds.map((s) => (
