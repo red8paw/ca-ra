@@ -54,6 +54,8 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 | 10        | 4ffe863                   | Admin: Requests / Songs as a segmented control, a coloured status dot per song (text unchanged), job errors in red, links underline on hover                                                              |
 | 10 review | 008fbc2                   | Active admin tab visible in high-contrast mode; a test that the router marks the active tab                                                                                                               |
 | 11        | a40d51c                   | Favourites (D53): `favorites` table + RLS + Api + fake + contract test (rule 20); the player's star saves, optimistic with undo on error                                                                  |
+| 11 review | 5168f34                   | Star saves run one at a time (TanStack mutation scope) and refetch after the last (no flicker); contract test: another user's unstar leaves yours                                                         |
+| 12        | e1a30be                   | Home: a "Your favourites" row above "All songs" (hidden when empty); `SongCard` shared by both lists                                                                                                      |
 
 ## Claude's decisions (Sam to review)
 
@@ -82,9 +84,13 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
   status dot colours: failed red, queued / running amber pulsing, review amber, published green.
 - Round 11: favourites as a table with RLS (D53, "accepted (Claude's recommendation)"), not `localStorage`; the
   star updates at once and undoes itself on an error ("Could not save your favourite").
+- Round 12: favourites show as their own row on the home page, from the published list (an unpublished starred
+  song drops out); no separate favourites page.
 
 ## Not checked
 
+- Round 11 review: PostgREST accepting `on_conflict=user_id,song_id` when the body has no `user_id` (the default
+  fills it); the hosted rule-20 contract test shows it once the migration is applied.
 - Round 9: the sign-in page against the Supabase E2E (`e2e/supabase/auth.spec.ts`, needs the hosted project); the
   button's accessible name is unchanged ("Sign in with Google").
 - Round 7: the header in real Windows high-contrast mode (only Chromium's forced-colors emulation); touch
@@ -108,6 +114,7 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 
 ## UX ideas done without asking
 
+- Round 12: a "Your favourites" row on the home page, so the star is useful.
 - Round 8: lock screen / media keys control the song (Media Session).
 - Round 6: `/` focuses the search; a clear × in the search; a play badge on card hover / focus.
 - Round 4 review: ↑ / ↓ keys jump between lines.
