@@ -1,8 +1,10 @@
+import { ApiError } from "@ca-ra/supabase-api";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { Thumbnail } from "../songs/thumbnail";
+import { NotFound } from "../ui/not-found";
 import { useDocumentTitle } from "../ui/use-document-title";
 import { CoverBackground } from "./cover-background";
 import { Player } from "./player";
@@ -34,6 +36,10 @@ export const PlayerPage = ({ songId }: { songId: string }) => {
   const { sources, lyrics } = usePlayback(songId);
   useDocumentTitle(song.data?.title);
 
+  // An unknown or unpublished song (RLS hides it): say it isn't there, not that loading failed.
+  if (song.error instanceof ApiError && song.error.code === "not_found") {
+    return <NotFound title={t("player.notFound")} />;
+  }
   if (song.isError || sources.isError || lyrics.isError) {
     return (
       <div className="grid justify-items-center gap-4 py-24 text-center">

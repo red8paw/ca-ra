@@ -41,6 +41,7 @@ export const en = {
   player: {
     loading: "Loading the song…",
     loadError: "Could not load this song.",
+    notFound: "This song does not exist.",
     backToSongs: "Back to the songs",
     lyrics: "Synced lyrics",
     sound: "Sound",

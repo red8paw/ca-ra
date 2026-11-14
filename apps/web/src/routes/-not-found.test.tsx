@@ -9,7 +9,9 @@ vi.mock(import("../api/api"), () => ({ api: createFakeApi({ signedInAs: "user" }
 
 const renderAt = (path: string) =>
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
       <RouterProvider
         router={createRouter({
           routeTree,
@@ -26,6 +28,15 @@ test("an unknown URL says so and links back to the songs", async () => {
     await screen.findByRole("heading", { name: "This page does not exist." }),
   ).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Back to the songs" })).toHaveAttribute("href", "/");
+});
+
+test("a song that doesn't exist says so, not that loading failed", async () => {
+  renderAt("/songs/00000000-0000-4000-8000-000000000000");
+
+  expect(
+    await screen.findByRole("heading", { name: "This song does not exist." }),
+  ).toBeInTheDocument();
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
 
 test("the player names the browser tab after the song", async () => {

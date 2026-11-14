@@ -38,7 +38,7 @@ test.describe("user", () => {
   test("an unpublished song is not found", async ({ page }) => {
     await page.goto(`/songs/${e2eSongs.review.id}`);
 
-    await expect(page.getByRole("alert")).toHaveText("Could not load this song.");
+    await expect(page.getByRole("heading", { name: "This song does not exist." })).toBeVisible();
   });
 
   // Last in the file: signing out ends this session on the server too.

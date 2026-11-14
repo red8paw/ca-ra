@@ -42,6 +42,7 @@ export const vi: typeof en = {
   player: {
     loading: "Đang tải bài hát…",
     loadError: "Không tải được bài hát này.",
+    notFound: "Bài hát này không tồn tại.",
     backToSongs: "Quay lại danh sách bài hát",
     lyrics: "Lời bài hát",
     sound: "Âm thanh",
