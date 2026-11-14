@@ -72,6 +72,7 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 | 19 review | 68b6af3                   | The request link field doesn't capitalise or correct a typed video id                                                                                                                                                                                                 |
 | 20        | e3eb4a6                   | A "Keyboard shortcuts" button on the player: a native popover listing Space, ← →, ↑ ↓                                                                                                                                                                                 |
 | 20 review | 928b75c                   | Shortcuts list: Space plays after a click (blur), hidden on touch screens and without popover support (Safari < 17), seek step from the code, an E2E                                                                                                                  |
+| 21        | (check only)              | Reference video re-checked at 10 fps: sung words don't lift, the countdown dots don't pulse (our renderer already matches); `docs/player-style.md` updated                                                                                                            |
 
 ## Claude's decisions (Sam to review)
 
@@ -150,7 +151,6 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
   from a browser test (the fix, an `emptied` listener, is harmless either way).
 - `ctx.filter` in Safari (without it the background shapes are sharp).
 - 60 fps on a real phone (measured only in headless Chrome on the Mac, dev build: 60 fps at 6× CPU throttling).
-- Reference details: do sung words lift a little; do the countdown dots pulse.
 
 ## UX ideas done without asking
 
@@ -171,6 +171,8 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 
 ## Questions for Sam
 
+- Round 21: the video's sung text is a warm cream (~`#fff6d5`); ours is the theme's near-white `ink`. A
+  `--color-lyric-sung` token would match it. Taste, so not changed.
 - **Before you push (round 11):** apply the favourites migration to the hosted project:
   `supabase db push --remote` (from the repo root). I did not touch the hosted database overnight. Until it is
   applied, `pnpm test` fails one test (the hosted contract test for rule 20) and the deployed star would fail.

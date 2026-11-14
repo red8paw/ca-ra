@@ -41,8 +41,12 @@ No colour extraction: it draws the cover image itself.
 - On top: black at 50% opacity, then white at 5%.
 - New song: the new copies fade in over ~1.6 s (alpha −0.02 per frame) while the old ones fade out.
 
+## Checked later (2026-11-15, frames at 10 fps)
+
+- Sung words don't lift: the baseline stays put while the wipe passes.
+- The countdown dots don't pulse or change size; each only fades from translucent to opaque.
+- Sung text is a warm cream (close to `#fff6d5`), not pure white; ours is the theme's `ink`.
+
 ## Not checked yet
 
-- Whether sung words lift a few pixels (looked possible, frames too coarse).
-- Whether the dots breathe or shrink before the line starts.
 - The exact text opacity values and the blend mode.
