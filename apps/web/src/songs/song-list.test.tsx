@@ -56,3 +56,12 @@ test("a language shows only that language's songs, each with its length", async 
     screen.getByRole("link", { name: /Shape of You.*Ed Sheeran · \d+:\d\d/ }),
   ).toBeInTheDocument();
 });
+
+test("a language with no songs says so", async () => {
+  vi.spyOn(api, "listSongs").mockResolvedValue(
+    (await createFakeApi({ signedInAs: "user" }).listSongs()).filter((s) => s.language === "vi"),
+  );
+  renderWithProviders(<SongList language="en" />);
+
+  expect(await screen.findByText("No songs in this language yet.")).toBeInTheDocument();
+});

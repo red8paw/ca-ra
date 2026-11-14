@@ -2,6 +2,7 @@ import { createFakeApi } from "@ca-ra/supabase-api/fake";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
 import { render, screen } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 import { routeTree } from "../routeTree.gen";
 
@@ -56,4 +57,18 @@ test.each([
   const languages = await screen.findByRole("navigation", { name: "Song language" });
   const active = languages.querySelectorAll("[aria-current=page]");
   expect([...active].map((link) => link.textContent)).toEqual([current]);
+});
+
+test("typing a search keeps the chosen language", async () => {
+  renderAt("/?lang=vi");
+  const search = await screen.findByRole("combobox", { name: "Search songs" });
+
+  await userEvent.type(search, "son");
+
+  const languages = screen.getByRole("navigation", { name: "Song language" });
+  await vi.waitFor(() =>
+    expect(
+      [...languages.querySelectorAll("[aria-current=page]")].map((a) => a.textContent),
+    ).toEqual(["Vietnamese"]),
+  );
 });

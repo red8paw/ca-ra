@@ -38,6 +38,7 @@ export const vi: typeof en = {
     title: "Hôm nay hát bài gì?",
     all: "Tất cả bài hát",
     favorites: "Bài hát yêu thích",
+    none: "Chưa có bài hát nào bằng ngôn ngữ này.",
     language: "Ngôn ngữ bài hát",
     languages: { all: "Tất cả", vi: "Tiếng Việt", en: "Tiếng Anh" },
   },

@@ -51,15 +51,15 @@ export const SongList = memo(({ language }: { language?: Language }) => {
     return <p className="text-ink-muted">{t("songs.loading")}</p>;
   if (songs.isError) return <p role="alert">{t("songs.loadError")}</p>;
 
+  const shown = songs.data.filter((song) => language === undefined || song.language === language);
+  if (shown.length === 0) return <p className="text-ink-muted">{t("songs.none")}</p>;
   return (
     <ul className="divide-y divide-line sm:grid sm:grid-cols-3 sm:gap-x-4 sm:gap-y-6 sm:divide-y-0">
-      {songs.data
-        .filter((song) => language === undefined || song.language === language)
-        .map((song, index) => (
-          <li key={song.id}>
-            <SongCard song={song} priority={index < 3} />
-          </li>
-        ))}
+      {shown.map((song, index) => (
+        <li key={song.id}>
+          <SongCard song={song} priority={index < 3} />
+        </li>
+      ))}
     </ul>
   );
 });
