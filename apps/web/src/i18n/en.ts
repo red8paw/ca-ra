@@ -3,6 +3,12 @@ export const en = {
   language: { label: "Language" },
   auth: {
     title: "Sign in to sing",
+    pitch: "Sing Vietnamese and English songs with lyrics that follow the music, word by word.",
+    features: {
+      lyrics: "Lyrics highlighted word by word",
+      sound: "Instrumental, original or vocals only",
+      languages: "English and Tiếng Việt",
+    },
     signIn: "Sign in with Google",
     signInError: "Could not sign in.",
     signOut: "Sign out",

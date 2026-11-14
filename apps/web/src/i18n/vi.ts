@@ -4,6 +4,12 @@ export const vi: typeof en = {
   language: { label: "Ngôn ngữ" },
   auth: {
     title: "Đăng nhập để hát",
+    pitch: "Hát nhạc Việt và nhạc Anh với lời chạy theo nhạc, từng chữ một.",
+    features: {
+      lyrics: "Lời bài hát sáng lên theo từng chữ",
+      sound: "Nhạc beat, bản gốc hoặc chỉ giọng hát",
+      languages: "Tiếng Việt và English",
+    },
     signIn: "Đăng nhập bằng Google",
     signInError: "Không thể đăng nhập.",
     signOut: "Đăng xuất",
