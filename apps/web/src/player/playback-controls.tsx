@@ -2,6 +2,14 @@ import { useEffect, useState, type CSSProperties, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { formatTime } from "./format-time";
 
+const seekStepSeconds = 5;
+
+const togglePlay = (audio: HTMLAudioElement) => {
+  // A refused play() (autoplay rules) leaves the button on Play.
+  if (audio.paused) audio.play().catch(() => {});
+  else audio.pause();
+};
+
 /** Play / pause, the time slider and the times. React state here changes ~4 times a second (timeupdate). */
 export const PlaybackControls = ({
   audioRef,
@@ -36,15 +44,44 @@ export const PlaybackControls = ({
     audio.addEventListener("pause", () => setPlaying(false), { signal });
     // A new source (D42) pauses the element without a `pause` event; `canplay` plays it again.
     audio.addEventListener("emptied", () => setPlaying(false), { signal });
+
+    // Space plays / pauses, ← / → seek. Not when the key is for a field or a button (the timing editor taps
+    // Space on its own button, D51), and not with a modifier (browser shortcuts).
+    window.addEventListener(
+      "keydown",
+      (event) => {
+        const interactive =
+          event.target instanceof Element &&
+          event.target.closest("input, textarea, select, button, a, [contenteditable]");
+        if (
+          interactive ||
+          event.defaultPrevented ||
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey
+        ) {
+          return;
+        }
+        const step =
+          event.key === "ArrowLeft"
+            ? -seekStepSeconds
+            : event.key === "ArrowRight"
+              ? seekStepSeconds
+              : 0;
+        if (event.key === " ") togglePlay(audio);
+        // D42: no seek while a new source loads. The browser stops a seek at the end.
+        else if (step && audio.readyState > HTMLMediaElement.HAVE_NOTHING) {
+          audio.currentTime = Math.max(0, audio.currentTime + step);
+        } else return;
+        event.preventDefault();
+      },
+      { signal },
+    );
     return () => controller.abort();
   }, [audioRef]);
 
   const toggle = () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    // A refused play() (autoplay rules) leaves the button on Play.
-    if (audio.paused) audio.play().catch(() => {});
-    else audio.pause();
+    if (audioRef.current) togglePlay(audioRef.current);
   };
 
   const seek = (seconds: number) => {
@@ -61,6 +98,7 @@ export const PlaybackControls = ({
         type="button"
         aria-label={playing ? t("player.pause") : t("player.play")}
         onClick={toggle}
+        aria-keyshortcuts="Space"
         className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-bg transition-transform active:scale-95"
       >
         <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden>

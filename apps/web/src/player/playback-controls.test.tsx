@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useRef } from "react";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { PlaybackControls } from "./playback-controls";
 
 const Controls = () => {
@@ -17,7 +17,7 @@ const Controls = () => {
 /** jsdom's <audio> plays nothing: set what a real one would report. */
 const report = (audio: HTMLElement, state: { currentTime?: number; readyState?: number }) => {
   for (const [key, value] of Object.entries(state)) {
-    Object.defineProperty(audio, key, { value, configurable: true });
+    Object.defineProperty(audio, key, { value, configurable: true, writable: true });
   }
 };
 
@@ -52,4 +52,25 @@ test("the button follows the audio: Pause while playing, Play after pause or a n
   fireEvent.play(audio);
   fireEvent.emptied(audio); // a new src pauses without a `pause` event
   expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
+});
+
+test("keys: Space plays / pauses, ← / → seek 5 s; not when the key is for a button", () => {
+  render(<Controls />);
+  const audio = screen.getByTestId<HTMLAudioElement>("audio");
+  const play = vi.fn(() => Promise.resolve());
+  Object.defineProperty(audio, "play", { value: play, configurable: true });
+  report(audio, { currentTime: 42, readyState: HTMLMediaElement.HAVE_ENOUGH_DATA });
+
+  fireEvent.keyDown(document.body, { key: " " });
+  expect(play).toHaveBeenCalledOnce();
+
+  fireEvent.keyDown(document.body, { key: "ArrowRight" });
+  expect(audio.currentTime).toBe(47);
+  fireEvent.keyDown(document.body, { key: "ArrowLeft" });
+  fireEvent.keyDown(document.body, { key: "ArrowLeft" });
+  expect(audio.currentTime).toBe(37);
+
+  // Space on a focused button clicks that button instead.
+  fireEvent.keyDown(screen.getByRole("button", { name: "Play" }), { key: " " });
+  expect(play).toHaveBeenCalledOnce();
 });
