@@ -56,6 +56,12 @@ export const vi: typeof en = {
     favorite: "Yêu thích",
     favoriteError: "Không lưu được bài yêu thích",
     fullscreen: "Toàn màn hình",
+    shortcuts: {
+      title: "Phím tắt",
+      playPause: "Phát / tạm dừng",
+      seek: "Lùi / tới 5 giây",
+      lines: "Dòng trước / dòng sau",
+    },
     copyLink: "Sao chép liên kết",
     linkCopied: "Đã sao chép liên kết",
     copyFailed: "Không sao chép được liên kết",

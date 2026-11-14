@@ -55,6 +55,12 @@ export const en = {
     favorite: "Favourite",
     favoriteError: "Could not save your favourite",
     fullscreen: "Full screen",
+    shortcuts: {
+      title: "Keyboard shortcuts",
+      playPause: "Play / pause",
+      seek: "Back / forward 5 seconds",
+      lines: "Previous / next line",
+    },
     copyLink: "Copy link",
     linkCopied: "Link copied",
     copyFailed: "Could not copy the link",

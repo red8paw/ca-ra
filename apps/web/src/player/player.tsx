@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { FullscreenButton } from "./fullscreen-button";
 import { LyricsCanvas } from "./lyrics-canvas";
 import { PlaybackControls } from "./playback-controls";
+import { ShortcutsButton } from "./shortcuts-button";
 import { switchSource } from "./switch-source";
 import { useMediaSession, type MediaInfo } from "./use-media-session";
 
@@ -60,7 +61,10 @@ export const Player = ({
             </button>
           ))}
         </fieldset>
-        <FullscreenButton />
+        <div className="flex items-center gap-1">
+          <ShortcutsButton />
+          <FullscreenButton />
+        </div>
       </div>
     </div>
   );
