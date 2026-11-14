@@ -4,7 +4,8 @@ import { useTranslation } from "react-i18next";
 /** Full screen for singing in front of a TV. Hidden where the browser can't (iPhone Safari). */
 export const FullscreenButton = () => {
   const { t } = useTranslation();
-  const [fullscreen, setFullscreen] = useState(false);
+  // Full screen outlives a song change: start from the page's real state.
+  const [fullscreen, setFullscreen] = useState(() => document.fullscreenElement !== null);
 
   useEffect(() => {
     const update = () => setFullscreen(document.fullscreenElement !== null);
@@ -24,7 +25,12 @@ export const FullscreenButton = () => {
       type="button"
       aria-label={t("player.fullscreen")}
       aria-pressed={fullscreen}
-      onClick={() => void toggle()}
+      onClick={(event) => {
+        // After a mouse click the focus leaves, so the next Space plays the song (the player's key),
+        // not this button. A keyboard press (detail 0) keeps the focus where the user put it.
+        if (event.detail > 0) event.currentTarget.blur();
+        void toggle();
+      }}
       className="grid size-10 place-items-center rounded-full text-ink/80 transition-colors hover:bg-ink/10 hover:text-ink"
     >
       <svg

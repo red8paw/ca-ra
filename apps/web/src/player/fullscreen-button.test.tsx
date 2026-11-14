@@ -33,3 +33,31 @@ test("asks for full screen, and shows when the page is in it", () => {
   fireEvent(document, new Event("fullscreenchange"));
   expect(button).toHaveAttribute("aria-pressed", "true");
 });
+
+test("already full screen (the next song): shows it, and a click exits", () => {
+  setFullscreen(true, document.documentElement);
+  const exit = vi.fn(() => Promise.resolve());
+  Object.defineProperty(document, "exitFullscreen", { value: exit, configurable: true });
+  render(<FullscreenButton />);
+  const button = screen.getByRole("button", { name: "Full screen" });
+
+  expect(button).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(button);
+  expect(exit).toHaveBeenCalledOnce();
+});
+
+test("a mouse click gives the focus back to the page, so Space plays the song", () => {
+  setFullscreen(true);
+  Object.defineProperty(document.documentElement, "requestFullscreen", {
+    value: () => Promise.resolve(),
+    configurable: true,
+  });
+  render(<FullscreenButton />);
+  const button = screen.getByRole("button", { name: "Full screen" });
+
+  button.focus();
+  fireEvent.click(button, { detail: 0 }); // keyboard
+  expect(button).toHaveFocus();
+  fireEvent.click(button, { detail: 1 }); // mouse
+  expect(button).not.toHaveFocus();
+});
