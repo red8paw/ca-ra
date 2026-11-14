@@ -1,0 +1,60 @@
+# UI loop log (overnight 2026-11-14 → 15)
+
+Claude improves the UI and UX on its own overnight. Sam reviews this file in the morning.
+Target: industry-quality UI and UX; build the missing logic behind UI that exists; do good UX ideas, then log them.
+
+## How the loop works (Claude: read this at the start of every round)
+
+1. Pick the top open item in **Backlog** (or a better idea; add it first). One small slice per round.
+2. Build it. Check it in the browser: `node /private/tmp/claude-501/-Users-sam-workspace-ca-ra/f5dcef2e-4922-4fbb-a3c8-5a19757b3b71/scratchpad/scripts/loop.mjs <out dir> <times> [WxH]` screenshots the
+   player with the fake Api (dev server: `cd apps/web && VITE_API=fake pnpm exec vite --port 5173 --strictPort`).
+   For other pages, write a similar Playwright script. Look at desktop (1280×720) and phone (390×844).
+3. `pnpm format && pnpm lint && pnpm typecheck && pnpm test`, plus the E2E specs the change touches. Commit on
+   `main` (conventional commit, D-ID where it applies). **Never push.**
+4. **Review in a fresh agent:** spawn a general-purpose agent that runs the `ponytail:ponytail-review` skill on that
+   commit and reports findings without editing. Fix the real issues (not style opinions) in a `fix(…)` commit.
+5. Log the round below: **Done**, plus every **Claude's decision**, **Not checked** item and **UX idea**.
+6. Rules: AGENTS.md applies. **No new library** (log it as a question instead). A change against a decision in
+   `docs/decisions/` → don't do it; log it under **Questions for Sam**. A new decision → a decision file, status
+   "accepted (Claude's recommendation)".
+
+## Backlog (top = next)
+
+- [ ] Player: smaller cover, title and artist centred under it (like the reference video)
+- [ ] Player: style the time slider (thin track, round thumb, grows on hover/drag) and the sound switch as a
+      segmented control
+- [ ] Player: keyboard: Space play/pause, ←/→ seek 5 s (not while typing in a field)
+- [ ] Player: click a lyric line to jump to it (the canvas knows each line's position)
+- [ ] Player: loading skeleton with the final layout (no layout shift), a proper error state
+- [ ] Player: Media Session API (title, artist, cover, play/pause/seek from the lock screen and media keys)
+- [ ] Search / home page: review against industry apps (empty state, results, request flow), then fix
+- [ ] Sign-in page: review and polish
+- [ ] Admin pages: review and polish
+- [ ] Global: header, focus states, transitions, consistent spacing and type scale, VI strings checked
+
+## Done
+
+| Round | Commits                   | What                                                                                     |
+| ----- | ------------------------- | ---------------------------------------------------------------------------------------- |
+| 0     | 37868da, a8258fc, 7277476 | Cover background, wider player, star / copy link, own controls, Apple Music lyrics (D52) |
+
+## Claude's decisions (Sam to review)
+
+- Round 0: a countdown shows for pauses ≥ 4 s; the list scrolls 0.25 s early, in 0.5 s, 50 ms stagger per line;
+  background filter tuned (blur 6% of width, saturate 2.75, contrast 1.4, brightness 0.85, 25% black);
+  unsung text is `ink` at 40% with `plus-lighter`; lyrics canvas 60svh, active line at 20% of its height.
+
+## Not checked
+
+- `ctx.filter` in Safari (without it the background shapes are sharp).
+- 60 fps on a real phone (measured only in headless Chrome on the Mac, dev build: 60 fps at 6× CPU throttling).
+- Reference details: do sung words lift a little; do the countdown dots pulse.
+- The admin review page with the new player (same component, not looked at).
+
+## UX ideas done without asking
+
+(none yet)
+
+## Questions for Sam
+
+(none yet)
