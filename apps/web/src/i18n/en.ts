@@ -47,6 +47,7 @@ export const en = {
     sounds: { instrumental: "Instrumental", original: "Original", vocals: "Vocals only" },
     favorite: "Favourite",
     favoriteError: "Could not save your favourite",
+    fullscreen: "Full screen",
     copyLink: "Copy link",
     linkCopied: "Link copied",
     copyFailed: "Could not copy the link",

@@ -2,6 +2,7 @@ import type { PlaybackSources } from "@ca-ra/supabase-api";
 import type { SyncedLyrics } from "@ca-ra/lyrics-core/synced-lyrics";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { FullscreenButton } from "./fullscreen-button";
 import { LyricsCanvas } from "./lyrics-canvas";
 import { PlaybackControls } from "./playback-controls";
 import { switchSource } from "./switch-source";
@@ -44,20 +45,23 @@ export const Player = ({
       {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- the lyrics are the captions: on the canvas, and as text inside it for screen readers */}
       <audio ref={audioRef} src={sources.instrumentalUrl} preload="auto" />
       <PlaybackControls audioRef={audioRef} lines={lyrics.lines} />
-      <fieldset className="inline-flex rounded-full bg-ink/10 p-1">
-        <legend className="sr-only">{t("player.sound")}</legend>
-        {sounds.map((s) => (
-          <button
-            key={s}
-            type="button"
-            aria-pressed={s === sound}
-            onClick={() => choose(s)}
-            className="rounded-full px-3 py-1.5 text-sm sm:px-4 text-ink/70 transition-colors hover:text-ink aria-pressed:bg-ink aria-pressed:text-bg"
-          >
-            {t(`player.sounds.${s}`)}
-          </button>
-        ))}
-      </fieldset>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <fieldset className="inline-flex rounded-full bg-ink/10 p-1">
+          <legend className="sr-only">{t("player.sound")}</legend>
+          {sounds.map((s) => (
+            <button
+              key={s}
+              type="button"
+              aria-pressed={s === sound}
+              onClick={() => choose(s)}
+              className="rounded-full px-3 py-1.5 text-sm sm:px-4 text-ink/70 transition-colors hover:text-ink aria-pressed:bg-ink aria-pressed:text-bg"
+            >
+              {t(`player.sounds.${s}`)}
+            </button>
+          ))}
+        </fieldset>
+        <FullscreenButton />
+      </div>
     </div>
   );
 };
