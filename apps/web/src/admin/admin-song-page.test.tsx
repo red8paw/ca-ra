@@ -117,7 +117,9 @@ test("new lyrics for a song in review: saved, and alignment is queued again", as
 
 test("while a job is active, lyrics the worker finds show up without a reload", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
-  onTestFinished(() => vi.useRealTimers());
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
   await renderSong(seed.audioRunning);
   const lyrics = await screen.findByRole("textbox", { name: "Lyrics" });
   expect(lyrics).toHaveValue("");
