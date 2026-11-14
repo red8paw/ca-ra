@@ -231,6 +231,15 @@ describe.each(backends)("$name", (backend) => {
       });
     });
 
+    test("lyrics saved while a job is active: conflict, and nothing changes", async () => {
+      await api.admin.retryStep({ songId: songIds.lyricsFailed, step: "lyrics" });
+
+      await expect(
+        api.admin.saveLyrics({ songId: songIds.lyricsFailed, lyrics: "Một hai ba" }),
+      ).rejects.toMatchObject({ code: "conflict" });
+      expect(await api.admin.getSongLyrics(songIds.lyricsFailed)).toBeNull();
+    });
+
     test("new lyrics clear the synced lyrics", async () => {
       await api.admin.saveLyrics({ songId: songIds.review, lyrics: "Câu chuyện mới" });
 

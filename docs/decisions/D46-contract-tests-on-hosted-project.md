@@ -22,7 +22,8 @@
   9. A user reads only the files of published songs.
   10. The admin sees every song, request and job.
   11. Approve: a song + an audio job; no request → `not_found`; already a song → `conflict`.
-  12. Save lyrics: published → `conflict`; empty → `invalid_input`; clears the synced lyrics, queues alignment.
+  12. Save lyrics: published → `conflict`; empty → `invalid_input`; clears the synced lyrics, queues alignment;
+      a job already active → `conflict`, nothing saved.
   13. Retry only the current step; one queued or running job per song.
   14. Publish only from review; unpublish only a published song.
   15. A published song has every file and the lyrics.

@@ -96,11 +96,15 @@ export const createFakeApi = ({
     return parsed.data;
   };
 
-  const queueJob = (songId: string, step: PipelineStep) => {
+  const requireNoActiveJob = (songId: string) => {
     const active = db.jobs.some(
       (j) => j.song_id === songId && (j.status === "queued" || j.status === "running"),
     );
     if (active) throw new ApiError("conflict", "A job is already queued or running");
+  };
+
+  const queueJob = (songId: string, step: PipelineStep) => {
+    requireNoActiveJob(songId);
     db.jobs.push({
       id: crypto.randomUUID(),
       song_id: songId,
@@ -242,7 +246,10 @@ export const createFakeApi = ({
         }
         const text = lyrics.trim();
         if (text === "") throw new ApiError("invalid_input", "Lyrics are empty");
-        updateSong(song, { lyrics: text, synced_lyrics_path: null });
+        const changes = { lyrics: text, synced_lyrics_path: null };
+        // SQL runs this in one transaction: check the job rule first, so a conflict saves nothing.
+        if (stageOf({ ...song, ...changes }) === "alignment") requireNoActiveJob(song.id);
+        updateSong(song, changes);
         if (stageOf(song) === "alignment") queueJob(song.id, "alignment");
       }),
 
