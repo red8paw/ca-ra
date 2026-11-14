@@ -39,7 +39,7 @@ const RequestItem = ({ request }: { request: OpenRequest }) => {
             href={`https://www.youtube.com/watch?v=${request.youtubeVideoId}`}
             target="_blank"
             rel="noreferrer"
-            className="font-medium underline"
+            className="font-semibold hover:underline"
           >
             {t("admin.requests.video", { id: request.youtubeVideoId })}
           </a>

@@ -1,3 +1,4 @@
+import type { AdminSong } from "@ca-ra/supabase-api";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -5,6 +6,20 @@ import { Thumbnail } from "../songs/thumbnail";
 import { adminSongsQuery } from "./admin-songs-query";
 import { RetryButton, StopButton } from "./job-buttons";
 import { matchesFilter, songFilters, type SongFilter } from "./song-filters";
+
+/** Colour for the eye; the text next to it says the same in words. */
+const StatusDot = ({ song }: { song: AdminSong }) => {
+  const status = song.currentJob?.status;
+  const color =
+    status === "failed"
+      ? "bg-danger"
+      : status === "queued" || status === "running"
+        ? "bg-accent motion-safe:animate-pulse"
+        : song.stage === "published"
+          ? "bg-success"
+          : "bg-accent";
+  return <span aria-hidden className={`size-2 shrink-0 rounded-full ${color}`} />;
+};
 
 /** Every song with its stage and current job. The filter lives in the URL, so a reload keeps it. */
 export const AdminSongList = ({ filter }: { filter: SongFilter }) => {
@@ -41,16 +56,17 @@ export const AdminSongList = ({ filter }: { filter: SongFilter }) => {
               <Link
                 to="/admin/songs/$songId"
                 params={{ songId: song.id }}
-                className="block font-medium underline"
+                className="block font-semibold hover:underline"
               >
                 {song.title}
               </Link>
-              <span className="block text-sm text-ink-muted">
+              <span className="flex items-center gap-1.5 text-sm text-ink-muted">
+                <StatusDot song={song} />
                 {song.artist} · {t(`admin.stages.${song.stage}`)}
                 {song.currentJob && ` · ${t(`admin.jobStatuses.${song.currentJob.status}`)}`}
               </span>
               {song.currentJob?.error && (
-                <span className="block text-sm">{song.currentJob.error}</span>
+                <span className="block text-sm text-danger">{song.currentJob.error}</span>
               )}
               <div className="mt-2 flex flex-wrap gap-2 empty:hidden">
                 <RetryButton song={song} />
