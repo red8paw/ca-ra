@@ -18,6 +18,7 @@ export default defineConfig({
     // D45: E2E runs on the fake, even when .env says supabase (an existing env var beats .env).
     env: { VITE_API: "fake" },
     url: "http://localhost:4173",
-    reuseExistingServer: !isCI,
+    // Never reuse a server we didn't start: it could be a Supabase build (D45).
+    reuseExistingServer: false,
   },
 });
