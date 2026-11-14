@@ -35,7 +35,8 @@ const createApi = async (): Promise<Api> => {
     .max(5000)
     .catch(0)
     .parse(new URLSearchParams(window.location.search).get("songs"));
-  return createFakeApi({ signedInAs: "user", generatedSongs });
+  // D47: dev signs in as admin, who sees the user pages and the admin pages. The fake E2E build stays a user.
+  return createFakeApi({ signedInAs: import.meta.env.DEV ? "admin" : "user", generatedSongs });
 };
 
 // shortcut: the app waits for the Api chunk, one more round trip before the first render; measure it on
