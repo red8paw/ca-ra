@@ -50,6 +50,10 @@ export const RequestSong = () => {
             required
             autoComplete="off"
             inputMode="url"
+            // A typed video id is case-sensitive: no capital first letter, no corrections.
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             placeholder="https://youtu.be/…"
             className="rounded-full border border-line bg-bg px-4 py-2.5 text-base text-ink focus:border-accent focus:ring-1 focus:ring-accent focus:outline-hidden"
           />

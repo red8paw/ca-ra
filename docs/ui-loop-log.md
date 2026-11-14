@@ -112,6 +112,9 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 
 ## Not checked
 
+- Round 19 review: the request card (shown only while a search has no results) moves "All songs" down ~300 px
+  while typing; not counted as layout shift (it follows the user's own input). Could become a one-line hint
+  that opens the card on click.
 - Round 17 review: the iPhone swipe-back case is from the spec and the router's code, not tested on a device.
 - 2026-11-15: the loop paused at a usage limit after round 16 and resumed when it reset.
 - Process: in round 16 I committed d6bffe8 with one admin test failing (my command checked a grep, not the test's
