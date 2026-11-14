@@ -1,8 +1,9 @@
-import type { Api } from "@ca-ra/supabase-api";
+import { roles, type Api } from "@ca-ra/supabase-api";
 import { z } from "zod";
 
 const envSchema = z.discriminatedUnion("VITE_API", [
-  z.object({ VITE_API: z.literal("fake") }),
+  // D47: the fake signs in as admin, who sees the user and the admin pages.
+  z.object({ VITE_API: z.literal("fake"), VITE_FAKE_ROLE: z.enum(roles).default("admin") }),
   z.object({
     VITE_API: z.literal("supabase"),
     VITE_SUPABASE_URL: z.url(),
@@ -35,8 +36,7 @@ const createApi = async (): Promise<Api> => {
     .max(5000)
     .catch(0)
     .parse(new URLSearchParams(window.location.search).get("songs"));
-  // D47: dev signs in as admin, who sees the user pages and the admin pages. The fake E2E build stays a user.
-  return createFakeApi({ signedInAs: import.meta.env.DEV ? "admin" : "user", generatedSongs });
+  return createFakeApi({ signedInAs: env.VITE_FAKE_ROLE, generatedSongs });
 };
 
 // shortcut: the app waits for the Api chunk, one more round trip before the first render; measure it on

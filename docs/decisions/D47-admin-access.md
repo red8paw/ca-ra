@@ -1,8 +1,9 @@
-# D47: Admin pages: guarded in the UI and by RLS; dev signs in as admin
+# D47: Admin pages: guarded in the UI and by RLS; the fake signs in as admin
 
 - **Status:** decided · 2026-11-14
 - **Tags:** admin, auth, security, routing, testing
 - **Code:** `apps/web/src/admin/admin-gate.tsx`, `apps/web/src/routes/admin.tsx`, `apps/web/src/api/api.ts`,
+  `apps/web/playwright.config.ts`,
   `supabase/migrations/20261113120000_initial_schema.sql` (`private.is_admin`, `private.require_admin`)
 - **Related:** D31, D35, D36, D39, D45
 
@@ -13,9 +14,10 @@
 2. Two guards. The UI: `AdminGate` shows the admin pages only to an admin, and only an admin sees the header link.
    The database: RLS policies and `private.require_admin()` in the SQL functions. **RLS is the real guard**: anyone
    can change the JavaScript in their browser, nobody can change the database's rules.
-3. `pnpm dev` on the fake signs in as **admin**. An admin sees every user page and every admin page, so one dev
-   session shows both. User pages show published songs only, for admins too, so they look the same as for a user.
-   Production builds of the fake (the fake E2E) still sign in as a user.
+3. The fake signs in as `VITE_FAKE_ROLE`: `admin` (the default) or `user`. A typo stops the app at startup. An admin
+   sees every user page and every admin page, so one dev session shows both. User pages show published songs only,
+   for admins too, so they look the same as for a user. `VITE_FAKE_ROLE=user pnpm dev` shows what a user sees.
+   The fake E2E build sets `user`: it tests the user flows; the admin flow runs on the real project.
 
 ## Why
 
@@ -25,8 +27,5 @@ prove the database refuses a user, on the fake and on the real project.
 ## Rejected
 
 - UI guard only: a user could call the admin SQL functions directly.
-- A role switch for dev (an env variable): nobody needs it; component tests cover what a user sees.
-
-## Not seen in dev
-
-What a user without admin rights sees (no admin link, the "admins only" message). `admin-gate.test.tsx` covers it.
+- Picking the role from `import.meta.env.DEV`: it hides which role you get, and dev can't show a user's view.
+- A true/false `isAdmin`: `createFakeApi` takes a role, and the domain's `roles` already lists the allowed values.
