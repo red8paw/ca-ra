@@ -3,15 +3,17 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 
-// Only the key is shared: reading api.getCurrentProfile at render time lets tests spy on it (D39).
 const profileKey = ["profile"];
+
+// `() => api.x()` looks the method up at call time, so a test can spy on it after the first render (D39).
+const useProfile = () => useQuery({ queryKey: profileKey, queryFn: () => api.getCurrentProfile() });
 
 const SignIn = () => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   // Supabase leaves the page for Google and comes back to this URL; the fake signs in at once.
   const signIn = useMutation({
-    mutationFn: api.signIn,
+    mutationFn: () => api.signIn(),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: profileKey }),
   });
 
@@ -38,34 +40,39 @@ const SignIn = () => {
 /** Signed out, every page shows the sign-in screen (D16). RLS is the real guard; this is the UI. */
 export const AuthGate = ({ children }: { children: ReactNode }) => {
   const { t } = useTranslation();
-  const profile = useQuery({ queryKey: profileKey, queryFn: api.getCurrentProfile });
+  const profile = useProfile();
 
-  // The session is in localStorage, so this is short: no flash of the sign-in screen.
-  if (profile.isPending) return null;
-  if (profile.isError) return <p role="alert">{t("auth.loadError")}</p>;
+  // Data first: a failed background check keeps the old answer, and the page (and the song) stay.
+  if (profile.data) return children;
   if (profile.data === null) return <SignIn />;
-  return children;
+  if (profile.isError) return <p role="alert">{t("auth.loadError")}</p>;
+  // Still loading. The session is in localStorage, so this is short.
+  return null;
 };
 
 export const SignOutButton = () => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const profile = useQuery({ queryKey: profileKey, queryFn: api.getCurrentProfile });
+  const profile = useProfile();
   // resetQueries drops every cached answer, so nothing of this user stays in memory.
   const signOut = useMutation({
-    mutationFn: api.signOut,
+    mutationFn: () => api.signOut(),
     onSuccess: () => queryClient.resetQueries(),
   });
 
   if (!profile.data) return null;
   return (
-    <button
-      type="button"
-      onClick={() => signOut.mutate()}
-      disabled={signOut.isPending}
-      className="text-ink-muted"
-    >
-      {t("auth.signOut")}
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={() => signOut.mutate()}
+        disabled={signOut.isPending}
+        className="text-ink-muted"
+      >
+        {t("auth.signOut")}
+      </button>
+      {/* supabase-js keeps the session when the request fails (offline): say so, don't look signed out. */}
+      {signOut.isError && <p role="alert">{t("auth.signOutError")}</p>}
+    </>
   );
 };

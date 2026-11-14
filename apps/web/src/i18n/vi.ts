@@ -7,6 +7,7 @@ export const vi: typeof en = {
     signIn: "Đăng nhập bằng Google",
     signInError: "Không thể đăng nhập.",
     signOut: "Đăng xuất",
+    signOutError: "Không thể đăng xuất. Hãy thử lại.",
     loadError: "Không thể kiểm tra phiên đăng nhập.",
   },
   search: {

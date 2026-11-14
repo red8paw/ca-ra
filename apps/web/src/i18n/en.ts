@@ -6,6 +6,7 @@ export const en = {
     signIn: "Sign in with Google",
     signInError: "Could not sign in.",
     signOut: "Sign out",
+    signOutError: "Could not sign out. Try again.",
     loadError: "Could not check your session.",
   },
   search: {
