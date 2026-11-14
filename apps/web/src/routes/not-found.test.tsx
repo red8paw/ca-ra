@@ -1,0 +1,37 @@
+import { createFakeApi } from "@ca-ra/supabase-api/fake";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
+import { render, screen } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
+import { routeTree } from "../routeTree.gen";
+
+vi.mock(import("../api/api"), () => ({ api: createFakeApi({ signedInAs: "user" }) }));
+
+const renderAt = (path: string) =>
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider
+        router={createRouter({
+          routeTree,
+          history: createMemoryHistory({ initialEntries: [path] }),
+        })}
+      />
+    </QueryClientProvider>,
+  );
+
+test("an unknown URL says so and links back to the songs", async () => {
+  renderAt("/no-such-page");
+
+  expect(
+    await screen.findByRole("heading", { name: "This page does not exist." }),
+  ).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Back to the songs" })).toHaveAttribute("href", "/");
+});
+
+test("the player names the browser tab after the song", async () => {
+  const song = (await createFakeApi({ signedInAs: "user" }).listSongs())[0];
+  if (!song) throw new Error("No seed song");
+  renderAt(`/songs/${song.id}`);
+
+  await vi.waitFor(() => expect(document.title).toBe(`${song.title} · ca-ra`));
+});

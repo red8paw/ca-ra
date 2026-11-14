@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { Thumbnail } from "../songs/thumbnail";
+import { useDocumentTitle } from "../ui/use-document-title";
 import { CoverBackground } from "./cover-background";
 import { Player } from "./player";
 import { SongActions } from "./song-actions";
@@ -31,6 +32,7 @@ export const PlayerPage = ({ songId }: { songId: string }) => {
   const { t } = useTranslation();
   const song = useQuery({ queryKey: ["songs", songId], queryFn: () => api.getSong(songId) });
   const { sources, lyrics } = usePlayback(songId);
+  useDocumentTitle(song.data?.title);
 
   if (song.isError || sources.isError || lyrics.isError) {
     return (

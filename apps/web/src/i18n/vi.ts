@@ -2,6 +2,7 @@ import type { en } from "./en";
 
 export const vi: typeof en = {
   language: { label: "Ngôn ngữ" },
+  notFound: { title: "Trang này không tồn tại." },
   auth: {
     title: "Đăng nhập để hát",
     pitch: "Hát nhạc Việt và nhạc tiếng Anh với lời chạy theo nhạc, từng chữ một.",

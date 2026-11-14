@@ -1,6 +1,7 @@
 // English is the source catalog: its keys type `t()` (D22). `vi.ts` must have the same keys.
 export const en = {
   language: { label: "Language" },
+  notFound: { title: "This page does not exist." },
   auth: {
     title: "Sign in to sing",
     pitch: "Sing Vietnamese and English songs with lyrics that follow the music, word by word.",

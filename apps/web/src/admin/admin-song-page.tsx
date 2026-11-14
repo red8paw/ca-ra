@@ -2,12 +2,13 @@ import { ApiError, type AdminSong } from "@ca-ra/supabase-api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
+import { useDocumentTitle } from "../ui/use-document-title";
 import { adminSongsQuery } from "./admin-songs-query";
 import { RetryButton, StopButton } from "./job-buttons";
 import { LyricsSection } from "./lyrics-section";
 import { PublishSection } from "./publish-section";
-import { ReviewPlayer } from "./review-player";
 import { refetchWhileActive } from "./refetch";
+import { ReviewPlayer } from "./review-player";
 import { parseSongInfo } from "./song-info";
 import { SongInfoForm } from "./song-info-form";
 import { TimingEditor } from "./timing-editor";
@@ -77,6 +78,7 @@ export const AdminSongPage = ({ songId }: { songId: string }) => {
     ...adminSongsQuery,
     select: (songs) => songs.find((s) => s.id === songId),
   });
+  useDocumentTitle(song.data?.title);
 
   if (song.isPending) return <p className="text-ink-muted">{t("admin.song.loading")}</p>;
   if (song.isError) return <p role="alert">{t("admin.song.loadError")}</p>;
