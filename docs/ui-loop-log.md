@@ -20,7 +20,7 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 
 ## Backlog (top = next)
 
-- [ ] Player: smaller cover, title and artist centred under it (like the reference video)
+- [x] Player: smaller cover, title and artist centred under it (like the reference video)
 - [ ] Player: style the time slider (thin track, round thumb, grows on hover/drag) and the sound switch as a
       segmented control
 - [ ] Player: keyboard: Space play/pause, ←/→ seek 5 s (not while typing in a field)
@@ -34,18 +34,24 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 
 ## Done
 
-| Round | Commits                   | What                                                                                     |
-| ----- | ------------------------- | ---------------------------------------------------------------------------------------- |
-| 0     | 37868da, a8258fc, 7277476 | Cover background, wider player, star / copy link, own controls, Apple Music lyrics (D52) |
+| Round    | Commits                   | What                                                                                                                                                                                       |
+| -------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0        | 37868da, a8258fc, 7277476 | Cover background, wider player, star / copy link, own controls, Apple Music lyrics (D52)                                                                                                   |
+| 1        | 1c89c13                   | Cover max 320 px, centred title / artist / actions under it; both columns centred vertically                                                                                               |
+| 1 review | eabfcc8                   | Review of rounds 0–1 (6 findings, all fixed): Pause/Play after a source switch, seek during a load, copy-link failure message, fast lines scroll faster, per-frame arrays, component tests |
 
 ## Claude's decisions (Sam to review)
 
 - Round 0: a countdown shows for pauses ≥ 4 s; the list scrolls 0.25 s early, in 0.5 s, 50 ms stagger per line;
   background filter tuned (blur 6% of width, saturate 2.75, contrast 1.4, brightness 0.85, 25% black);
   unsung text is `ink` at 40% with `plus-lighter`; lyrics canvas 60svh, active line at 20% of its height.
+- Round 1: desktop cover max 320 px (the video's is ~350 px at 1280 wide); title `text-lg`; the left column is
+  centred vertically next to the lyrics instead of sticky at the top.
 
 ## Not checked
 
+- Round 1 review: "a new `src` pauses without a `pause` event" comes from the HTML spec's load algorithm, not
+  from a browser test (the fix, an `emptied` listener, is harmless either way).
 - `ctx.filter` in Safari (without it the background shapes are sharp).
 - 60 fps on a real phone (measured only in headless Chrome on the Mac, dev build: 60 fps at 6× CPU throttling).
 - Reference details: do sung words lift a little; do the countdown dots pulse.
@@ -57,4 +63,5 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 
 ## Questions for Sam
 
-(none yet)
+- D42: call `play()` right after setting the new `src`, instead of waiting for `canplay`? Simpler, and the button
+  state would never flicker. It changes D42, so not done.
