@@ -61,7 +61,7 @@ const HomePage = () => {
               activeOptions={{ explicitUndefined: true }}
               // Stay where the list is (a phone has scrolled past the search).
               resetScroll={false}
-              className="rounded-full px-3 py-1 text-ink-muted transition-colors hover:text-ink aria-[current=page]:bg-ink aria-[current=page]:text-bg aria-[current=page]:outline aria-[current=page]:outline-transparent"
+              className="rounded-full px-3 py-1 text-ink-muted transition-colors hover:text-ink aria-[current=page]:bg-ink aria-[current=page]:text-bg border border-transparent"
             >
               {t(`songs.languages.${language ?? "all"}`)}
             </Link>
