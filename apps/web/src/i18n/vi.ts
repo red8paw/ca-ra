@@ -1,7 +1,7 @@
 import type { en } from "./en";
 
 export const vi: typeof en = {
-  skipToContent: "Bỏ qua đến nội dung",
+  skipToContent: "Chuyển đến nội dung chính",
   language: { label: "Ngôn ngữ" },
   notFound: { title: "Trang này không tồn tại." },
   auth: {
@@ -10,7 +10,7 @@ export const vi: typeof en = {
     features: {
       lyrics: "Lời bài hát sáng lên theo từng chữ",
       sound: "Nhạc beat, bản gốc hoặc chỉ giọng hát",
-      languages: "Bằng tiếng Việt và tiếng Anh",
+      languages: "Dùng bằng tiếng Việt hoặc tiếng Anh",
     },
     signIn: "Đăng nhập bằng Google",
     signInError: "Không thể đăng nhập.",
@@ -31,9 +31,9 @@ export const vi: typeof en = {
     link: "Link YouTube",
     submit: "Yêu cầu bài này",
     sent: "Cảm ơn! Quản trị viên sẽ thêm bài.",
-    invalid: "Dán link video YouTube.",
+    invalid: "Hãy dán link một video YouTube.",
     duplicate: "Bạn đã yêu cầu bài này rồi.",
-    error: "Không gửi được yêu cầu. Thử lại.",
+    error: "Không gửi được yêu cầu. Hãy thử lại.",
   },
   songs: {
     loading: "Đang tải bài hát…",
@@ -59,7 +59,7 @@ export const vi: typeof en = {
     shortcuts: {
       title: "Phím tắt",
       playPause: "Phát / tạm dừng",
-      seek: "Lùi / tới {{seconds}} giây",
+      seek: "Lùi / tiến {{seconds}} giây",
       lines: "Dòng trước / dòng sau",
     },
     copyLink: "Sao chép liên kết",

@@ -9,7 +9,7 @@ export const en = {
     features: {
       lyrics: "Lyrics highlighted word by word",
       sound: "Instrumental, original or vocals only",
-      languages: "In English and Vietnamese",
+      languages: "Use it in English or Vietnamese",
     },
     signIn: "Sign in with Google",
     signInError: "Could not sign in.",
