@@ -20,6 +20,11 @@ const RootLayout = () => {
       {/* WCAG 2.4.1: the first Tab offers a jump past the header. */}
       <a
         href="#main"
+        // Focus, not a hash jump: a jump adds a history entry, and the router would cross-fade to it.
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById("main")?.focus();
+        }}
         className="sr-only rounded-full bg-ink font-medium text-bg focus:not-sr-only focus:px-4 focus:py-2 focus:absolute focus:top-4 focus:left-4 focus:z-20"
       >
         {t("skipToContent")}

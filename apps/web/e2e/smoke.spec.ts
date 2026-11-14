@@ -18,6 +18,7 @@ test("the current filter chip shows the keyboard focus ring", async ({ page }) =
   await all.focus();
 
   // The global ring is a 2 px outline in the accent colour, not hidden by the chip's own styles.
+  expect(await all.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
   expect(await all.evaluate((el) => getComputedStyle(el).outlineColor)).not.toMatch(
     /rgba\(0, 0, 0, 0\)|transparent/,
   );
@@ -30,8 +31,10 @@ test("the first Tab offers to skip the header (WCAG 2.4.1)", async ({ page }) =>
   await page.keyboard.press("Tab");
   const skip = page.getByRole("link", { name: "Skip to content" });
   await expect(skip).toBeFocused();
+  const entries = await page.evaluate(() => history.length);
   await page.keyboard.press("Enter");
   await page.keyboard.press("Tab");
 
   await expect(page.getByRole("combobox", { name: "Search songs" })).toBeFocused();
+  expect(await page.evaluate(() => history.length)).toBe(entries); // no extra Back press
 });

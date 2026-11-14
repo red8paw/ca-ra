@@ -139,7 +139,7 @@ export const SearchBox = ({ initialQuery, onQueryChange }: SearchBoxProps) => {
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
         ref={inputRef}
-        className="w-full rounded-full border border-line bg-surface py-3 pr-12 pl-12 text-lg placeholder:text-ink-muted focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
+        className="w-full rounded-full border border-line bg-surface py-3 pr-12 pl-12 text-lg placeholder:text-ink-muted focus:border-accent focus:ring-1 focus:ring-accent focus:outline-hidden"
       />
       <svg
         viewBox="0 0 24 24"
