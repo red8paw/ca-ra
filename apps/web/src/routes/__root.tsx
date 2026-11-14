@@ -5,12 +5,12 @@ import { LanguageSelect } from "../i18n/language-select";
 
 export const Route = createRootRoute({
   component: () => (
-    <div className="mx-auto min-h-svh max-w-3xl p-6">
-      <header className="mb-6 flex items-center justify-between gap-4">
-        <Link to="/" className="text-3xl font-bold">
+    <div className="mx-auto min-h-svh max-w-3xl px-4 py-6 sm:px-6">
+      <header className="mb-6 flex items-center justify-between gap-3">
+        <Link to="/" className="text-3xl font-bold whitespace-nowrap text-accent">
           ca-ra
         </Link>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 text-sm whitespace-nowrap sm:gap-4 sm:text-base">
           <AdminLink />
           <LanguageSelect />
           <SignOutButton />

@@ -24,7 +24,10 @@ export const Thumbnail = ({
   const [state, setState] = useState<"loading" | "loaded" | "failed">("loading");
 
   return (
-    <span className={`block aspect-video shrink-0 overflow-hidden rounded-md bg-line ${className}`}>
+    // self-start: a stretched flex item ignores aspect-ratio.
+    <span
+      className={`block aspect-video shrink-0 self-start overflow-hidden rounded-md bg-line ${className}`}
+    >
       {state !== "failed" && (
         <img
           src={thumbnail.src}

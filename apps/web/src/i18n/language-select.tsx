@@ -15,7 +15,8 @@ export const LanguageSelect = () => {
 
   return (
     <label className="flex items-center gap-2 text-sm text-ink-muted">
-      {t("language.label")}
+      {/* The select shows a language name: the label is clear enough for screen readers only on phones. */}
+      <span className="sr-only sm:not-sr-only">{t("language.label")}</span>
       <select
         value={i18n.resolvedLanguage}
         onChange={(e) => change(e.target.value)}
