@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-from steps import StepFailed, run
+from steps import MAX_FILE_BYTES, StepFailed, check_size, run
 
 
 def python(code: str) -> list[str]:
@@ -54,3 +54,16 @@ def test_a_hang_is_stopped_with_its_children(tmp_path):
     assert time.monotonic() - started < 10
     time.sleep(0.5)
     assert not is_running(int(pid_file.read_text()))
+
+
+@pytest.mark.parametrize(("size", "fails"), [(MAX_FILE_BYTES, False), (MAX_FILE_BYTES + 1, True)])
+def test_a_song_too_long_for_the_bucket_fails_before_demucs(tmp_path, size, fails):
+    original = tmp_path / "original.mp3"
+    with original.open("wb") as file:
+        file.truncate(size)
+
+    if fails:
+        with pytest.raises(StepFailed, match="The song is too long: original.mp3 is 20 MB"):
+            check_size(original)
+    else:
+        check_size(original)

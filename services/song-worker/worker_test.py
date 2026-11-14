@@ -120,6 +120,21 @@ def test_ctrl_c_fails_the_job_then_stops():
     assert api.failed == [("j1", "The worker was stopped during this job.")]
 
 
+def test_ctrl_c_stops_even_when_supabase_cant_be_reached():
+    api = FakeApi(job("j1"))
+
+    def offline(job_id, error):
+        raise ConnectionError("no network")
+
+    def interrupted(job, api, work):
+        raise KeyboardInterrupt
+
+    api.fail_job = offline
+
+    with pytest.raises(KeyboardInterrupt):
+        run_once(api, {"lyrics": interrupted})
+
+
 def test_each_job_gets_an_empty_folder_that_is_deleted_after():
     folders: list[Path] = []
 

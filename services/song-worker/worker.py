@@ -11,6 +11,7 @@ import tempfile
 import time
 import traceback
 from collections.abc import Callable
+from contextlib import suppress
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -77,7 +78,9 @@ def run_once(api: Api, steps: dict[str, Step] = STEPS) -> bool:
         api.complete_job(job.job_id, outputs)
         log(f"Saved to the database: {', '.join(outputs)}")
     except KeyboardInterrupt:
-        api.fail_job(job.job_id, "The worker was stopped during this job.")
+        # Offline, this fails too: stop anyway; fail_stale_jobs fails the job later.
+        with suppress(Exception):
+            api.fail_job(job.job_id, "The worker was stopped during this job.")
         raise
     except Exception as error:
         traceback.print_exc()

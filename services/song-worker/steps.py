@@ -23,6 +23,8 @@ CONDA = os.environ.get("CONDA_EXE") or "conda"
 # Each child gets at most this long; a job stays well under fail_stale_jobs' 2 hours (D48).
 DOWNLOAD_SECONDS = 10 * 60
 MODEL_SECONDS = 30 * 60
+# The bucket takes files up to 20 MB (initial migration): about 8½ min of mp3 at 320 kbps.
+MAX_FILE_BYTES = 20 * 1024 * 1024
 # UTF-8 for Vietnamese text on Windows; unbuffered, so the output shows live; no progress bars,
 # which never end their line.
 CHILD_ENV = {**os.environ, "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1", "TQDM_DISABLE": "1"}
@@ -83,6 +85,16 @@ def run(name: str, command: list[str], timeout: float) -> None:
         raise StepFailed(f"{name} failed (exit code {child.returncode}). Last output:\n{output}")
 
 
+def check_size(file: Path) -> None:
+    """Fails before demucs, which would make two more files of the same size, all too big to upload."""
+    size = file.stat().st_size
+    if size > MAX_FILE_BYTES:
+        raise StepFailed(
+            f"The song is too long: {file.name} is {size / 1024 / 1024:.0f} MB, and the bucket takes "
+            f"files up to {MAX_FILE_BYTES // 1024 // 1024} MB (about 8½ min at 320 kbps)."
+        )
+
+
 def in_models_env(*command: str) -> list[str]:
     # --no-capture-output: else conda holds the output until the end, and breaks UTF-8 on Windows.
     return [CONDA, "run", "--no-capture-output", "-n", MODELS_ENV, *command]
@@ -100,6 +112,7 @@ def audio(job: Job, api: Api, work: Path) -> dict[str, Any]:
         + ["--print-to-file", "after_move:duration", str(duration), url],
         DOWNLOAD_SECONDS,
     )
+    check_size(original)
     # htdemucs_ft separates vocals better than htdemucs; --shifts 4 averages 4 passes (v1's choice).
     run(
         "demucs",
