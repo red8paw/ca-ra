@@ -39,7 +39,7 @@ const HomePage = () => {
         initialQuery={q}
         // replace: one history entry per search, not per key.
         onQueryChange={(query) =>
-          void navigate({ search: { q: query || undefined }, replace: true })
+          void navigate({ search: (prev) => ({ ...prev, q: query || undefined }), replace: true })
         }
       />
       <FavoriteSongs />
@@ -54,6 +54,8 @@ const HomePage = () => {
               search={(prev) => ({ ...prev, lang: language })}
               // Active only on its own language: "All" (lang undefined) isn't a match for ?lang=vi.
               activeOptions={{ explicitUndefined: true }}
+              // Stay where the list is (a phone has scrolled past the search).
+              resetScroll={false}
               className="rounded-full px-3 py-1 text-ink-muted transition-colors hover:text-ink aria-[current=page]:bg-ink aria-[current=page]:text-bg aria-[current=page]:outline aria-[current=page]:outline-transparent"
             >
               {t(`songs.languages.${language ?? "all"}`)}
