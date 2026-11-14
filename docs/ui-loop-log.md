@@ -21,7 +21,7 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 ## Backlog (top = next)
 
 - [x] Player: smaller cover, title and artist centred under it (like the reference video)
-- [ ] Player: style the time slider (thin track, round thumb, grows on hover/drag) and the sound switch as a
+- [x] Player: style the time slider (thin track, round thumb, grows on hover/drag) and the sound switch as a
       segmented control
 - [ ] Player: keyboard: Space play/pause, ←/→ seek 5 s (not while typing in a field)
 - [ ] Player: click a lyric line to jump to it (the canvas knows each line's position)
@@ -39,6 +39,7 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 | 0        | 37868da, a8258fc, 7277476 | Cover background, wider player, star / copy link, own controls, Apple Music lyrics (D52)                                                                                                   |
 | 1        | 1c89c13                   | Cover max 320 px, centred title / artist / actions under it; both columns centred vertically                                                                                               |
 | 1 review | eabfcc8                   | Review of rounds 0–1 (6 findings, all fixed): Pause/Play after a source switch, seek during a load, copy-link failure message, fast lines scroll faster, per-frame arrays, component tests |
+| 2        | dbb1aaf, 677ecca          | Thin filled time slider (thumb on hover / focus / drag, always on touch), segmented sound switch; review: thumb hidden in dev (vendor selector list), track contrast 40%, fits 320 px      |
 
 ## Claude's decisions (Sam to review)
 
@@ -47,9 +48,12 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
   unsung text is `ink` at 40% with `plus-lighter`; lyrics canvas 60svh, active line at 20% of its height.
 - Round 1: desktop cover max 320 px (the video's is ~350 px at 1280 wide); title `text-lg`; the left column is
   centred vertically next to the lyrics instead of sticky at the top.
+- Round 2: the slider thumb is hidden until hover / focus / drag on desktop (Apple style); always shown on touch.
+  The sound switch stays buttons with `aria-pressed` (the E2E uses them), not a radio group.
 
 ## Not checked
 
+- Round 2: the slider in real Safari and Firefox (only Chromium was checked).
 - Round 1 review: "a new `src` pauses without a `pause` event" comes from the HTML spec's load algorithm, not
   from a browser test (the fix, an `emptied` listener, is harmless either way).
 - `ctx.filter` in Safari (without it the background shapes are sharp).
@@ -59,7 +63,7 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 
 ## UX ideas done without asking
 
-(none yet)
+- Round 2: on touch screens the slider thumb is always visible (no hover there).
 
 ## Questions for Sam
 
