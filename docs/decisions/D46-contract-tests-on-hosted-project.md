@@ -33,6 +33,8 @@
   18. The worker: a claimed job runs; `complete_job` saves the step's outputs and queues the next missing step
       (audio → lyrics → alignment → review); a missing output → `PT422`; a job that isn't running → `PT409`; a job running for over 2 hours is failed by
       `fail_stale_jobs`, a newer one is not.
+  19. Synced lyrics (D51): only for a song in review; a new file each time; an admin may only add
+      `karaoke-*.json` in a song's folder (no overwrite, no audio); the song never points to a missing file.
 - **Same project as the app.** The tests own their rows: three users (`contract-*@ca-ra.test`, kept between
   runs), the fake's five seed songs with `[test]` titles and made-up video ids (`t-…`), their jobs, requests and
   dummy files. Each test inserts them again; the end of the run deletes them. Deletes match these ids only.

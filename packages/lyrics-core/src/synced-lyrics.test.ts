@@ -20,12 +20,11 @@ const valid = {
   breaks: [{ start: 0, end: 1 }],
 };
 
-test("parses a valid file and keeps only what the player uses", () => {
+test("parses a valid file", () => {
   const lyrics = syncedLyricsSchema.parse(valid);
 
   expect(lyrics.lines).toHaveLength(2);
   expect(lyrics.words[1]?.text).toBe("nhau");
-  expect(lyrics).not.toHaveProperty("metadata");
 });
 
 test.each([
@@ -48,4 +47,10 @@ test.each([
   { name: "lines not sorted by start", data: { ...valid, lines: [...valid.lines].reverse() } },
 ])("rejects $name", ({ data }) => {
   expect(syncedLyricsSchema.safeParse(data).success).toBe(false);
+});
+
+test("keeps the fields it doesn't check, so a saved edit loses nothing (D51)", () => {
+  const file = { version: "2.0", words: [], lines: [], metadata: { title: "t" }, breaks: [] };
+
+  expect(syncedLyricsSchema.parse(file)).toEqual(file);
 });

@@ -48,6 +48,16 @@ export const createFakeApi = ({
     songRequests: z.array(songRequestRowSchema).parse(seed.songRequests),
     jobs: z.array(jobRowSchema).parse(seed.jobs),
   };
+  // Synced lyrics the admin saved (D51), by path: the CDN only has the samples.
+  const uploads = new Map<string, string>();
+  // shortcut: a data: URL, which the CSP's connect-src blocks in a build; fine in dev and tests,
+  // where the fake runs. A fake build that edits timings would need a blob server.
+  const fileUrl = (path: string) => {
+    const upload = uploads.get(path);
+    return upload === undefined
+      ? `${CDN_BASE_URL}/${path}`
+      : `data:application/json,${encodeURIComponent(upload)}`;
+  };
   const profileWithRole = (role: Role) => db.profiles.find((p) => p.role === role) ?? null;
   let current = signedInAs && profileWithRole(signedInAs);
 
@@ -157,7 +167,7 @@ export const createFakeApi = ({
           originalUrl: `${CDN_BASE_URL}/${files.data.original_audio_path}`,
           instrumentalUrl: `${CDN_BASE_URL}/${files.data.instrumental_path}`,
           vocalsUrl: `${CDN_BASE_URL}/${files.data.vocals_path}`,
-          syncedLyricsUrl: `${CDN_BASE_URL}/${files.data.synced_lyrics_path}`,
+          syncedLyricsUrl: fileUrl(files.data.synced_lyrics_path),
         };
       }),
 
@@ -251,6 +261,16 @@ export const createFakeApi = ({
         if (stageOf({ ...song, ...changes }) === "alignment") requireNoActiveJob(song.id);
         updateSong(song, changes);
         if (stageOf(song) === "alignment") queueJob(song.id, "alignment");
+      }),
+
+    saveSyncedLyrics: ({ songId, syncedLyrics }) =>
+      run(() => {
+        requireAdmin();
+        const song = findSong(songId);
+        if (stageOf(song) !== "review") throw new ApiError("conflict", "Only songs in review");
+        const path = `${songId}/karaoke-${Date.now()}.json`;
+        uploads.set(path, JSON.stringify(syncedLyrics));
+        updateSong(song, { synced_lyrics_path: path });
       }),
 
     retryStep: ({ songId, step }) =>

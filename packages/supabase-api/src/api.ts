@@ -43,6 +43,8 @@ export type Api = {
   getSongLyrics: (songId: string) => Promise<string | null>;
   updateSongInfo: (input: { songId: string } & SongInfo) => Promise<void>;
   saveLyrics: (input: { songId: string; lyrics: string }) => Promise<void>;
+  /** New word timings for a song in review: a new file (D51). The app checks the content (lyrics-core). */
+  saveSyncedLyrics: (input: { songId: string; syncedLyrics: unknown }) => Promise<void>;
   retryStep: (input: { songId: string; step: PipelineStep }) => Promise<void>;
   /** Fails the song's queued or running job, so it can be retried. */
   stopJob: (songId: string) => Promise<void>;

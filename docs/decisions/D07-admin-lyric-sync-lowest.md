@@ -1,6 +1,6 @@
 # D07: Admin lyric-sync editing: lowest priority
 
-- **Status:** decided, lowest priority · 2026-11-13
+- **Status:** decided, lowest priority · 2026-11-13 · raised by D51 (Sam, 2026-11-14): re-tap a line
 - **Tags:** scope, admin, lyrics
 - **Code:** —
 - **Related:** D29

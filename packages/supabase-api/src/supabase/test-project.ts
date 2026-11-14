@@ -146,7 +146,15 @@ export const connectTestProject = async (env: TestEnv): Promise<TestProject> => 
     },
     clear: async () => {
       await deleteRows();
-      await must(songs.remove(rows.files));
+      // Also the timing files the admin tests saved (D51): karaoke-<time>.json in each song's folder.
+      const folders = [...new Set(rows.files.map((path) => path.split("/")[0]))];
+      const saved = await Promise.all(folders.map((folder) => songs.list(folder)));
+      const timings = saved.flatMap(({ data }, i) =>
+        (data ?? [])
+          .filter((file) => file.name.startsWith("karaoke-"))
+          .map((file) => `${folders[i]}/${file.name}`),
+      );
+      await must(songs.remove([...rows.files, ...timings]));
     },
   };
 };

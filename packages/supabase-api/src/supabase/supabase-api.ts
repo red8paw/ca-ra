@@ -39,6 +39,12 @@ export const toApiError = (error: PostgrestError, status: number): Error => {
   return new Error(error.message, { cause: error });
 };
 
+// Storage answers an RLS refusal with HTTP 400; its body's statusCode has the real status.
+const toStorageApiError = (error: { message: string; statusCode?: string }): Error => {
+  const code = codeByStatus[Number(error.statusCode)];
+  return code ? new ApiError(code, error.message) : new Error(error.message, { cause: error });
+};
+
 const data = async <T>(request: PromiseLike<PostgrestSingleResponse<T>>): Promise<T> => {
   const response = await request;
   if (response.error) throw toApiError(response.error, response.status);
@@ -192,6 +198,16 @@ export const createSupabaseApi = (client: SupabaseClient): Api => ({
 
   saveLyrics: async ({ songId, lyrics }) => {
     await data(client.rpc("save_lyrics", { song_id: songId, lyrics }));
+  },
+
+  saveSyncedLyrics: async ({ songId, syncedLyrics }) => {
+    // D29, D51: a new file per edit, so a signed URL's content never changes. Insert only (no upsert):
+    // the admin storage rule allows adding a file, never replacing one.
+    const path = `${songId}/karaoke-${Date.now()}.json`;
+    const file = new Blob([JSON.stringify(syncedLyrics)], { type: "application/json" });
+    const upload = await client.storage.from("songs").upload(path, file);
+    if (upload.error) throw toStorageApiError(upload.error);
+    await data(client.rpc("save_synced_lyrics", { song_id: songId, synced_lyrics_path: path }));
   },
 
   retryStep: async ({ songId, step }) => {

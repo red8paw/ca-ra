@@ -6,7 +6,8 @@
   "exports": {
     "./synced-lyrics": "./src/synced-lyrics.ts",
     "./timeline": "./src/timeline.ts",
-    "./renderer": "./src/renderer.ts"
+    "./renderer": "./src/renderer.ts",
+    "./retime": "./src/retime.ts"
   },
   "scripts": {
     "typecheck": "tsc",

@@ -74,6 +74,7 @@ const adminActions: [string, (api: Api) => Promise<unknown>][] = [
   ["approveRequest", (api) => api.approveRequest({ youtubeVideoId: "HrkPWpB4JFg", ...info })],
   ["updateSongInfo", (api) => api.updateSongInfo({ songId: songIds.review, ...info })],
   ["saveLyrics", (api) => api.saveLyrics({ songId: songIds.review, lyrics: "x" })],
+  ["saveSyncedLyrics", (api) => api.saveSyncedLyrics({ songId: songIds.review, syncedLyrics: {} })],
   ["retryStep", (api) => api.retryStep({ songId: songIds.alignmentFailed, step: "alignment" })],
   ["stopJob", (api) => api.stopJob(songIds.audioRunning)],
   ["publishSong", (api) => api.publishSong(songIds.review)],
@@ -301,6 +302,27 @@ describe.each(backends)("$name", (backend) => {
       });
     });
 
+    test("new timings go to a new file; the song stays in review (rule 19)", async () => {
+      const syncedLyrics = { version: "2.0", words: [], lines: [], metadata: { title: "t" } };
+      const before = await api.admin.getPlaybackSources(songIds.review);
+
+      await api.admin.saveSyncedLyrics({ songId: songIds.review, syncedLyrics });
+
+      const after = await api.admin.getPlaybackSources(songIds.review);
+      expect(after.syncedLyricsUrl).not.toBe(before.syncedLyricsUrl);
+      expect(await (await fetch(after.syncedLyricsUrl)).json()).toEqual(syncedLyrics);
+      expect(await adminSong(songIds.review)).toMatchObject({ stage: "review" });
+    });
+
+    test.each([
+      ["a published song", songIds.published],
+      ["a song still at a pipeline step", songIds.alignmentFailed],
+    ])("timings can't change for %s (rule 19)", async (_, songId) => {
+      await expect(
+        api.admin.saveSyncedLyrics({ songId, syncedLyrics: { version: "2.0" } }),
+      ).rejects.toMatchObject({ code: "conflict" });
+    });
+
     test("fixes title and artist before retrying the lyrics search", async () => {
       await api.admin.updateSongInfo({ songId: songIds.lyricsFailed, ...info });
 
@@ -391,6 +413,35 @@ describe.runIf(testEnv)("supabase: direct access", () => {
     });
 
     expect(error).toMatchObject({ code: "23514" });
+  });
+
+  test.each([
+    ["overwrite the audio", songIds.review, "instrumental.mp3", "audio/mpeg"],
+    ["add another kind of file", songIds.review, "notes.json", "application/json"],
+    ["write outside a song's folder", "not-a-song", "karaoke-1.json", "application/json"],
+  ])("an admin can't %s (rule 19)", async (_, folder, name, type) => {
+    const { error } = await p.clients.admin.storage
+      .from("songs")
+      .upload(`${folder}/${name}`, new Blob(["{}"], { type }), { upsert: true });
+
+    expect(error).not.toBeNull();
+  });
+
+  test("a user can't add a synced lyrics file (rule 19)", async () => {
+    const { error } = await p.clients.user.storage
+      .from("songs")
+      .upload(`${songIds.review}/karaoke-1.json`, new Blob(["{}"], { type: "application/json" }));
+
+    expect(error).not.toBeNull();
+  });
+
+  test("a song can't point to a file that isn't there (rule 19)", async () => {
+    const { status } = await p.clients.admin.rpc("save_synced_lyrics", {
+      song_id: songIds.review,
+      synced_lyrics_path: `${songIds.review}/karaoke-missing.json`,
+    });
+
+    expect(status).toBe(422);
   });
 });
 

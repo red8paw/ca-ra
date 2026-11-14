@@ -61,3 +61,4 @@ app).
 | [D48](D48-song-worker.md)                      | The song worker: one loop, models in child processes                  | accepted (Claude's recommendation)       | worker, backend, supabase, testing, ci    |
 | [D49](D49-admin-job-actions.md)                | Admin song list: filters in the URL, retry and stop from the list     | accepted (Claude's recommendation)       | admin, worker, supabase, frontend         |
 | [D50](D50-youtube-thumbnails.md)               | Song thumbnails from YouTube, as a responsive, lazy image             | accepted (Sam + Claude's recommendation) | frontend, performance, security, images   |
+| [D51](D51-retap-timing.md)                     | Fix word timings by re-tapping one line                               | accepted (Claude's recommendation)       | admin, lyrics, player, supabase, storage  |

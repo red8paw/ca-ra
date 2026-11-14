@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 // karaoke.json v2.0 (docs/custom-lyrics-json.md in ca-ra-legacy), parsed when it is fetched (D21, D40).
-// Only the fields the player uses; zod drops the rest (metadata, breaks, line types) until a feature needs them.
+// Only the fields the player uses are checked. The top level keeps the others (metadata, breaks): the
+// timing editor saves the file back whole (D51).
 
 const seconds = z.number().nonnegative();
 const index = z.int().nonnegative();
@@ -23,7 +24,7 @@ const lineSchema = z.object({
 });
 
 export const syncedLyricsSchema = z
-  .object({
+  .looseObject({
     version: z.literal("2.0"),
     words: z.array(wordSchema),
     lines: z.array(lineSchema),
