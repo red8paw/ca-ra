@@ -71,6 +71,7 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 | 19        | 9c95bc0                   | "Request this song" as a card: "Can't find your song?", a hint, a full-width link field (URL keyboard on phones), green success, red errors                                                                                                                           |
 | 19 review | 68b6af3                   | The request link field doesn't capitalise or correct a typed video id                                                                                                                                                                                                 |
 | 20        | e3eb4a6                   | A "Keyboard shortcuts" button on the player: a native popover listing Space, ← →, ↑ ↓                                                                                                                                                                                 |
+| 20 review | 928b75c                   | Shortcuts list: Space plays after a click (blur), hidden on touch screens and without popover support (Safari < 17), seek step from the code, an E2E                                                                                                                  |
 
 ## Claude's decisions (Sam to review)
 
@@ -114,6 +115,7 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 
 ## Not checked
 
+- Round 20 review: Safari / iOS for the shortcuts list (WebKit didn't launch for the reviewer).
 - Round 19 review: the request card (shown only while a search has no results) moves "All songs" down ~300 px
   while typing; not counted as layout shift (it follows the user's own input). Could become a one-line hint
   that opens the card on click.
