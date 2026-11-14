@@ -31,7 +31,8 @@ export const LanguageSelect = () => {
       <select
         value={i18n.resolvedLanguage}
         onChange={(e) => change(e.target.value)}
-        className="h-9 cursor-pointer appearance-none rounded-full bg-ink/10 pr-3 pl-8 text-ink transition-colors hover:bg-ink/15"
+        // The transparent border shows in forced colors (Windows high contrast), where the background goes.
+        className="h-9 cursor-pointer appearance-none rounded-full border border-transparent bg-ink/10 pr-3 pl-8 text-ink transition-colors hover:bg-ink/15"
       >
         {uiLanguages.map((language) => (
           <option key={language} value={language} lang={language}>

@@ -6,7 +6,7 @@ import { LanguageSelect } from "../i18n/language-select";
 export const Route = createRootRoute({
   component: () => (
     <div className="mx-auto min-h-svh max-w-3xl px-4 py-6 sm:px-6 has-data-wide:max-w-6xl">
-      <header className="mb-6 flex items-center justify-between gap-3">
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/"
           className="flex items-center gap-2 text-2xl font-extrabold tracking-tight whitespace-nowrap text-accent"
@@ -24,7 +24,7 @@ export const Route = createRootRoute({
           </svg>
           ca-ra
         </Link>
-        <div className="flex items-center gap-1 text-sm whitespace-nowrap sm:gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-1 text-sm whitespace-nowrap sm:gap-2">
           <AdminLink />
           <LanguageSelect />
           <SignOutButton />

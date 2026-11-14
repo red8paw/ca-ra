@@ -68,7 +68,11 @@ export const SignOutButton = () => {
         {t("auth.signOut")}
       </button>
       {/* supabase-js keeps the session when the request fails (offline): say so, don't look signed out. */}
-      {signOut.isError && <p role="alert">{t("auth.signOutError")}</p>}
+      {signOut.isError && (
+        <p role="alert" className="basis-full text-right whitespace-normal">
+          {t("auth.signOutError")}
+        </p>
+      )}
     </>
   );
 };

@@ -19,3 +19,17 @@ test.describe("with a Vietnamese browser", () => {
     await expect(page.getByRole("combobox", { name: "Ngôn ngữ" })).toHaveValue("vi");
   });
 });
+
+test.describe("on a 320 px phone", () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  test("the header fits in both languages: no sideways scroll", async ({ page }) => {
+    await page.goto("/");
+    for (const language of ["en", "vi"]) {
+      await page.getByRole("combobox", { name: /Language|Ngôn ngữ/ }).selectOption(language);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        320,
+      );
+    }
+  });
+});
