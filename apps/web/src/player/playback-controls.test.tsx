@@ -3,13 +3,16 @@ import { useRef } from "react";
 import { expect, test, vi } from "vitest";
 import { PlaybackControls } from "./playback-controls";
 
+// Lines start at 10, 40 and 50 s; the tests start at 42 s, in the second line.
+const lines = [{ start: 10 }, { start: 40 }, { start: 50 }];
+
 const Controls = () => {
   const audioRef = useRef<HTMLAudioElement>(null);
   return (
     <>
       {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- a test stub, never played */}
       <audio ref={audioRef} data-testid="audio" />
-      <PlaybackControls audioRef={audioRef} />
+      <PlaybackControls audioRef={audioRef} lines={lines} />
     </>
   );
 };
@@ -85,6 +88,9 @@ test.each([
   ["the page", page, " ", {}, "play"],
   ["the page", page, "ArrowRight", {}, "seek to 47"],
   ["the page", page, "ArrowLeft", {}, "seek to 37"],
+  ["the page", page, "ArrowUp", {}, "seek to 10"], // the line before
+  ["the page", page, "ArrowDown", {}, "seek to 50"], // the next line
+  ["the slider", slider, "ArrowUp", {}, "nothing"],
   ["the Play button", playButton, "ArrowRight", {}, "seek to 47"], // after a click, focus stays on it
   ["the Play button", playButton, " ", {}, "nothing"], // Space clicks the button itself
   ["the slider", slider, " ", {}, "play"],

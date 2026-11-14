@@ -32,7 +32,7 @@ export const Player = ({ sources, lyrics }: { sources: PlaybackSources; lyrics: 
       {/* `src` is only the first source: switchSource changes it later, outside React (D42). */}
       {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- the lyrics are the captions: on the canvas, and as text inside it for screen readers */}
       <audio ref={audioRef} src={sources.instrumentalUrl} preload="auto" />
-      <PlaybackControls audioRef={audioRef} />
+      <PlaybackControls audioRef={audioRef} lines={lyrics.lines} />
       <fieldset className="inline-flex rounded-full bg-ink/10 p-1">
         <legend className="sr-only">{t("player.sound")}</legend>
         {sounds.map((s) => (

@@ -180,6 +180,8 @@ export const createLyricsRenderer = (
   };
 
   const lineStartAt: LyricsRenderer["lineStartAt"] = (y) => {
+    // The canvas's CSS mask fades the bottom out: what can't be seen can't be clicked.
+    if (y > height * 0.9) return undefined;
     // Half the gap above and below each line counts too, so there is no dead space between lines.
     const i = items.findIndex((item, i) => {
       const top = (drawnTops[i] ?? Number.NaN) - gap / 2;

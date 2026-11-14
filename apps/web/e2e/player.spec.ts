@@ -53,4 +53,22 @@ test("a song shows its lyrics on the canvas and switches sound at the same posit
       })),
     )
     .toEqual({ original: true, samePosition: true });
+
+  // Click a line to sing from it: the song moves to that line's start in the lyrics file.
+  const lineStarts = await page.evaluate(async () => {
+    const url = performance
+      .getEntriesByType("resource")
+      .map((entry) => entry.name)
+      .find((name) => name.endsWith("karaoke.json"));
+    const file: { lines: { start: number }[] } = await (await fetch(url ?? "")).json();
+    return file.lines.map((line) => line.start);
+  });
+  await audio.evaluate((a: HTMLAudioElement) => a.pause());
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error("No canvas box");
+  await page.mouse.click(box.x + 40, box.y + box.height * 0.45);
+  await expect
+    .poll(() => audio.evaluate((a: HTMLAudioElement) => a.currentTime))
+    .not.toBeCloseTo(30, 0);
+  expect(lineStarts).toContain(await audio.evaluate((a: HTMLAudioElement) => a.currentTime));
 });

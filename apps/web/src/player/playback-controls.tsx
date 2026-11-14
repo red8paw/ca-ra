@@ -1,8 +1,23 @@
+import type { LyricLine } from "@ca-ra/lyrics-core/synced-lyrics";
+import { currentLineIndex } from "@ca-ra/lyrics-core/timeline";
 import { useEffect, useState, type CSSProperties, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { formatTime } from "./format-time";
 
+type Lines = readonly Pick<LyricLine, "start">[];
+
 const seekStepSeconds = 5;
+
+/** Where ← / → (5 s) and ↑ / ↓ (the previous / next line) move the song from `now`. */
+const keyTarget = (key: string, now: number, lines: Lines): number | undefined => {
+  const line = currentLineIndex(lines, now);
+  if (key === "ArrowLeft") return Math.max(0, now - seekStepSeconds);
+  // The browser stops a seek at the end.
+  if (key === "ArrowRight") return now + seekStepSeconds;
+  if (key === "ArrowUp") return lines[Math.max(0, line - 1)]?.start;
+  if (key === "ArrowDown") return lines[line + 1]?.start;
+  return undefined;
+};
 
 const togglePlay = (audio: HTMLAudioElement) => {
   // A refused play() (autoplay rules) leaves the button on Play.
@@ -13,8 +28,11 @@ const togglePlay = (audio: HTMLAudioElement) => {
 /** Play / pause, the time slider and the times. React state here changes ~4 times a second (timeupdate). */
 export const PlaybackControls = ({
   audioRef,
+  lines,
 }: {
   audioRef: RefObject<HTMLAudioElement | null>;
+  /** The lyrics' lines, for ↑ / ↓. */
+  lines: Lines;
 }) => {
   const { t } = useTranslation();
   const [time, setTime] = useState(0);
@@ -45,7 +63,7 @@ export const PlaybackControls = ({
     // A new source (D42) pauses the element without a `pause` event; `canplay` plays it again.
     audio.addEventListener("emptied", () => setPlaying(false), { signal });
 
-    // Space plays / pauses, ← / → seek. Each key keeps its own meaning where it has one: typing in a field,
+    // Space plays / pauses, arrows seek (keyTarget). Each key keeps its own meaning where it has one: typing in a field,
     // Space on a button or link (the timing editor taps Space on its own button, D51), arrows on the slider.
     // Modifiers are browser shortcuts (Shift+Space scrolls up); a held key would toggle again and again.
     window.addEventListener(
@@ -67,23 +85,18 @@ export const PlaybackControls = ({
         ) {
           return;
         }
-        const step =
-          event.key === "ArrowLeft"
-            ? -seekStepSeconds
-            : event.key === "ArrowRight"
-              ? seekStepSeconds
-              : 0;
+        const seekTo = keyTarget(event.key, audio.currentTime, lines);
         if (event.key === " ") togglePlay(audio);
-        // D42: no seek while a new source loads. The browser stops a seek at the end.
-        else if (step && audio.readyState > HTMLMediaElement.HAVE_NOTHING) {
-          audio.currentTime = Math.max(0, audio.currentTime + step);
+        // D42: no seek while a new source loads.
+        else if (seekTo !== undefined && audio.readyState > HTMLMediaElement.HAVE_NOTHING) {
+          audio.currentTime = seekTo;
         } else return;
         event.preventDefault();
       },
       { signal },
     );
     return () => controller.abort();
-  }, [audioRef]);
+  }, [audioRef, lines]);
 
   const toggle = () => {
     if (audioRef.current) togglePlay(audioRef.current);

@@ -130,15 +130,16 @@ describe("createLyricsRenderer", () => {
     expect(find("ab")).toBeUndefined();
   });
 
-  test("finds the line under a click, from where it was last drawn", () => {
-    const renderer = renderAt(0);
-    const ef = find("ef")?.y ?? Number.NaN; // a row's middle
-
-    expect(renderer.lineStartAt(ef)).toBe(5);
-    expect(renderer.lineStartAt(-1)).toBeUndefined();
-
-    renderer.draw(9); // the countdown before "gh" is current: "ef" is gone, "gh" moved up
-    expect(renderer.lineStartAt(ef)).not.toBe(5);
+  // 400 px canvas: font 25 px, rows 31.25 px, gaps 20 px, the current item's top at 80 px. At 0 s: "ab" at 80,
+  // "ef" at 131.25, the countdown at 182.5, "gh" at 213.75.
+  test.each([
+    [0, 147, 5], // the middle of "ef"
+    [0, 122, 5], // in the half gap above "ef"
+    [0, 198, undefined], // the countdown dots
+    [0, -1, undefined],
+    [9, 147, 12], // later: the countdown is current, so "gh" is where "ef" was
+  ])("at %s s, a click at y = %s px is on the line that starts at %s s", (time, y, start) => {
+    expect(renderAt(time).lineStartAt(y)).toBe(start);
   });
 
   test("resize sizes the canvas in device pixels", () => {
