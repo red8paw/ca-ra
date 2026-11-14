@@ -19,16 +19,20 @@ test.describe("user", () => {
   test.use({ storageState: userState });
 
   test("sees published songs only, with no CSP violation", async ({ page }) => {
-    const violations: string[] = [];
-    page.on("console", (message) => {
-      if (message.text().includes("Content Security Policy")) violations.push(message.text());
+    // Like security-headers.spec.ts: the browser reports each violation as an event.
+    await page.addInitScript(() => {
+      const violations: string[] = [];
+      Object.assign(window, { violations });
+      document.addEventListener("securitypolicyviolation", (event) =>
+        violations.push(`${event.violatedDirective} ${event.blockedURI}`),
+      );
     });
 
     await page.goto("/");
 
     await expect(songLink(page, e2eSongs.published.title)).toBeVisible();
     await expect(songLink(page, e2eSongs.review.title)).toHaveCount(0);
-    expect(violations).toEqual([]);
+    expect(await page.evaluate(() => Reflect.get(window, "violations"))).toEqual([]);
   });
 
   test("an unpublished song is not found", async ({ page }) => {
