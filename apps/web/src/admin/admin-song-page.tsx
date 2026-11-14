@@ -94,9 +94,9 @@ export const AdminSongPage = ({ songId }: { songId: string }) => {
         <ReviewPlayer songId={song.data.id} />
       )}
       <PublishSection song={song.data} />
-      <TimingEditor song={song.data} />
       <SongInfoSection song={song.data} />
       <LyricsSection song={song.data} />
+      <TimingEditor song={song.data} />
       <JobsSection song={song.data} />
     </article>
   );

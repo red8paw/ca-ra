@@ -145,8 +145,7 @@ const LineTapper = ({ songId, lyrics, onRetimed }: LineTapperProps) => {
   );
 };
 
-/** Fix the word timings of a song in review, line by line (D51). */
-export const TimingEditor = ({ song }: { song: AdminSong }) => {
+const ReviewTimingEditor = ({ song }: { song: AdminSong }) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { lyrics } = usePlayback(song.id);
@@ -162,7 +161,6 @@ export const TimingEditor = ({ song }: { song: AdminSong }) => {
     },
   });
 
-  if (song.stage !== "review") return null;
   const current = edited ?? lyrics.data;
   return (
     <section className="space-y-3">
@@ -204,3 +202,7 @@ export const TimingEditor = ({ song }: { song: AdminSong }) => {
     </section>
   );
 };
+
+/** Fix the word timings of a song in review, line by line (D51). Other stages have no files to load. */
+export const TimingEditor = ({ song }: { song: AdminSong }) =>
+  song.stage === "review" ? <ReviewTimingEditor song={song} /> : null;
