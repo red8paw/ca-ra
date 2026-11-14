@@ -3,20 +3,27 @@
 Python worker for the song pipeline (D35, D48). It runs on the Windows GPU PC. Every 10 s it claims the next
 queued job in Supabase and runs its step. When the step succeeds, Supabase queues the next one:
 
-| Step        | Does                                                                     | Runs in                     |
-| ----------- | ------------------------------------------------------------------------ | --------------------------- |
-| `audio`     | yt-dlp downloads the mp3, demucs splits vocals / instrumental, uploads 3 | `ca-ra-models` (demucs)     |
-| `lyrics`    | plain lyrics from LRCLIB (exact match, then search)                      | the worker                  |
-| `alignment` | stable-ts times every word on the vocals, uploads `karaoke.json`         | `ca-ra-models` (`align.py`) |
+| Step        | Does                                                            | Runs in                     |
+| ----------- | --------------------------------------------------------------- | --------------------------- |
+| `audio`     | yt-dlp downloads the mp3, demucs splits vocals / instrumental   | `ca-ra-models` (demucs)     |
+| `lyrics`    | plain lyrics from LRCLIB (exact match, then search)             | the worker                  |
+| `alignment` | stable-ts times every word on the vocals, writes `karaoke.json` | `ca-ra-models` (`align.py`) |
 
-A model that crashes, fails or hangs (time limit: 20 min) fails only its job. The admin sees the error on the song
+After each step, the worker (`run_once` in `worker.py`):
+
+1. uploads the step's files to the private bucket: `<song id>/original.mp3`, `instrumental.mp3`, `vocals.mp3`,
+   `karaoke.json` (`api.upload`);
+2. saves the results in the database (`complete_job`): the song's new fields, the job `succeeded`, the next step
+   queued. The log shows `Uploaded …` and `Saved to the database: …`.
+
+A model that crashes, fails or hangs (time limit: 30 min) fails only its job. The admin sees the error on the song
 page and can retry. The worker goes on with the next job.
 
 ## Files
 
 | File         | What                                                                        |
 | ------------ | --------------------------------------------------------------------------- |
-| `worker.py`  | the loop: claim → step → complete or fail                                   |
+| `worker.py`  | the loop: claim → step → upload files → save to the database (or fail)      |
 | `steps.py`   | the three steps, and `run()`: a child process with a time limit             |
 | `api.py`     | Supabase: the job functions and the bucket                                  |
 | `lrclib.py`  | lyrics search                                                               |
@@ -26,6 +33,8 @@ page and can retry. The worker goes on with the next job.
 | `envs/*.yml` | the two conda envs                                                          |
 
 ## Set up (once per PC)
+
+Windows GPU PC, step by step with checks: [WINDOWS.md](WINDOWS.md). In short:
 
 1. Install [Miniforge](https://conda-forge.org/download/) (conda with the free conda-forge channel), and
    put `yt-dlp` and `ffmpeg` on PATH. Node + pnpm too (D25). On Windows, run the commands below in the
@@ -50,7 +59,7 @@ Ctrl+C fails the current job ("The worker was stopped during this job"), so the 
 
 The first `audio` and `alignment` jobs download the models (large-v3 is 3 GB), so they are slow.
 On this Mac (CPU, no GPU), demucs needs about 2 min per minute of song per pass: a 4-min song (4 passes) passes
-the 20-min limit, so test on the Mac with a short song.
+the 30-min limit, so test on the Mac with a short song.
 If downloads fail with a YouTube error, update yt-dlp (`yt-dlp -U`, or how you installed it).
 
 ## Test
