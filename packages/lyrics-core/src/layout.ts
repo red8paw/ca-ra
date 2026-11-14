@@ -2,7 +2,7 @@ export type PlacedWord = { row: number; x: number; width: number };
 export type LineLayout = { rows: number; words: PlacedWord[] };
 
 /**
- * Wraps a line's words into rows no wider than `maxWidth` and centers each row.
+ * Wraps a line's words into left-aligned rows no wider than `maxWidth` (D52).
  * A word wider than `maxWidth` gets its own row and overflows.
  */
 export const layoutLine = (
@@ -12,7 +12,6 @@ export const layoutLine = (
 ): LineLayout => {
   const space = measure(" ");
   const words: PlacedWord[] = [];
-  const rowWidths: number[] = [];
   let row = -1;
   let x = 0;
 
@@ -26,11 +25,7 @@ export const layoutLine = (
     }
     words.push({ row, x, width });
     x += width;
-    rowWidths[row] = x;
   }
 
-  return {
-    rows: row + 1,
-    words: words.map((w) => ({ ...w, x: w.x + (maxWidth - (rowWidths[w.row] ?? 0)) / 2 })),
-  };
+  return { rows: row + 1, words };
 };

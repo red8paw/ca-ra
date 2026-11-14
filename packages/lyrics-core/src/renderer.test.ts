@@ -2,45 +2,52 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { createLyricsRenderer, type LyricsContext } from "./renderer";
 import type { SyncedLyrics } from "./synced-lyrics";
 
+// Line 1 follows line 0 closely; line 2 comes after a 6 s pause, so a countdown comes before it.
 const lyrics: SyncedLyrics = {
   version: "2.0",
   words: [
     { text: "ab", start: 1, end: 2, lineIndex: 0, wordIndex: 0 },
     { text: "cd", start: 2, end: 3, lineIndex: 0, wordIndex: 1 },
     { text: "ef", start: 5, end: 6, lineIndex: 1, wordIndex: 0 },
+    { text: "gh", start: 12, end: 13, lineIndex: 2, wordIndex: 0 },
   ],
   lines: [
     { text: "ab cd", start: 1, end: 3, wordStartIndex: 0, wordEndIndex: 1 },
     { text: "ef", start: 5, end: 6, wordStartIndex: 2, wordEndIndex: 2 },
+    { text: "gh", start: 12, end: 13, wordStartIndex: 3, wordEndIndex: 3 },
   ],
 };
 
-const colors = { sung: "SUNG", unsung: "UNSUNG", next: "NEXT" };
+const colors = { sung: "SUNG", unsung: "UNSUNG" };
+
+type Drawn = { what: string; style: string; y: number; alpha: number };
 
 /** Records what the renderer draws. Text is 10 px per character. */
 const createFakeContext = () => {
-  const calls: string[] = [];
+  const drawn: Drawn[] = [];
   let measured = 0;
+  let path = { y: 0 };
+  const style = () => (typeof ctx.fillStyle === "string" ? ctx.fillStyle : "GRADIENT");
   const ctx: LyricsContext = {
     canvas: { width: 0, height: 0 },
     font: "",
     fillStyle: "",
+    globalAlpha: 1,
     textBaseline: "alphabetic",
     setTransform: () => {},
-    clearRect: () => calls.push("clear"),
+    clearRect: () => (drawn.length = 0),
     measureText: (text) => {
       measured += 1;
       return { width: text.length * 10 } as TextMetrics;
     },
-    fillText: (text) =>
-      calls.push(`${typeof ctx.fillStyle === "string" ? ctx.fillStyle : "?"} ${text}`),
-    save: () => {},
-    restore: () => {},
+    fillText: (text, _x, y) =>
+      drawn.push({ what: text, style: style(), y, alpha: ctx.globalAlpha }),
+    createLinearGradient: () => ({ addColorStop: () => {} }),
     beginPath: () => {},
-    rect: (_x, _y, width) => calls.push(`clip ${width}`),
-    clip: () => {},
+    arc: (_x, y) => (path = { y }),
+    fill: () => drawn.push({ what: "dot", style: style(), y: path.y, alpha: ctx.globalAlpha }),
   };
-  return { ctx, calls, measured: () => measured };
+  return { ctx, drawn, measured: () => measured };
 };
 
 describe("createLyricsRenderer", () => {
@@ -52,46 +59,64 @@ describe("createLyricsRenderer", () => {
 
   const renderAt = (time: number) => {
     const renderer = createLyricsRenderer(fake.ctx, lyrics, { colors, fontFamily: "sans-serif" });
-    renderer.resize(400, 200, 2);
+    renderer.resize(400, 400, 2);
     renderer.draw(time);
     return renderer;
   };
+  const styles = () => fake.drawn.map((d) => `${d.style} ${d.what}`);
+  const find = (what: string) => fake.drawn.find((d) => d.what === what);
+  const yAt = (what: string, time: number) => {
+    renderAt(time);
+    return find(what)?.y;
+  };
 
-  test("before the first line: shows lines 0 and 1, nothing sung", () => {
-    renderAt(0);
+  test.each([
+    [0, ["UNSUNG ab", "UNSUNG cd", "UNSUNG ef"]], // before the first line: nothing sung
+    [1.5, ["GRADIENT ab", "UNSUNG cd", "UNSUNG ef"]], // mid-word: the soft edge
+    [2.5, ["SUNG ab", "GRADIENT cd", "UNSUNG ef"]],
+    [3.5, ["SUNG ab", "SUNG cd", "UNSUNG ef"]], // the line stays sung until the next one
+  ])("at %s s the words are drawn %j", (time, expected) => {
+    renderAt(time);
 
-    expect(fake.calls).toEqual(["clear", "UNSUNG ab", "UNSUNG cd", "NEXT ef"]);
+    expect(styles().slice(0, 3)).toEqual(expected);
   });
 
-  test("mid-word: the word is wiped up to its progress", () => {
-    renderAt(1.5); // "ab" is half sung: half of 20 px
+  test("a long pause shows 3 dots that light up one by one", () => {
+    renderAt(9); // the pause is 6 → 12 s: dot 1 lit, dot 2 half lit, dot 3 not yet
 
-    expect(fake.calls).toEqual([
-      "clear",
-      "UNSUNG ab",
-      "clip 10",
-      "SUNG ab",
-      "UNSUNG cd",
-      "NEXT ef",
-    ]);
+    const sungDots = fake.drawn.filter((d) => d.what === "dot" && d.style === "SUNG");
+    expect(sungDots.map((d) => d.alpha)).toEqual([1, 0.5]);
+    expect(fake.drawn.filter((d) => d.what === "dot" && d.style === "UNSUNG")).toHaveLength(3);
   });
 
-  test("a sung word is drawn sung, without a clip", () => {
-    renderAt(2.5);
+  test("the list scrolls up when the next line comes, lower lines a little later", () => {
+    renderAt(4.7); // the move to line 1 starts at 5 − 0.25 s
+    const ef = find("ef")?.y ?? 0;
+    const gh = find("gh")?.y ?? 0;
 
-    expect(fake.calls).toEqual(["clear", "SUNG ab", "UNSUNG cd", "clip 10", "SUNG cd", "NEXT ef"]);
+    renderAt(4.95);
+    const efMoved = ef - (find("ef")?.y ?? 0);
+    const ghMoved = gh - (find("gh")?.y ?? 0);
+    expect(efMoved).toBeGreaterThan(ghMoved);
+    expect(ghMoved).toBeGreaterThan(0);
+
+    // Done: line 1 is where line 0 was.
+    expect(yAt("ef", 5.7)).toBe(yAt("ab", 0));
   });
 
-  test("the last line has no next line", () => {
-    renderAt(5.5);
+  test("the line before fades out as it leaves, then isn't drawn", () => {
+    renderAt(4.95);
+    expect(find("ab")?.alpha).toBeGreaterThan(0);
+    expect(find("ab")?.alpha).toBeLessThan(1);
 
-    expect(fake.calls).toEqual(["clear", "UNSUNG ef", "clip 10", "SUNG ef"]);
+    renderAt(5.7);
+    expect(find("ab")).toBeUndefined();
   });
 
   test("resize sizes the canvas in device pixels", () => {
     renderAt(0);
 
-    expect(fake.ctx.canvas).toEqual({ width: 800, height: 400 });
+    expect(fake.ctx.canvas).toEqual({ width: 800, height: 800 });
   });
 
   test("measures text on resize only, not on every frame", () => {
@@ -99,18 +124,18 @@ describe("createLyricsRenderer", () => {
     const afterFirstFrame = fake.measured();
 
     renderer.draw(1.2);
-    renderer.draw(1.4);
-    renderer.draw(5.5);
+    renderer.draw(4.9);
+    renderer.draw(9);
 
     expect(fake.measured()).toBe(afterFirstFrame);
   });
 
   test("skips the frame when the time hasn't changed", () => {
     const renderer = renderAt(1.5);
-    fake.calls.length = 0;
+    fake.drawn.length = 0;
 
     renderer.draw(1.5);
 
-    expect(fake.calls).toEqual([]);
+    expect(fake.drawn).toEqual([]);
   });
 });

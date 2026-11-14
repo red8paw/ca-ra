@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { currentLineIndex, wordProgress } from "./timeline";
+import { currentLineIndex, lyricItems, wordProgress } from "./timeline";
 
 describe("wordProgress", () => {
   const word = { start: 10, end: 12 };
@@ -47,5 +47,22 @@ describe("currentLineIndex", () => {
 
   test("no lines → -1", () => {
     expect(currentLineIndex([], 10)).toBe(-1);
+  });
+});
+
+describe("lyricItems", () => {
+  const line = (start: number, end: number) => ({ start, end });
+
+  test.each([
+    ["no pause", [line(1, 3), line(3.5, 5)], ["line 0", "line 1"]],
+    ["an intro of 4 s", [line(4, 6)], ["countdown 0–4", "line 0"]],
+    ["a pause of 4 s", [line(1, 3), line(7, 8)], ["line 0", "countdown 3–7", "line 1"]],
+    ["a pause just under 4 s", [line(1, 3), line(6.9, 8)], ["line 0", "line 1"]],
+  ])("%s", (_name, lines, expected) => {
+    expect(
+      lyricItems(lines).map((item) =>
+        item.kind === "line" ? `line ${item.line}` : `countdown ${item.start}–${item.end}`,
+      ),
+    ).toEqual(expected);
   });
 });

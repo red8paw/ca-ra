@@ -22,11 +22,7 @@ export const LyricsCanvas = ({
     const style = getComputedStyle(canvas);
     const token = (name: string) => style.getPropertyValue(name).trim();
     const renderer = createLyricsRenderer(ctx, lyrics, {
-      colors: {
-        sung: token("--color-accent"),
-        unsung: token("--color-ink"),
-        next: token("--color-ink-muted"),
-      },
+      colors: { sung: token("--color-ink"), unsung: token("--color-ink-faint") },
       fontFamily: style.fontFamily,
     });
 
@@ -59,7 +55,8 @@ export const LyricsCanvas = ({
     <canvas
       ref={canvasRef}
       aria-label={t("player.lyrics")}
-      className="h-[50svh] min-h-64 w-full rounded-lg bg-surface"
+      // D52: lines fade out towards the bottom edge.
+      className="h-[60svh] min-h-80 w-full mix-blend-plus-lighter [mask-image:linear-gradient(black_65%,transparent)]"
     >
       {/* Screen readers read this text instead of the pixels. */}
       {lyrics.lines.map((line, i) => (

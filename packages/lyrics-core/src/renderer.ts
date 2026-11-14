@@ -1,43 +1,56 @@
 import { layoutLine, type LineLayout } from "./layout";
 import type { SyncedLyrics } from "./synced-lyrics";
-import { currentLineIndex, wordProgress } from "./timeline";
+import { currentLineIndex, lyricItems, wordProgress, type LyricItem } from "./timeline";
 
 /** The parts of a 2D context the renderer uses, so tests can pass a fake. */
 export type LyricsContext = Pick<
   CanvasRenderingContext2D,
   | "font"
   | "fillStyle"
+  | "globalAlpha"
   | "textBaseline"
   | "setTransform"
   | "clearRect"
   | "measureText"
   | "fillText"
-  | "save"
-  | "restore"
+  | "createLinearGradient"
   | "beginPath"
-  | "rect"
-  | "clip"
+  | "arc"
+  | "fill"
 > & { canvas: { width: number; height: number } };
 
-export type LyricsColors = { sung: string; unsung: string; next: string };
+export type LyricsColors = { sung: string; unsung: string };
 
 export type LyricsRenderer = {
   /** Call when the canvas's CSS size changes. Measures and wraps all lines once. */
   resize: (cssWidth: number, cssHeight: number, pixelRatio: number) => void;
-  /** Call every animation frame with the audio time. Draws the current and the next line. */
+  /** Call every animation frame with the audio time. Draws the visible part of the list. */
   draw: (time: number) => void;
 };
+
+// D52 (docs/player-style.md). Everything on screen is a function of the audio time, so a seek or a pause
+// needs no animation state.
+const leadSeconds = 0.25; // the list starts to move a little before the next line starts
+const scrollSeconds = 0.5;
+const staggerSeconds = 0.05; // each line further down starts to move this much later
+const anchor = 0.2; // the current item's top, as a share of the canvas height
+
+const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+const easeOut = (p: number) => 1 - (1 - p) ** 3;
 
 export const createLyricsRenderer = (
   ctx: LyricsContext,
   lyrics: SyncedLyrics,
   { colors, fontFamily }: { colors: LyricsColors; fontFamily: string },
 ): LyricsRenderer => {
+  const items: LyricItem[] = lyricItems(lyrics.lines);
   let width = 0;
   let height = 0;
-  let padding = 0;
-  let lineHeight = 0;
+  let fontSize = 0;
+  let rowHeight = 0;
   let layouts: LineLayout[] = [];
+  let tops: number[] = [];
+  let heights: number[] = [];
   let lastTime = Number.NaN;
 
   const lineWords = (index: number) => {
@@ -53,10 +66,9 @@ export const createLyricsRenderer = (
     ctx.canvas.height = Math.round(cssHeight * pixelRatio);
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
-    const fontSize = Math.min(40, Math.max(18, cssWidth / 16));
-    padding = fontSize;
-    lineHeight = fontSize * 1.4;
-    ctx.font = `600 ${fontSize}px ${fontFamily}`;
+    fontSize = Math.min(44, Math.max(20, cssWidth / 16));
+    rowHeight = fontSize * 1.25;
+    ctx.font = `700 ${fontSize}px ${fontFamily}`;
     ctx.textBaseline = "middle";
 
     // Layout is cached here, so a frame never measures text (v1 lesson: no layout work per frame).
@@ -64,41 +76,67 @@ export const createLyricsRenderer = (
     layouts = lyrics.lines.map((_, i) =>
       layoutLine(
         lineWords(i).map((w) => w.text),
-        cssWidth - padding * 2,
+        cssWidth,
         measure,
       ),
     );
+    heights = items.map((item) =>
+      item.kind === "line" ? (layouts[item.line]?.rows ?? 0) * rowHeight : rowHeight,
+    );
+    const gap = fontSize * 0.8;
+    let top = 0;
+    tops = heights.map((h) => {
+      const itemTop = top;
+      top += h + gap;
+      return itemTop;
+    });
     lastTime = Number.NaN;
   };
 
-  const fill = (color: string, text: string, x: number, y: number) => {
-    ctx.fillStyle = color;
-    ctx.fillText(text, x, y);
-  };
-
-  const drawLine = (index: number, top: number, isCurrent: boolean, time: number) => {
+  const drawLine = (index: number, top: number, time: number) => {
     const layout = layouts[index];
     if (!layout) return;
     lineWords(index).forEach((word, i) => {
       const placed = layout.words[i];
       if (!placed) return;
-      const x = padding + placed.x;
-      const y = top + (placed.row + 0.5) * lineHeight;
-
-      if (!isCurrent) return fill(colors.next, word.text, x, y);
+      const y = top + (placed.row + 0.5) * rowHeight;
       const progress = wordProgress(word, time);
-      if (progress >= 1) return fill(colors.sung, word.text, x, y);
-      fill(colors.unsung, word.text, x, y);
-      if (progress > 0) {
-        // The wipe: the sung color, clipped to the sung part of the word.
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(x, y - lineHeight / 2, placed.width * progress, lineHeight);
-        ctx.clip();
-        fill(colors.sung, word.text, x, y);
-        ctx.restore();
+      if (progress <= 0 || progress >= 1) {
+        ctx.fillStyle = progress >= 1 ? colors.sung : colors.unsung;
+      } else {
+        // The soft wipe: a short gradient edge sweeps from before the word to after it.
+        const edge = fontSize * 0.6;
+        const middle = placed.x - edge / 2 + (placed.width + edge) * progress;
+        const gradient = ctx.createLinearGradient(middle - edge / 2, 0, middle + edge / 2, 0);
+        gradient.addColorStop(0, colors.sung);
+        gradient.addColorStop(1, colors.unsung);
+        ctx.fillStyle = gradient;
       }
+      ctx.fillText(word.text, placed.x, y);
     });
+  };
+
+  const drawCountdown = (item: { start: number; end: number }, top: number, time: number) => {
+    const third = (item.end - item.start) / 3;
+    const radius = fontSize * 0.14;
+    const alpha = ctx.globalAlpha;
+    for (let dot = 0; dot < 3; dot += 1) {
+      const x = radius + dot * radius * 3.2;
+      const lit = clamp01((time - item.start - dot * third) / third);
+      // Each dot goes from translucent to opaque in its third of the pause.
+      for (const [color, dotAlpha] of [
+        [colors.unsung, alpha],
+        [colors.sung, alpha * lit],
+      ] as const) {
+        if (dotAlpha <= 0) continue;
+        ctx.globalAlpha = dotAlpha;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, top + rowHeight / 2, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = alpha;
   };
 
   const draw: LyricsRenderer["draw"] = (time) => {
@@ -107,15 +145,25 @@ export const createLyricsRenderer = (
     lastTime = time;
     ctx.clearRect(0, 0, width, height);
 
-    // Before the first line starts, show the first line as the current one.
-    const current = Math.max(0, currentLineIndex(lyrics.lines, time));
-    const currentRows = layouts[current]?.rows ?? 0;
-    const nextRows = layouts[current + 1]?.rows ?? 0;
-    const gap = nextRows > 0 ? lineHeight / 2 : 0;
-    const top = (height - (currentRows + nextRows) * lineHeight - gap) / 2;
+    const current = Math.max(0, currentLineIndex(items, time + leadSeconds));
+    const movedAt = (items[current]?.start ?? 0) - leadSeconds;
+    const to = tops[current] ?? 0;
+    const from = tops[current - 1] ?? to;
 
-    drawLine(current, top, true, time);
-    drawLine(current + 1, top + currentRows * lineHeight + gap, false, time);
+    items.forEach((item, i) => {
+      // Staggered scroll: lines further down follow a little later.
+      const delay = Math.max(0, i - current + 1) * staggerSeconds;
+      const moved = easeOut(clamp01((time - movedAt - delay) / scrollSeconds));
+      const top = height * anchor + (tops[i] ?? 0) - (from + (to - from) * moved);
+      // Lines above the current one fade out as they leave.
+      const alpha = i >= current ? 1 : i === current - 1 ? 1 - moved : 0;
+      if (alpha <= 0 || top > height || top + (heights[i] ?? 0) < 0) return;
+
+      ctx.globalAlpha = alpha;
+      if (item.kind === "line") drawLine(item.line, top, time);
+      else drawCountdown(item, top, time);
+    });
+    ctx.globalAlpha = 1;
   };
 
   return { resize, draw };

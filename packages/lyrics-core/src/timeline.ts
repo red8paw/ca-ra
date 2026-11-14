@@ -29,3 +29,19 @@ export const currentLineIndex = (
   }
   return found;
 };
+
+// D52: a pause this long (or an intro) shows the countdown dots in the list.
+export const countdownMinSeconds = 4;
+
+export type LyricItem =
+  { kind: "line"; line: number; start: number } | { kind: "countdown"; start: number; end: number };
+
+/** What the lyrics list shows, in order: the lines, with a countdown before each long pause's next line. */
+export const lyricItems = (lines: readonly Pick<LyricLine, "start" | "end">[]): LyricItem[] =>
+  lines.flatMap((line, i): LyricItem[] => {
+    const pauseStart = i === 0 ? 0 : (lines[i - 1]?.end ?? 0);
+    const item: LyricItem = { kind: "line", line: i, start: line.start };
+    return line.start - pauseStart >= countdownMinSeconds
+      ? [{ kind: "countdown", start: pauseStart, end: line.start }, item]
+      : [item];
+  });
