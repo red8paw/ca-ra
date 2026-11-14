@@ -31,6 +31,8 @@ export const LyricsSection = ({ song }: { song: AdminSong }) => {
         queryClient.invalidateQueries({ queryKey: ["admin"] }),
         queryClient.invalidateQueries({ queryKey: ["playback-sources", song.id] }),
       ]),
+    // A conflict means a job the page doesn't show yet.
+    onError: () => queryClient.invalidateQueries({ queryKey: ["admin"] }),
   });
   // D35: new lyrics clear the synced lyrics, so a published song must be unpublished first.
   const locked = song.stage === "published";

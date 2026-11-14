@@ -50,7 +50,8 @@ const JobsSection = ({ song }: { song: AdminSong }) => {
   });
   const retry = useMutation({
     mutationFn: (step: PipelineStep) => api.retryStep({ songId: song.id, step }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin"] }),
+    // On error too: a conflict means a job the page doesn't show yet.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["admin"] }),
   });
   const jobActive = retry.error instanceof ApiError && retry.error.code === "conflict";
   // No job is a stuck step too: the worker can stop between two steps.
