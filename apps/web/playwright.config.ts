@@ -15,6 +15,8 @@ export default defineConfig({
   // Test the production build, not the dev server.
   webServer: {
     command: "pnpm build && pnpm preview --port 4173 --strictPort",
+    // D45: E2E runs on the fake, even when .env says supabase (an existing env var beats .env).
+    env: { VITE_API: "fake" },
     url: "http://localhost:4173",
     reuseExistingServer: !isCI,
   },

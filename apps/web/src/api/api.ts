@@ -1,15 +1,35 @@
-import { createFakeApi } from "@ca-ra/supabase-api/fake";
+import type { Api } from "@ca-ra/supabase-api";
 import { z } from "zod";
 
-// D44: `/?songs=1000` adds made-up songs, to demo and measure search at scale. Read once at startup.
-const generatedSongs = z.coerce
-  .number()
-  .int()
-  .min(0)
-  .max(5000)
-  .catch(0)
-  .parse(new URLSearchParams(window.location.search).get("songs"));
+const envSchema = z.discriminatedUnion("VITE_API", [
+  z.object({ VITE_API: z.literal("fake") }),
+  z.object({
+    VITE_API: z.literal("supabase"),
+    VITE_SUPABASE_URL: z.url(),
+    VITE_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
+  }),
+]);
 
-// D39: the one Api the app uses; the build picks fake or Supabase.
-// shortcut: only the fake exists, signed in as a user; add the VITE_API switch with the Supabase Api (auth slice).
-export const api = createFakeApi({ signedInAs: "user", generatedSongs });
+// D39: the build picks the Api; it never changes at runtime. A typo fails here, at startup.
+const env = envSchema.parse({ ...import.meta.env, VITE_API: import.meta.env.VITE_API ?? "fake" });
+
+// Dynamic imports: each build downloads only its own Api, so production never loads the fake
+// (seed lyrics, generator) and the fake build never loads supabase-js.
+const createApi = async (): Promise<Api> => {
+  if (env.VITE_API === "supabase") {
+    const { connectSupabase } = await import("@ca-ra/supabase-api/supabase");
+    return connectSupabase(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_PUBLISHABLE_KEY);
+  }
+  const { createFakeApi } = await import("@ca-ra/supabase-api/fake");
+  // D44: `/?songs=1000` adds made-up songs, to demo and measure search at scale. Read once at startup.
+  const generatedSongs = z.coerce
+    .number()
+    .int()
+    .min(0)
+    .max(5000)
+    .catch(0)
+    .parse(new URLSearchParams(window.location.search).get("songs"));
+  return createFakeApi({ signedInAs: "user", generatedSongs });
+};
+
+export const api = await createApi();

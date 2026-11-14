@@ -39,5 +39,5 @@ plain functions). Each test file states its Api in one line, so a test explains 
   check only their own song, or use one file per flow.
 - **No `this` in Api implementations:** the app passes methods without their object (`queryFn: api.listSongs`).
   `createFakeApi` returns arrow functions; `createSupabaseApi` must too.
-- **No mock = the app's module:** a test file without `vi.mock` gets the real `api.ts`. When the `VITE_API` switch
-  arrives, pin it to the fake in the Vitest config, so tests never call Supabase.
+- **No mock = the app's module:** a test file without `vi.mock` gets the real `api.ts`. The Vitest config pins
+  `VITE_API=fake`, so tests never call Supabase. Playwright pins it too (E2E runs on the fake, D45).

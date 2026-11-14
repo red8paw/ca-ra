@@ -1,7 +1,8 @@
-import type {
-  PostgrestError,
-  PostgrestSingleResponse,
-  SupabaseClient,
+import {
+  createClient,
+  type PostgrestError,
+  type PostgrestSingleResponse,
+  type SupabaseClient,
 } from "@supabase/supabase-js";
 import { z } from "zod";
 import { ApiError, type Api, type ApiErrorCode } from "../api";
@@ -204,3 +205,7 @@ export const createSupabaseApi = (client: SupabaseClient): Api => ({
     await data(client.rpc("unpublish_song", { song_id: songId }));
   },
 });
+
+/** The app's Api: a browser client that keeps the session in localStorage (D45). */
+export const connectSupabase = (url: string, publishableKey: string): Api =>
+  createSupabaseApi(createClient(url, publishableKey));
