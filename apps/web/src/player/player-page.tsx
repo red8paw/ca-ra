@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
+import { Thumbnail } from "../songs/thumbnail";
 import { Player } from "./player";
 import { usePlayback } from "./use-playback";
 
@@ -18,9 +19,12 @@ export const PlayerPage = ({ songId }: { songId: string }) => {
 
   return (
     <article className="space-y-4">
-      <header>
-        <h1 className="text-2xl font-bold">{song.data.title}</h1>
-        <p className="text-ink-muted">{song.data.artist}</p>
+      <header className="flex items-center gap-4">
+        <Thumbnail thumbnail={song.data.thumbnail} sizes="128px" priority className="w-32" />
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold">{song.data.title}</h1>
+          <p className="text-ink-muted">{song.data.artist}</p>
+        </div>
       </header>
       <Player sources={sources.data} lyrics={lyrics.data} />
     </article>

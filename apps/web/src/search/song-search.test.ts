@@ -10,7 +10,7 @@ const song = (title: string, artist: string): Song => ({
   artist,
   language: "vi",
   durationSeconds: 200,
-  thumbnailUrl: "",
+  thumbnail: { src: "", srcSet: "", width: 320, height: 180 },
   publishedAt: new Date("2026-11-01"),
 });
 

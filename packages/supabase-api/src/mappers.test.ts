@@ -39,7 +39,13 @@ test("toSong maps names, dates and the thumbnail", () => {
     artist: "Đen",
     language: "vi",
     durationSeconds: 217,
-    thumbnailUrl: "https://i.ytimg.com/vi/LSMDNL4n0kM/mqdefault.jpg",
+    thumbnail: {
+      src: "https://i.ytimg.com/vi/LSMDNL4n0kM/mqdefault.jpg",
+      srcSet:
+        "https://i.ytimg.com/vi/LSMDNL4n0kM/mqdefault.jpg 320w, https://i.ytimg.com/vi/LSMDNL4n0kM/hqdefault.jpg 480w",
+      width: 320,
+      height: 180,
+    },
     publishedAt: new Date("2026-11-13T03:28:24.123Z"),
   });
 });

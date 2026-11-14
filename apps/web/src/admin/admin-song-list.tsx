@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { Thumbnail } from "../songs/thumbnail";
 import { adminSongsQuery } from "./admin-songs-query";
 import { RetryButton, StopButton } from "./job-buttons";
 import { matchesFilter, songFilters, type SongFilter } from "./song-filters";
@@ -34,24 +35,27 @@ export const AdminSongList = ({ filter }: { filter: SongFilter }) => {
       {shown.length === 0 && <p>{t("admin.songs.none")}</p>}
       <ul className="divide-y divide-line">
         {shown.map((song) => (
-          <li key={song.id} className="py-3">
-            <Link
-              to="/admin/songs/$songId"
-              params={{ songId: song.id }}
-              className="block font-medium underline"
-            >
-              {song.title}
-            </Link>
-            <span className="block text-sm text-ink-muted">
-              {song.artist} · {t(`admin.stages.${song.stage}`)}
-              {song.currentJob && ` · ${t(`admin.jobStatuses.${song.currentJob.status}`)}`}
-            </span>
-            {song.currentJob?.error && (
-              <span className="block text-sm">{song.currentJob.error}</span>
-            )}
-            <div className="mt-2 flex flex-wrap gap-2 empty:hidden">
-              <RetryButton song={song} />
-              <StopButton song={song} />
+          <li key={song.id} className="flex gap-3 py-3">
+            <Thumbnail thumbnail={song.thumbnail} sizes="96px" className="w-24" />
+            <div className="min-w-0">
+              <Link
+                to="/admin/songs/$songId"
+                params={{ songId: song.id }}
+                className="block font-medium underline"
+              >
+                {song.title}
+              </Link>
+              <span className="block text-sm text-ink-muted">
+                {song.artist} · {t(`admin.stages.${song.stage}`)}
+                {song.currentJob && ` · ${t(`admin.jobStatuses.${song.currentJob.status}`)}`}
+              </span>
+              {song.currentJob?.error && (
+                <span className="block text-sm">{song.currentJob.error}</span>
+              )}
+              <div className="mt-2 flex flex-wrap gap-2 empty:hidden">
+                <RetryButton song={song} />
+                <StopButton song={song} />
+              </div>
             </div>
           </li>
         ))}

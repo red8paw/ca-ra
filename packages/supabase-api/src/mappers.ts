@@ -1,4 +1,4 @@
-import type { AdminSong, Job, OpenRequest, Profile, Song, SongRequest } from "./domain";
+import type { AdminSong, Job, OpenRequest, Profile, Song, SongRequest, Thumbnail } from "./domain";
 import type {
   AdminSongRow,
   JobRow,
@@ -8,9 +8,17 @@ import type {
   SongRequestRow,
 } from "./dto";
 
-// YouTube hosts the thumbnail, so we store nothing.
-const thumbnailUrl = (youtubeVideoId: string) =>
-  `https://i.ytimg.com/vi/${youtubeVideoId}/mqdefault.jpg`;
+// YouTube hosts the thumbnails, so we store nothing (D50). Both always exist: mqdefault is 16:9;
+// hqdefault is 4:3 with black bars, which `object-fit: cover` in a 16:9 box crops away.
+const toThumbnail = (youtubeVideoId: string): Thumbnail => {
+  const url = (name: string) => `https://i.ytimg.com/vi/${youtubeVideoId}/${name}.jpg`;
+  return {
+    src: url("mqdefault"),
+    srcSet: `${url("mqdefault")} 320w, ${url("hqdefault")} 480w`,
+    width: 320,
+    height: 180,
+  };
+};
 
 const toDateOrNull = (value: string | null) => (value === null ? null : new Date(value));
 
@@ -23,7 +31,7 @@ export const toSong = (row: PublishedSongRow): Song => ({
   artist: row.artist,
   language: row.language,
   durationSeconds: row.duration_seconds,
-  thumbnailUrl: thumbnailUrl(row.youtube_video_id),
+  thumbnail: toThumbnail(row.youtube_video_id),
   publishedAt: new Date(row.published_at),
 });
 
@@ -35,7 +43,7 @@ export const toSongRequest = (row: SongRequestRow): SongRequest => ({
 
 export const toOpenRequest = (row: OpenRequestRow): OpenRequest => ({
   youtubeVideoId: row.youtube_video_id,
-  thumbnailUrl: thumbnailUrl(row.youtube_video_id),
+  thumbnail: toThumbnail(row.youtube_video_id),
   requestCount: row.request_count,
   firstRequestedAt: new Date(row.first_requested_at),
   lastRequestedAt: new Date(row.last_requested_at),
@@ -59,7 +67,7 @@ export const toAdminSong = (row: AdminSongRow): AdminSong => ({
   artist: row.artist,
   language: row.language,
   durationSeconds: row.duration_seconds,
-  thumbnailUrl: thumbnailUrl(row.youtube_video_id),
+  thumbnail: toThumbnail(row.youtube_video_id),
   stage: row.stage,
   currentJob:
     row.current_job_status === null

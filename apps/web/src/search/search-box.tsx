@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Fragment, useDeferredValue, useId, useMemo, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
+import { Thumbnail } from "../songs/thumbnail";
 import { highlight } from "./highlight";
 import { RequestSong } from "./request-song";
 import { createSongSearch } from "./song-search";
@@ -131,13 +132,16 @@ export const SearchBox = ({ initialQuery, onQueryChange }: SearchBoxProps) => {
               role="option"
               aria-selected={index === activeIndex}
               onClick={() => choose(match.song.id)}
-              className="cursor-pointer px-4 py-2 aria-selected:bg-line"
+              className="flex cursor-pointer items-center gap-3 px-4 py-2 aria-selected:bg-line"
             >
-              <span className="block font-medium">
-                <Highlighted text={match.song.title} terms={match.terms} />
-              </span>
-              <span className="block text-sm text-ink-muted">
-                <Highlighted text={match.song.artist} terms={match.terms} />
+              <Thumbnail thumbnail={match.song.thumbnail} sizes="64px" className="w-16" />
+              <span className="min-w-0">
+                <span className="block truncate font-medium">
+                  <Highlighted text={match.song.title} terms={match.terms} />
+                </span>
+                <span className="block truncate text-sm text-ink-muted">
+                  <Highlighted text={match.song.artist} terms={match.terms} />
+                </span>
               </span>
             </div>
           ))}

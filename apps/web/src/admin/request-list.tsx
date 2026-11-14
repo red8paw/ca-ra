@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
+import { Thumbnail } from "../songs/thumbnail";
 import { parseSongInfo } from "./song-info";
 import { SongInfoForm } from "./song-info-form";
 
@@ -31,8 +32,9 @@ const RequestItem = ({ request }: { request: OpenRequest }) => {
 
   return (
     <li className="py-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Thumbnail thumbnail={request.thumbnail} sizes="112px" className="w-28" />
+        <div className="mr-auto">
           <a
             href={`https://www.youtube.com/watch?v=${request.youtubeVideoId}`}
             target="_blank"

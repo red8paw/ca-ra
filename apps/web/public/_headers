@@ -1,7 +1,8 @@
 # Cloudflare Pages sends these headers (D24). vite.config.ts sends the same in `vite preview`, so E2E
 # runs under them. Keep one `/*` block; the preview reads only indented lines.
 # Supabase serves the API, auth, the audio and the lyrics files. Only VITE_SUPABASE_URL's project.
+# YouTube serves the song thumbnails (D50).
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://mplwdhfrjjnurtzhckdx.supabase.co; media-src https://mplwdhfrjjnurtzhckdx.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://i.ytimg.com; font-src 'self'; connect-src 'self' https://mplwdhfrjjnurtzhckdx.supabase.co; media-src https://mplwdhfrjjnurtzhckdx.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

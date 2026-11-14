@@ -18,6 +18,14 @@ export type SongStage = (typeof songStages)[number];
 export const isPipelineStep = (stage: SongStage): stage is PipelineStep =>
   stage === "audio" || stage === "lyrics" || stage === "alignment";
 
+/** A responsive image: `src` is the smallest candidate, and `width` × `height` its size (16:9). */
+export type Thumbnail = {
+  src: string;
+  srcSet: string;
+  width: number;
+  height: number;
+};
+
 export type Profile = {
   id: string;
   role: Role;
@@ -31,7 +39,7 @@ export type Song = {
   artist: string;
   language: Language;
   durationSeconds: number;
-  thumbnailUrl: string;
+  thumbnail: Thumbnail;
   publishedAt: Date;
 };
 
@@ -44,7 +52,7 @@ export type SongRequest = {
 /** Requests grouped by video, for videos that have no song yet. */
 export type OpenRequest = {
   youtubeVideoId: string;
-  thumbnailUrl: string;
+  thumbnail: Thumbnail;
   requestCount: number;
   firstRequestedAt: Date;
   lastRequestedAt: Date;
@@ -69,7 +77,7 @@ export type AdminSong = {
   artist: string;
   language: Language;
   durationSeconds: number | null;
-  thumbnailUrl: string;
+  thumbnail: Thumbnail;
   stage: SongStage;
   currentJob: { status: JobStatus; error: string | null } | null;
   publishedAt: Date | null;
