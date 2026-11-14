@@ -28,7 +28,8 @@ page and can retry. The worker goes on with the next job.
 ## Set up (once per PC)
 
 1. Install [Miniforge](https://conda-forge.org/download/) (conda with the free conda-forge channel), and
-   put `yt-dlp` and `ffmpeg` on PATH. Node + pnpm too (D25).
+   put `yt-dlp` and `ffmpeg` on PATH. Node + pnpm too (D25). On Windows, run the commands below in the
+   **Miniforge Prompt** (or run `conda init` once), so `conda` is found.
 2. Create the envs (the models env downloads torch with CUDA: a few GB):
 
    ```sh
@@ -44,7 +45,12 @@ page and can retry. The worker goes on with the next job.
 pnpm worker          # from the repo root; Ctrl+C to stop
 ```
 
+Ctrl+C fails the current job ("The worker was stopped during this job"), so the admin can retry it. After
+"Stopped", conda and pnpm print `KeyboardInterrupt` / `Command failed`: that is normal.
+
 The first `audio` and `alignment` jobs download the models (large-v3 is 3 GB), so they are slow.
+On this Mac (CPU, no GPU), demucs needs about 2 min per minute of song per pass: a 4-min song (4 passes) passes
+the 20-min limit, so test on the Mac with a short song.
 If downloads fail with a YouTube error, update yt-dlp (`yt-dlp -U`, or how you installed it).
 
 ## Test
