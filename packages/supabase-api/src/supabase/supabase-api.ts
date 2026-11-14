@@ -198,6 +198,10 @@ export const createSupabaseApi = (client: SupabaseClient): Api => ({
     await data(client.rpc("retry_step", { song_id: songId, step }));
   },
 
+  stopJob: async (songId) => {
+    await data(client.rpc("stop_job", { song_id: songId }));
+  },
+
   publishSong: async (songId) => {
     await data(client.rpc("publish_song", { song_id: songId }));
   },

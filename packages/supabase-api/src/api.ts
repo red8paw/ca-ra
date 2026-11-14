@@ -44,6 +44,8 @@ export type Api = {
   updateSongInfo: (input: { songId: string } & SongInfo) => Promise<void>;
   saveLyrics: (input: { songId: string; lyrics: string }) => Promise<void>;
   retryStep: (input: { songId: string; step: PipelineStep }) => Promise<void>;
+  /** Fails the song's queued or running job, so it can be retried. */
+  stopJob: (songId: string) => Promise<void>;
   publishSong: (songId: string) => Promise<void>;
   unpublishSong: (songId: string) => Promise<void>;
 };

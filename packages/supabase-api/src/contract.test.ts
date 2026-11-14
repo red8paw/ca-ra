@@ -75,6 +75,7 @@ const adminActions: [string, (api: Api) => Promise<unknown>][] = [
   ["updateSongInfo", (api) => api.updateSongInfo({ songId: songIds.review, ...info })],
   ["saveLyrics", (api) => api.saveLyrics({ songId: songIds.review, lyrics: "x" })],
   ["retryStep", (api) => api.retryStep({ songId: songIds.alignmentFailed, step: "alignment" })],
+  ["stopJob", (api) => api.stopJob(songIds.audioRunning)],
   ["publishSong", (api) => api.publishSong(songIds.review)],
   ["unpublishSong", (api) => api.unpublishSong(songIds.published)],
 ];
@@ -274,6 +275,18 @@ describe.each(backends)("$name", (backend) => {
         { step: "lyrics", status: "succeeded" },
         { step: "audio", status: "succeeded" },
       ]);
+    });
+
+    test("stopping fails the active job, so it can be retried (rule 13)", async () => {
+      await api.admin.stopJob(songIds.audioRunning);
+
+      expect(await adminSong(songIds.audioRunning)).toMatchObject({
+        currentJob: { status: "failed", error: "Stopped by an admin" },
+      });
+      await expect(api.admin.stopJob(songIds.audioRunning)).rejects.toMatchObject({
+        code: "conflict",
+      });
+      await api.admin.retryStep({ songId: songIds.audioRunning, step: "audio" });
     });
 
     test("publish only from review; unpublish only a published song", async () => {

@@ -263,6 +263,21 @@ export const createFakeApi = ({
         queueJob(songId, step);
       }),
 
+    stopJob: (songId) =>
+      run(() => {
+        requireAdmin();
+        findSong(songId);
+        const active = db.jobs.filter(
+          (j) => j.song_id === songId && (j.status === "queued" || j.status === "running"),
+        );
+        if (active.length === 0) throw new ApiError("conflict", "No job is queued or running");
+        for (const job of active) {
+          job.status = "failed";
+          job.error = "Stopped by an admin";
+          job.finished_at = now();
+        }
+      }),
+
     publishSong: (songId) =>
       run(() => {
         requireAdmin();

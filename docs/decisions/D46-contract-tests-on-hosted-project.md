@@ -24,7 +24,8 @@
   11. Approve: a song + an audio job; no request → `not_found`; already a song → `conflict`.
   12. Save lyrics: published → `conflict`; empty → `invalid_input`; clears the synced lyrics, queues alignment;
       a job already active → `conflict`, nothing saved.
-  13. Retry only the current step; one queued or running job per song.
+  13. Retry only the current step; one queued or running job per song. Stop fails the active job; none →
+      `conflict` (D49).
   14. Publish only from review; unpublish only a published song.
   15. A published song has every file and the lyrics.
   16. A new user gets the role `user`.
