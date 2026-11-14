@@ -25,7 +25,7 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
       segmented control
 - [x] Player: keyboard: Space play/pause, ←/→ seek 5 s (not while typing in a field)
 - [x] Player: click a lyric line to jump to it (the canvas knows each line's position)
-- [ ] Player: loading skeleton with the final layout (no layout shift), a proper error state
+- [x] Player: loading skeleton with the final layout (no layout shift), a proper error state
 - [ ] Player: Media Session API (title, artist, cover, play/pause/seek from the lock screen and media keys)
 - [ ] Search / home page: review against industry apps (empty state, results, request flow), then fix
 - [ ] Sign-in page: review and polish
@@ -42,6 +42,8 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 | 2        | dbb1aaf, 677ecca          | Thin filled time slider (thumb on hover / focus / drag, always on touch), segmented sound switch; review: thumb hidden in dev (vendor selector list), track contrast 40%, fits 320 px      |
 | 3        | 3d211a3, 047e01a          | Space play / pause, ← / → seek 5 s; review: keys after a click on Play, held Space, Shift+Space, the timing editor's last tap gave focus to the page (now back to its Re-tap button)       |
 | 4        | e79286c                   | Click a lyric line to sing from it (half the gap around a line counts)                                                                                                                     |
+| 4 review | f5f0703                   | ↑ / ↓ jump to the previous / next line (keyboard way to jump), clicks in the faded bottom 10% ignored, exact hit tests, E2E clicks a line                                                  |
+| 5        | 80fae89                   | Loading skeleton with the final layout (cover and title first, then the player); error state with "Back to the songs"                                                                      |
 
 ## Claude's decisions (Sam to review)
 
@@ -55,11 +57,15 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 - Round 3: seek step 5 s (YouTube style); Space and arrows are page-wide on the player page and on the admin
   review page, except in fields (all keys), on buttons and links (Space), on the slider (arrows).
 - Round 4: a click jumps to the line's start (not 1 s before). Clicking the current line restarts it.
+- Round 4 review: ↑ = the line before the current one (not "restart the current line"), ↓ = the next line.
+- Round 5: the skeleton pulses (`animate-pulse`, off with reduced motion); the error page doesn't say why (not
+  found vs network), same message as before (an E2E checks the text).
 
 ## Not checked
 
 - Round 4: click-to-seek on touch screens (`offsetY` on a tap), and in Safari / Firefox.
-- Round 4: there is no keyboard / screen-reader way to jump to a line (the slider and arrows are the equivalent).
+- Round 4 review: the E2E click step compares `currentTime` to a line start with exact equality (passed; could be
+  flaky if a browser rounds the seek).
 - Round 2: the slider in real Safari and Firefox (only Chromium was checked).
 - Round 1 review: "a new `src` pauses without a `pause` event" comes from the HTML spec's load algorithm, not
   from a browser test (the fix, an `emptied` listener, is harmless either way).
@@ -70,6 +76,8 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 
 ## UX ideas done without asking
 
+- Round 4 review: ↑ / ↓ keys jump between lines.
+- Round 5: the cover and title show before the lyrics arrive.
 - Round 3: the timing editor gives the focus back to the line's Re-tap button after tapping (was lost).
 - Round 4: click a line to jump to it (Apple Music does this); the canvas shows a pointer cursor.
 - Round 2: on touch screens the slider thumb is always visible (no hover there).
