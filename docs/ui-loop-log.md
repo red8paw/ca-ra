@@ -27,23 +27,25 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 - [x] Player: click a lyric line to jump to it (the canvas knows each line's position)
 - [x] Player: loading skeleton with the final layout (no layout shift), a proper error state
 - [ ] Player: Media Session API (title, artist, cover, play/pause/seek from the lock screen and media keys)
-- [ ] Search / home page: review against industry apps (empty state, results, request flow), then fix
+- [x] Search / home page (first pass): review against industry apps (empty state, results, request flow), then fix
 - [ ] Sign-in page: review and polish
 - [ ] Admin pages: review and polish
 - [ ] Global: header, focus states, transitions, consistent spacing and type scale, VI strings checked
 
 ## Done
 
-| Round    | Commits                   | What                                                                                                                                                                                       |
-| -------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 0        | 37868da, a8258fc, 7277476 | Cover background, wider player, star / copy link, own controls, Apple Music lyrics (D52)                                                                                                   |
-| 1        | 1c89c13                   | Cover max 320 px, centred title / artist / actions under it; both columns centred vertically                                                                                               |
-| 1 review | eabfcc8                   | Review of rounds 0–1 (6 findings, all fixed): Pause/Play after a source switch, seek during a load, copy-link failure message, fast lines scroll faster, per-frame arrays, component tests |
-| 2        | dbb1aaf, 677ecca          | Thin filled time slider (thumb on hover / focus / drag, always on touch), segmented sound switch; review: thumb hidden in dev (vendor selector list), track contrast 40%, fits 320 px      |
-| 3        | 3d211a3, 047e01a          | Space play / pause, ← / → seek 5 s; review: keys after a click on Play, held Space, Shift+Space, the timing editor's last tap gave focus to the page (now back to its Re-tap button)       |
-| 4        | e79286c                   | Click a lyric line to sing from it (half the gap around a line counts)                                                                                                                     |
-| 4 review | f5f0703                   | ↑ / ↓ jump to the previous / next line (keyboard way to jump), clicks in the faded bottom 10% ignored, exact hit tests, E2E clicks a line                                                  |
-| 5        | 80fae89                   | Loading skeleton with the final layout (cover and title first, then the player); error state with "Back to the songs"                                                                      |
+| Round    | Commits                   | What                                                                                                                                                                                         |
+| -------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0        | 37868da, a8258fc, 7277476 | Cover background, wider player, star / copy link, own controls, Apple Music lyrics (D52)                                                                                                     |
+| 1        | 1c89c13                   | Cover max 320 px, centred title / artist / actions under it; both columns centred vertically                                                                                                 |
+| 1 review | eabfcc8                   | Review of rounds 0–1 (6 findings, all fixed): Pause/Play after a source switch, seek during a load, copy-link failure message, fast lines scroll faster, per-frame arrays, component tests   |
+| 2        | dbb1aaf, 677ecca          | Thin filled time slider (thumb on hover / focus / drag, always on touch), segmented sound switch; review: thumb hidden in dev (vendor selector list), track contrast 40%, fits 320 px        |
+| 3        | 3d211a3, 047e01a          | Space play / pause, ← / → seek 5 s; review: keys after a click on Play, held Space, Shift+Space, the timing editor's last tap gave focus to the page (now back to its Re-tap button)         |
+| 4        | e79286c                   | Click a lyric line to sing from it (half the gap around a line counts)                                                                                                                       |
+| 4 review | f5f0703                   | ↑ / ↓ jump to the previous / next line (keyboard way to jump), clicks in the faded bottom 10% ignored, exact hit tests, E2E clicks a line                                                    |
+| 5        | 80fae89                   | Loading skeleton with the final layout (cover and title first, then the player); error state with "Back to the songs"                                                                        |
+| 5 review | c7c2624                   | ↑ before the first line went forward (now to 0); header shifted ~28 px when the title arrived; sturdier E2E click                                                                            |
+| 6        | 38fe6b6, d74c311          | Home: heading, "All songs", a bigger search (icon, clear ×, `/` to focus), cards rounder with a play badge and zoom; review: clear keeps the phone keyboard, `/` tested in the request field |
 
 ## Claude's decisions (Sam to review)
 
@@ -60,9 +62,16 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 - Round 4 review: ↑ = the line before the current one (not "restart the current line"), ↓ = the next line.
 - Round 5: the skeleton pulses (`animate-pulse`, off with reduced motion); the error page doesn't say why (not
   found vs network), same message as before (an E2E checks the text).
+- Round 6: home heading text "What do you want to sing?" / "Hôm nay hát bài gì?"; `/` focuses the search
+  (GitHub / YouTube habit); the play badge is accent-coloured and only on ≥ 640 px (cards are rows on phones).
 
 ## Not checked
 
+- Round 5 review: the loading text in the skeleton may not be read aloud (an `<output>` added already filled);
+  the old `<p>` wasn't either. Focus falls to `<body>` when the page turns into the error state.
+- Round 5 review: ↑ / ↓ count lines by the audio time, not by what the canvas shows: in a long pause the line just
+  sung has faded out, but ↑ still treats it as current (skips back two lines).
+- Round 6: Safari may show square corners on the card image while it zooms inside `overflow-hidden` + rounded.
 - Round 4: click-to-seek on touch screens (`offsetY` on a tap), and in Safari / Firefox.
 - Round 4 review: the E2E click step compares `currentTime` to a line start with exact equality (passed; could be
   flaky if a browser rounds the seek).
@@ -76,6 +85,7 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 
 ## UX ideas done without asking
 
+- Round 6: `/` focuses the search; a clear × in the search; a play badge on card hover / focus.
 - Round 4 review: ↑ / ↓ keys jump between lines.
 - Round 5: the cover and title show before the lyrics arrive.
 - Round 3: the timing editor gives the focus back to the line's Re-tap button after tapping (was lost).
