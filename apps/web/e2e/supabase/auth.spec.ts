@@ -1,6 +1,6 @@
 import { e2eSongs } from "@ca-ra/supabase-api/e2e";
 import { expect, test, type Page } from "@playwright/test";
-import { userState } from "./user-state";
+import { userState } from "./states";
 
 // D45: the real sign-in state, the real RLS, under the real CSP (vite preview sends public/_headers).
 

@@ -19,9 +19,9 @@
 - **Session storage:** localStorage (the supabase-js default for an SPA). Defence against XSS: no `innerHTML`
   and a strict CSP.
 - **Real Supabase in E2E:** only the auth/RLS specs. The other E2E tests stay on the fake.
-  The auth specs have their own user (`e2e-user@ca-ra.test`) and songs, apart from the contract tests' rows (D46),
-  and run on a second build (`VITE_API=supabase`, port 4175) under the real headers. Admin specs come with the
-  admin pages.
+  The auth specs have their own users (`e2e-user@ca-ra.test`, `e2e-admin@ca-ra.test`), songs and request, apart
+  from the contract tests' rows (D46), and run on a second build (`VITE_API=supabase`, port 4175) under the real
+  headers. Teardown deletes by YouTube video id: the admin spec's approval creates a song with a new id.
 - **CLI:** Supabase CLI from Homebrew. Keys in `.env` (git-ignored); the secret key has no `VITE_` prefix.
 
 ## Why

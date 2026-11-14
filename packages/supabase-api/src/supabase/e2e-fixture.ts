@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { ensureUser, must, newClient, signInWithToken, type TestEnv } from "./test-users";
 
 // D45: E2E on the hosted project. Its own user and songs, apart from the contract tests' rows (D46),
@@ -5,7 +6,7 @@ import { ensureUser, must, newClient, signInWithToken, type TestEnv } from "./te
 
 export { parseTestEnv } from "./test-users";
 
-const email = "e2e-user@ca-ra.test";
+const emails = { user: "e2e-user@ca-ra.test", admin: "e2e-admin@ca-ra.test" };
 
 const e2eSong = (id: string, youtubeVideoId: string, title: string, published: boolean) => ({
   id,
@@ -33,23 +34,23 @@ export const e2eSongs = {
   review: e2eSong("8b7c6d5e-4f3a-4b2c-9d1e-0f9e8d7c6b5a", "e-in-review", "[e2e] In review", false),
 };
 
-const ids = Object.values(e2eSongs).map((song) => song.id);
+/** A video the user requested, with no song yet: the admin spec approves it. */
+export const e2eRequestedVideoId = "e-requested";
 
+const videoIds = [
+  ...Object.values(e2eSongs).map((song) => song.youtube_video_id),
+  e2eRequestedVideoId,
+];
+
+// By video, not by song id: approving creates a song with a new id. Its jobs go with it (cascade).
 export const tearDownE2e = async (env: TestEnv) => {
   const service = newClient(env, env.SUPABASE_SECRET_KEY);
-  await must(service.from("songs").delete().in("id", ids));
+  await must(service.from("songs").delete().in("youtube_video_id", videoIds));
+  await must(service.from("song_requests").delete().in("youtube_video_id", videoIds));
 };
 
-/**
- * Inserts the songs and signs the user in. Returns what supabase-js would keep in the browser's
- * localStorage, so the browser starts signed in without Google.
- */
-export const setUpE2e = async (env: TestEnv): Promise<Record<string, string>> => {
-  await tearDownE2e(env);
-  const service = newClient(env, env.SUPABASE_SECRET_KEY);
-  await must(service.from("songs").insert(Object.values(e2eSongs)));
-  await ensureUser(service, email);
-
+/** What supabase-js would keep in the browser's localStorage, so it starts signed in without Google. */
+const browserStorage = async (env: TestEnv, service: SupabaseClient, email: string) => {
   const stored = new Map<string, string>();
   await signInWithToken(env, service, email, {
     getItem: (key) => stored.get(key) ?? null,
@@ -57,4 +58,24 @@ export const setUpE2e = async (env: TestEnv): Promise<Record<string, string>> =>
     removeItem: (key) => void stored.delete(key),
   });
   return Object.fromEntries(stored);
+};
+
+/** Inserts the songs and the request, and signs the user and the admin in. */
+export const setUpE2e = async (env: TestEnv) => {
+  await tearDownE2e(env);
+  const service = newClient(env, env.SUPABASE_SECRET_KEY);
+  await must(service.from("songs").insert(Object.values(e2eSongs)));
+  const userId = await ensureUser(service, emails.user);
+  await must(
+    service
+      .from("song_requests")
+      .insert({ youtube_video_id: e2eRequestedVideoId, requested_by: userId }),
+  );
+  const adminId = await ensureUser(service, emails.admin);
+  await must(service.from("profiles").update({ role: "admin" }).eq("id", adminId));
+
+  return {
+    user: await browserStorage(env, service, emails.user),
+    admin: await browserStorage(env, service, emails.admin),
+  };
 };
