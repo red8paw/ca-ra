@@ -30,6 +30,7 @@ export const en = {
   player: {
     loading: "Loading the song…",
     loadError: "Could not load this song.",
+    backToSongs: "Back to the songs",
     lyrics: "Synced lyrics",
     sound: "Sound",
     sounds: { instrumental: "Instrumental", original: "Original", vocals: "Vocals only" },

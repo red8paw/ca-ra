@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { Thumbnail } from "../songs/thumbnail";
@@ -7,16 +8,41 @@ import { Player } from "./player";
 import { SongActions } from "./song-actions";
 import { usePlayback } from "./use-playback";
 
+const placeholder = "rounded-full bg-ink/10 motion-safe:animate-pulse";
+
+/** The player's shape while the song loads: no layout shift when it arrives (CLS budget). */
+const PlayerSkeleton = () => {
+  const { t } = useTranslation();
+  return (
+    <output className="block space-y-4">
+      <span className="sr-only">{t("player.loading")}</span>
+      <div className="h-[60svh] min-h-80 space-y-8 pt-[12svh]">
+        {["w-3/4", "w-2/3", "w-1/2"].map((width) => (
+          <div key={width} className={`h-8 ${width} ${placeholder}`} />
+        ))}
+      </div>
+      <div className={`h-11 ${placeholder}`} />
+      <div className={`h-10 w-72 ${placeholder}`} />
+    </output>
+  );
+};
+
 export const PlayerPage = ({ songId }: { songId: string }) => {
   const { t } = useTranslation();
   const song = useQuery({ queryKey: ["songs", songId], queryFn: () => api.getSong(songId) });
   const { sources, lyrics } = usePlayback(songId);
 
   if (song.isError || sources.isError || lyrics.isError) {
-    return <p role="alert">{t("player.loadError")}</p>;
-  }
-  if (!song.data || !sources.data || !lyrics.data) {
-    return <p className="text-ink-muted">{t("player.loading")}</p>;
+    return (
+      <div className="grid justify-items-center gap-4 py-24 text-center">
+        <p role="alert" className="text-lg">
+          {t("player.loadError")}
+        </p>
+        <Link to="/" className="rounded-full bg-ink px-5 py-2 font-medium text-bg">
+          {t("player.backToSongs")}
+        </Link>
+      </div>
+    );
   }
 
   return (
@@ -25,26 +51,43 @@ export const PlayerPage = ({ songId }: { songId: string }) => {
       data-wide
       className="grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-center md:gap-12"
     >
-      <CoverBackground src={song.data.thumbnail.src} />
+      {song.data && <CoverBackground src={song.data.thumbnail.src} />}
       <header className="flex items-center gap-4 md:flex-col md:gap-5">
         {/* D52: a square crop of the 16:9 thumbnail, which fills the square's height. */}
-        <div className="relative aspect-square w-20 shrink-0 overflow-hidden rounded-lg shadow-2xl md:w-full md:max-w-80">
-          <Thumbnail
-            thumbnail={song.data.thumbnail}
-            sizes="(min-width: 768px) 320px, 160px"
-            priority
-            className="absolute top-0 left-1/2 h-full -translate-x-1/2"
-          />
+        <div
+          className={`relative aspect-square w-20 shrink-0 overflow-hidden rounded-lg shadow-2xl md:w-full md:max-w-80 ${song.data ? "" : "bg-ink/10 motion-safe:animate-pulse"}`}
+        >
+          {song.data && (
+            <Thumbnail
+              thumbnail={song.data.thumbnail}
+              sizes="(min-width: 768px) 320px, 160px"
+              priority
+              className="absolute top-0 left-1/2 h-full -translate-x-1/2"
+            />
+          )}
         </div>
         <div className="flex min-w-0 flex-1 items-center justify-between gap-2 md:w-full md:max-w-80 md:flex-col md:gap-3">
-          <div className="min-w-0 md:w-full md:text-center">
-            <h1 className="truncate text-xl font-bold md:text-lg">{song.data.title}</h1>
-            <p className="truncate text-ink/70">{song.data.artist}</p>
-          </div>
-          <SongActions />
+          {song.data ? (
+            <>
+              <div className="min-w-0 md:w-full md:text-center">
+                <h1 className="truncate text-xl font-bold md:text-lg">{song.data.title}</h1>
+                <p className="truncate text-ink/70">{song.data.artist}</p>
+              </div>
+              <SongActions />
+            </>
+          ) : (
+            <div className="grid w-full gap-2 md:justify-items-center">
+              <div className={`h-6 w-40 ${placeholder}`} />
+              <div className={`h-4 w-24 ${placeholder}`} />
+            </div>
+          )}
         </div>
       </header>
-      <Player sources={sources.data} lyrics={lyrics.data} />
+      {sources.data && lyrics.data ? (
+        <Player sources={sources.data} lyrics={lyrics.data} />
+      ) : (
+        <PlayerSkeleton />
+      )}
     </article>
   );
 };
