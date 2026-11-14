@@ -22,8 +22,8 @@ export const ShortcutsButton = () => {
         aria-label={t("player.shortcuts.title")}
         // After a mouse click the focus leaves, so Space plays the song instead of closing the list.
         onClick={(event) => event.detail > 0 && event.currentTarget.blur()}
-        // Keys need a keyboard: not on touch screens (and the row stays on one line on phones).
-        className="hidden size-10 pointer-fine:grid place-items-center rounded-full text-ink/80 transition-colors hover:bg-ink/10 hover:text-ink"
+        // Keys need a keyboard: shown with any fine pointer (also an iPad with a trackpad), not on phones.
+        className="hidden size-10 any-pointer-fine:grid place-items-center rounded-full text-ink/80 transition-colors hover:bg-ink/10 hover:text-ink"
       >
         <svg
           viewBox="0 0 24 24"
