@@ -38,7 +38,9 @@ export const AdminSongList = ({ filter }: { filter: SongFilter }) => {
             key={f}
             to="/admin/songs"
             search={{ filter: f === "all" ? undefined : f }}
-            // "All" (filter undefined) isn't a match for ?filter=failed.
+            // The filter prop marks the chosen chip; explicitUndefined stops the router from also marking
+            // "All" (filter undefined matched ?filter=failed as a subset).
+            aria-current={f === filter ? "page" : undefined}
             activeOptions={{ explicitUndefined: true }}
             className="rounded-full border border-line px-3 py-1 text-sm aria-[current=page]:bg-accent aria-[current=page]:text-bg"
           >
