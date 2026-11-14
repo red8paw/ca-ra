@@ -34,6 +34,10 @@ export type Api = {
   getSong: (id: string) => Promise<Song>;
   getPlaybackSources: (songId: string) => Promise<PlaybackSources>;
   requestSong: (youtubeVideoId: string) => Promise<SongRequest>;
+  /** The signed-in user's starred songs (D53). */
+  listFavoriteSongIds: () => Promise<string[]>;
+  /** Stars or unstars a song the user can see (else `forbidden`). Doing it twice changes nothing. */
+  setFavorite: (input: { songId: string; favorite: boolean }) => Promise<void>;
 
   // Admin only.
   listOpenRequests: () => Promise<OpenRequest[]>;

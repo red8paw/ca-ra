@@ -116,6 +116,21 @@ describe.each(backends)("$name", (backend) => {
       expect(await api.user.getCurrentProfile()).toMatchObject({ role: "user" });
     });
 
+    test("favourites: only the user's own, only songs they can see, twice is fine (rule 20)", async () => {
+      await api.user.setFavorite({ songId: songIds.published, favorite: true });
+      await api.user.setFavorite({ songId: songIds.published, favorite: true });
+      expect(await api.user.listFavoriteSongIds()).toEqual([songIds.published]);
+      expect(await api.admin.listFavoriteSongIds()).toEqual([]);
+
+      await expect(
+        api.user.setFavorite({ songId: songIds.review, favorite: true }),
+      ).rejects.toMatchObject({ code: "forbidden" });
+
+      await api.user.setFavorite({ songId: songIds.published, favorite: false });
+      await api.user.setFavorite({ songId: songIds.published, favorite: false });
+      expect(await api.user.listFavoriteSongIds()).toEqual([]);
+    });
+
     test("lists only published songs (rule 4)", async () => {
       const ids = (await api.user.listSongs()).map((s) => s.id);
 

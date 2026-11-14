@@ -79,7 +79,7 @@ export const PlayerPage = ({ songId }: { songId: string }) => {
               <div className={`h-4 w-24 ${placeholder}`} />
             </div>
           )}
-          <SongActions />
+          <SongActions songId={songId} />
         </div>
       </header>
       {sources.data && lyrics.data ? (

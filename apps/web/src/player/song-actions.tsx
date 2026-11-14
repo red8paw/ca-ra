@@ -1,14 +1,33 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { api } from "../api/api";
+
+const favoritesKey = ["favorites"];
 
 const buttonClass =
   "grid size-10 place-items-center rounded-full text-ink/80 transition-colors hover:bg-ink/10 hover:text-ink aria-pressed:text-accent";
 
 /** Favourite and copy link, next to the song's title. */
-export const SongActions = () => {
+export const SongActions = ({ songId }: { songId: string }) => {
   const { t } = useTranslation();
-  // shortcut: the star is UI only, not saved (Sam: UI first); store it with the favourites slice.
-  const [favorite, setFavorite] = useState(false);
+  const queryClient = useQueryClient();
+  const favorites = useQuery({ queryKey: favoritesKey, queryFn: api.listFavoriteSongIds });
+  const favorite = favorites.data?.includes(songId) ?? false;
+  // D53: the star changes at once and rolls back if the save fails.
+  const toggle = (ids: string[] = [], on: boolean) =>
+    on ? [...ids.filter((id) => id !== songId), songId] : ids.filter((id) => id !== songId);
+  const setFavorite = useMutation({
+    mutationFn: (next: boolean) => api.setFavorite({ songId, favorite: next }),
+    onMutate: async (next) => {
+      await queryClient.cancelQueries({ queryKey: favoritesKey });
+      queryClient.setQueryData<string[]>(favoritesKey, (ids) => toggle(ids, next));
+    },
+    // Undo this change only (not a snapshot), so it works even before the list had loaded.
+    onError: (_error, next) =>
+      queryClient.setQueryData<string[]>(favoritesKey, (ids) => toggle(ids, !next)),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: favoritesKey }),
+  });
   const [copyStatus, setCopyStatus] = useState<"copied" | "copyFailed" | null>(null);
 
   const copyLink = async () => {
@@ -27,7 +46,7 @@ export const SongActions = () => {
         type="button"
         aria-label={t("player.favorite")}
         aria-pressed={favorite}
-        onClick={() => setFavorite(!favorite)}
+        onClick={() => setFavorite.mutate(!favorite)}
         className={buttonClass}
       >
         <svg viewBox="0 0 24 24" className="size-6" aria-hidden>
@@ -62,6 +81,7 @@ export const SongActions = () => {
       <output className="text-sm text-ink/80">
         {copyStatus === "copied" && t("player.linkCopied")}
         {copyStatus === "copyFailed" && t("player.copyFailed")}
+        {setFavorite.isError && t("player.favoriteError")}
       </output>
     </div>
   );

@@ -3,6 +3,7 @@ import { ApiError, type Api, type SongInfo } from "../api";
 import { isPipelineStep, type PipelineStep, type Role } from "../domain";
 import {
   adminSongRowSchema,
+  favoriteRowSchema,
   jobRowSchema,
   openRequestRowSchema,
   playbackFilesRowSchema,
@@ -10,6 +11,7 @@ import {
   publishedSongRowSchema,
   songRequestRowSchema,
   songRowSchema,
+  type FavoriteRow,
   type ProfileRow,
   type SongRow,
 } from "../dto";
@@ -47,6 +49,7 @@ export const createFakeApi = ({
     songs: z.array(songRowSchema).parse([...seed.songs, ...generateSongs(generatedSongs)]),
     songRequests: z.array(songRequestRowSchema).parse(seed.songRequests),
     jobs: z.array(jobRowSchema).parse(seed.jobs),
+    favorites: z.array(favoriteRowSchema).parse([]),
   };
   // Synced lyrics the admin saved (D51), by path: the CDN only has the samples.
   const uploads = new Map<string, string>();
@@ -187,6 +190,29 @@ export const createFakeApi = ({
         });
         db.songRequests.push(row);
         return toSongRequest(row);
+      }),
+
+    listFavoriteSongIds: () =>
+      run(() => {
+        const user = requireUser();
+        return db.favorites.filter((f) => f.user_id === user.id).map((f) => f.song_id);
+      }),
+
+    setFavorite: ({ songId, favorite }) =>
+      run(() => {
+        const user = requireUser();
+        const mine = (f: FavoriteRow) => f.user_id === user.id && f.song_id === songId;
+        if (!favorite) {
+          db.favorites = db.favorites.filter((f) => !mine(f));
+          return;
+        }
+        // RLS: only a song the user can see (a missing one fails the same way).
+        const song = db.songs.find((s) => s.id === songId);
+        if (!song || (song.published_at === null && !isAdmin())) throw new ApiError("forbidden");
+        if (db.favorites.some(mine)) return;
+        db.favorites.push(
+          parseOrThrow(favoriteRowSchema, { user_id: user.id, song_id: songId, created_at: now() }),
+        );
       }),
 
     listOpenRequests: () =>

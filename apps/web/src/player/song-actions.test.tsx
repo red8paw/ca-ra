@@ -1,6 +1,17 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { createFakeApi } from "@ca-ra/supabase-api/fake";
+import { fireEvent, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
+import { api } from "../api/api";
+import { renderWithProviders } from "../test/render";
 import { SongActions } from "./song-actions";
+
+vi.mock(import("../api/api"), () => ({ api: createFakeApi({ signedInAs: "user" }) }));
+
+const publishedSongId = async () => {
+  const song = (await api.listSongs())[0];
+  if (!song) throw new Error("No seed song");
+  return song.id;
+};
 
 const setClipboard = (clipboard: Pick<Clipboard, "writeText"> | undefined) =>
   Object.defineProperty(navigator, "clipboard", { value: clipboard, configurable: true });
@@ -8,9 +19,9 @@ const setClipboard = (clipboard: Pick<Clipboard, "writeText"> | undefined) =>
 test("copy link copies the page URL and says so", async () => {
   const writeText = vi.fn(() => Promise.resolve());
   setClipboard({ writeText });
-  render(<SongActions />);
+  renderWithProviders(<SongActions songId={await publishedSongId()} />);
 
-  fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Copy link" }));
 
   expect(await screen.findByText("Link copied")).toBeInTheDocument();
   expect(writeText).toHaveBeenCalledWith(window.location.href);
@@ -21,18 +32,34 @@ test.each([
   ["the browser refuses", { writeText: () => Promise.reject(new Error("denied")) }],
 ])("copy link says it failed: %s", async (_name, clipboard) => {
   setClipboard(clipboard);
-  render(<SongActions />);
+  renderWithProviders(<SongActions songId={await publishedSongId()} />);
 
-  fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Copy link" }));
 
   expect(await screen.findByText("Could not copy the link")).toBeInTheDocument();
 });
 
-test("the star toggles", () => {
-  render(<SongActions />);
-  const star = screen.getByRole("button", { name: "Favourite" });
+test("the star saves the favourite, and unstarring removes it (D53)", async () => {
+  const songId = await publishedSongId();
+  renderWithProviders(<SongActions songId={songId} />);
+  const star = await screen.findByRole("button", { name: "Favourite" });
+
+  fireEvent.click(star);
+  await vi.waitFor(() => expect(star).toHaveAttribute("aria-pressed", "true"));
+  await vi.waitFor(async () => expect(await api.listFavoriteSongIds()).toEqual([songId]));
+
+  fireEvent.click(star);
+  await vi.waitFor(() => expect(star).toHaveAttribute("aria-pressed", "false"));
+  await vi.waitFor(async () => expect(await api.listFavoriteSongIds()).toEqual([]));
+});
+
+test("a failed save puts the star back and says so", async () => {
+  vi.spyOn(api, "setFavorite").mockRejectedValueOnce(new Error("offline"));
+  renderWithProviders(<SongActions songId={await publishedSongId()} />);
+  const star = await screen.findByRole("button", { name: "Favourite" });
 
   fireEvent.click(star);
 
-  expect(star).toHaveAttribute("aria-pressed", "true");
+  expect(await screen.findByText("Could not save your favourite")).toBeInTheDocument();
+  expect(star).toHaveAttribute("aria-pressed", "false");
 });

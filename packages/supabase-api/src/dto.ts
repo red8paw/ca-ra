@@ -43,6 +43,13 @@ export const songRequestRowSchema = z.object({
   created_at: timestamp,
 });
 
+// D53: a user's starred song.
+export const favoriteRowSchema = z.object({
+  user_id: z.uuid(),
+  song_id: z.uuid(),
+  created_at: timestamp,
+});
+
 export const jobRowSchema = z.object({
   id: z.uuid(),
   song_id: z.uuid(),
@@ -98,6 +105,7 @@ export type ProfileRow = z.infer<typeof profileRowSchema>;
 export type SongRow = z.infer<typeof songRowSchema>;
 export type SongRequestRow = z.infer<typeof songRequestRowSchema>;
 export type JobRow = z.infer<typeof jobRowSchema>;
+export type FavoriteRow = z.infer<typeof favoriteRowSchema>;
 export type PublishedSongRow = z.infer<typeof publishedSongRowSchema>;
 export type PlaybackFilesRow = z.infer<typeof playbackFilesRowSchema>;
 export type OpenRequestRow = z.infer<typeof openRequestRowSchema>;

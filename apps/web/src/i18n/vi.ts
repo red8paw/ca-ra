@@ -45,6 +45,7 @@ export const vi: typeof en = {
     sound: "Âm thanh",
     sounds: { instrumental: "Nhạc beat", original: "Bản gốc", vocals: "Chỉ giọng hát" },
     favorite: "Yêu thích",
+    favoriteError: "Không lưu được bài yêu thích",
     copyLink: "Sao chép liên kết",
     linkCopied: "Đã sao chép liên kết",
     copyFailed: "Không sao chép được liên kết",

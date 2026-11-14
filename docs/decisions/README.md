@@ -63,3 +63,4 @@ app).
 | [D50](D50-youtube-thumbnails.md)               | Song thumbnails from YouTube, as a responsive, lazy image             | accepted (Sam + Claude's recommendation) | frontend, performance, security, images   |
 | [D51](D51-retap-timing.md)                     | Fix word timings by re-tapping one line                               | accepted (Claude's recommendation)       | admin, lyrics, player, supabase, storage  |
 | [D52](D52-player-look.md)                      | The player looks like Apple Music's lyrics view                       | decided                                  | player, frontend, performance, lyrics     |
+| [D53](D53-favorites.md)                        | Favourites are a table, private to each user                          | accepted (Claude's recommendation)       | data, supabase, security, frontend        |

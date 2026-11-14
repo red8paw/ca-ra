@@ -13,6 +13,7 @@ import {
   playbackFilesRowSchema,
   profileRowSchema,
   publishedSongRowSchema,
+  favoriteRowSchema,
   songRequestRowSchema,
   songRowSchema,
 } from "../dto";
@@ -147,6 +148,26 @@ export const createSupabaseApi = (client: SupabaseClient): Api => ({
         .single(),
     );
     return toSongRequest(songRequestRowSchema.parse(row));
+  },
+
+  listFavoriteSongIds: async () => {
+    const schema = favoriteRowSchema.pick({ song_id: true });
+    const rows = await data(client.from("favorites").select(columns(schema)));
+    return z
+      .array(schema)
+      .parse(rows)
+      .map((row) => row.song_id);
+  },
+
+  setFavorite: async ({ songId, favorite }) => {
+    // RLS keeps both to the user's own rows; user_id defaults to auth.uid().
+    await data(
+      favorite
+        ? client
+            .from("favorites")
+            .upsert({ song_id: songId }, { onConflict: "user_id,song_id", ignoreDuplicates: true })
+        : client.from("favorites").delete().eq("song_id", songId),
+    );
   },
 
   listOpenRequests: async () => {

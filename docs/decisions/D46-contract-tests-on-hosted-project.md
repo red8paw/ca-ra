@@ -35,6 +35,8 @@
       `fail_stale_jobs`, a newer one is not.
   19. Synced lyrics (D51): only for a song in review; a new file each time; an admin may only add
       `karaoke-*.json` in a song's folder (no overwrite, no audio); the song never points to a missing file.
+  20. Favourites (D53): a user reads and removes only their own; stars only a song they can see (else
+      `forbidden`); starring or unstarring twice changes nothing.
 - **Same project as the app.** The tests own their rows: three users (`contract-*@ca-ra.test`, kept between
   runs), the fake's five seed songs with `[test]` titles and made-up video ids (`t-…`), their jobs, requests and
   dummy files. Each test inserts them again; the end of the run deletes them. Deletes match these ids only.
