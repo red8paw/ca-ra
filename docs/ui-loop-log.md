@@ -34,24 +34,26 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 
 ## Done
 
-| Round    | Commits                   | What                                                                                                                                                                                                      |
-| -------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0        | 37868da, a8258fc, 7277476 | Cover background, wider player, star / copy link, own controls, Apple Music lyrics (D52)                                                                                                                  |
-| 1        | 1c89c13                   | Cover max 320 px, centred title / artist / actions under it; both columns centred vertically                                                                                                              |
-| 1 review | eabfcc8                   | Review of rounds 0–1 (6 findings, all fixed): Pause/Play after a source switch, seek during a load, copy-link failure message, fast lines scroll faster, per-frame arrays, component tests                |
-| 2        | dbb1aaf, 677ecca          | Thin filled time slider (thumb on hover / focus / drag, always on touch), segmented sound switch; review: thumb hidden in dev (vendor selector list), track contrast 40%, fits 320 px                     |
-| 3        | 3d211a3, 047e01a          | Space play / pause, ← / → seek 5 s; review: keys after a click on Play, held Space, Shift+Space, the timing editor's last tap gave focus to the page (now back to its Re-tap button)                      |
-| 4        | e79286c                   | Click a lyric line to sing from it (half the gap around a line counts)                                                                                                                                    |
-| 4 review | f5f0703                   | ↑ / ↓ jump to the previous / next line (keyboard way to jump), clicks in the faded bottom 10% ignored, exact hit tests, E2E clicks a line                                                                 |
-| 5        | 80fae89                   | Loading skeleton with the final layout (cover and title first, then the player); error state with "Back to the songs"                                                                                     |
-| 5 review | c7c2624                   | ↑ before the first line went forward (now to 0); header shifted ~28 px when the title arrived; sturdier E2E click                                                                                         |
-| 6        | 38fe6b6, d74c311          | Home: heading, "All songs", a bigger search (icon, clear ×, `/` to focus), cards rounder with a play badge and zoom; review: clear keeps the phone keyboard, `/` tested in the request field              |
-| 7        | 65f8639, e29135b          | Header: mic logo mark, language pill with a globe (label for screen readers only), ghost-style links; review: wraps on 320 px phones (E2E), visible in high-contrast mode, sign-out error on its own line |
-| 8        | f468a45                   | Media Session: title, artist, cover on the lock screen and OS media controls; play / pause, ±5 s, seek                                                                                                    |
-| 8 review | eb8115d                   | Media Session: the OS's skip step, a sized cover, play / pause left to the browser, a late-info test                                                                                                      |
-| 9        | 0888940                   | Sign-in page: big logo, headline + pitch, Google's white sign-in button with the "G", three features, warm glow                                                                                           |
-| 9 review | 710b79b                   | Google button border (high contrast + Google's spec), feature text in one language each, VI "nhạc tiếng Anh", one shared `MicIcon`                                                                        |
-| 10       | 4ffe863                   | Admin: Requests / Songs as a segmented control, a coloured status dot per song (text unchanged), job errors in red, links underline on hover                                                              |
+| Round     | Commits                   | What                                                                                                                                                                                                      |
+| --------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0         | 37868da, a8258fc, 7277476 | Cover background, wider player, star / copy link, own controls, Apple Music lyrics (D52)                                                                                                                  |
+| 1         | 1c89c13                   | Cover max 320 px, centred title / artist / actions under it; both columns centred vertically                                                                                                              |
+| 1 review  | eabfcc8                   | Review of rounds 0–1 (6 findings, all fixed): Pause/Play after a source switch, seek during a load, copy-link failure message, fast lines scroll faster, per-frame arrays, component tests                |
+| 2         | dbb1aaf, 677ecca          | Thin filled time slider (thumb on hover / focus / drag, always on touch), segmented sound switch; review: thumb hidden in dev (vendor selector list), track contrast 40%, fits 320 px                     |
+| 3         | 3d211a3, 047e01a          | Space play / pause, ← / → seek 5 s; review: keys after a click on Play, held Space, Shift+Space, the timing editor's last tap gave focus to the page (now back to its Re-tap button)                      |
+| 4         | e79286c                   | Click a lyric line to sing from it (half the gap around a line counts)                                                                                                                                    |
+| 4 review  | f5f0703                   | ↑ / ↓ jump to the previous / next line (keyboard way to jump), clicks in the faded bottom 10% ignored, exact hit tests, E2E clicks a line                                                                 |
+| 5         | 80fae89                   | Loading skeleton with the final layout (cover and title first, then the player); error state with "Back to the songs"                                                                                     |
+| 5 review  | c7c2624                   | ↑ before the first line went forward (now to 0); header shifted ~28 px when the title arrived; sturdier E2E click                                                                                         |
+| 6         | 38fe6b6, d74c311          | Home: heading, "All songs", a bigger search (icon, clear ×, `/` to focus), cards rounder with a play badge and zoom; review: clear keeps the phone keyboard, `/` tested in the request field              |
+| 7         | 65f8639, e29135b          | Header: mic logo mark, language pill with a globe (label for screen readers only), ghost-style links; review: wraps on 320 px phones (E2E), visible in high-contrast mode, sign-out error on its own line |
+| 8         | f468a45                   | Media Session: title, artist, cover on the lock screen and OS media controls; play / pause, ±5 s, seek                                                                                                    |
+| 8 review  | eb8115d                   | Media Session: the OS's skip step, a sized cover, play / pause left to the browser, a late-info test                                                                                                      |
+| 9         | 0888940                   | Sign-in page: big logo, headline + pitch, Google's white sign-in button with the "G", three features, warm glow                                                                                           |
+| 9 review  | 710b79b                   | Google button border (high contrast + Google's spec), feature text in one language each, VI "nhạc tiếng Anh", one shared `MicIcon`                                                                        |
+| 10        | 4ffe863                   | Admin: Requests / Songs as a segmented control, a coloured status dot per song (text unchanged), job errors in red, links underline on hover                                                              |
+| 10 review | 008fbc2                   | Active admin tab visible in high-contrast mode; a test that the router marks the active tab                                                                                                               |
+| 11        | a40d51c                   | Favourites (D53): `favorites` table + RLS + Api + fake + contract test (rule 20); the player's star saves, optimistic with undo on error                                                                  |
 
 ## Claude's decisions (Sam to review)
 
@@ -78,6 +80,8 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
   tokens).
 - Round 10: new theme tokens `--color-danger` (oklch 0.7 0.19 25) and `--color-success` (oklch 0.76 0.15 155);
   status dot colours: failed red, queued / running amber pulsing, review amber, published green.
+- Round 11: favourites as a table with RLS (D53, "accepted (Claude's recommendation)"), not `localStorage`; the
+  star updates at once and undoes itself on an error ("Could not save your favourite").
 
 ## Not checked
 
@@ -114,6 +118,9 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 
 ## Questions for Sam
 
+- **Before you push (round 11):** apply the favourites migration to the hosted project:
+  `supabase db push --remote` (from the repo root). I did not touch the hosted database overnight. Until it is
+  applied, `pnpm test` fails one test (the hosted contract test for rule 20) and the deployed star would fail.
 - Round 8 review: a pause from the lock screen / headset during a sound switch is undone when the new file can
   play (`switchSource` plays on `canplay`). The page's Pause button had the same gap. The D42 change above
   (`play()` right after the new `src`) fixes both.
