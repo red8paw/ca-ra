@@ -65,6 +65,7 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 | 16        | d6bffe8, 7b5c55c          | Home: filter songs by language (`?lang=vi`), cards show the length. **Bug found:** "All" looked active next to the chosen filter (here and in the admin filters; the router matched search params as a subset) — fixed with `explicitUndefined`, tests for both       |
 | 16 review | ed2c808                   | Typing a search kept only `q` (dropped `lang`) — fixed; a language chip no longer scrolls to the top. **Not done (usage limit):** an empty-language message ("No songs here."), a test for the search + language case, and removing the double marking of admin chips |
 | 17        | 1dfc3d6                   | Pages cross-fade in 180 ms (the router's View Transitions); off while typing a search (it navigates per key) and with reduced motion                                                                                                                                  |
+| 17 review | 9f6d754                   | No cross-fade after an iPhone swipe back (`hasUAVisualTransition`); empty text "No songs here yet."; route tests renamed `-routes.test.tsx`                                                                                                                           |
 
 ## Claude's decisions (Sam to review)
 
@@ -106,6 +107,7 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 
 ## Not checked
 
+- Round 17 review: the iPhone swipe-back case is from the spec and the router's code, not tested on a device.
 - 2026-11-15: the loop paused at a usage limit after round 16 and resumed when it reset.
 - Process: in round 16 I committed d6bffe8 with one admin test failing (my command checked a grep, not the test's
   exit code); 7b5c55c fixed it. Commits since then run only when the tests pass.
