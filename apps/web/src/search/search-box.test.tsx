@@ -46,7 +46,7 @@ describe("typing", () => {
 
     await userEvent.type(input, "xyz");
 
-    expect(await screen.findByRole("status")).toHaveTextContent("No songs match “xyz”.");
+    expect(await screen.findByText("No songs match “xyz”.")).toHaveRole("status");
     expect(screen.getByRole("textbox", { name: "YouTube link" })).toBeInTheDocument();
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });

@@ -30,7 +30,8 @@ const SongInfoSection = ({ song }: { song: AdminSong }) => {
         pending={update.isPending}
         onSubmit={(form) => update.mutate(form)}
       />
-      {update.isSuccess && <output className="block">{t("admin.song.saved")}</output>}
+      {/* <output> is a live region: always in the page, so screen readers announce the message. */}
+      <output className="block empty:hidden">{update.isSuccess && t("admin.song.saved")}</output>
       {update.isError && (
         <p role="alert">{t(invalid ? "admin.songInfo.invalid" : "admin.song.saveError")}</p>
       )}

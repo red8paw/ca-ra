@@ -25,39 +25,43 @@ export const RequestSong = () => {
     },
   });
 
-  if (request.isSuccess) return <output className="mt-2 block">{t("request.sent")}</output>;
   return (
-    <form
-      className="mt-2 flex flex-wrap items-end gap-2"
-      onSubmit={(e) => {
-        e.preventDefault();
-        const input = new FormData(e.currentTarget).get("link");
-        if (typeof input === "string") request.mutate(input);
-      }}
-    >
-      <label htmlFor={id} className="grid gap-1 text-sm">
-        {t("request.link")}
-        <input
-          id={id}
-          name="link"
-          required
-          autoComplete="off"
-          placeholder="https://youtu.be/…"
-          className="rounded border border-line bg-surface px-2 py-1 text-ink"
-        />
-      </label>
-      <button
-        type="submit"
-        disabled={request.isPending}
-        className="rounded-lg bg-accent px-4 py-1.5 font-medium text-bg disabled:opacity-60"
+    <>
+      <form
+        className="mt-2 flex flex-wrap items-end gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const input = new FormData(e.currentTarget).get("link");
+          if (typeof input === "string") request.mutate(input);
+        }}
       >
-        {t("request.submit")}
-      </button>
-      {request.isError && (
-        <p role="alert" className="basis-full">
-          {t(errorKey(request.error))}
-        </p>
-      )}
-    </form>
+        <label htmlFor={id} className="grid gap-1 text-sm">
+          {t("request.link")}
+          <input
+            id={id}
+            name="link"
+            required
+            autoComplete="off"
+            placeholder="https://youtu.be/…"
+            className="rounded border border-line bg-surface px-2 py-1 text-ink"
+          />
+        </label>
+        <button
+          type="submit"
+          disabled={request.isPending}
+          className="rounded-lg bg-accent px-4 py-1.5 font-medium text-bg disabled:opacity-60"
+        >
+          {t("request.submit")}
+        </button>
+        {request.isError && (
+          <p role="alert" className="basis-full">
+            {t(errorKey(request.error))}
+          </p>
+        )}
+      </form>
+      {/* <output> is a live region: always in the page, so screen readers announce the message.
+          The form stays, so focus stays on its button. */}
+      <output className="mt-2 block empty:hidden">{request.isSuccess && t("request.sent")}</output>
+    </>
   );
 };

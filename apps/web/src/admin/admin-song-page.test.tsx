@@ -85,14 +85,16 @@ test("a retry that meets an active job says to wait", async () => {
   );
 });
 
-test("editing the song info saves it", async () => {
+test("editing the song info saves it, and says so in a live region", async () => {
   const user = await renderSong(seed.review);
+  // Already in the page before the save: screen readers skip a live region added with its text.
+  const [status] = screen.getAllByRole("status");
 
   await user.clear(screen.getByLabelText("Title"));
   await user.type(screen.getByLabelText("Title"), "Chuyện Dở Dang (Live)");
   await user.click(screen.getByRole("button", { name: "Save" }));
 
-  expect(await screen.findByRole("status")).toHaveTextContent("Saved.");
+  await expect.poll(() => status?.textContent).toBe("Saved.");
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Chuyện Dở Dang (Live)");
 });
 
@@ -105,12 +107,13 @@ test("an unknown song says it does not exist", async () => {
 test("new lyrics for a song in review: saved, and alignment is queued again", async () => {
   const user = await renderSong(seed.review);
   const lyrics = await screen.findByRole("textbox", { name: "Lyrics" });
+  const [, status] = screen.getAllByRole("status");
 
   await user.clear(lyrics);
   await user.type(lyrics, "Câu chuyện mới");
   await user.click(screen.getByRole("button", { name: "Save lyrics" }));
 
-  expect(await screen.findByText("Lyrics saved.")).toBeInTheDocument();
+  await expect.poll(() => status?.textContent).toBe("Lyrics saved.");
   expect(await screen.findByText("Alignment · queued")).toBeInTheDocument();
   expect(await api.getSongLyrics((await adminSong(seed.review)).id)).toBe("Câu chuyện mới");
 });

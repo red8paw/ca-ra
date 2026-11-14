@@ -74,7 +74,8 @@ export const LyricsSection = ({ song }: { song: AdminSong }) => {
           )}
         </form>
       )}
-      {save.isSuccess && <output className="block">{t("admin.lyrics.saved")}</output>}
+      {/* <output> is a live region: always in the page, so screen readers announce the message. */}
+      <output className="block empty:hidden">{save.isSuccess && t("admin.lyrics.saved")}</output>
       {save.isError && <p role="alert">{t(saveErrorKey(save.error))}</p>}
     </section>
   );
