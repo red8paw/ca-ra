@@ -46,10 +46,21 @@ def log(message: str) -> None:
     print(f"{datetime.now():%H:%M:%S} {message}", flush=True)
 
 
+def upload_files(api: Api, job: Job, outputs: dict[str, Any]) -> dict[str, Any]:
+    """Uploads the files a step made, and puts their bucket paths in the outputs."""
+    uploaded: dict[str, Any] = {}
+    for name, value in outputs.items():
+        if isinstance(value, Path):
+            value = api.upload(job.song.id, value)
+            log(f"Uploaded {value}")
+        uploaded[name] = value
+    return uploaded
+
+
 def run_once(api: Api, steps: dict[str, Step] = STEPS) -> bool:
     """Runs the next queued job. False when there is none."""
     if stale := api.fail_stale_jobs():
-        log(f"Failed {stale} job(s) that ran for over an hour")
+        log(f"Failed {stale} job(s) that ran for over 2 hours")
     job = api.claim_job()
     if job is None:
         return False
@@ -58,8 +69,13 @@ def run_once(api: Api, steps: dict[str, Step] = STEPS) -> bool:
         log(f"{job.step}: {job.song.artist} - {job.song.title} (job {job.job_id})")
         # The models write big files: an empty folder per job, deleted after it.
         with tempfile.TemporaryDirectory(prefix="ca-ra-", ignore_cleanup_errors=True) as work:
+            # 1. The step: download, run the model.
             outputs = steps[job.step](job, api, Path(work))
+            # 2. Its files go to the bucket first, so the database never points to a missing file.
+            outputs = upload_files(api, job, outputs)
+        # 3. The database: the song's new fields, the job succeeded, the next step queued.
         api.complete_job(job.job_id, outputs)
+        log(f"Saved to the database: {', '.join(outputs)}")
     except KeyboardInterrupt:
         api.fail_job(job.job_id, "The worker was stopped during this job.")
         raise

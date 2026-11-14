@@ -1,4 +1,5 @@
 import os
+import subprocess
 import sys
 import time
 
@@ -24,7 +25,18 @@ def test_vietnamese_output_does_not_break_the_worker():
     run("ok", python("print('Ngã Tư Không Đèn')"), timeout=10)
 
 
-@pytest.mark.skipif(os.name == "nt", reason="checks the process group (POSIX)")
+def is_running(pid: int) -> bool:
+    if os.name == "nt":
+        # os.kill(pid, 0) would kill the process on Windows.
+        tasks = subprocess.run(["tasklist", "/FI", f"PID eq {pid}"], capture_output=True, text=True)
+        return str(pid) in tasks.stdout
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
 def test_a_hang_is_stopped_with_its_children(tmp_path):
     pid_file = tmp_path / "grandchild.pid"
     # Like `conda run`: the model runs in a grandchild.
@@ -40,7 +52,5 @@ def test_a_hang_is_stopped_with_its_children(tmp_path):
         run("stable-ts", python(code), timeout=2)
 
     assert time.monotonic() - started < 10
-    grandchild = int(pid_file.read_text())
-    time.sleep(0.2)
-    with pytest.raises(ProcessLookupError):
-        os.kill(grandchild, 0)
+    time.sleep(0.5)
+    assert not is_running(int(pid_file.read_text()))

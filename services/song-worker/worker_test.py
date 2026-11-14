@@ -13,6 +13,7 @@ class FakeApi:
         self.queue = list(jobs)
         self.completed: list[tuple[str, dict]] = []
         self.failed: list[tuple[str, str]] = []
+        self.uploaded: list[str] = []
 
     def fail_stale_jobs(self) -> int:
         return 0
@@ -25,6 +26,13 @@ class FakeApi:
 
     def fail_job(self, job_id: str, error: str) -> None:
         self.failed.append((job_id, error))
+
+    def upload(self, song_id: str, file: Path) -> str:
+        # Like the real upload, which opens the file.
+        if not file.exists():
+            raise FileNotFoundError(file)
+        self.uploaded.append(f"{song_id}/{file.name}")
+        return f"{song_id}/{file.name}"
 
 
 def job(job_id: str, step: str = "lyrics") -> Job:
@@ -50,6 +58,31 @@ def test_a_job_that_works_is_completed():
     assert run_once(api, {"lyrics": lyrics_step}) is True
     assert api.completed == [("j1", {"lyrics": "la la"})]
     assert api.failed == []
+
+
+def test_files_are_uploaded_before_the_database_gets_their_paths():
+    api = FakeApi(job("j1", "alignment"))
+
+    def alignment(job, api, work):
+        (work / "karaoke.json").write_text("{}")
+        return {"synced_lyrics_path": work / "karaoke.json"}
+
+    run_once(api, {"alignment": alignment})
+
+    assert api.uploaded == ["s1/karaoke.json"]
+    assert api.completed == [("j1", {"synced_lyrics_path": "s1/karaoke.json"})]
+
+
+def test_a_failed_upload_fails_the_job():
+    api = FakeApi(job("j1", "alignment"))
+
+    def alignment(job, api, work):
+        return {"synced_lyrics_path": work / "never-written.json"}
+
+    run_once(api, {"alignment": alignment})
+
+    assert api.completed == []
+    assert api.failed[0][0] == "j1" and api.failed[0][1].startswith("FileNotFoundError")
 
 
 def test_a_crash_fails_the_job_and_the_next_job_still_runs():

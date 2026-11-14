@@ -4,22 +4,23 @@
   2026-11-14
 - **Tags:** worker, backend, supabase, testing, ci
 - **Code:** `services/song-worker`, `supabase/migrations/20261114120000_worker_functions.sql`,
-  `.github/workflows/ci.yml`
+  `supabase/migrations/20261114140000_stale_jobs_after_two_hours.sql`, `.github/workflows/ci.yml`
 - **Related:** D08, D25, D26, D35, D36, D46
 
 ## Decision
 
-1. **Loop.** Every 10 s the worker fails stale jobs, then claims the oldest queued job (`claim_job`), runs its
-   step in an empty temp folder, and calls `complete_job` (saves the outputs, queues the next missing step) or
-   `fail_job` (the error the admin reads). One job at a time. All steps run on the Windows GPU PC.
-2. **Safe from the models.** demucs and stable-ts run in a child process (`conda run`), with a time limit (20 min;
+1. **Loop.** Every 10 s the worker fails stale jobs, then claims the oldest queued job (`claim_job`) and:
+   (1) runs its step in an empty temp folder; (2) uploads the step's files to the bucket; (3) calls `complete_job`
+   (saves the outputs, queues the next missing step). Files go first, so the database never points to a missing
+   file. Any error → `fail_job` (the error the admin reads). One job at a time. All steps run on the Windows GPU PC.
+2. **Safe from the models.** demucs and stable-ts run in a child process (`conda run`), with a time limit (30 min, Sam;
    10 min for yt-dlp). A crash, a non-zero exit or a hang fails the job, kills the whole process tree (no model
    left on the GPU) and the worker goes on with the next job. Any other error in a step fails the job too. An error
    talking to Supabase is logged, and the loop tries again 10 s later. Ctrl+C fails the current job, then stops.
-3. **Stuck jobs (D35's open point).** A job `running` for over an hour lost its worker (killed, PC off). Each loop
+3. **Stuck jobs (D35's open point).** A job `running` for over 2 hours lost its worker (killed, PC off). Each loop
    calls `fail_stale_jobs()`, which fails it ("Timed out: the worker stopped during this job"), so Retry works
    again. A time limit, not "fail every running job at start", so two workers (Mac and PC) never fail each other's
-   jobs.
+   jobs. 2 hours, because an audio job can take ~55 min (download 10 + demucs 30 + uploads).
 4. **SQL.** `claim_job` (`FOR UPDATE SKIP LOCKED`), `complete_job`, `fail_job`, `fail_stale_jobs`: one transaction
    each, `service_role` only (the secret key). They never take test rows (`[test]` / `[e2e]` titles), so a live
    worker can't break a test run on the shared project (D46).

@@ -1,5 +1,6 @@
 """The three steps (D35). Each takes a claimed job and an empty folder, and returns the outputs
-for complete_job. The models run in child processes: a crash or a hang fails only the job."""
+for complete_job: values, and local files that worker.py uploads. The models run in child
+processes: a crash or a hang fails only the job."""
 
 import json
 import os
@@ -19,9 +20,9 @@ HERE = Path(__file__).parent
 MODELS_ENV = "ca-ra-models"
 # conda sets CONDA_EXE when it starts the worker (package.json).
 CONDA = os.environ.get("CONDA_EXE") or "conda"
-# Each child gets at most this long; a job stays well under fail_stale_jobs' hour (D48).
+# Each child gets at most this long; a job stays well under fail_stale_jobs' 2 hours (D48).
 DOWNLOAD_SECONDS = 10 * 60
-MODEL_SECONDS = 20 * 60
+MODEL_SECONDS = 30 * 60
 # UTF-8 for Vietnamese text on Windows; unbuffered, so the output shows live; no progress bars,
 # which never end their line.
 CHILD_ENV = {**os.environ, "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1", "TQDM_DISABLE": "1"}
@@ -112,9 +113,9 @@ def audio(job: Job, api: Api, work: Path) -> dict[str, Any]:
     vocals = (stems / "vocals.mp3").rename(work / "vocals.mp3")
     return {
         "duration_seconds": round(float(duration.read_text().strip())),
-        "original_audio_path": api.upload(job.song.id, original),
-        "instrumental_path": api.upload(job.song.id, instrumental),
-        "vocals_path": api.upload(job.song.id, vocals),
+        "original_audio_path": original,
+        "instrumental_path": instrumental,
+        "vocals_path": vocals,
     }
 
 
@@ -142,7 +143,7 @@ def alignment(job: Job, api: Api, work: Path) -> dict[str, Any]:
     synced = karaoke.convert(json.loads(aligned.read_text(encoding="utf-8")), job.song)
     out = work / "karaoke.json"
     out.write_text(json.dumps(synced, ensure_ascii=False), encoding="utf-8")
-    return {"synced_lyrics_path": api.upload(job.song.id, out)}
+    return {"synced_lyrics_path": out}
 
 
 STEPS = {"audio": audio, "lyrics": lyrics, "alignment": alignment}
