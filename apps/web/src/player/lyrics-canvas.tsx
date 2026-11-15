@@ -19,9 +19,15 @@ export const LyricsCanvas = ({
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
 
-    // D14: the canvas uses the same theme tokens as the CSS.
+    // D54: the canvas uses the same tokens as the CSS. They are light-dark() values, which only a colour
+    // property resolves, so each is read through `color`.
     const style = getComputedStyle(canvas);
-    const token = (name: string) => style.getPropertyValue(name).trim();
+    const token = (name: string) => {
+      canvas.style.color = `var(${name})`;
+      const color = style.color;
+      canvas.style.removeProperty("color");
+      return color;
+    };
     const renderer = createLyricsRenderer(ctx, lyrics, {
       colors: { sung: token("--color-ink"), unsung: token("--color-ink-faint") },
       fontFamily: style.fontFamily,

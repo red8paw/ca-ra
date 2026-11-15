@@ -1,6 +1,6 @@
 # D14: One theme, built as a theme system
 
-- **Status:** decided · 2026-11-13
+- **Status:** superseded by D54 · 2026-11-13
 - **Tags:** styling, frontend
 - **Code:** `apps/web/src/index.css`
 - **Related:** D20

@@ -54,9 +54,11 @@ export const PlayerPage = ({ songId }: { songId: string }) => {
   }
 
   return (
-    // data-wide: the root layout widens for the player (D52).
+    // data-wide: the root layout widens for the player. data-always-dark: the whole page is dark, in every
+    // theme, so the lyrics glow on the cover background (D52, D54).
     <article
       data-wide
+      data-always-dark
       className="grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-center md:gap-12"
     >
       {song.data && <CoverBackground src={song.data.thumbnail.src} />}

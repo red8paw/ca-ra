@@ -2,6 +2,7 @@
 export const en = {
   skipToContent: "Skip to content",
   language: { label: "Language" },
+  theme: { label: "Theme", system: "System", light: "Light", dark: "Dark" },
   notFound: { title: "This page does not exist." },
   auth: {
     title: "Sign in to sing",

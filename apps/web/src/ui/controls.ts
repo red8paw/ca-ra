@@ -5,6 +5,13 @@ export const iconButton =
   "grid size-10 place-items-center rounded-full text-ink/80 transition-colors hover:bg-ink/10 hover:text-ink";
 
 /**
+ * A header select with an icon on its left (language, theme). The transparent border shows in forced colours
+ * (Windows high contrast), where the background goes.
+ */
+export const pillSelect =
+  "h-9 cursor-pointer appearance-none rounded-full border border-transparent bg-ink/10 pr-3 pl-8 text-ink transition-colors hover:bg-ink/15";
+
+/**
  * A pill in a row of choices: filters, tabs, the sound switch. The current (aria-current) or pressed one is
  * filled. Its transparent outline shows only in forced colours (Windows high contrast), where the fill goes; not
  * while focused, so the focus ring stays. Full class names: Tailwind finds classes by reading the source.

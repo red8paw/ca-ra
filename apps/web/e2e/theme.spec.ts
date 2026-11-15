@@ -1,0 +1,30 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const bodyColor = (page: Page) =>
+  page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+
+test.describe("with a light system theme", () => {
+  test.use({ colorScheme: "light" });
+
+  test("follows the system, then keeps a picked theme after a reload", async ({ page }) => {
+    await page.goto("/");
+    const light = await bodyColor(page);
+
+    await page.getByRole("combobox", { name: "Theme" }).selectOption("dark");
+    expect(await bodyColor(page)).not.toBe(light);
+
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.getByRole("combobox", { name: "Theme" })).toHaveValue("dark");
+  });
+
+  test("the player page stays dark (D52, D54)", async ({ page }) => {
+    await page.goto("/");
+    const light = await bodyColor(page);
+
+    await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
+    await expect(page.getByRole("heading", { name: "Ngã Tư Không Đèn" })).toBeVisible();
+
+    expect(await bodyColor(page)).not.toBe(light);
+  });
+});

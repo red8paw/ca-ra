@@ -28,7 +28,7 @@ const SignIn = () => {
         type="button"
         onClick={() => signIn.mutate()}
         disabled={signIn.isPending}
-        // Google's sign-in button style: white, with the "G". Not theme colours (D14): Google's own.
+        // Google's sign-in button style: white, with the "G". Not theme colours (D54): Google's own.
         className="mt-8 flex items-center gap-3 rounded-full border border-[#747775] bg-[#fff] px-6 py-3 font-medium text-[#1f1f1f] shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60"
       >
         <svg viewBox="0 0 48 48" className="size-5" aria-hidden>

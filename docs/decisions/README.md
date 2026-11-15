@@ -24,7 +24,7 @@ app).
 | [D08](D08-alignment-on-gpu-pc.md)              | The alignment model runs on a local GPU PC                            | decided                                  | worker, testing                           |
 | [D10](D10-audio-private-bucket.md)             | Audio: private bucket, signed URLs, never in git                      | decided                                  | audio, security, storage                  |
 | [D13](D13-i18n-en-vi.md)                       | English and Vietnamese UI                                             | decided                                  | i18n, frontend                            |
-| [D14](D14-theme-system.md)                     | One theme, built as a theme system                                    | decided                                  | styling, frontend                         |
+| [D14](D14-theme-system.md)                     | One theme, built as a theme system                                    | superseded by D54                        | styling, frontend                         |
 | [D15](D15-error-tracking-later.md)             | Error tracking (Sentry) later                                         | deferred                                 | observability                             |
 | [D16](D16-google-only-sign-in.md)              | Google-only sign-in; E2E signs in without Google                      | decided · test sign-in in D45            | auth, security, testing                   |
 | [D17](D17-fresh-supabase-schema-as-code.md)    | Fresh Supabase project; schema as SQL files                           | decided                                  | backend, supabase                         |
@@ -64,3 +64,4 @@ app).
 | [D51](D51-retap-timing.md)                     | Fix word timings by re-tapping one line                               | accepted (Claude's recommendation)       | admin, lyrics, player, supabase, storage  |
 | [D52](D52-player-look.md)                      | The player looks like Apple Music's lyrics view                       | decided                                  | player, frontend, performance, lyrics     |
 | [D53](D53-favorites.md)                        | Favourites are a table, private to each user                          | accepted (Claude's recommendation)       | data, supabase, security, frontend        |
+| [D54](D54-light-dark-system-theme.md)          | Light, dark and system theme; the player stays dark                   | decided                                  | styling, frontend                         |

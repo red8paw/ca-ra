@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { pillSelect } from "../ui/controls";
 import { isUiLanguage, saveLanguage, uiLanguages, type UiLanguage } from "./language";
 
 // Each language is named in itself, so a reader can find their own.
@@ -31,8 +32,7 @@ export const LanguageSelect = () => {
       <select
         value={i18n.resolvedLanguage}
         onChange={(e) => change(e.target.value)}
-        // The transparent border shows in forced colors (Windows high contrast), where the background goes.
-        className="h-9 cursor-pointer appearance-none rounded-full border border-transparent bg-ink/10 pr-3 pl-8 text-ink transition-colors hover:bg-ink/15"
+        className={pillSelect}
       >
         {uiLanguages.map((language) => (
           <option key={language} value={language} lang={language}>
