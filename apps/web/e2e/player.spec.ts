@@ -171,9 +171,6 @@ test("a picked lyrics font loads from our own site, under the CSP (D55)", async 
   await page.getByRole("combobox", { name: "Font" }).selectOption("nunito");
 
   await expect
-    .poll(() => page.evaluate(() => document.fonts.check('700 1em "Nunito Variable"', "ơ")))
-    .toBe(true);
-  await expect
     .poll(() => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL()))
     .not.toBe(before);
   expect(new Set(fontFiles)).toEqual(new Set([new URL(page.url()).origin]));

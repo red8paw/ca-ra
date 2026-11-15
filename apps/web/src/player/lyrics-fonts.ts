@@ -50,12 +50,12 @@ export const fonts: Record<
 };
 
 /**
- * The CSS font family for the lyrics canvas once its files are loaded ("" = the page's font), or undefined
- * before the first one is ready. While the next font loads, the last one stays: no blank lyrics on a change.
- * A canvas doesn't redraw when a font arrives, so it must wait for the font.
+ * The CSS font family for the lyrics canvas once its files are loaded ("" = the page's font). Until then, and
+ * while the next font loads, the last one stays: the lyrics are never blank. A canvas doesn't redraw when a font
+ * arrives, so it must wait for the font.
  */
 export const useLyricsFontFamily = (font: LyricsFont, text: string) => {
-  const [family, setFamily] = useState<string>();
+  const [family, setFamily] = useState("");
   useEffect(() => {
     let current = true;
     const load = async () => {

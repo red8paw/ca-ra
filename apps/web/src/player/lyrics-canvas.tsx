@@ -24,7 +24,7 @@ export const LyricsCanvas = ({
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx || fontFamily === undefined) return;
+    if (!canvas || !ctx) return;
 
     // D54: the canvas uses the same tokens as the CSS. They are light-dark() values, which only a colour
     // property resolves, so each is read through `color`.
