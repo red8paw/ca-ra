@@ -98,7 +98,10 @@ player stays dark in light theme.
 | 29                      | 404156c, 487f369                   | One Settings menu in the header (language, theme, sign out): one row on phones. Fix: the song list waited seconds for failing favourites (hosted project, no table yet)                                                                                                                                                                                                                                                                         |
 | 29 review               | 3639b91                            | Space re-opened the menu on the player after Escape; menu drifted on scroll / resize; the no-popover fallback removed                                                                                                                                                                                                                                                                                                                           |
 | 30                      | dd5c313                            | Home: max-w-6xl, 4 columns, favourites shelf with mouse arrows, bigger heading, search 42rem.                                                                                                                                                                                                                                                                                                                                                   |
-| 31                      | 356570d                            | Admin: stage badges, compact actions, tab counts, two-column song page with back link. **Not reviewed.** A unit test for the tab counts failed (the counts didn't appear in jsdom) and was dropped; not debugged                                                                                                                                                                                                                                |
+| 30 review               | d46c32f, 2fc12b0                   | A Tab-focused shelf card stayed mostly off screen; the shelf clipped the focus ring; arrows showed when the row fit; admin rows 900 px wide; Save overflowed its card; fewer high-priority images. Design: shelf cards as wide as grid cards, heading 48 px only from 1024 px                                                                                                                                                                   |
+| 31                      | 356570d, 0f32137                   | Admin: stage badges, compact actions, tab counts, two-column song page with back link; phone rows put badge and actions beside the title. **Bug found:** the tab counts read "Requests2 open" to screen readers (an element's own text is trimmed for its name); test restored                                                                                                                                                                  |
+| 31 review               | 8e1d48e                            | Main buttons had no outline in forced colours; hover dropped light-theme button text to 4:1; the back link lost the list filter (now in the song page URL); count pill vanished on the active tab; long titles cut. Design: request rows use the song-row grid; Approve is an outline button that turns into Cancel; the song info form lays out by its card's width (container query); hosted admin E2E updated                                |
+| 32                      | f258c4f, 81d2580                   | **Bug found:** the Settings menu stayed open over the sign-in page after Sign out (now closes when the profile goes; E2E). A Reset button in the lyrics settings, shown only when something changed                                                                                                                                                                                                                                             |
 
 ## Claude's decisions (Sam to review)
 
@@ -148,6 +151,9 @@ player stays dark in light theme.
 - Round 27: sizes ×0.8 / ×1 / ×1.25 / ×1.5; cream `#fff6d5` (from the reference video); "Amber" is the accent;
   "Calm" uses Apple's reduced-motion speeds; the popover sits at the bottom corner without a backdrop so the
   lyrics change live next to it. VI: "Cài đặt lời bài hát", "Chữ đã hát", "Hổ phách", "Đứng yên".
+- Round 31: admin rows keep a max width of 56rem (the action stays near its song); primary buttons are pills with
+  `hover:brightness-95`; a `secondaryButton` (outline) for Stop and Approve; inputs keep `rounded` corners (not
+  unified with the pill buttons).
 - Round 28: the six fonts (all OFL, all with Vietnamese letters); a native select, font names not drawn in their own
   font (that would download every font when the settings open).
 
@@ -216,6 +222,9 @@ player stays dark in light theme.
 - Round 2: on touch screens the slider thumb is always visible (no hover there).
 
 ## Questions for Sam
+
+- Round 31 review: make the admin song page's left column (player, publish, jobs) sticky? Not done: it is taller
+  than the screen (~1,300 px), so its bottom would be out of reach while it sticks.
 
 - Round 28: show each font's name in its own font in the settings? Nicer, but it downloads all six fonts
   (~300 KB) the first time the settings open.
