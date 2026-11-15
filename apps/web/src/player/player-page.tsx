@@ -1,6 +1,7 @@
 import { ApiError } from "@ca-ra/supabase-api";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { Thumbnail } from "../songs/thumbnail";
@@ -35,6 +36,13 @@ export const PlayerPage = ({ songId }: { songId: string }) => {
   const song = useQuery({ queryKey: ["songs", songId], queryFn: () => api.getSong(songId) });
   const { sources, lyrics } = usePlayback(songId);
   useDocumentTitle(song.data?.title);
+  // theme.js marks <html> dark on a direct song link, before React; the page's own mark takes over (D54).
+  useEffect(
+    () => () => {
+      delete document.documentElement.dataset.alwaysDark;
+    },
+    [],
+  );
 
   // An unknown or unpublished song (RLS hides it): say it isn't there, not that loading failed.
   if (song.error instanceof ApiError && song.error.code === "not_found") {

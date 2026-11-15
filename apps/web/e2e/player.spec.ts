@@ -8,13 +8,18 @@ test("a song shows its lyrics on the canvas and switches sound at the same posit
   await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
   await expect(page.getByRole("heading", { name: "Ngã Tư Không Đèn" })).toBeVisible();
 
-  // The canvas has drawn the first lines: some pixels are no longer transparent.
+  // The canvas has drawn the first lines in the theme's light ink: some pixels are light, not transparent
+  // (an unresolved light-dark() token would draw in the default black, D54).
   const canvas = page.getByLabel("Synced lyrics");
   await expect
     .poll(() =>
       canvas.evaluate((c: HTMLCanvasElement) => {
         const pixels = c.getContext("2d")?.getImageData(0, 0, c.width, c.height).data ?? [];
-        return pixels.some((value, i) => i % 4 === 3 && value > 0);
+        for (let i = 0; i < pixels.length; i += 4) {
+          const [r = 0, g = 0, b = 0, a = 0] = pixels.slice(i, i + 4);
+          if (a > 0 && r > 150 && g > 150 && b > 150) return true;
+        }
+        return false;
       }),
     )
     .toBe(true);

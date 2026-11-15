@@ -20,7 +20,8 @@
 }
 
 @layer base {
-  /* D54: the system theme, unless the user picked one (theme.ts). The player page is always dark (D52). */
+  /* D54: the system theme, unless the user picked one (theme.ts). The player page is always dark (D52); theme.js
+     marks <html> before the first paint when a song link is opened directly. */
   html {
     color-scheme: light dark;
   }
@@ -28,6 +29,7 @@
     color-scheme: light;
   }
   html[data-theme="dark"],
+  html[data-always-dark],
   html:has([data-always-dark]) {
     color-scheme: dark;
   }

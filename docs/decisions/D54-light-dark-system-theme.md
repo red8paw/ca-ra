@@ -16,7 +16,9 @@
    (CSP allows it: same origin).
 5. **The player is dark in every theme** (like Apple Music and Spotify): the lyrics glow with `plus-lighter` on
    the cover background. The player page marks itself `data-always-dark` and `html:has([data-always-dark])` turns
-   the whole page dark; the admin review player is a dark card (`scheme-dark`).
+   the whole page dark; the admin review player is a dark card (`scheme-dark`). A song link opened directly is
+   dark from the first paint: `theme.js` marks `<html data-always-dark>` for `/songs/…`, and the player page
+   clears that mark when it unmounts.
 6. **Light colours keep WCAG AA:** the accent, danger and success text colours are darker in light (4.5:1 or more on
    the background).
 
@@ -34,5 +36,6 @@ theme. A dark island is one `color-scheme: dark`.
 
 ## Consequences
 
-- The lyrics canvas reads tokens through `color` (only a colour property resolves `light-dark()`).
+- The lyrics canvas reads tokens through `color` (only a colour property resolves `light-dark()`). It is
+  `forced-color-adjust: none`, or Windows high contrast would replace that colour and the lyrics would vanish.
 - `light-dark()` needs Chrome 123, Safari 17.5 or Firefox 120 (2024). Older browsers get no colours.
