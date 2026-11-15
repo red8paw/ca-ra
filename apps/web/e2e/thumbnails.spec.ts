@@ -15,12 +15,14 @@ test("thumbnails load without a referrer; the first rows first, the rest lazily"
 
   const images = page.getByRole("list").first().locator("img");
   await expect(images.first()).toHaveAttribute("data-loaded", "true");
-  // 112 px wide at 1x: srcset picks the 320w file, not the 480w one.
+  // About 256 px wide at 1x: srcset picks the 320w file, not the 480w one.
   expect(await images.first().evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(
     /\/mqdefault\.jpg$/,
   );
   await expect(images.first()).toHaveAttribute("fetchpriority", "high");
-  await expect(images.nth(3)).toHaveAttribute("loading", "lazy");
+  // The first row (4 cards at 1280 px) loads at once, the next lazily.
+  await expect(images.nth(3)).toHaveAttribute("loading", "eager");
+  await expect(images.nth(4)).toHaveAttribute("loading", "lazy");
   expect(referrers.length).toBeGreaterThan(0);
   expect(referrers.every((referrer) => referrer === undefined)).toBe(true);
 });

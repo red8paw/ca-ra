@@ -42,6 +42,8 @@ export const en = {
     title: "What do you want to sing?",
     all: "All songs",
     favorites: "Your favourites",
+    scrollBack: "Earlier favourites",
+    scrollForward: "More favourites",
     none: "No songs here yet.",
     language: "Song language",
     languages: { all: "All", vi: "Vietnamese", en: "English" },

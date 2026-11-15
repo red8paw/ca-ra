@@ -32,22 +32,25 @@ const HomePage = () => {
   });
   return (
     <>
-      <h1 className="mt-4 mb-5 text-3xl font-bold tracking-tight sm:mt-8 sm:text-4xl">
+      <h1 className="mt-4 mb-5 text-3xl font-bold tracking-tight sm:mt-8 sm:text-5xl">
         {t("songs.title")}
       </h1>
-      <SearchBox
-        key={historyIndex}
-        initialQuery={q}
-        // replace: one history entry per search, not per key.
-        onQueryChange={(query) =>
-          void navigate({
-            search: (prev) => ({ ...prev, q: query || undefined }),
-            replace: true,
-            // Not on every key: a transition would hold the page while the user types.
-            viewTransition: false,
-          })
-        }
-      />
+      {/* A search box as wide as a sentence, not the page. */}
+      <div className="mb-6 max-w-2xl">
+        <SearchBox
+          key={historyIndex}
+          initialQuery={q}
+          // replace: one history entry per search, not per key.
+          onQueryChange={(query) =>
+            void navigate({
+              search: (prev) => ({ ...prev, q: query || undefined }),
+              replace: true,
+              // Not on every key: a transition would hold the page while the user types.
+              viewTransition: false,
+            })
+          }
+        />
+      </div>
       <FavoriteSongs />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">{t("songs.all")}</h2>

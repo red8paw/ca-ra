@@ -16,7 +16,7 @@ const PageNotFound = () => {
 const RootLayout = () => {
   const { t } = useTranslation();
   return (
-    <div className="mx-auto min-h-svh max-w-3xl px-4 py-6 sm:px-6 has-data-wide:max-w-6xl">
+    <div className="mx-auto min-h-svh max-w-6xl px-4 py-6 sm:px-6">
       {/* WCAG 2.4.1: the first Tab offers a jump past the header. */}
       <a
         href="#main"

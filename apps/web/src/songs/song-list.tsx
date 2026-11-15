@@ -8,18 +8,29 @@ import { formatTime } from "../ui/format-time";
 import { favoritesQuery } from "./favorites-query";
 import { Thumbnail } from "./thumbnail";
 
-/** A song as a card (a row on phones), linking to its player. */
-export const SongCard = ({ song, priority = false }: { song: Song; priority?: boolean }) => (
-  <Link
-    to="/songs/$songId"
-    params={{ songId: song.id }}
-    className="group flex items-center gap-3 py-3 sm:flex-col sm:items-stretch sm:gap-2 sm:py-0"
-  >
-    {/* The first rows are on screen at once: load them first. 3 columns of ~15rem from 40rem. */}
-    <span className="relative w-28 shrink-0 overflow-hidden rounded-xl sm:w-full">
+const cardLayouts = {
+  // A row on phones, a card from 40rem.
+  responsive: "flex items-center gap-3 py-3 sm:flex-col sm:items-stretch sm:gap-2 sm:py-0",
+  card: "flex flex-col gap-2",
+} as const;
+const thumbnailBoxes = { responsive: "w-28 sm:w-full", card: "w-full" } as const;
+
+/** A song as a card (a row on phones unless `layout="card"`), linking to its player. */
+export const SongCard = ({
+  song,
+  priority = false,
+  layout = "responsive",
+}: {
+  song: Song;
+  priority?: boolean;
+  layout?: keyof typeof cardLayouts;
+}) => (
+  <Link to="/songs/$songId" params={{ songId: song.id }} className={`group ${cardLayouts[layout]}`}>
+    {/* About 16rem wide in the grid's 3–4 columns, 7rem as a phone row. */}
+    <span className={`relative shrink-0 overflow-hidden rounded-xl ${thumbnailBoxes[layout]}`}>
       <Thumbnail
         thumbnail={song.thumbnail}
-        sizes="(min-width: 40rem) 15rem, 7rem"
+        sizes="(min-width: 40rem) 16rem, 7rem"
         priority={priority}
         className="w-full transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
       />
@@ -55,10 +66,11 @@ export const SongList = memo(({ language }: { language?: Language }) => {
   const shown = songs.data.filter((song) => language === undefined || song.language === language);
   if (shown.length === 0) return <p className="text-ink-muted">{t("songs.none")}</p>;
   return (
-    <ul className="divide-y divide-line sm:grid sm:grid-cols-3 sm:gap-x-4 sm:gap-y-6 sm:divide-y-0">
+    <ul className="divide-y divide-line sm:grid sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 sm:divide-y-0 lg:grid-cols-4">
       {shown.map((song, index) => (
         <li key={song.id}>
-          <SongCard song={song} priority={index < 3} />
+          {/* The first row is on screen at once: load it first. */}
+          <SongCard song={song} priority={index < 4} />
         </li>
       ))}
     </ul>
