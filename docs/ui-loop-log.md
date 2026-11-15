@@ -1,7 +1,11 @@
-# UI loop log (overnight 2026-11-14 → 15)
+# UI loop log (overnight 2026-11-14 → 15, then session 2 on 2026-11-15)
 
-Claude improves the UI and UX on its own overnight. Sam reviews this file in the morning.
+Claude improves the UI and UX on its own. Sam reviews this file.
 Target: industry-quality UI and UX; build the missing logic behind UI that exists; do good UX ideas, then log them.
+**Session 2 target (Sam, 2026-11-15):** better design and layout for the home page and the admin pages (the player
+is good enough); light, dark and system theme; karaoke settings (Google Fonts, size, and more). Sam's answers:
+Fontsource (self-hosted), settings on this device, extras = alignment, sung colour, background motion; the
+player stays dark in light theme.
 
 ## How the loop works (Claude: read this at the start of every round)
 
@@ -31,6 +35,13 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 - [x] Sign-in page: review and polish
 - [x] Admin pages (first pass): review and polish
 - [x] Global (header round 7, page transitions round 17, focus round 18, VI strings round 24): consistent spacing and type scale, VI strings checked
+- [x] Session 2: light / dark / system theme (D54)
+- [x] Session 2: lyrics settings: size, alignment, sung colour, background motion (D55)
+- [x] Session 2: lyrics font, self-hosted Google Fonts (D55)
+- [ ] Session 2: header: one settings menu (language, theme, sign out); today it takes 3 rows on a phone
+- [ ] Session 2: home page layout: wider grid, favourites shelf, better hierarchy
+- [ ] Session 2: admin pages: song list as a table with columns, counts on tabs, smaller actions, page titles;
+      admin song page in two columns
 
 ## Done
 
@@ -78,6 +89,11 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 | 23 review               | dd9103d                            | Shortcuts button with any fine pointer (hybrid devices). Kept: the admin review player stays outside the cards                                                                                                                                                                                                                                                                                                                                  |
 | 24                      | 2e9c185                            | Vietnamese strings reviewed: "Chuyển đến nội dung chính", "Lùi / tiến", "Hãy …" in errors; the language feature line made clear in both languages                                                                                                                                                                                                                                                                                               |
 | 25 (whole-night review) | 22af5c4, b5cad06, 58d51f2, ad058ff | A fresh review of 1f1d734..HEAD as one change. **Bug:** after clicking the star, Space unstarred the song (E2E now). Sound switch and admin filters now visible in high contrast. Shared `iconButton`, `chip`, `blurAfterMouseClick`, `isTyping` (`ui/controls.ts`); one guarded `seek` for all four seek paths (the lock-screen seek had no D42 guard); `renderRoute` test helper; `formatTime` in `ui/`; dead exports gone; D52 / D53 updated |
+| 26                      | 0b3df9d                            | Light, dark and system theme (D54): `light-dark()` tokens, a theme select in the header, saved theme applied before the first paint (`public/theme.js`); the player page and the admin review player stay dark                                                                                                                                                                                                                                  |
+| 26 review               | 56e8961                            | Lyrics vanished in Windows high contrast (the canvas reads tokens through `color`) — `forced-color-adjust: none`; a song link opened directly painted light, then dark — `theme.js` marks it; E2E checks the lyrics are light                                                                                                                                                                                                                   |
+| 27                      | 91f638d                            | Lyrics settings popover (D55): text size S–XL, left / centred, sung colour white / cream / amber, background moving / calm / still; saved on this device, zod per field                                                                                                                                                                                                                                                                         |
+| 27 review               | e8eb89c                            | A click on the lyrics that closed the popover also seeked; Space pressed the last clicked choice again; popover top off screen on a sideways phone; the background jumped on a motion change (now forward-only angles, tested)                                                                                                                                                                                                                  |
+| 28                      | b185018                            | Lyrics font (D55): Default + Be Vietnam Pro, Nunito, Montserrat, Lexend, Playfair Display, Dancing Script, self-hosted with Fontsource; only the picked font downloads (Latin + Vietnamese subsets)                                                                                                                                                                                                                                             |
 
 ## Claude's decisions (Sam to review)
 
@@ -121,8 +137,20 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 - Round 25: the admin filter chips now use the same filled-ink chip as every other choice row (they were amber
   with a border).
 
+- Round 26: light tokens: accent oklch(0.56 0.15 55) (a darker amber, 4.7:1 on the light background), danger
+  oklch(0.55 0.2 25), success oklch(0.52 0.13 155), surface white, background oklch(0.985 0.004 280). The theme
+  select is a pill like the language select ("System / Light / Dark", VI "Theo hệ thống / Sáng / Tối").
+- Round 27: sizes ×0.8 / ×1 / ×1.25 / ×1.5; cream `#fff6d5` (from the reference video); "Amber" is the accent;
+  "Calm" uses Apple's reduced-motion speeds; the popover sits at the bottom corner without a backdrop so the
+  lyrics change live next to it. VI: "Cài đặt lời bài hát", "Chữ đã hát", "Hổ phách", "Đứng yên".
+- Round 28: the six fonts (all OFL, all with Vietnamese letters); a native select, font names not drawn in their own
+  font (that would download every font when the settings open).
+
 ## Not checked
 
+- Session 2: `light-dark()` in Safari 17.5 and Firefox (only Chromium checked); fonts in Safari (`document.fonts.load`).
+- Round 27: the still / stale redraw logic in the background loop has no unit test (the speeds do); checked by eye.
+- Round 27: the settings popover with a screen reader; Safari 17 popover placement.
 - Round 20 review: Safari / iOS for the shortcuts list (WebKit didn't launch for the reviewer).
 - Round 19 review: the request card (shown only while a search has no results) moves "All songs" down ~300 px
   while typing; not counted as layout shift (it follows the user's own input). Could become a one-line hint
@@ -161,6 +189,9 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 
 ## UX ideas done without asking
 
+- Round 27: the settings change the lyrics live (no Save button); a click on the lyrics closes the settings
+  without seeking.
+
 - Round 20: a keyboard-shortcuts list on the player (the keys were invisible).
 - Round 18: "Skip to content" link.
 - Round 17: a short cross-fade between pages.
@@ -178,8 +209,10 @@ Target: industry-quality UI and UX; build the missing logic behind UI that exist
 
 ## Questions for Sam
 
-- Round 21: the video's sung text is a warm cream (~`#fff6d5`); ours is the theme's near-white `ink`. A
-  `--color-lyric-sung` token would match it. Taste, so not changed.
+- Round 28: show each font's name in its own font in the settings? Nicer, but it downloads all six fonts
+  (~300 KB) the first time the settings open.
+
+- Round 21 (answered in session 2): the cream sung colour is now a setting (D55); the default stays white.
 - **Before you push (round 11):** apply the favourites migration to the hosted project:
   `supabase db push --remote` (from the repo root). I did not touch the hosted database overnight. Until it is
   applied, `pnpm test` fails one test (the hosted contract test for rule 20) and the deployed star would fail.
