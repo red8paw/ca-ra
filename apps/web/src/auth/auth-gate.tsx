@@ -1,12 +1,15 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { profileKey, useProfile } from "./use-profile";
 import { MicIcon } from "../ui/mic-icon";
+import { clearBootDarkMark } from "../ui/theme";
 
 const SignIn = () => {
   const { t } = useTranslation();
+  // A signed-out visitor on a song link: the sign-in page follows the theme, not the player's dark (D54).
+  useEffect(clearBootDarkMark, []);
   const queryClient = useQueryClient();
   // Supabase leaves the page for Google and comes back to this URL; the fake signs in at once.
   const signIn = useMutation({

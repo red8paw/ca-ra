@@ -6,9 +6,6 @@ import { fontScales, useKaraokeSettings } from "./karaoke-settings";
 import { useLyricsFontFamily } from "./lyrics-fonts";
 import { seek } from "./switch-source";
 
-// D55: the warm cream of the reference video's sung text (docs/player-style.md).
-const cream = "#fff6d5";
-
 export const LyricsCanvas = ({
   lyrics,
   audioRef,
@@ -35,10 +32,12 @@ export const LyricsCanvas = ({
       canvas.style.removeProperty("color");
       return color;
     };
-    const sung = { white: "--color-ink", cream, accent: "--color-accent" }[sungColor];
+    const sung = { white: "--color-ink", cream: "--color-cream", accent: "--color-accent" }[
+      sungColor
+    ];
     const renderer = createLyricsRenderer(ctx, lyrics, {
       colors: {
-        sung: sung.startsWith("--") ? token(sung) : sung,
+        sung: token(sung),
         unsung: token("--color-ink-faint"),
       },
       fontFamily: fontFamily || style.fontFamily,
@@ -66,14 +65,13 @@ export const LyricsCanvas = ({
     frame = requestAnimationFrame(loop);
 
     // Click a line to sing from it. A click that closes a popover (the lyrics settings) only closes it: the
-    // popover is gone by the click, so check at pointerdown. Without popover support the selector throws.
+    // popover is gone by the click, so check at pointerdown.
     const controller = new AbortController();
     let closedPopover = false;
     canvas.addEventListener(
       "pointerdown",
       () => {
-        closedPopover =
-          "popover" in HTMLElement.prototype && document.querySelector(":popover-open") !== null;
+        closedPopover = document.querySelector(":popover-open") !== null;
       },
       { signal: controller.signal },
     );

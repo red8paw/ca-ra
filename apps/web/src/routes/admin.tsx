@@ -31,10 +31,11 @@ const CountBadge = ({
 const AdminLayout = () => {
   const { t } = useTranslation();
   // What needs the admin: open requests, and songs whose job failed. Both queries are the pages' own (cached).
-  const requests = useQuery({ ...requestsQuery, enabled: useIsAdmin() });
+  const isAdmin = useIsAdmin();
+  const requests = useQuery({ ...requestsQuery, enabled: isAdmin });
   const failed = useQuery({
     ...adminSongsQuery,
-    enabled: useIsAdmin(),
+    enabled: isAdmin,
     select: (songs) => songs.filter((song) => matchesFilter(song, "failed")).length,
   });
   return (

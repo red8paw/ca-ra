@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Thumbnail } from "../songs/thumbnail";
 import { chip } from "../ui/controls";
 import { adminSongsQuery } from "./admin-songs-query";
+import { adminActions, adminList, adminRow, adminThumbnail } from "./admin-rows";
 import { RetryButton, StopButton } from "./job-buttons";
 import { StageBadge } from "./stage-badge";
 import { matchesFilter, songFilters, type SongFilter } from "./song-filters";
@@ -37,19 +38,10 @@ export const AdminSongList = ({ filter }: { filter: SongFilter }) => {
         ))}
       </nav>
       {shown.length === 0 && <p>{t("admin.songs.none")}</p>}
-      {/* A row as wide as it needs: the actions stay near their song on wide screens. */}
-      <ul className="max-w-4xl divide-y divide-line border-y border-line">
+      <ul className={adminList}>
         {shown.map((song) => (
-          // Phones: the badge and actions under the title, next to the thumbnail. From 640 px: one row.
-          <li
-            key={song.id}
-            className="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 py-3 sm:grid-cols-[7rem_minmax(0,1fr)_auto]"
-          >
-            <Thumbnail
-              thumbnail={song.thumbnail}
-              sizes="112px"
-              className="w-28 rounded-lg max-sm:row-span-2"
-            />
+          <li key={song.id} className={`py-3 ${adminRow}`}>
+            <Thumbnail thumbnail={song.thumbnail} sizes="112px" className={adminThumbnail} />
             <div className="min-w-0">
               <Link
                 to="/admin/songs/$songId"
@@ -64,7 +56,9 @@ export const AdminSongList = ({ filter }: { filter: SongFilter }) => {
                 <span className="mt-1 block text-sm text-danger">{song.currentJob.error}</span>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 max-sm:col-start-2 sm:justify-end">
+            <div
+              className={`flex flex-wrap items-center gap-x-4 gap-y-2 sm:justify-end ${adminActions}`}
+            >
               <StageBadge song={song} job />
               <RetryButton song={song} />
               <StopButton song={song} />

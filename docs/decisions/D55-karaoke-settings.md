@@ -3,7 +3,7 @@
 - **Status:** decided (Sam, 2026-11-15)
 - **Tags:** player, lyrics, frontend, performance
 - **Code:** `apps/web/src/player/karaoke-settings.ts`, `apps/web/src/player/karaoke-settings-button.tsx`,
-  `apps/web/src/player/lyrics-fonts.ts`,
+  `apps/web/src/player/lyrics-fonts.ts`, `apps/web/src/ui/popover-button.tsx`,
   `apps/web/src/player/lyrics-canvas.tsx`, `apps/web/src/player/cover-background.tsx`,
   `packages/lyrics-core/src/layout.ts`, `packages/lyrics-core/src/renderer.ts`
 - **Related:** D21, D52, D54
@@ -42,4 +42,4 @@ A per-device setting needs no migration.
 ## Consequences
 
 - A settings change builds a new lyrics renderer (it re-measures every line); it is rare.
-- Without the popover API (Safari < 17) there is no settings button.
+- The cream is a theme token (`--color-cream`), so the canvas and the swatch share it.

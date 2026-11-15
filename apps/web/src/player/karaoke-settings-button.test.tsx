@@ -1,15 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { afterEach, beforeEach, expect, test } from "vitest";
+import { expect, test } from "vitest";
 import { KaraokeSettingsButton } from "./karaoke-settings-button";
-
-// jsdom has no popover API: pretend it has, and check the choices. The E2E opens it in a real browser.
-beforeEach(() => {
-  Object.defineProperty(HTMLElement.prototype, "popover", { value: null, configurable: true });
-});
-afterEach(() => {
-  Reflect.deleteProperty(HTMLElement.prototype, "popover");
-});
 
 test("a choice is pressed at once and saved on this device (D55)", async () => {
   const user = userEvent.setup();

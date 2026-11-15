@@ -20,23 +20,14 @@ test.describe("with a light system theme", () => {
     await expect(page.getByRole("combobox", { name: "Theme" })).toHaveValue("dark");
   });
 
-  test("the player page stays dark (D52, D54)", async ({ page }) => {
-    await page.goto("/");
-    const light = await bodyColor(page);
-
-    await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
-    await expect(page.getByRole("heading", { name: "Ngã Tư Không Đèn" })).toBeVisible();
-
-    expect(await bodyColor(page)).not.toBe(light);
-  });
-
-  test("a song link opened directly is dark from the first paint; home is light again", async ({
+  test("the player is dark (D52, D54), from the first paint of a direct link; home is light again", async ({
     page,
   }) => {
     await page.goto("/");
     const light = await bodyColor(page);
     await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
     await expect(page.getByRole("heading", { name: "Ngã Tư Không Đèn" })).toBeVisible();
+    expect(await bodyColor(page)).not.toBe(light);
 
     // theme.js marks <html> before the app runs: check the page as the HTML arrives, scripts and all.
     await page.goto(page.url(), { waitUntil: "commit" });
@@ -45,6 +36,18 @@ test.describe("with a light system theme", () => {
 
     await page.getByRole("link", { name: "ca-ra" }).click();
     await expect(page.getByRole("heading", { name: "What do you want to sing?" })).toBeVisible();
+    expect(await bodyColor(page)).toBe(light);
+  });
+
+  test('an unknown song link shows its "not found" page in the theme, not dark', async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const light = await bodyColor(page);
+
+    await page.goto("/songs/00000000-0000-4000-8000-000000000000");
+    await expect(page.getByText("This song does not exist.")).toBeVisible();
+
     expect(await bodyColor(page)).toBe(light);
   });
 });

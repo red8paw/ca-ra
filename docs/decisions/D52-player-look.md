@@ -16,13 +16,13 @@
 2. **Background:** Apple's recipe (4 rotating copies of the cover, blurred, more saturated), drawn with
    **Canvas 2D** on a 64 px wide canvas that CSS stretches to the window, at 15 fps. The filter values are
    tuned against the reference: Apple's contrast 1.9 and 50% black layer turn darker YouTube thumbnails black.
-3. **Layout:** the player page is wider (`max-w-6xl`, via `data-wide` on the page); the site header stays. Two
+3. **Layout:** the player page uses the site's `max-w-6xl` width (every page has it since session 2); the site header stays. Two
    columns from 768 px (cover, title, artist, star, copy link | lyrics, controls); one column on phones.
 4. **Cover:** the middle square of the 16:9 YouTube thumbnail (D50).
 5. **Controls:** our own play / pause, time slider and times instead of the browser's `<audio controls>`.
    They read the audio's `timeupdate` (~4 per second), so React re-renders only the controls.
 6. **Star and copy link:** next to the title. The star saves a favourite (D53).
-7. **Lyrics:** left-aligned, white when sung, translucent white before (`--color-ink-faint`, with
+7. **Lyrics:** by default left-aligned and white when sung (D55 makes both settings), translucent white before (`--color-ink-faint`, with
    `mix-blend-mode: plus-lighter`, so it takes the background's colour). A soft gradient edge wipes each word
    (still exactly on its timestamps, D41). A pause of 4 s or more (and an intro) shows 3 countdown dots. On a
    line change the list scrolls up in 0.5 s, starting 0.25 s early; lower lines follow 50 ms later each, and the

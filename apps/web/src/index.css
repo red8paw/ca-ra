@@ -11,6 +11,8 @@
   --color-line: light-dark(oklch(0.9 0.01 280), oklch(0.32 0.03 280));
   --color-ink: light-dark(oklch(0.2 0.02 280), oklch(0.96 0.01 280));
   --color-ink-muted: light-dark(oklch(0.48 0.02 280), oklch(0.72 0.02 280));
+  /* D55: the reference video's warm sung-lyrics colour, a lyrics setting. The player is always dark. */
+  --color-cream: #fff6d5;
   /* D52: lyrics not sung yet; translucent, so they take the background's colour. */
   --color-ink-faint: light-dark(oklch(0.2 0.02 280 / 0.4), oklch(0.96 0.01 280 / 0.4));
   /* Light values are darker: text in them keeps 4.5:1 on the light background (WCAG AA). */

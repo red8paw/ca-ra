@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { pillSelect } from "./controls";
+import { PillSelect } from "./pill-select";
 import { isTheme, readTheme, saveTheme, themes, type Theme } from "./theme";
 
 // Sun, moon, and a screen for "same as the system".
@@ -22,30 +22,17 @@ export const ThemeSelect = () => {
   };
 
   return (
-    // A caption over the select: in the settings menu, "System" alone would not say what it is about.
-    <label className="grid gap-1 text-sm">
-      <span className="px-1 text-xs text-ink-muted">{t("theme.label")}</span>
-      <span className="relative flex items-center">
-        <svg
-          viewBox="0 0 24 24"
-          className="pointer-events-none absolute left-2.5 size-4 text-ink-muted"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden
-        >
-          <path d={icons[theme]} />
-        </svg>
-        <select value={theme} onChange={(e) => change(e.target.value)} className={pillSelect}>
-          {themes.map((value) => (
-            <option key={value} value={value}>
-              {t(`theme.${value}`)}
-            </option>
-          ))}
-        </select>
-      </span>
-    </label>
+    <PillSelect
+      caption={t("theme.label")}
+      icon={<path d={icons[theme]} />}
+      value={theme}
+      onChange={change}
+    >
+      {themes.map((value) => (
+        <option key={value} value={value}>
+          {t(`theme.${value}`)}
+        </option>
+      ))}
+    </PillSelect>
   );
 };

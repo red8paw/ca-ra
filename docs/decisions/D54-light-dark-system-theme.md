@@ -8,7 +8,7 @@
 
 ## Decision
 
-1. **Three choices:** System (the default), Light, Dark. A select in the header.
+1. **Three choices:** System (the default), Light, Dark. A select in the header's Settings menu.
 2. **Saved on this device** (`localStorage`, key `ca-ra.theme`). A theme suits the device, not the account.
 3. **Tokens are `light-dark(light, dark)`** values in `@theme`. They follow the CSS `color-scheme` of the element
    that uses them: `<html>` gets `light dark` (system), or `light` / `dark` from `data-theme`.
@@ -17,8 +17,9 @@
 5. **The player is dark in every theme** (like Apple Music and Spotify): the lyrics glow with `plus-lighter` on
    the cover background. The player page marks itself `data-always-dark` and `html:has([data-always-dark])` turns
    the whole page dark; the admin review player is a dark card (`scheme-dark`). A song link opened directly is
-   dark from the first paint: `theme.js` marks `<html data-always-dark>` for `/songs/…`, and the player page
-   clears that mark when it unmounts.
+   dark from the first paint: `theme.js` marks `<html data-always-dark>` for `/songs/…`, and the page React shows
+   clears that mark on mount (`clearBootDarkMark`): the player's own mark takes over, and a "not found" or sign-in
+   page follows the theme.
 6. **Light colours keep WCAG AA:** the accent, danger and success text colours are darker in light (4.5:1 or more on
    the background).
 
@@ -38,4 +39,5 @@ theme. A dark island is one `color-scheme: dark`.
 
 - The lyrics canvas reads tokens through `color` (only a colour property resolves `light-dark()`). It is
   `forced-color-adjust: none`, or Windows high contrast would replace that colour and the lyrics would vanish.
-- `light-dark()` needs Chrome 123, Safari 17.5 or Firefox 120 (2024). Older browsers get no colours.
+- **Browser floor:** Chrome 123, Safari 17.5, Firefox 125 (2024): `light-dark()`, and the native popover the
+  Settings menu and the player's popovers use. Older browsers get no colours; nothing checks for them.

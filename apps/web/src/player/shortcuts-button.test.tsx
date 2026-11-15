@@ -1,23 +1,9 @@
 import { render, screen } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { expect, test } from "vitest";
 import { ShortcutsButton } from "./shortcuts-button";
 
-// jsdom has no popover API: pretend it has, and check the wiring. The E2E opens it in a real browser.
-const setPopoverSupport = (supported: boolean) => {
-  if (supported)
-    Object.defineProperty(HTMLElement.prototype, "popover", { value: null, configurable: true });
-  else Reflect.deleteProperty(HTMLElement.prototype, "popover");
-};
-afterEach(() => setPopoverSupport(false));
-
-test("without popover support (Safari < 17) there is no button", () => {
-  render(<ShortcutsButton />);
-
-  expect(screen.queryByRole("button", { name: "Keyboard shortcuts" })).not.toBeInTheDocument();
-});
-
+// jsdom keeps the popover closed: check the wiring. The E2E opens it in a real browser.
 test("the button opens a list of the player's keys", () => {
-  setPopoverSupport(true);
   render(<ShortcutsButton />);
   const button = screen.getByRole("button", { name: "Keyboard shortcuts" });
   const list = screen.getByRole("heading", {

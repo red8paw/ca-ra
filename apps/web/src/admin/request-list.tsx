@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { Thumbnail } from "../songs/thumbnail";
+import { adminActions, adminList, adminRow, adminThumbnail } from "./admin-rows";
 import { requestsQuery } from "./requests-query";
 import { parseSongInfo } from "./song-info";
 import { SongInfoForm } from "./song-info-form";
@@ -34,13 +35,8 @@ const RequestItem = ({ request }: { request: OpenRequest }) => {
 
   return (
     <li className="py-3">
-      {/* The song list's row grid: on phones the button goes under the text, beside the thumbnail. */}
-      <div className="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 sm:grid-cols-[7rem_minmax(0,1fr)_auto]">
-        <Thumbnail
-          thumbnail={request.thumbnail}
-          sizes="112px"
-          className="w-28 rounded-lg max-sm:row-span-2"
-        />
+      <div className={adminRow}>
+        <Thumbnail thumbnail={request.thumbnail} sizes="112px" className={adminThumbnail} />
         <div className="min-w-0">
           <a
             href={`https://www.youtube.com/watch?v=${request.youtubeVideoId}`}
@@ -64,7 +60,7 @@ const RequestItem = ({ request }: { request: OpenRequest }) => {
             id: request.youtubeVideoId,
           })}
           onClick={() => setApproving(!approving)}
-          className={`${secondaryButton} justify-self-start max-sm:col-start-2`}
+          className={`${secondaryButton} justify-self-start ${adminActions}`}
         >
           {t(approving ? "admin.requests.cancel" : "admin.requests.approve")}
         </button>
@@ -94,8 +90,7 @@ export const RequestList = () => {
   if (requests.data.length === 0) return <p>{t("admin.requests.empty")}</p>;
 
   return (
-    // A row as wide as it needs: the action stays near its song on wide screens.
-    <ul className="max-w-4xl divide-y divide-line border-y border-line">
+    <ul className={adminList}>
       {requests.data.map((request) => (
         <RequestItem key={request.youtubeVideoId} request={request} />
       ))}
