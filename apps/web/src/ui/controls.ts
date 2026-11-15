@@ -4,6 +4,10 @@ import type { MouseEvent } from "react";
 export const iconButton =
   "grid size-10 place-items-center rounded-full text-ink/80 transition-colors hover:bg-ink/10 hover:text-ink";
 
+/** The main action of a form or row (save, publish, retry, approve). */
+export const primaryButton =
+  "rounded-full bg-accent px-4 py-2 text-sm font-medium text-bg transition-opacity hover:opacity-90 disabled:opacity-60";
+
 /**
  * A header select with an icon on its left (language, theme). The transparent border shows in forced colours
  * (Windows high contrast), where the background goes.

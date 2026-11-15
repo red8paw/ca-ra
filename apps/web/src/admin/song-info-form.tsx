@@ -1,5 +1,6 @@
 import { languages, type SongInfo } from "@ca-ra/supabase-api";
 import { useTranslation } from "react-i18next";
+import { primaryButton } from "../ui/controls";
 
 type SongInfoFormProps = {
   defaultValues?: SongInfo;
@@ -55,11 +56,7 @@ export const SongInfoForm = ({
           ))}
         </select>
       </label>
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-lg bg-accent px-4 py-2 font-medium text-bg disabled:opacity-60"
-      >
+      <button type="submit" disabled={pending} className={primaryButton}>
         {submitLabel}
       </button>
     </form>

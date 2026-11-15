@@ -94,6 +94,7 @@ export const vi: typeof en = {
     },
     songs: {
       title: "Bài hát",
+      failedCount: "lỗi",
       loading: "Đang tải bài hát…",
       loadError: "Không tải được bài hát.",
       filter: "Lọc bài hát",
@@ -167,6 +168,7 @@ export const vi: typeof en = {
     },
     requests: {
       title: "Yêu cầu",
+      open: "đang chờ",
       loading: "Đang tải yêu cầu…",
       loadError: "Không tải được yêu cầu.",
       empty: "Không có yêu cầu nào.",

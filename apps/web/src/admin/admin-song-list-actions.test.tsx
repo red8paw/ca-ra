@@ -17,12 +17,12 @@ const rowOf = (title: string) => {
 test("retry and stop work from the list", async () => {
   const user = userEvent.setup();
   renderWithProviders(<AdminSongList filter="all" />);
-  await screen.findByText("Đen · Audio · running");
+  await screen.findByText("Audio · running");
 
   await user.click(rowOf("Beertalks").getByRole("button", { name: "Retry the Lyrics step" }));
   await user.click(rowOf("Hai Triệu Năm").getByRole("button", { name: "Stop the job" }));
 
-  expect(await screen.findByText("Cá Hồi Hoang · Lyrics · queued")).toBeInTheDocument();
-  expect(await screen.findByText("Đen · Audio · failed")).toBeInTheDocument();
+  expect(await rowOf("Beertalks").findByText("Lyrics · queued")).toBeInTheDocument();
+  expect(await rowOf("Hai Triệu Năm").findByText("Audio · failed")).toBeInTheDocument();
   expect(screen.getByText("Stopped by an admin")).toBeInTheDocument();
 });

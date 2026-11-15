@@ -40,7 +40,9 @@ const renderSong = async (youtubeVideoId: string) => {
 test("shows the song's stage and every job, newest first, with its error", async () => {
   await renderSong(seed.lyricsFailed);
 
-  expect(screen.getByText("Cá Hồi Hoang · Lyrics")).toBeInTheDocument();
+  expect(screen.getByText("Cá Hồi Hoang")).toBeInTheDocument();
+  // The stage badge (the job's status is in the jobs list).
+  expect(screen.getByText("Lyrics", { selector: "span" })).toBeInTheDocument();
   const jobs = await screen.findAllByRole("listitem");
   expect(jobs.map((job) => job.textContent)).toEqual([
     "Lyrics · failedNo lyrics found on LRCLIB for 'Cá Hồi Hoang — Beertalks'",

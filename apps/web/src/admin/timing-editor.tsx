@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { usePlayback } from "../player/use-playback";
+import { primaryButton } from "../ui/controls";
 
 // D51: the line plays from a little before it, slowly, so each word is easy to catch.
 const leadInSeconds = 2;
@@ -197,7 +198,7 @@ const ReviewTimingEditor = ({ song }: { song: AdminSong }) => {
             type="button"
             onClick={() => save.mutate(edited)}
             disabled={save.isPending}
-            className="rounded-lg bg-accent px-4 py-2 font-medium text-bg disabled:opacity-60"
+            className={primaryButton}
           >
             {t("admin.timing.save")}
           </button>

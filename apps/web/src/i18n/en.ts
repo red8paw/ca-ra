@@ -93,6 +93,7 @@ export const en = {
     },
     songs: {
       title: "Songs",
+      failedCount: "failed",
       loading: "Loading songs…",
       loadError: "Could not load songs.",
       filter: "Filter songs",
@@ -166,6 +167,7 @@ export const en = {
     },
     requests: {
       title: "Requests",
+      open: "open",
       loading: "Loading requests…",
       loadError: "Could not load requests.",
       empty: "No open requests.",

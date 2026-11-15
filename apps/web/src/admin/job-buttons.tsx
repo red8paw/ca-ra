@@ -2,6 +2,7 @@ import { ApiError, isPipelineStep, type AdminSong, type PipelineStep } from "@ca
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
+import { primaryButton } from "../ui/controls";
 
 // The song list and the song page show the same buttons for the song's current job (D49).
 
@@ -26,13 +27,13 @@ export const RetryButton = ({ song }: { song: AdminSong }) => {
           type="button"
           onClick={() => retry.mutate(step)}
           disabled={retry.isPending}
-          className="rounded-lg bg-accent px-4 py-2 font-medium text-bg disabled:opacity-60"
+          className={primaryButton}
         >
           {t("admin.song.retry", { step: t(`admin.stages.${step}`) })}
         </button>
       )}
       {retry.isError && (
-        <p role="alert">
+        <p role="alert" className="text-sm text-danger">
           {t(isConflict(retry.error) ? "admin.song.jobActive" : "admin.song.retryError")}
         </p>
       )}
@@ -58,13 +59,13 @@ export const StopButton = ({ song }: { song: AdminSong }) => {
           type="button"
           onClick={() => stop.mutate()}
           disabled={stop.isPending}
-          className="rounded-lg border border-line px-4 py-2 font-medium disabled:opacity-60"
+          className="rounded-full border border-line px-3.5 py-1.5 text-sm font-medium transition-colors hover:bg-ink/10 disabled:opacity-60"
         >
           {t("admin.song.stop")}
         </button>
       )}
       {stop.isError && (
-        <p role="alert">
+        <p role="alert" className="text-sm text-danger">
           {t(isConflict(stop.error) ? "admin.song.jobFinished" : "admin.song.stopError")}
         </p>
       )}

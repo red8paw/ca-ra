@@ -4,6 +4,7 @@ import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { refetchWhileActive } from "./refetch";
+import { primaryButton } from "../ui/controls";
 
 const saveErrorKey = (error: Error) => {
   if (!(error instanceof ApiError)) return "admin.lyrics.saveError";
@@ -69,7 +70,7 @@ export const LyricsSection = ({ song }: { song: AdminSong }) => {
             <button
               type="submit"
               disabled={save.isPending}
-              className="justify-self-start rounded-lg bg-accent px-4 py-2 font-medium text-bg disabled:opacity-60"
+              className={`justify-self-start ${primaryButton}`}
             >
               {t("admin.lyrics.save")}
             </button>

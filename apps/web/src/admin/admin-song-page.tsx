@@ -1,7 +1,9 @@
 import { ApiError, type AdminSong } from "@ca-ra/supabase-api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
+import { Thumbnail } from "../songs/thumbnail";
 import { useDocumentTitle } from "../ui/use-document-title";
 import { adminSongsQuery } from "./admin-songs-query";
 import { RetryButton, StopButton } from "./job-buttons";
@@ -11,6 +13,7 @@ import { refetchWhileActive } from "./refetch";
 import { ReviewPlayer } from "./review-player";
 import { parseSongInfo } from "./song-info";
 import { SongInfoForm } from "./song-info-form";
+import { StageBadge } from "./stage-badge";
 import { TimingEditor } from "./timing-editor";
 
 const heading = "mb-3 text-lg font-bold";
@@ -84,23 +87,37 @@ export const AdminSongPage = ({ songId }: { songId: string }) => {
   if (song.isError) return <p role="alert">{t("admin.song.loadError")}</p>;
   if (!song.data) return <p role="alert">{t("admin.song.notFound")}</p>;
 
+  const showPlayer = song.data.stage === "review" || song.data.stage === "published";
   return (
-    // Each section (info, lyrics, timings, jobs…) as a card, styled here so the sections stay plain.
-    <article className="space-y-6 [&>section]:rounded-2xl [&>section]:border [&>section]:border-line [&>section]:bg-surface/40 [&>section]:p-5">
-      <header>
-        <h1 className="text-2xl font-bold">{song.data.title}</h1>
-        <p className="text-ink-muted">
-          {song.data.artist} · {t(`admin.stages.${song.data.stage}`)}
-        </p>
+    // Each section (info, lyrics, timings, jobs…) is a card, styled here so the sections stay plain. Two columns
+    // on wide screens: listen, publish and the jobs on the left; the edits on the right.
+    <article className="[&_section]:rounded-2xl [&_section]:border [&_section]:border-line [&_section]:bg-surface [&_section]:p-5">
+      <Link
+        to="/admin/songs"
+        className="mb-4 inline-flex items-center gap-1 text-sm text-ink-muted hover:text-ink"
+      >
+        <span aria-hidden>←</span> {t("admin.songs.title")}
+      </Link>
+      <header className="mb-6 flex items-center gap-4">
+        <Thumbnail thumbnail={song.data.thumbnail} sizes="128px" className="w-32 rounded-lg" />
+        <div className="min-w-0">
+          <h1 className="truncate text-2xl font-bold">{song.data.title}</h1>
+          <p className="mb-2 truncate text-ink-muted">{song.data.artist}</p>
+          <StageBadge song={song.data} />
+        </div>
       </header>
-      {(song.data.stage === "review" || song.data.stage === "published") && (
-        <ReviewPlayer songId={song.data.id} />
-      )}
-      <PublishSection song={song.data} />
-      <SongInfoSection song={song.data} />
-      <LyricsSection song={song.data} />
-      <TimingEditor song={song.data} />
-      <JobsSection song={song.data} />
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+        <div className="space-y-6">
+          {showPlayer && <ReviewPlayer songId={song.data.id} />}
+          <PublishSection song={song.data} />
+          <JobsSection song={song.data} />
+        </div>
+        <div className="space-y-6">
+          <SongInfoSection song={song.data} />
+          <LyricsSection song={song.data} />
+          <TimingEditor song={song.data} />
+        </div>
+      </div>
     </article>
   );
 };

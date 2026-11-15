@@ -1,4 +1,3 @@
-import type { AdminSong } from "@ca-ra/supabase-api";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -6,21 +5,8 @@ import { Thumbnail } from "../songs/thumbnail";
 import { chip } from "../ui/controls";
 import { adminSongsQuery } from "./admin-songs-query";
 import { RetryButton, StopButton } from "./job-buttons";
+import { StageBadge } from "./stage-badge";
 import { matchesFilter, songFilters, type SongFilter } from "./song-filters";
-
-/** Colour for the eye; the text next to it says the same in words. */
-const StatusDot = ({ song }: { song: AdminSong }) => {
-  const status = song.currentJob?.status;
-  const color =
-    status === "failed"
-      ? "bg-danger"
-      : status === "queued" || status === "running"
-        ? "bg-accent motion-safe:animate-pulse"
-        : song.stage === "published"
-          ? "bg-success"
-          : "bg-accent";
-  return <span aria-hidden className={`size-2 shrink-0 rounded-full ${color}`} />;
-};
 
 /** Every song with its stage and current job. The filter lives in the URL, so a reload keeps it. */
 export const AdminSongList = ({ filter }: { filter: SongFilter }) => {
@@ -51,30 +37,28 @@ export const AdminSongList = ({ filter }: { filter: SongFilter }) => {
         ))}
       </nav>
       {shown.length === 0 && <p>{t("admin.songs.none")}</p>}
-      <ul className="divide-y divide-line">
+      <ul className="divide-y divide-line border-y border-line">
         {shown.map((song) => (
-          <li key={song.id} className="flex gap-3 py-3">
-            <Thumbnail thumbnail={song.thumbnail} sizes="96px" className="w-24" />
-            <div className="min-w-0">
+          <li key={song.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-3">
+            <Thumbnail thumbnail={song.thumbnail} sizes="112px" className="w-28 rounded-lg" />
+            <div className="min-w-0 flex-1 basis-48">
               <Link
                 to="/admin/songs/$songId"
                 params={{ songId: song.id }}
-                className="block font-semibold hover:underline"
+                className="block truncate font-semibold hover:underline"
               >
                 {song.title}
               </Link>
-              <span className="flex items-center gap-1.5 text-sm text-ink-muted">
-                <StatusDot song={song} />
-                {song.artist} · {t(`admin.stages.${song.stage}`)}
-                {song.currentJob && ` · ${t(`admin.jobStatuses.${song.currentJob.status}`)}`}
-              </span>
+              <span className="block truncate text-sm text-ink-muted">{song.artist}</span>
               {song.currentJob?.error && (
-                <span className="block text-sm text-danger">{song.currentJob.error}</span>
+                <span className="mt-1 block text-sm text-danger">{song.currentJob.error}</span>
               )}
-              <div className="mt-2 flex flex-wrap gap-2 empty:hidden">
-                <RetryButton song={song} />
-                <StopButton song={song} />
-              </div>
+            </div>
+            <StageBadge song={song} job />
+            {/* Right-aligned on wide screens, under the song on phones. */}
+            <div className="flex flex-wrap justify-end gap-2 empty:hidden max-sm:w-full max-sm:justify-start">
+              <RetryButton song={song} />
+              <StopButton song={song} />
             </div>
           </li>
         ))}

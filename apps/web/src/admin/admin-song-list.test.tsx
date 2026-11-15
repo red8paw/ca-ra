@@ -7,22 +7,26 @@ import { AdminSongList } from "./admin-song-list";
 
 vi.mock(import("../api/api"), () => ({ api: createFakeApi({ signedInAs: "admin" }) }));
 
+// A row holds the title link, the artist, the stage badge (with the job's status) and the job's error.
+const rowText = (title: string) =>
+  screen.getByRole("link", { name: title }).closest("li")?.textContent;
+
 test("shows every song with its stage, its current job and the job's error", async () => {
   renderWithProviders(<AdminSongList filter="all" />);
 
-  expect(await screen.findByText("Cá Hồi Hoang · Lyrics · failed")).toBeInTheDocument();
-  expect(
-    screen.getByText("No lyrics found on LRCLIB for 'Cá Hồi Hoang — Beertalks'"),
-  ).toBeVisible();
-  expect(screen.getByText("Đen · Audio · running")).toBeInTheDocument();
-  expect(screen.getByText("Ngọt · Review")).toBeInTheDocument();
+  await screen.findByRole("link", { name: "Beertalks" });
+  expect(rowText("Beertalks")).toBe(
+    "BeertalksCá Hồi HoangNo lyrics found on LRCLIB for 'Cá Hồi Hoang — Beertalks'Lyrics · failedRetry the Lyrics step",
+  );
+  expect(rowText("Hai Triệu Năm")).toBe("Hai Triệu NămĐenAudio · runningStop the job");
+  expect(rowText("Chuyện Dở Dang")).toBe("Chuyện Dở DangNgọtReview");
 });
 
 test("the filter shows only failed songs; each filter link has its count and a URL", async () => {
   renderWithProviders(<AdminSongList filter="failed" />);
 
-  expect(await screen.findByText("Cá Hồi Hoang · Lyrics · failed")).toBeInTheDocument();
-  expect(screen.queryByText("Ngọt · Review")).not.toBeInTheDocument();
+  await screen.findByRole("link", { name: "Beertalks" });
+  expect(screen.queryByRole("link", { name: "Chuyện Dở Dang" })).not.toBeInTheDocument();
   const filters = within(screen.getByRole("navigation", { name: "Filter songs" }));
   expect(filters.getByRole("link", { name: "Failed (2)" })).toHaveAttribute("aria-current", "page");
   expect(filters.getByRole("link", { name: "In progress (1)" })).toHaveAttribute(

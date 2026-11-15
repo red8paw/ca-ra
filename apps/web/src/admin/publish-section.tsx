@@ -2,6 +2,7 @@ import type { AdminSong } from "@ca-ra/supabase-api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
+import { primaryButton } from "../ui/controls";
 
 /** Publish from review; unpublish a published song (to edit its lyrics). Other stages: nothing. */
 export const PublishSection = ({ song }: { song: AdminSong }) => {
@@ -25,7 +26,7 @@ export const PublishSection = ({ song }: { song: AdminSong }) => {
         type="button"
         onClick={() => change.mutate()}
         disabled={change.isPending}
-        className="rounded-lg bg-accent px-4 py-2 font-medium text-bg disabled:opacity-60"
+        className={primaryButton}
       >
         {t(published ? "admin.publish.unpublish" : "admin.publish.publish")}
       </button>
