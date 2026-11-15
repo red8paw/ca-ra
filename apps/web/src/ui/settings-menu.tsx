@@ -1,6 +1,7 @@
-import { useId, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { SignOutButton } from "../auth/auth-gate";
+import { useProfile } from "../auth/use-profile";
 import { LanguageSelect } from "../i18n/language-select";
 import { blurAfterMouseClick, iconButton } from "./controls";
 import { ThemeSelect } from "./theme-select";
@@ -13,6 +14,14 @@ export const SettingsMenu = () => {
   const { t } = useTranslation();
   const id = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  // Signed out: the sign-in page takes over, so the menu closes. Not on the Sign out click itself: a failed
+  // sign-out shows its error in the menu.
+  const signedIn = Boolean(useProfile().data);
+  useEffect(() => {
+    const menu = menuRef.current;
+    if (!signedIn && menu?.matches(":popover-open")) menu.hidePopover();
+  }, [signedIn]);
   return (
     <>
       <button
@@ -41,6 +50,7 @@ export const SettingsMenu = () => {
         </svg>
       </button>
       <div
+        ref={menuRef}
         id={id}
         popover="auto"
         // Under the button, its right edge on the button's (CSS anchor positioning isn't in every browser yet).
