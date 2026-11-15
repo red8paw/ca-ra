@@ -89,10 +89,15 @@ export const FavoriteSongs = memo(() => {
       <ul
         ref={listRef}
         onScroll={(event) => setEdges(edgesOf(event.currentTarget))}
-        className="-mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 motion-safe:scroll-smooth sm:mx-0 sm:scroll-px-0 sm:px-0"
+        className="-mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto sm:gap-5 px-4 pb-2 motion-safe:scroll-smooth sm:mx-0 sm:scroll-px-0 sm:px-0"
       >
         {starred.map((song, index) => (
-          <li key={song.id} className="w-40 shrink-0 snap-start sm:w-56">
+          // As wide as a grid card (3 columns, 4 from 1024 px; gap 1.25rem): the shelf reads as the grid's
+          // first row.
+          <li
+            key={song.id}
+            className="w-40 shrink-0 snap-start sm:w-[calc((100%-2.5rem)/3)] lg:w-[calc((100%-3.75rem)/4)]"
+          >
             {/* The first row on the page: its first images load first (D50). */}
             <SongCard song={song} priority={index < 2} layout="card" />
           </li>

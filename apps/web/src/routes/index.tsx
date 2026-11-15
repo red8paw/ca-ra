@@ -32,7 +32,7 @@ const HomePage = () => {
   });
   return (
     <>
-      <h1 className="mt-4 mb-5 text-3xl font-bold tracking-tight sm:mt-8 sm:text-5xl">
+      <h1 className="mt-4 mb-5 text-3xl font-bold tracking-tight sm:mt-8 sm:text-4xl lg:text-5xl">
         {t("songs.title")}
       </h1>
       {/* A search box as wide as a sentence, not the page. */}
