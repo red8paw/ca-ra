@@ -40,9 +40,17 @@ export const AdminSongList = ({ filter }: { filter: SongFilter }) => {
       {/* A row as wide as it needs: the actions stay near their song on wide screens. */}
       <ul className="max-w-4xl divide-y divide-line border-y border-line">
         {shown.map((song) => (
-          <li key={song.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-3">
-            <Thumbnail thumbnail={song.thumbnail} sizes="112px" className="w-28 rounded-lg" />
-            <div className="min-w-0 flex-1 basis-48">
+          // Phones: the badge and actions under the title, next to the thumbnail. From 640 px: one row.
+          <li
+            key={song.id}
+            className="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 py-3 sm:grid-cols-[7rem_minmax(0,1fr)_auto]"
+          >
+            <Thumbnail
+              thumbnail={song.thumbnail}
+              sizes="112px"
+              className="w-28 rounded-lg max-sm:row-span-2"
+            />
+            <div className="min-w-0">
               <Link
                 to="/admin/songs/$songId"
                 params={{ songId: song.id }}
@@ -55,9 +63,8 @@ export const AdminSongList = ({ filter }: { filter: SongFilter }) => {
                 <span className="mt-1 block text-sm text-danger">{song.currentJob.error}</span>
               )}
             </div>
-            <StageBadge song={song} job />
-            {/* Right-aligned on wide screens, under the song on phones. */}
-            <div className="flex flex-wrap justify-end gap-2 empty:hidden max-sm:w-full max-sm:justify-start">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 max-sm:col-start-2 sm:justify-end">
+              <StageBadge song={song} job />
               <RetryButton song={song} />
               <StopButton song={song} />
             </div>

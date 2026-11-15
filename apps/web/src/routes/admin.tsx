@@ -22,8 +22,8 @@ const CountBadge = ({
     <span
       className={`min-w-5 rounded-full px-1.5 text-center text-xs leading-5 font-semibold ${danger ? "bg-danger text-bg" : "bg-ink/15"}`}
     >
-      {count}
-      <span className="sr-only"> {label}</span>
+      {/* The spaces are text nodes: an element's own text is trimmed for its accessible name. */}
+      {count} <span className="sr-only">{label}</span>
     </span>
   ) : null;
 
@@ -44,11 +44,11 @@ const AdminLayout = () => {
         className="mb-6 inline-flex rounded-full bg-ink/10 p-1 text-sm font-medium"
       >
         <Link to="/admin/requests" className={`${chip} flex items-center gap-2`}>
-          {t("admin.requests.title")}
+          {t("admin.requests.title")}{" "}
           <CountBadge count={requests.data?.length} label={t("admin.requests.open")} />
         </Link>
         <Link to="/admin/songs" className={`${chip} flex items-center gap-2`}>
-          {t("admin.songs.title")}
+          {t("admin.songs.title")}{" "}
           <CountBadge count={failed.data} label={t("admin.songs.failedCount")} danger />
         </Link>
       </nav>
