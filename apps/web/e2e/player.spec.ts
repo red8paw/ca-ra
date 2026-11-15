@@ -203,3 +203,19 @@ test("in the lyrics settings, Space plays after a click; a click on the lyrics o
   await expect(large).toBeHidden();
   expect(await audio.evaluate((a: HTMLAudioElement) => a.currentTime)).toBe(30);
 });
+
+test("after the header's Settings menu is closed, Space plays the song", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
+  const audio = page.locator("audio");
+  await audio.evaluate((a: HTMLAudioElement) => (a.muted = true));
+
+  // exact: the player also has "Lyrics settings".
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await expect(page.getByRole("combobox", { name: "Theme" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Space");
+
+  await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.paused)).toBe(false);
+  await expect(page.getByRole("combobox", { name: "Theme" })).toBeHidden();
+});

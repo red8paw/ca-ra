@@ -2,27 +2,17 @@ import { useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { SignOutButton } from "../auth/auth-gate";
 import { LanguageSelect } from "../i18n/language-select";
-import { iconButton } from "./controls";
+import { blurAfterMouseClick, iconButton } from "./controls";
 import { ThemeSelect } from "./theme-select";
 
 /**
  * Language, theme and sign out behind one header button, so the header is one row on a phone. A native popover:
- * Escape and a click outside close it. Without popover support (Safari < 17) the controls sit in the header.
+ * Escape and a click outside close it. (Browsers without popovers also lack `light-dark()`, D54: not served.)
  */
 export const SettingsMenu = () => {
   const { t } = useTranslation();
   const id = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const items = (
-    <>
-      <LanguageSelect />
-      <ThemeSelect />
-      <SignOutButton />
-    </>
-  );
-  if (!("popover" in HTMLElement.prototype)) {
-    return <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-2">{items}</div>;
-  }
   return (
     <>
       <button
@@ -30,6 +20,8 @@ export const SettingsMenu = () => {
         type="button"
         popoverTarget={id}
         aria-label={t("settings.title")}
+        // On the player, Space plays after a click here (D52).
+        onClick={blurAfterMouseClick}
         className={iconButton}
       >
         <svg
@@ -52,17 +44,24 @@ export const SettingsMenu = () => {
         id={id}
         popover="auto"
         // Under the button, its right edge on the button's (CSS anchor positioning isn't in every browser yet).
+        // Absolute in the top layer: it scrolls with the page, like the button. A resize moves the button: close.
         onBeforeToggle={(event) => {
+          const menu = event.currentTarget;
           const button = buttonRef.current;
           if (event.newState !== "open" || !button) return;
           const box = button.getBoundingClientRect();
-          event.currentTarget.style.top = `${box.bottom + 8}px`;
-          event.currentTarget.style.right = `${document.documentElement.clientWidth - box.right}px`;
+          menu.style.top = `${box.bottom + scrollY + 8}px`;
+          menu.style.right = `${document.documentElement.clientWidth - box.right}px`;
+          addEventListener("resize", () => menu.matches(":popover-open") && menu.hidePopover(), {
+            once: true,
+          });
         }}
-        className="inset-auto m-0 w-64 gap-2 rounded-2xl border border-line bg-surface p-3 text-sm text-ink shadow-2xl open:grid"
+        className="absolute inset-auto m-0 w-64 gap-2 rounded-2xl border border-line bg-surface p-3 text-sm text-ink shadow-2xl open:grid"
       >
         <h2 className="px-1 pb-1 font-semibold">{t("settings.title")}</h2>
-        {items}
+        <LanguageSelect />
+        <ThemeSelect />
+        <SignOutButton />
       </div>
     </>
   );
