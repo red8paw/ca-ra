@@ -38,9 +38,9 @@ player stays dark in light theme.
 - [x] Session 2: light / dark / system theme (D54)
 - [x] Session 2: lyrics settings: size, alignment, sung colour, background motion (D55)
 - [x] Session 2: lyrics font, self-hosted Google Fonts (D55)
-- [ ] Session 2: header: one settings menu (language, theme, sign out); today it takes 3 rows on a phone
-- [ ] Session 2: home page layout: wider grid, favourites shelf, better hierarchy
-- [ ] Session 2: admin pages: song list as a table with columns, counts on tabs, smaller actions, page titles;
+- [x] Session 2: header: one settings menu (language, theme, sign out); today it takes 3 rows on a phone
+- [x] Session 2: home page layout: wider grid, favourites shelf, better hierarchy
+- [x] Session 2 (not reviewed yet): admin pages: song list as a table with columns, counts on tabs, smaller actions, page titles;
       admin song page in two columns
 
 ## Done
@@ -94,6 +94,11 @@ player stays dark in light theme.
 | 27                      | 91f638d                            | Lyrics settings popover (D55): text size S–XL, left / centred, sung colour white / cream / amber, background moving / calm / still; saved on this device, zod per field                                                                                                                                                                                                                                                                         |
 | 27 review               | e8eb89c                            | A click on the lyrics that closed the popover also seeked; Space pressed the last clicked choice again; popover top off screen on a sideways phone; the background jumped on a motion change (now forward-only angles, tested)                                                                                                                                                                                                                  |
 | 28                      | b185018                            | Lyrics font (D55): Default + Be Vietnam Pro, Nunito, Montserrat, Lexend, Playfair Display, Dancing Script, self-hosted with Fontsource; only the picked font downloads (Latin + Vietnamese subsets)                                                                                                                                                                                                                                             |
+| 28 review               | 279585e                            | Lyrics were blank until a saved font loaded (now the page font first); font loader unit tests; an always-true E2E check removed                                                                                                                                                                                                                                                                                                                 |
+| 29                      | 404156c, 487f369                   | One Settings menu in the header (language, theme, sign out): one row on phones. Fix: the song list waited seconds for failing favourites (hosted project, no table yet)                                                                                                                                                                                                                                                                         |
+| 29 review               | 3639b91                            | Space re-opened the menu on the player after Escape; menu drifted on scroll / resize; the no-popover fallback removed                                                                                                                                                                                                                                                                                                                           |
+| 30                      | dd5c313                            | Home: max-w-6xl, 4 columns, favourites shelf with mouse arrows, bigger heading, search 42rem. **Review agent was still running at the usage limit: its findings are lost; re-run it.**                                                                                                                                                                                                                                                          |
+| 31                      | 356570d                            | Admin: stage badges, compact actions, tab counts, two-column song page with back link. **Not reviewed.** A unit test for the tab counts failed (the counts didn't appear in jsdom) and was dropped; not debugged                                                                                                                                                                                                                                |
 
 ## Claude's decisions (Sam to review)
 
@@ -148,6 +153,8 @@ player stays dark in light theme.
 
 ## Not checked
 
+- Session 2 end (usage limit): rounds 30 and 31 have no review; the tab counts have no test (check them in the
+  browser: "Requests 2", "Songs 2" with the fake); admin pages not looked at on a phone after round 31.
 - Session 2: `light-dark()` in Safari 17.5 and Firefox (only Chromium checked); fonts in Safari (`document.fonts.load`).
 - Round 27: the still / stale redraw logic in the background loop has no unit test (the speeds do); checked by eye.
 - Round 27: the settings popover with a screen reader; Safari 17 popover placement.
