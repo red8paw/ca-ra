@@ -25,15 +25,15 @@ const settingsSchema = z.object({
 });
 export type KaraokeSettings = z.infer<typeof settingsSchema>;
 
-const defaults = settingsSchema.parse({});
+export const defaultKaraokeSettings = settingsSchema.parse({});
 const storageKey = "ca-ra.karaoke";
 
 /** The saved JSON; anything missing or unknown is the default. */
 export const parseKaraokeSettings = (saved: string | null): KaraokeSettings => {
   try {
-    return settingsSchema.catch(defaults).parse(JSON.parse(saved ?? "{}"));
+    return settingsSchema.catch(defaultKaraokeSettings).parse(JSON.parse(saved ?? "{}"));
   } catch {
-    return defaults; // not JSON
+    return defaultKaraokeSettings; // not JSON
   }
 };
 
@@ -41,7 +41,7 @@ const load = () => {
   try {
     return parseKaraokeSettings(localStorage.getItem(storageKey));
   } catch {
-    return defaults; // storage blocked (some private modes)
+    return defaultKaraokeSettings; // storage blocked (some private modes)
   }
 };
 

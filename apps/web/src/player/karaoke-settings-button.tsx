@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { blurAfterMouseClick, chip, iconButton } from "../ui/controls";
 import {
   changeKaraokeSettings,
+  defaultKaraokeSettings,
   lyricsSizes,
   motions,
   sungColors,
@@ -86,7 +87,22 @@ export const KaraokeSettingsButton = () => {
         popover="auto"
         className="inset-auto right-4 bottom-4 left-4 m-0 max-h-[calc(100dvh-2rem)] w-auto overflow-y-auto open:grid gap-4 rounded-2xl border border-line bg-surface p-5 text-ink shadow-2xl sm:left-auto sm:w-96"
       >
-        <h2 className="font-semibold">{t("player.settings.title")}</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="font-semibold">{t("player.settings.title")}</h2>
+          {/* Shown only when something changed: nothing to reset otherwise. */}
+          {JSON.stringify(settings) !== JSON.stringify(defaultKaraokeSettings) && (
+            <button
+              type="button"
+              onClick={(event) => {
+                blurAfterMouseClick(event);
+                changeKaraokeSettings(defaultKaraokeSettings);
+              }}
+              className="rounded-full px-2 py-1 text-sm text-ink-muted transition-colors hover:bg-ink/10 hover:text-ink"
+            >
+              {t("player.settings.reset")}
+            </button>
+          )}
+        </div>
         <label className="grid gap-2 text-sm text-ink-muted">
           {t("player.settings.font.title")}
           <select

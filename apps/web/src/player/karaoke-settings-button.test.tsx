@@ -28,3 +28,15 @@ test("a choice is pressed at once and saved on this device (D55)", async () => {
     align: "center",
   });
 });
+
+test("Reset shows once something changed, and brings the defaults back", async () => {
+  const user = userEvent.setup();
+  render(<KaraokeSettingsButton />);
+  const choice = (name: string) => screen.getByRole("button", { name, hidden: true });
+
+  await user.click(choice("Small"));
+  await user.click(choice("Reset"));
+
+  expect(choice("Medium")).toHaveAttribute("aria-pressed", "true");
+  expect(screen.queryByRole("button", { name: "Reset", hidden: true })).not.toBeInTheDocument();
+});

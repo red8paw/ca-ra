@@ -67,6 +67,7 @@ export const en = {
     },
     settings: {
       title: "Lyrics settings",
+      reset: "Reset",
       font: { title: "Font", system: "Default" },
       size: { title: "Text size", s: "Small", m: "Medium", l: "Large", xl: "Extra large" },
       align: { title: "Alignment", left: "Left", center: "Centre" },
