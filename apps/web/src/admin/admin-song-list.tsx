@@ -37,7 +37,8 @@ export const AdminSongList = ({ filter }: { filter: SongFilter }) => {
         ))}
       </nav>
       {shown.length === 0 && <p>{t("admin.songs.none")}</p>}
-      <ul className="divide-y divide-line border-y border-line">
+      {/* A row as wide as it needs: the actions stay near their song on wide screens. */}
+      <ul className="max-w-4xl divide-y divide-line border-y border-line">
         {shown.map((song) => (
           <li key={song.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-3">
             <Thumbnail thumbnail={song.thumbnail} sizes="112px" className="w-28 rounded-lg" />

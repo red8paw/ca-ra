@@ -11,7 +11,8 @@ import { Thumbnail } from "./thumbnail";
 const cardLayouts = {
   // A row on phones, a card from 40rem.
   responsive: "flex items-center gap-3 py-3 sm:flex-col sm:items-stretch sm:gap-2 sm:py-0",
-  card: "flex flex-col gap-2",
+  // The shelf clips what is outside it: the focus ring goes inside the card.
+  card: "flex flex-col gap-2 focus-visible:-outline-offset-2",
 } as const;
 const thumbnailBoxes = { responsive: "w-28 sm:w-full", card: "w-full" } as const;
 

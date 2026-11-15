@@ -86,7 +86,8 @@ export const RequestList = () => {
   if (requests.data.length === 0) return <p>{t("admin.requests.empty")}</p>;
 
   return (
-    <ul className="divide-y divide-line border-y border-line">
+    // A row as wide as it needs: the action stays near its song on wide screens.
+    <ul className="max-w-4xl divide-y divide-line border-y border-line">
       {requests.data.map((request) => (
         <RequestItem key={request.youtubeVideoId} request={request} />
       ))}

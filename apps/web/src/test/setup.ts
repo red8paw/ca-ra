@@ -6,3 +6,10 @@ import "../i18n/i18n";
 
 // Testing Library only auto-cleans when Vitest globals are on; we import explicitly instead.
 afterEach(cleanup);
+
+// jsdom has no ResizeObserver: one that never fires (jsdom has no layout, so sizes never change).
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
