@@ -8,7 +8,7 @@ import { Thumbnail } from "../songs/thumbnail";
 import { requestsQuery } from "./requests-query";
 import { parseSongInfo } from "./song-info";
 import { SongInfoForm } from "./song-info-form";
-import { primaryButton } from "../ui/controls";
+import { secondaryButton } from "../ui/controls";
 
 const approveErrorKey = (error: Error) => {
   if (!(error instanceof ApiError)) return "admin.requests.approveError";
@@ -34,14 +34,19 @@ const RequestItem = ({ request }: { request: OpenRequest }) => {
 
   return (
     <li className="py-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <Thumbnail thumbnail={request.thumbnail} sizes="112px" className="w-28 rounded-lg" />
-        <div className="mr-auto min-w-0">
+      {/* The song list's row grid: on phones the button goes under the text, beside the thumbnail. */}
+      <div className="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 sm:grid-cols-[7rem_minmax(0,1fr)_auto]">
+        <Thumbnail
+          thumbnail={request.thumbnail}
+          sizes="112px"
+          className="w-28 rounded-lg max-sm:row-span-2"
+        />
+        <div className="min-w-0">
           <a
             href={`https://www.youtube.com/watch?v=${request.youtubeVideoId}`}
             target="_blank"
             rel="noreferrer"
-            className="font-semibold hover:underline"
+            className="font-semibold break-words hover:underline"
           >
             {t("admin.requests.video", { id: request.youtubeVideoId })}
           </a>
@@ -50,15 +55,18 @@ const RequestItem = ({ request }: { request: OpenRequest }) => {
             {t("admin.requests.lastRequested", { date: request.lastRequestedAt })}
           </span>
         </div>
+        {/* Outline: the form's "Create song" is the primary action. Every row has this button: the label
+            tells screen readers which video. */}
         <button
           type="button"
           aria-expanded={approving}
-          // Every row has this button: the label tells screen readers which video.
-          aria-label={t("admin.requests.approveVideo", { id: request.youtubeVideoId })}
+          aria-label={t(approving ? "admin.requests.cancelVideo" : "admin.requests.approveVideo", {
+            id: request.youtubeVideoId,
+          })}
           onClick={() => setApproving(!approving)}
-          className={`${primaryButton} aria-expanded:bg-ink/10 aria-expanded:text-ink`}
+          className={`${secondaryButton} justify-self-start max-sm:col-start-2`}
         >
-          {t("admin.requests.approve")}
+          {t(approving ? "admin.requests.cancel" : "admin.requests.approve")}
         </button>
       </div>
       {approving && (

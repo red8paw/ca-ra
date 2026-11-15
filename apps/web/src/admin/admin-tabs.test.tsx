@@ -1,5 +1,6 @@
 import { createFakeApi } from "@ca-ra/supabase-api/fake";
 import { screen } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 import { renderRoute } from "../test/render";
 
@@ -33,4 +34,17 @@ test("the tabs count what needs the admin: open requests, failed songs", async (
 
   expect(await screen.findByRole("link", { name: "Requests 2 open" })).toBeInTheDocument();
   expect(await screen.findByRole("link", { name: "Songs 2 failed" })).toBeInTheDocument();
+});
+
+test("a song opened from a filtered list links back to that filter", async () => {
+  renderRoute("/admin/songs?filter=failed");
+  const song = await screen.findByRole("link", { name: "Beertalks" });
+  expect(song).toHaveAttribute("href", expect.stringMatching(/\?filter=failed$/));
+
+  await userEvent.setup().click(song);
+
+  expect(await screen.findByRole("link", { name: "Songs" })).toHaveAttribute(
+    "href",
+    "/admin/songs?filter=failed",
+  );
 });

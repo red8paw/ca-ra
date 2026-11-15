@@ -12,6 +12,7 @@ import { PublishSection } from "./publish-section";
 import { refetchWhileActive } from "./refetch";
 import { ReviewPlayer } from "./review-player";
 import { parseSongInfo } from "./song-info";
+import type { SongFilter } from "./song-filters";
 import { SongInfoForm } from "./song-info-form";
 import { StageBadge } from "./stage-badge";
 import { TimingEditor } from "./timing-editor";
@@ -75,7 +76,14 @@ const JobsSection = ({ song }: { song: AdminSong }) => {
   );
 };
 
-export const AdminSongPage = ({ songId }: { songId: string }) => {
+/** `listFilter`: the song list's filter the admin came from, for the back link. */
+export const AdminSongPage = ({
+  songId,
+  listFilter,
+}: {
+  songId: string;
+  listFilter?: SongFilter;
+}) => {
   const { t } = useTranslation();
   const song = useQuery({
     ...adminSongsQuery,
@@ -94,6 +102,7 @@ export const AdminSongPage = ({ songId }: { songId: string }) => {
     <article className="[&_section]:rounded-2xl [&_section]:border [&_section]:border-line [&_section]:bg-surface [&_section]:p-5">
       <Link
         to="/admin/songs"
+        search={{ filter: listFilter }}
         className="mb-4 inline-flex items-center gap-1 text-sm text-ink-muted hover:text-ink"
       >
         <span aria-hidden>←</span> {t("admin.songs.title")}
@@ -101,7 +110,7 @@ export const AdminSongPage = ({ songId }: { songId: string }) => {
       <header className="mb-6 flex items-center gap-4">
         <Thumbnail thumbnail={song.data.thumbnail} sizes="128px" className="w-32 rounded-lg" />
         <div className="min-w-0">
-          <h1 className="truncate text-2xl font-bold">{song.data.title}</h1>
+          <h1 className="text-2xl font-bold break-words">{song.data.title}</h1>
           <p className="mb-2 truncate text-ink-muted">{song.data.artist}</p>
           <StageBadge song={song.data} />
         </div>

@@ -54,7 +54,8 @@ export const AdminSongList = ({ filter }: { filter: SongFilter }) => {
               <Link
                 to="/admin/songs/$songId"
                 params={{ songId: song.id }}
-                className="block truncate font-semibold hover:underline"
+                search={{ filter: filter === "all" ? undefined : filter }}
+                className="line-clamp-2 font-semibold hover:underline"
               >
                 {song.title}
               </Link>

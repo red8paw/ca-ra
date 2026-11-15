@@ -177,6 +177,8 @@ export const en = {
       count_other: "{{count}} requests",
       lastRequested: "last {{date, datetime}}",
       approve: "Approve",
+      cancel: "Cancel",
+      cancelVideo: "Cancel approving {{id}}",
       approveVideo: "Approve {{id}}",
       create: "Create song",
       approveError: "Could not approve. Try again.",

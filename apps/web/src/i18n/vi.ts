@@ -178,6 +178,8 @@ export const vi: typeof en = {
       count_other: "{{count}} yêu cầu",
       lastRequested: "lần cuối {{date, datetime}}",
       approve: "Duyệt",
+      cancel: "Huỷ",
+      cancelVideo: "Huỷ duyệt {{id}}",
       approveVideo: "Duyệt {{id}}",
       create: "Tạo bài hát",
       approveError: "Không duyệt được. Thử lại.",

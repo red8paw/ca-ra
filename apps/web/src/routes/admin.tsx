@@ -20,7 +20,7 @@ const CountBadge = ({
 }) =>
   count ? (
     <span
-      className={`min-w-5 rounded-full px-1.5 text-center text-xs leading-5 font-semibold ${danger ? "bg-danger text-bg" : "bg-ink/15"}`}
+      className={`min-w-5 rounded-full px-1.5 text-center text-xs leading-5 font-semibold ${danger ? "bg-danger text-bg" : "bg-ink/15 in-aria-[current=page]:bg-bg/25"}`}
     >
       {/* The spaces are text nodes: an element's own text is trimmed for its accessible name. */}
       {count} <span className="sr-only">{label}</span>

@@ -4,9 +4,16 @@ import type { MouseEvent } from "react";
 export const iconButton =
   "grid size-10 place-items-center rounded-full text-ink/80 transition-colors hover:bg-ink/10 hover:text-ink";
 
-/** The main action of a form or row (save, publish, retry, approve). */
+/**
+ * The main action of a form or row (save, publish, retry). The transparent border shows in forced colours, where
+ * the fill goes. Hover darkens: lighter would drop the light theme's text below 4.5:1.
+ */
 export const primaryButton =
-  "rounded-full bg-accent px-4 py-2 text-sm font-medium text-bg transition-opacity hover:opacity-90 disabled:opacity-60";
+  "rounded-full border border-transparent bg-accent px-4 py-2 text-sm font-medium text-bg transition hover:brightness-95 disabled:opacity-60";
+
+/** A second action next to a primary one (stop, approve, cancel). */
+export const secondaryButton =
+  "rounded-full border border-line px-4 py-2 text-sm font-medium transition-colors hover:bg-ink/10 disabled:opacity-60";
 
 /**
  * A header select with an icon on its left (language, theme). The transparent border shows in forced colours

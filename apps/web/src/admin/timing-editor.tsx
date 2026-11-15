@@ -116,7 +116,7 @@ const LineTapper = ({ songId, lyrics, onRetimed }: LineTapperProps) => {
               onKeyDown={onTapKey}
               onPointerDown={tap}
               aria-describedby="timing-next-word"
-              className="rounded-lg bg-accent px-6 py-3 font-bold text-bg"
+              className="rounded-full border border-transparent bg-accent px-6 py-3 font-bold text-bg"
             >
               {t("admin.timing.tap")}
             </button>

@@ -2,7 +2,7 @@ import { ApiError, isPipelineStep, type AdminSong, type PipelineStep } from "@ca
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
-import { primaryButton } from "../ui/controls";
+import { primaryButton, secondaryButton } from "../ui/controls";
 
 // The song list and the song page show the same buttons for the song's current job (D49).
 
@@ -59,7 +59,7 @@ export const StopButton = ({ song }: { song: AdminSong }) => {
           type="button"
           onClick={() => stop.mutate()}
           disabled={stop.isPending}
-          className="rounded-full border border-line px-3.5 py-1.5 text-sm font-medium transition-colors hover:bg-ink/10 disabled:opacity-60"
+          className={secondaryButton}
         >
           {t("admin.song.stop")}
         </button>
