@@ -102,6 +102,7 @@ player stays dark in light theme.
 | 31                      | 356570d, 0f32137                   | Admin: stage badges, compact actions, tab counts, two-column song page with back link; phone rows put badge and actions beside the title. **Bug found:** the tab counts read "Requests2 open" to screen readers (an element's own text is trimmed for its name); test restored                                                                                                                                                                  |
 | 31 review               | 8e1d48e                            | Main buttons had no outline in forced colours; hover dropped light-theme button text to 4:1; the back link lost the list filter (now in the song page URL); count pill vanished on the active tab; long titles cut. Design: request rows use the song-row grid; Approve is an outline button that turns into Cancel; the song info form lays out by its card's width (container query); hosted admin E2E updated                                |
 | 32                      | f258c4f, 81d2580                   | **Bug found:** the Settings menu stayed open over the sign-in page after Sign out (now closes when the profile goes; E2E). A Reset button in the lyrics settings, shown only when something changed                                                                                                                                                                                                                                             |
+| 33 (session-2 review)   | 65ca0be, b35566a                   | A fresh review of fb06a7a..HEAD as one change. **Process slip:** 4 screenshots were committed to the repo root in f258c4f (a script wrote to a relative path) — removed. **Bug:** a "not found" song link and the sign-in page stayed dark in light theme. One browser floor in D54 (Firefox 125 for popovers). Shared PopoverButton, PillSelect, admin row classes, cream token; D52 / D54 / D55 updated                                       |
 
 ## Claude's decisions (Sam to review)
 
@@ -158,6 +159,9 @@ player stays dark in light theme.
   font (that would download every font when the settings open).
 
 ## Not checked
+
+- Session 2: Firefox 120–124 (has `light-dark()`, no popovers) shows the Settings menu and player popovers open
+  all the time; D54's floor is now Firefox 125. Not tested in Firefox at all (only Chromium).
 
 - Session 2: `light-dark()` in Safari 17.5 and Firefox (only Chromium checked); fonts in Safari (`document.fonts.load`).
 - Round 27: the still / stale redraw logic in the background loop has no unit test (the speeds do); checked by eye.
