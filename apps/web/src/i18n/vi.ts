@@ -65,6 +65,7 @@ export const vi: typeof en = {
     },
     settings: {
       title: "Cài đặt lời bài hát",
+      font: { title: "Phông chữ", system: "Mặc định" },
       size: { title: "Cỡ chữ", s: "Nhỏ", m: "Vừa", l: "Lớn", xl: "Rất lớn" },
       align: { title: "Căn lề", left: "Trái", center: "Giữa" },
       sungColor: { title: "Chữ đã hát", white: "Trắng", cream: "Kem", accent: "Hổ phách" },

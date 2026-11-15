@@ -3,6 +3,7 @@
 - **Status:** decided (Sam, 2026-11-15)
 - **Tags:** player, lyrics, frontend, performance
 - **Code:** `apps/web/src/player/karaoke-settings.ts`, `apps/web/src/player/karaoke-settings-button.tsx`,
+  `apps/web/src/player/lyrics-fonts.ts`,
   `apps/web/src/player/lyrics-canvas.tsx`, `apps/web/src/player/cover-background.tsx`,
   `packages/lyrics-core/src/layout.ts`, `packages/lyrics-core/src/renderer.ts`
 - **Related:** D21, D52, D54
@@ -18,7 +19,10 @@
 4. **Live:** a "Lyrics settings" popover at the bottom corner, without a backdrop, so the lyrics change next to it.
 5. **Fonts:** a short list of Google Fonts that have Vietnamese letters, self-hosted with Fontsource packages:
    Vite bundles the files, so they load from our own origin (CSP `font-src 'self'`) and the browser never calls
-   Google. A font loads only when it is picked.
+   Google. A font loads only when it is picked. The list: Default (the page's font), Be Vietnam Pro, Nunito,
+   Montserrat, Lexend, Playfair Display, Dancing Script. The canvas waits for the font's files
+   (`document.fonts.load` with the lyrics' text, so only the Latin and Vietnamese subsets download); while a new
+   font loads, the old one stays.
 6. **Calm** uses the reduced-motion speeds; the system's reduced-motion setting still makes "moving" calm.
    **Still** draws one frame and only redraws after a resize.
 

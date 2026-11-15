@@ -3,6 +3,7 @@ import type { SyncedLyrics } from "@ca-ra/lyrics-core/synced-lyrics";
 import { useEffect, useRef, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { fontScales, useKaraokeSettings } from "./karaoke-settings";
+import { useLyricsFontFamily } from "./lyrics-fonts";
 import { seek } from "./switch-source";
 
 // D55: the warm cream of the reference video's sung text (docs/player-style.md).
@@ -17,12 +18,13 @@ export const LyricsCanvas = ({
 }) => {
   const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { size, align, sungColor } = useKaraokeSettings();
+  const { font, size, align, sungColor } = useKaraokeSettings();
+  const fontFamily = useLyricsFontFamily(font, lyrics.lines.map((line) => line.text).join(" "));
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
+    if (!canvas || !ctx || fontFamily === undefined) return;
 
     // D54: the canvas uses the same tokens as the CSS. They are light-dark() values, which only a colour
     // property resolves, so each is read through `color`.
@@ -39,7 +41,7 @@ export const LyricsCanvas = ({
         sung: sung.startsWith("--") ? token(sung) : sung,
         unsung: token("--color-ink-faint"),
       },
-      fontFamily: style.fontFamily,
+      fontFamily: fontFamily || style.fontFamily,
       fontScale: fontScales[size],
       align,
     });
@@ -81,7 +83,7 @@ export const LyricsCanvas = ({
       controller.abort();
     };
     // A settings change builds a new renderer: it is rare, and the layout depends on all of them.
-  }, [lyrics, audioRef, size, align, sungColor]);
+  }, [lyrics, audioRef, fontFamily, size, align, sungColor]);
 
   return (
     <canvas

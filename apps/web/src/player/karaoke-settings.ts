@@ -1,6 +1,7 @@
 import { lyricsAligns } from "@ca-ra/lyrics-core/layout";
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
+import { lyricsFonts } from "./lyrics-fonts";
 
 export const lyricsSizes = ["s", "m", "l", "xl"] as const;
 export const sungColors = ["white", "cream", "accent"] as const;
@@ -16,6 +17,7 @@ export const fontScales: Record<(typeof lyricsSizes)[number], number> = {
 
 // D21: localStorage is outside data. Each field falls back on its own, so one bad value keeps the rest.
 const settingsSchema = z.object({
+  font: z.enum(lyricsFonts).catch("system"),
   size: z.enum(lyricsSizes).catch("m"),
   align: z.enum(lyricsAligns).catch("left"),
   sungColor: z.enum(sungColors).catch("white"),

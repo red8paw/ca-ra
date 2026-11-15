@@ -15,6 +15,12 @@
   "dependencies": {
     "@ca-ra/lyrics-core": "workspace:*",
     "@ca-ra/supabase-api": "workspace:*",
+    "@fontsource-variable/dancing-script": "^5.3.0",
+    "@fontsource-variable/lexend": "^5.3.0",
+    "@fontsource-variable/montserrat": "^5.3.0",
+    "@fontsource-variable/nunito": "^5.3.0",
+    "@fontsource-variable/playfair-display": "^5.3.0",
+    "@fontsource/be-vietnam-pro": "^5.3.0",
     "@tanstack/react-query": "^5.107.1",
     "@tanstack/react-router": "^1.170.46",
     "i18next": "^27.1.1",

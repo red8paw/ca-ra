@@ -155,3 +155,26 @@ test("lyrics settings change the canvas at once and stay after a reload (D55)", 
     "true",
   );
 });
+
+test("a picked lyrics font loads from our own site, under the CSP (D55)", async ({ page }) => {
+  const fontFiles: string[] = [];
+  page.on("requestfinished", (request) => {
+    if (request.url().endsWith(".woff2")) fontFiles.push(new URL(request.url()).origin);
+  });
+  await page.goto("/");
+  await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
+  const canvas = page.getByLabel("Synced lyrics");
+  await expect(canvas).toBeVisible();
+  const before = await canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+
+  await page.getByRole("button", { name: "Lyrics settings" }).click();
+  await page.getByRole("combobox", { name: "Font" }).selectOption("nunito");
+
+  await expect
+    .poll(() => page.evaluate(() => document.fonts.check('700 1em "Nunito Variable"', "ơ")))
+    .toBe(true);
+  await expect
+    .poll(() => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL()))
+    .not.toBe(before);
+  expect(new Set(fontFiles)).toEqual(new Set([new URL(page.url()).origin]));
+});

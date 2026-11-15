@@ -9,6 +9,7 @@ import {
   sungColors,
   useKaraokeSettings,
 } from "./karaoke-settings";
+import { fonts, lyricsFonts } from "./lyrics-fonts";
 
 // The size choices are an "A" in growing sizes; each has its name for screen readers.
 const sizeGlyphs = { s: "text-xs", m: "text-sm", l: "text-base", xl: "text-lg" } as const;
@@ -46,7 +47,7 @@ const Choices = <V extends string>({
   </fieldset>
 );
 
-/** Lyrics size, alignment, sung colour and background motion (D55), in a native popover. */
+/** Lyrics font, size, alignment, sung colour and background motion (D55), in a native popover. */
 export const KaraokeSettingsButton = () => {
   const { t } = useTranslation();
   const id = useId();
@@ -82,6 +83,23 @@ export const KaraokeSettingsButton = () => {
         className="inset-auto right-4 bottom-4 left-4 m-0 w-auto open:grid gap-4 rounded-2xl border border-line bg-surface p-5 text-ink shadow-2xl sm:left-auto sm:w-96"
       >
         <h2 className="font-semibold">{t("player.settings.title")}</h2>
+        <label className="grid gap-2 text-sm text-ink-muted">
+          {t("player.settings.font.title")}
+          <select
+            value={settings.font}
+            onChange={(e) => {
+              const font = lyricsFonts.find((f) => f === e.target.value);
+              if (font) changeKaraokeSettings({ font });
+            }}
+            className="h-10 cursor-pointer rounded-full border border-line bg-bg px-4 text-base text-ink"
+          >
+            {lyricsFonts.map((font) => (
+              <option key={font} value={font}>
+                {font === "system" ? t("player.settings.font.system") : fonts[font].name}
+              </option>
+            ))}
+          </select>
+        </label>
         <Choices
           title={t("player.settings.size.title")}
           values={lyricsSizes}
