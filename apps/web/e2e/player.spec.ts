@@ -178,3 +178,31 @@ test("a picked lyrics font loads from our own site, under the CSP (D55)", async 
     .not.toBe(before);
   expect(new Set(fontFiles)).toEqual(new Set([new URL(page.url()).origin]));
 });
+
+test("in the lyrics settings, Space plays after a click; a click on the lyrics only closes them", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
+  const audio = page.locator("audio");
+  await audio.evaluate((a: HTMLAudioElement) => (a.muted = true));
+  const large = page.getByRole("button", { name: "Large", exact: true });
+
+  await page.getByRole("button", { name: "Lyrics settings" }).click();
+  await large.click();
+  await page.keyboard.press("Space");
+  await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.paused)).toBe(false);
+  // At 30 s a line is drawn at 45% of the canvas height (the line-click test above clicks it too).
+  await audio.evaluate(async (a: HTMLAudioElement) => {
+    a.pause();
+    a.currentTime = 30;
+    await new Promise((resolve) => a.addEventListener("seeked", resolve, { once: true }));
+  });
+
+  const canvas = page.getByLabel("Synced lyrics");
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error("No canvas box");
+  await page.mouse.click(box.x + 40, box.y + box.height * 0.45);
+  await expect(large).toBeHidden();
+  expect(await audio.evaluate((a: HTMLAudioElement) => a.currentTime)).toBe(30);
+});

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { coverSprites } from "./cover-sprites";
+import { coverSprites, turn, type Angles } from "./cover-sprites";
 import { useKaraokeSettings } from "./karaoke-settings";
 
 // D52: drawn on a tiny canvas that CSS stretches to the window, so the big blur costs almost nothing.
@@ -30,6 +30,8 @@ export const CoverBackground = ({ src }: { src: string }) => {
     image.referrerPolicy = "no-referrer";
     image.src = src;
 
+    // Still: one frame, drawn again only after a resize (which clears the canvas).
+    let stale = true;
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry?.contentRect ?? { width: 0, height: 0 };
       if (width > 0) canvas.height = Math.round((canvasWidth * height) / width);
@@ -37,21 +39,15 @@ export const CoverBackground = ({ src }: { src: string }) => {
     });
     observer.observe(canvas);
 
-    // Still: one frame, drawn again only after a resize (which clears the canvas).
-    let stale = true;
-    const draw = (ms: number) => {
+    let angles: Angles = [0, 0, 0, 0];
+    const draw = () => {
       const { width, height } = canvas;
       // The middle square of the 16:9 thumbnail.
       const side = Math.min(image.naturalWidth, image.naturalHeight);
       const sx = (image.naturalWidth - side) / 2;
       const sy = (image.naturalHeight - side) / 2;
       ctx.filter = filter;
-      for (const s of coverSprites(
-        ms / 1000,
-        width,
-        height,
-        reducedMotion.matches || motionRef.current === "calm",
-      )) {
+      for (const s of coverSprites(angles, width, height)) {
         ctx.setTransform(1, 0, 0, 1, s.x, s.y);
         ctx.rotate(s.rotation);
         ctx.drawImage(image, sx, sy, side, side, -s.size / 2, -s.size / 2, s.size, s.size);
@@ -65,15 +61,20 @@ export const CoverBackground = ({ src }: { src: string }) => {
     };
 
     let frame = 0;
-    let last = -Infinity;
+    let last: number | undefined;
     const loop = (ms: number) => {
-      if (motionRef.current === "still") {
-        // Freezes where it was.
-        if (stale) draw(Math.max(0, last));
+      // The system's reduced motion makes "moving" calm (D55).
+      const motion =
+        motionRef.current === "moving" && reducedMotion.matches ? "calm" : motionRef.current;
+      const seconds = (ms - (last ?? ms)) / 1000;
+      if (motion === "still") {
+        if (stale) draw();
         stale = false;
-      } else if (ms - last >= frameMs) {
         last = ms;
-        draw(ms);
+      } else if (last === undefined || seconds * 1000 >= frameMs) {
+        angles = turn(angles, seconds, motion);
+        last = ms;
+        draw();
         stale = true;
       }
       frame = requestAnimationFrame(loop);

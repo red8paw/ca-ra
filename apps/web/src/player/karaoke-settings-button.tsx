@@ -37,7 +37,11 @@ const Choices = <V extends string>({
           key={value}
           type="button"
           aria-pressed={current === value}
-          onClick={() => choose(value)}
+          onClick={(event) => {
+            // Space plays the song after a click, as on the other player buttons (D52).
+            blurAfterMouseClick(event);
+            choose(value);
+          }}
           className={`${chip} flex flex-1 items-center justify-center gap-1.5`}
         >
           {label(value)}
@@ -80,7 +84,7 @@ export const KaraokeSettingsButton = () => {
       <div
         id={id}
         popover="auto"
-        className="inset-auto right-4 bottom-4 left-4 m-0 w-auto open:grid gap-4 rounded-2xl border border-line bg-surface p-5 text-ink shadow-2xl sm:left-auto sm:w-96"
+        className="inset-auto right-4 bottom-4 left-4 m-0 max-h-[calc(100dvh-2rem)] w-auto overflow-y-auto open:grid gap-4 rounded-2xl border border-line bg-surface p-5 text-ink shadow-2xl sm:left-auto sm:w-96"
       >
         <h2 className="font-semibold">{t("player.settings.title")}</h2>
         <label className="grid gap-2 text-sm text-ink-muted">

@@ -65,14 +65,24 @@ export const LyricsCanvas = ({
     };
     frame = requestAnimationFrame(loop);
 
-    // Click a line to sing from it.
+    // Click a line to sing from it. A click that closes a popover (the lyrics settings) only closes it: the
+    // popover is gone by the click, so check at pointerdown. Without popover support the selector throws.
     const controller = new AbortController();
+    let closedPopover = false;
+    canvas.addEventListener(
+      "pointerdown",
+      () => {
+        closedPopover =
+          "popover" in HTMLElement.prototype && document.querySelector(":popover-open") !== null;
+      },
+      { signal: controller.signal },
+    );
     canvas.addEventListener(
       "click",
       (event) => {
         const audio = audioRef.current;
         const start = renderer.lineStartAt(event.offsetY);
-        if (audio && start !== undefined) seek(audio, start);
+        if (audio && start !== undefined && !closedPopover) seek(audio, start);
       },
       { signal: controller.signal },
     );
