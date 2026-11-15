@@ -9,7 +9,7 @@ export const iconButton =
  * (Windows high contrast), where the background goes.
  */
 export const pillSelect =
-  "h-9 cursor-pointer appearance-none rounded-full border border-transparent bg-ink/10 pr-3 pl-8 text-ink transition-colors hover:bg-ink/15";
+  "h-9 flex-1 cursor-pointer appearance-none rounded-full border border-transparent bg-ink/10 pr-3 pl-8 text-ink transition-colors hover:bg-ink/15";
 
 /**
  * A pill in a row of choices: filters, tabs, the sound switch. The current (aria-current) or pressed one is

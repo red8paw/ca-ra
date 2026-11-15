@@ -3,6 +3,7 @@ import type { en } from "./en";
 export const vi: typeof en = {
   skipToContent: "Chuyển đến nội dung chính",
   language: { label: "Ngôn ngữ" },
+  settings: { title: "Cài đặt" },
   theme: { label: "Giao diện", system: "Theo hệ thống", light: "Sáng", dark: "Tối" },
   notFound: { title: "Trang này không tồn tại." },
   auth: {

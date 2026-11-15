@@ -22,28 +22,30 @@ export const ThemeSelect = () => {
   };
 
   return (
-    <label className="relative flex items-center text-sm">
-      {/* The select shows the theme's name and icon: the label is for screen readers only. */}
-      <span className="sr-only">{t("theme.label")}</span>
-      <svg
-        viewBox="0 0 24 24"
-        className="pointer-events-none absolute left-2.5 size-4 text-ink-muted"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden
-      >
-        <path d={icons[theme]} />
-      </svg>
-      <select value={theme} onChange={(e) => change(e.target.value)} className={pillSelect}>
-        {themes.map((value) => (
-          <option key={value} value={value}>
-            {t(`theme.${value}`)}
-          </option>
-        ))}
-      </select>
+    // A caption over the select: in the settings menu, "System" alone would not say what it is about.
+    <label className="grid gap-1 text-sm">
+      <span className="px-1 text-xs text-ink-muted">{t("theme.label")}</span>
+      <span className="relative flex items-center">
+        <svg
+          viewBox="0 0 24 24"
+          className="pointer-events-none absolute left-2.5 size-4 text-ink-muted"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+        >
+          <path d={icons[theme]} />
+        </svg>
+        <select value={theme} onChange={(e) => change(e.target.value)} className={pillSelect}>
+          {themes.map((value) => (
+            <option key={value} value={value}>
+              {t(`theme.${value}`)}
+            </option>
+          ))}
+        </select>
+      </span>
     </label>
   );
 };

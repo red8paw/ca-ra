@@ -1,11 +1,10 @@
 import { createRootRoute, Link, Outlet } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { AdminLink } from "../admin/admin-gate";
-import { AuthGate, SignOutButton } from "../auth/auth-gate";
-import { LanguageSelect } from "../i18n/language-select";
+import { AuthGate } from "../auth/auth-gate";
 import { MicIcon } from "../ui/mic-icon";
 import { NotFound } from "../ui/not-found";
-import { ThemeSelect } from "../ui/theme-select";
+import { SettingsMenu } from "../ui/settings-menu";
 
 // oxlint-disable-next-line react/only-export-components -- a route file exports `Route` with its components (D38)
 const PageNotFound = () => {
@@ -38,11 +37,9 @@ const RootLayout = () => {
           <MicIcon className="size-7" />
           ca-ra
         </Link>
-        <div className="flex flex-wrap items-center justify-end gap-1 text-sm whitespace-nowrap sm:gap-2">
+        <div className="flex items-center gap-1 text-sm whitespace-nowrap sm:gap-2">
           <AdminLink />
-          <LanguageSelect />
-          <ThemeSelect />
-          <SignOutButton />
+          <SettingsMenu />
         </div>
       </header>
       <main id="main" tabIndex={-1} className="outline-none">
