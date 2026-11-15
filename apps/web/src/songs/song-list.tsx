@@ -44,10 +44,11 @@ export const SongCard = ({ song, priority = false }: { song: Song; priority?: bo
 export const SongList = memo(({ language }: { language?: Language }) => {
   const { t } = useTranslation();
   const songs = useQuery({ queryKey: ["songs"], queryFn: api.listSongs });
-  // The favourites row goes above this list: wait for it too, so it can't push the list down (CLS).
+  // The favourites row goes above this list: wait for it too, so it can't push the list down (CLS). Only for
+  // its first try: retries after a failure take seconds, and the songs matter more than the row.
   const favorites = useQuery(favoritesQuery);
 
-  if (songs.isPending || favorites.isPending)
+  if (songs.isPending || (favorites.isPending && favorites.failureCount === 0))
     return <p className="text-ink-muted">{t("songs.loading")}</p>;
   if (songs.isError) return <p role="alert">{t("songs.loadError")}</p>;
 
