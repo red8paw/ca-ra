@@ -1,4 +1,4 @@
-import { layoutLine, type LineLayout } from "./layout";
+import { layoutLine, type LineLayout, type LyricsAlign } from "./layout";
 import type { SyncedLyrics } from "./synced-lyrics";
 import { currentLineIndex, lyricItems, wordProgress, type LyricItem } from "./timeline";
 
@@ -20,6 +20,14 @@ export type LyricsContext = Pick<
 > & { canvas: { width: number; height: number } };
 
 export type LyricsColors = { sung: string; unsung: string };
+
+export type LyricsOptions = {
+  colors: LyricsColors;
+  fontFamily: string;
+  /** Multiplies the font size the width gives (D55). */
+  fontScale?: number;
+  align?: LyricsAlign;
+};
 
 export type LyricsRenderer = {
   /** Call when the canvas's CSS size changes. Measures and wraps all lines once. */
@@ -45,7 +53,7 @@ const easeOut = (p: number) => 1 - (1 - p) ** 3;
 export const createLyricsRenderer = (
   ctx: LyricsContext,
   lyrics: SyncedLyrics,
-  { colors, fontFamily }: { colors: LyricsColors; fontFamily: string },
+  { colors, fontFamily, fontScale = 1, align = "left" }: LyricsOptions,
 ): LyricsRenderer => {
   const items: LyricItem[] = lyricItems(lyrics.lines);
   let width = 0;
@@ -73,7 +81,7 @@ export const createLyricsRenderer = (
     ctx.canvas.height = Math.round(cssHeight * pixelRatio);
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
-    fontSize = Math.min(44, Math.max(20, cssWidth / 16));
+    fontSize = Math.min(44, Math.max(20, cssWidth / 16)) * fontScale;
     rowHeight = fontSize * 1.25;
     ctx.font = `700 ${fontSize}px ${fontFamily}`;
     ctx.textBaseline = "middle";
@@ -85,6 +93,7 @@ export const createLyricsRenderer = (
         lineWords(i).map((w) => w.text),
         cssWidth,
         measure,
+        align,
       ),
     );
     heights = items.map((item) =>
@@ -126,9 +135,11 @@ export const createLyricsRenderer = (
   const drawCountdown = (item: { start: number; end: number }, top: number, time: number) => {
     const third = (item.end - item.start) / 3;
     const radius = fontSize * 0.14;
+    const step = radius * 3.2;
+    const left = align === "center" ? (width - 2 * step - 2 * radius) / 2 : 0;
     const alpha = ctx.globalAlpha;
     for (let dot = 0; dot < 3; dot += 1) {
-      const x = radius + dot * radius * 3.2;
+      const x = left + radius + dot * step;
       const lit = clamp01((time - item.start - dot * third) / third);
       // Each dot goes from translucent to opaque in its third of the pause.
       for (const [color, dotAlpha] of [

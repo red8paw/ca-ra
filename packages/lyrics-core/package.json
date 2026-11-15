@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./synced-lyrics": "./src/synced-lyrics.ts",
+    "./layout": "./src/layout.ts",
     "./timeline": "./src/timeline.ts",
     "./renderer": "./src/renderer.ts",
     "./retime": "./src/retime.ts"

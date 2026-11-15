@@ -124,3 +124,29 @@ test("after a click on the star, Space plays the song and leaves the star alone"
   await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.paused)).toBe(false);
   await expect(star).toHaveAttribute("aria-pressed", "true");
 });
+
+test("lyrics settings change the canvas at once and stay after a reload (D55)", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
+  const canvas = page.getByLabel("Synced lyrics");
+  await expect(canvas).toBeVisible();
+  const settings = page.getByRole("button", { name: "Lyrics settings" });
+  const before = await canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+
+  await settings.click();
+  await page.getByRole("button", { name: "Extra large" }).click();
+  await expect
+    .poll(() => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL()))
+    .not.toBe(before);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Extra large" })).toBeHidden();
+
+  await page.reload();
+  await page.getByRole("button", { name: "Lyrics settings" }).click();
+  await expect(page.getByRole("button", { name: "Extra large" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});

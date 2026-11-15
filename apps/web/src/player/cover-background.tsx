@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { coverSprites } from "./cover-sprites";
+import { useKaraokeSettings } from "./karaoke-settings";
 
 // D52: drawn on a tiny canvas that CSS stretches to the window, so the big blur costs almost nothing.
 const canvasWidth = 64;
@@ -12,6 +13,12 @@ const filter = `blur(${canvasWidth * 0.06}px) saturate(2.75) contrast(1.4) brigh
 export const CoverBackground = ({ src }: { src: string }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [loaded, setLoaded] = useState(false);
+  // D55: read by the loop through a ref, so a change doesn't reload the image.
+  const { motion } = useKaraokeSettings();
+  const motionRef = useRef(motion);
+  useEffect(() => {
+    motionRef.current = motion;
+  }, [motion]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -26,9 +33,12 @@ export const CoverBackground = ({ src }: { src: string }) => {
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry?.contentRect ?? { width: 0, height: 0 };
       if (width > 0) canvas.height = Math.round((canvasWidth * height) / width);
+      stale = true;
     });
     observer.observe(canvas);
 
+    // Still: one frame, drawn again only after a resize (which clears the canvas).
+    let stale = true;
     const draw = (ms: number) => {
       const { width, height } = canvas;
       // The middle square of the 16:9 thumbnail.
@@ -36,7 +46,12 @@ export const CoverBackground = ({ src }: { src: string }) => {
       const sx = (image.naturalWidth - side) / 2;
       const sy = (image.naturalHeight - side) / 2;
       ctx.filter = filter;
-      for (const s of coverSprites(ms / 1000, width, height, reducedMotion.matches)) {
+      for (const s of coverSprites(
+        ms / 1000,
+        width,
+        height,
+        reducedMotion.matches || motionRef.current === "calm",
+      )) {
         ctx.setTransform(1, 0, 0, 1, s.x, s.y);
         ctx.rotate(s.rotation);
         ctx.drawImage(image, sx, sy, side, side, -s.size / 2, -s.size / 2, s.size, s.size);
@@ -52,9 +67,14 @@ export const CoverBackground = ({ src }: { src: string }) => {
     let frame = 0;
     let last = -Infinity;
     const loop = (ms: number) => {
-      if (ms - last >= frameMs) {
+      if (motionRef.current === "still") {
+        // Freezes where it was.
+        if (stale) draw(Math.max(0, last));
+        stale = false;
+      } else if (ms - last >= frameMs) {
         last = ms;
         draw(ms);
+        stale = true;
       }
       frame = requestAnimationFrame(loop);
     };

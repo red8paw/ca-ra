@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "vitest";
-import { createLyricsRenderer, type LyricsContext } from "./renderer";
+import { createLyricsRenderer, type LyricsContext, type LyricsOptions } from "./renderer";
 import type { SyncedLyrics } from "./synced-lyrics";
 
 // Line 1 follows line 0 closely; line 2 comes after a 6 s pause, so a countdown comes before it.
@@ -20,13 +20,13 @@ const lyrics: SyncedLyrics = {
 
 const colors = { sung: "SUNG", unsung: "UNSUNG" };
 
-type Drawn = { what: string; style: string; y: number; alpha: number };
+type Drawn = { what: string; style: string; x: number; y: number; alpha: number };
 
 /** Records what the renderer draws. Text is 10 px per character. */
 const createFakeContext = () => {
   const drawn: Drawn[] = [];
   let measured = 0;
-  let path = { y: 0 };
+  let path = { x: 0, y: 0 };
   const style = () => (typeof ctx.fillStyle === "string" ? ctx.fillStyle : "GRADIENT");
   const ctx: LyricsContext = {
     canvas: { width: 0, height: 0 },
@@ -40,12 +40,12 @@ const createFakeContext = () => {
       measured += 1;
       return { width: text.length * 10 } as TextMetrics;
     },
-    fillText: (text, _x, y) =>
-      drawn.push({ what: text, style: style(), y, alpha: ctx.globalAlpha }),
+    fillText: (text, x, y) =>
+      drawn.push({ what: text, style: style(), x, y, alpha: ctx.globalAlpha }),
     createLinearGradient: () => ({ addColorStop: () => {} }),
     beginPath: () => {},
-    arc: (_x, y) => (path = { y }),
-    fill: () => drawn.push({ what: "dot", style: style(), y: path.y, alpha: ctx.globalAlpha }),
+    arc: (x, y) => (path = { x, y }),
+    fill: () => drawn.push({ what: "dot", style: style(), ...path, alpha: ctx.globalAlpha }),
   };
   return { ctx, drawn, measured: () => measured };
 };
@@ -57,8 +57,12 @@ describe("createLyricsRenderer", () => {
     fake = createFakeContext();
   });
 
-  const renderAt = (time: number, source = lyrics) => {
-    const renderer = createLyricsRenderer(fake.ctx, source, { colors, fontFamily: "sans-serif" });
+  const renderAt = (time: number, source = lyrics, options?: Partial<LyricsOptions>) => {
+    const renderer = createLyricsRenderer(fake.ctx, source, {
+      colors,
+      fontFamily: "sans-serif",
+      ...options,
+    });
     renderer.resize(400, 400, 2);
     renderer.draw(time);
     return renderer;
@@ -167,6 +171,24 @@ describe("createLyricsRenderer", () => {
     renderer.draw(9);
 
     expect(fake.measured()).toBe(afterFirstFrame);
+  });
+
+  test("fontScale sizes the font (D55)", () => {
+    renderAt(0, lyrics, { fontScale: 1.5 });
+
+    // 400 px wide: 400 / 16 = 25 px, times 1.5.
+    expect(fake.ctx.font).toBe("700 37.5px sans-serif");
+  });
+
+  test("centred: lines and the countdown dots are centred in the canvas (D55)", () => {
+    renderAt(1.5, lyrics, { align: "center" });
+    // "ab cd" is 50 px wide in 400: it starts at 175.
+    expect(find("ab")?.x).toBe(175);
+
+    renderAt(9, lyrics, { align: "center" });
+    const dots = fake.drawn.filter((d) => d.what === "dot").map((d) => d.x);
+    const middle = ((dots.at(0) ?? 0) + (dots.at(-1) ?? 0)) / 2;
+    expect(middle).toBeCloseTo(200);
   });
 
   test("skips the frame when the time hasn't changed", () => {

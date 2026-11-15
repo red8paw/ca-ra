@@ -62,6 +62,13 @@ export const en = {
       seek: "Back / forward {{seconds}} seconds",
       lines: "Previous / next line",
     },
+    settings: {
+      title: "Lyrics settings",
+      size: { title: "Text size", s: "Small", m: "Medium", l: "Large", xl: "Extra large" },
+      align: { title: "Alignment", left: "Left", center: "Centre" },
+      sungColor: { title: "Sung words", white: "White", cream: "Cream", accent: "Amber" },
+      motion: { title: "Background", moving: "Moving", calm: "Calm", still: "Still" },
+    },
     copyLink: "Copy link",
     linkCopied: "Link copied",
     copyFailed: "Could not copy the link",

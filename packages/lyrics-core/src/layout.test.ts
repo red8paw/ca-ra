@@ -40,3 +40,12 @@ test("a word wider than the box gets its own row and overflows", () => {
 test("an empty line has no rows", () => {
   expect(layoutLine([], 100, measure)).toEqual({ rows: 0, words: [] });
 });
+
+test("centred: each row is centred in the box", () => {
+  // Row 0 "aaa bb" is 60 px in 100: starts at 20. Row 1 "cccc" is 40 px: starts at 30.
+  expect(layoutLine(["aaa", "bb", "cccc"], 100, measure, "center").words).toEqual([
+    { row: 0, x: 20, width: 30 },
+    { row: 0, x: 60, width: 20 },
+    { row: 1, x: 30, width: 40 },
+  ]);
+});

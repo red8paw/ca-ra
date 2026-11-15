@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { blurAfterMouseClick, chip } from "../ui/controls";
 import { FullscreenButton } from "./fullscreen-button";
+import { KaraokeSettingsButton } from "./karaoke-settings-button";
 import { LyricsCanvas } from "./lyrics-canvas";
 import { PlaybackControls } from "./playback-controls";
 import { ShortcutsButton } from "./shortcuts-button";
@@ -66,6 +67,7 @@ export const Player = ({
           ))}
         </fieldset>
         <div className="flex items-center gap-1">
+          <KaraokeSettingsButton />
           <ShortcutsButton />
           <FullscreenButton />
         </div>

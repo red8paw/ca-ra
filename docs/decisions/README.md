@@ -65,3 +65,4 @@ app).
 | [D52](D52-player-look.md)                      | The player looks like Apple Music's lyrics view                       | decided                                  | player, frontend, performance, lyrics     |
 | [D53](D53-favorites.md)                        | Favourites are a table, private to each user                          | accepted (Claude's recommendation)       | data, supabase, security, frontend        |
 | [D54](D54-light-dark-system-theme.md)          | Light, dark and system theme; the player stays dark                   | decided                                  | styling, frontend                         |
+| [D55](D55-karaoke-settings.md)                 | Karaoke settings on this device; fonts self-hosted with Fontsource    | decided                                  | player, lyrics, frontend, performance     |

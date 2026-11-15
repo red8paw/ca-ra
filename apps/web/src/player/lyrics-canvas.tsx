@@ -2,7 +2,11 @@ import { createLyricsRenderer } from "@ca-ra/lyrics-core/renderer";
 import type { SyncedLyrics } from "@ca-ra/lyrics-core/synced-lyrics";
 import { useEffect, useRef, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
+import { fontScales, useKaraokeSettings } from "./karaoke-settings";
 import { seek } from "./switch-source";
+
+// D55: the warm cream of the reference video's sung text (docs/player-style.md).
+const cream = "#fff6d5";
 
 export const LyricsCanvas = ({
   lyrics,
@@ -13,6 +17,7 @@ export const LyricsCanvas = ({
 }) => {
   const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { size, align, sungColor } = useKaraokeSettings();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -28,9 +33,15 @@ export const LyricsCanvas = ({
       canvas.style.removeProperty("color");
       return color;
     };
+    const sung = { white: "--color-ink", cream, accent: "--color-accent" }[sungColor];
     const renderer = createLyricsRenderer(ctx, lyrics, {
-      colors: { sung: token("--color-ink"), unsung: token("--color-ink-faint") },
+      colors: {
+        sung: sung.startsWith("--") ? token(sung) : sung,
+        unsung: token("--color-ink-faint"),
+      },
       fontFamily: style.fontFamily,
+      fontScale: fontScales[size],
+      align,
     });
 
     // Re-layout only when the size changes, never per frame (v1 lesson).
@@ -69,7 +80,8 @@ export const LyricsCanvas = ({
       observer.disconnect();
       controller.abort();
     };
-  }, [lyrics, audioRef]);
+    // A settings change builds a new renderer: it is rare, and the layout depends on all of them.
+  }, [lyrics, audioRef, size, align, sungColor]);
 
   return (
     <canvas

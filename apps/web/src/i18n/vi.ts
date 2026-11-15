@@ -63,6 +63,13 @@ export const vi: typeof en = {
       seek: "Lùi / tiến {{seconds}} giây",
       lines: "Dòng trước / dòng sau",
     },
+    settings: {
+      title: "Cài đặt lời bài hát",
+      size: { title: "Cỡ chữ", s: "Nhỏ", m: "Vừa", l: "Lớn", xl: "Rất lớn" },
+      align: { title: "Căn lề", left: "Trái", center: "Giữa" },
+      sungColor: { title: "Chữ đã hát", white: "Trắng", cream: "Kem", accent: "Hổ phách" },
+      motion: { title: "Nền", moving: "Chuyển động", calm: "Chậm", still: "Đứng yên" },
+    },
     copyLink: "Sao chép liên kết",
     linkCopied: "Đã sao chép liên kết",
     copyFailed: "Không sao chép được liên kết",
