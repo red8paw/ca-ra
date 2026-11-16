@@ -70,6 +70,7 @@ Admin: approve song requests, follow each song through the pipeline (audio → l
 
 - **Alignment quality and smaller audio files:** planned for later, see [`alignment-plan.md`](alignment-plan.md).
 - **D43:** lyrics search (low priority, after admin): whether its index needs a Web Worker (measure first).
+- **D60:** virtualize the admin song list (measured: slow at 5,000 songs; the real catalogue is about 30).
 - **D30:** a player E2E test in CI would depend on the sample CDN.
 - **Player:** whether the lyrics domain type lives in `lyrics-core`; how "switch to the original sound" works
   (original file, or instrumental + vocals stems).
