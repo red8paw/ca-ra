@@ -1,10 +1,22 @@
-import type { AdminSong, Job, OpenRequest, Profile, Song, SongRequest, Thumbnail } from "./domain";
+import type {
+  AdminSong,
+  Job,
+  OpenRequest,
+  Profile,
+  QueueItem,
+  Room,
+  Song,
+  SongRequest,
+  Thumbnail,
+} from "./domain";
 import type {
   AdminSongRow,
   JobRow,
   OpenRequestRow,
   ProfileRow,
   PublishedSongRow,
+  QueueEntryRow,
+  RoomRow,
   SongRequestRow,
 } from "./dto";
 
@@ -39,6 +51,13 @@ export const toSongRequest = (row: SongRequestRow): SongRequest => ({
   id: row.id,
   youtubeVideoId: row.youtube_video_id,
   createdAt: new Date(row.created_at),
+});
+
+export const toRoom = (row: RoomRow): Room => ({ id: row.id, hostId: row.host_id });
+
+export const toQueueItem = (row: QueueEntryRow): QueueItem => ({
+  id: row.id,
+  song: toSong(row.song),
 });
 
 export const toOpenRequest = (row: OpenRequestRow): OpenRequest => ({

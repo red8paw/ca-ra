@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { z } from "zod";
 import type { Api } from "./api";
-import { createFakeApi } from "./fake/fake-api";
+import { createFakeApi, createFakeDb } from "./fake/fake-api";
 import { songIds } from "./fake/seed";
 import {
   connectTestProject,
@@ -26,11 +26,15 @@ type Backend = {
 };
 
 const fakeBackend = (): Backend => {
-  const session = (): Session => ({
-    user: createFakeApi({ signedInAs: "user" }),
-    admin: createFakeApi({ signedInAs: "admin" }),
-    signedOut: createFakeApi(),
-  });
+  // One database, like the real project: what the admin does, the user sees.
+  const session = (): Session => {
+    const db = createFakeDb();
+    return {
+      user: createFakeApi({ signedInAs: "user", db }),
+      admin: createFakeApi({ signedInAs: "admin", db }),
+      signedOut: createFakeApi({ db }),
+    };
+  };
   let current = session();
   return {
     name: "fake",
@@ -106,6 +110,8 @@ describe.each(backends)("$name", (backend) => {
       ["the admin songs", (a) => a.listAdminSongs()],
       ["the open requests", (a) => a.listOpenRequests()],
       ["an admin action", (a) => a.publishSong(songIds.review)],
+      ["a new room", (a) => a.createRoom()],
+      ["a queue", (a) => a.listQueue(songIds.published)],
     ])("can't read or call %s", async (_, call) => {
       await expect(call(api.signedOut)).rejects.toMatchObject({ code: "unauthenticated" });
     });
@@ -181,6 +187,68 @@ describe.each(backends)("$name", (backend) => {
       ["something that isn't a YouTube id", "https://youtu.be/x", "invalid_input"],
     ])("can't request %s (rule 5)", async (_, videoId, code) => {
       await expect(api.user.requestSong(videoId)).rejects.toMatchObject({ code });
+    });
+  });
+
+  // The admin hosts, so the host can see songs that aren't published; the user is the guest.
+  describe("rooms (rule 21)", () => {
+    const queue = async (who: Api, roomId: string) =>
+      (await who.listQueue(roomId)).map((item) => item.song.id);
+
+    test("a guest sees the queue and adds songs only after joining; joining twice is fine", async () => {
+      const room = await api.admin.createRoom();
+      await api.admin.addToQueue({ roomId: room.id, songId: songIds.published });
+
+      expect(await api.user.listQueue(room.id)).toEqual([]);
+      await expect(
+        api.user.addToQueue({ roomId: room.id, songId: songIds.published }),
+      ).rejects.toMatchObject({ code: "forbidden" });
+
+      await api.user.joinRoom(room.id);
+      expect(await api.user.joinRoom(room.id)).toEqual(room);
+      await api.admin.publishSong(songIds.review);
+      await api.user.addToQueue({ roomId: room.id, songId: songIds.review });
+      expect(await queue(api.user, room.id)).toEqual([songIds.published, songIds.review]);
+      expect(await queue(api.admin, room.id)).toEqual([songIds.published, songIds.review]);
+    });
+
+    test("an unknown room is not found", async () => {
+      await expect(api.user.joinRoom("00000000-0000-4000-8000-000000000000")).rejects.toMatchObject(
+        { code: "not_found" },
+      );
+    });
+
+    test.each([
+      ["the host", "admin", songIds.review],
+      ["a guest", "user", songIds.alignmentFailed],
+    ] as const)("%s can't add a song that isn't published", async (_, who, songId) => {
+      const room = await api.admin.createRoom();
+      await api.user.joinRoom(room.id);
+
+      await expect(api[who].addToQueue({ roomId: room.id, songId })).rejects.toMatchObject({
+        code: "forbidden",
+      });
+    });
+
+    test("only the host removes a song", async () => {
+      const room = await api.admin.createRoom();
+      await api.user.joinRoom(room.id);
+      await api.user.addToQueue({ roomId: room.id, songId: songIds.published });
+      const [item] = await api.user.listQueue(room.id);
+
+      await api.user.removeFromQueue(item?.id ?? "");
+      expect(await queue(api.user, room.id)).toEqual([songIds.published]);
+      await api.admin.removeFromQueue(item?.id ?? "");
+      expect(await queue(api.user, room.id)).toEqual([]);
+    });
+
+    test("a song unpublished while queued drops out, even for the admin", async () => {
+      const room = await api.admin.createRoom();
+      await api.admin.addToQueue({ roomId: room.id, songId: songIds.published });
+
+      await api.admin.unpublishSong(songIds.published);
+
+      expect(await api.admin.listQueue(room.id)).toEqual([]);
     });
   });
 
@@ -365,7 +433,7 @@ describe.runIf(testEnv)("supabase: direct access", () => {
   beforeEach(() => p.reset());
   afterAll(() => p?.clear());
 
-  test.each(["profiles", "songs", "song_requests", "jobs"])(
+  test.each(["profiles", "songs", "song_requests", "jobs", "rooms", "room_members", "queue_items"])(
     "signed out: no access to %s (rule 1)",
     async (table) => {
       const { status } = await p.clients.signedOut.from(table).select("*");
@@ -402,6 +470,17 @@ describe.runIf(testEnv)("supabase: direct access", () => {
 
     expect(data).toEqual([{ requested_by: p.userIds.user }]);
     expect(insert.status).toBe(403);
+  });
+
+  test("rooms: no direct room or member rows; songs are added only as yourself (rule 21)", async () => {
+    const room = await p.admin.createRoom();
+    const members = await p.clients.user.from("room_members").select("*");
+    const newRoom = await p.clients.user.from("rooms").insert({ host_id: p.userIds.user });
+    const asHost = await p.clients.user
+      .from("queue_items")
+      .insert({ room_id: room.id, song_id: songIds.published, added_by: p.userIds.admin });
+
+    expect([members.status, newRoom.status, asHost.status]).toEqual([403, 403, 403]);
   });
 
   test("a user can't update or delete songs directly (rule 8)", async () => {

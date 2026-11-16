@@ -9,19 +9,55 @@ import {
   playbackFilesRowSchema,
   profileRowSchema,
   publishedSongRowSchema,
+  queueEntryRowSchema,
+  queueItemRowSchema,
+  roomMemberRowSchema,
+  roomRowSchema,
   songRequestRowSchema,
   songRowSchema,
   type FavoriteRow,
   type ProfileRow,
   type SongRow,
 } from "../dto";
-import { toAdminSong, toJob, toOpenRequest, toProfile, toSong, toSongRequest } from "../mappers";
+import {
+  toAdminSong,
+  toJob,
+  toOpenRequest,
+  toProfile,
+  toQueueItem,
+  toRoom,
+  toSong,
+  toSongRequest,
+} from "../mappers";
 import { generateSongs } from "./generate-songs";
 import { createSeed } from "./seed";
 import { stageOf, toAdminSongRow, toOpenRequestRows } from "./views";
 
 // D30: a public bucket for the samples only; real songs use a private bucket (D10).
 const CDN_BASE_URL = "https://mplwdhfrjjnurtzhckdx.supabase.co/storage/v1/object/public";
+
+/**
+ * The fake's tables. Fakes that share one are different users of one database, like the real
+ * project (a room's host and guest, D62).
+ */
+export const createFakeDb = (generatedSongs = 0) => {
+  // Parsing the seed through the DTO schemas keeps the fake data honest.
+  const seed = createSeed();
+  return {
+    profiles: z.array(profileRowSchema).parse(seed.profiles),
+    songs: z.array(songRowSchema).parse([...seed.songs, ...generateSongs(generatedSongs)]),
+    songRequests: z.array(songRequestRowSchema).parse(seed.songRequests),
+    jobs: z.array(jobRowSchema).parse(seed.jobs),
+    favorites: z.array(favoriteRowSchema).parse([]),
+    rooms: z.array(roomRowSchema).parse([]),
+    roomMembers: z.array(roomMemberRowSchema).parse([]),
+    queueItems: z.array(queueItemRowSchema).parse([]),
+    // Synced lyrics the admin saved (D51), by path: the CDN only has the samples.
+    uploads: new Map<string, string>(),
+  };
+};
+
+export type FakeDb = ReturnType<typeof createFakeDb>;
 
 export type FakeApiOptions = {
   /** Who is signed in when the fake starts. `signIn()` always signs in as the first user. */
@@ -30,6 +66,8 @@ export type FakeApiOptions = {
   latencyMs?: number;
   /** Made-up published songs added after the seed, to test search at scale (D44). */
   generatedSongs?: number;
+  /** Another fake's database, to act as a second user. */
+  db?: FakeDb;
 };
 
 /**
@@ -41,18 +79,9 @@ export const createFakeApi = ({
   signedInAs = null,
   latencyMs = 0,
   generatedSongs = 0,
+  db = createFakeDb(generatedSongs),
 }: FakeApiOptions = {}): Api => {
-  // Parsing the seed through the DTO schemas keeps the fake data honest.
-  const seed = createSeed();
-  const db = {
-    profiles: z.array(profileRowSchema).parse(seed.profiles),
-    songs: z.array(songRowSchema).parse([...seed.songs, ...generateSongs(generatedSongs)]),
-    songRequests: z.array(songRequestRowSchema).parse(seed.songRequests),
-    jobs: z.array(jobRowSchema).parse(seed.jobs),
-    favorites: z.array(favoriteRowSchema).parse([]),
-  };
-  // Synced lyrics the admin saved (D51), by path: the CDN only has the samples.
-  const uploads = new Map<string, string>();
+  const uploads = db.uploads;
   // shortcut: a data: URL, which the CSP's connect-src blocks in a build; fine in dev and tests,
   // where the fake runs. A fake build that edits timings would need a blob server.
   const fileUrl = (path: string) => {
@@ -134,6 +163,9 @@ export const createFakeApi = ({
     Object.assign(song, parseOrThrow(songRowSchema, { ...song, ...changes, updated_at: now() }));
   };
 
+  const isRoomMember = (roomId: string, user: ProfileRow) =>
+    db.roomMembers.some((m) => m.room_id === roomId && m.user_id === user.id);
+
   const adminSong = (song: SongRow) =>
     toAdminSong(adminSongRowSchema.parse(toAdminSongRow(song, db.jobs)));
 
@@ -212,6 +244,75 @@ export const createFakeApi = ({
         if (db.favorites.some(mine)) return;
         db.favorites.push(
           parseOrThrow(favoriteRowSchema, { user_id: user.id, song_id: songId, created_at: now() }),
+        );
+      }),
+
+    createRoom: () =>
+      run(() => {
+        const user = requireUser();
+        const room = roomRowSchema.parse({
+          id: crypto.randomUUID(),
+          host_id: user.id,
+          created_at: now(),
+        });
+        db.rooms.push(room);
+        db.roomMembers.push({ room_id: room.id, user_id: user.id, joined_at: now() });
+        return toRoom(room);
+      }),
+
+    joinRoom: (roomId) =>
+      run(() => {
+        const user = requireUser();
+        // Postgres rejects a malformed uuid (22P02 → 400).
+        parseOrThrow(z.uuid(), roomId);
+        const room = db.rooms.find((r) => r.id === roomId);
+        if (!room) throw new ApiError("not_found", "Room not found");
+        if (!isRoomMember(roomId, user)) {
+          db.roomMembers.push({ room_id: roomId, user_id: user.id, joined_at: now() });
+        }
+        return toRoom(room);
+      }),
+
+    // Insertion order is created_at order: items are only ever pushed.
+    listQueue: (roomId) =>
+      run(() => {
+        const user = requireUser();
+        if (!isRoomMember(roomId, user)) return [];
+        return db.queueItems
+          .filter((item) => item.room_id === roomId)
+          .flatMap((item) => {
+            const song = db.songs.find((s) => s.id === item.song_id);
+            if (!song || song.published_at === null) return [];
+            return [toQueueItem(queueEntryRowSchema.parse({ id: item.id, song }))];
+          });
+      }),
+
+    addToQueue: ({ roomId, songId }) =>
+      run(() => {
+        const user = requireUser();
+        const song = db.songs.find((s) => s.id === songId);
+        if (!isRoomMember(roomId, user) || !song || song.published_at === null) {
+          throw new ApiError("forbidden");
+        }
+        db.queueItems.push(
+          queueItemRowSchema.parse({
+            id: crypto.randomUUID(),
+            room_id: roomId,
+            song_id: songId,
+            added_by: user.id,
+            created_at: now(),
+          }),
+        );
+      }),
+
+    // RLS: the delete sees only the host's rooms' items, so anyone else deletes nothing.
+    removeFromQueue: (queueItemId) =>
+      run(() => {
+        const user = requireUser();
+        const hosts = (roomId: string) =>
+          db.rooms.some((r) => r.id === roomId && r.host_id === user.id);
+        db.queueItems = db.queueItems.filter(
+          (item) => item.id !== queueItemId || !hosts(item.room_id),
         );
       }),
 

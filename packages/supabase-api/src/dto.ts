@@ -50,6 +50,27 @@ export const favoriteRowSchema = z.object({
   created_at: timestamp,
 });
 
+// D62: karaoke rooms and their queue.
+export const roomRowSchema = z.object({
+  id: z.uuid(),
+  host_id: z.uuid(),
+  created_at: timestamp,
+});
+
+export const roomMemberRowSchema = z.object({
+  room_id: z.uuid(),
+  user_id: z.uuid(),
+  joined_at: timestamp,
+});
+
+export const queueItemRowSchema = z.object({
+  id: z.uuid(),
+  room_id: z.uuid(),
+  song_id: z.uuid(),
+  added_by: z.uuid(),
+  created_at: timestamp,
+});
+
 export const jobRowSchema = z.object({
   id: z.uuid(),
   song_id: z.uuid(),
@@ -74,6 +95,11 @@ export const playbackFilesRowSchema = z.object({
   vocals_path: z.string().min(1),
   synced_lyrics_path: z.string().min(1),
 });
+
+/** `queue_items` with its published song, embedded by PostgREST. */
+export const queueEntryRowSchema = queueItemRowSchema
+  .pick({ id: true })
+  .extend({ song: publishedSongRowSchema });
 
 /** View `admin_open_requests`. */
 export const openRequestRowSchema = z.object({
@@ -106,6 +132,10 @@ export type SongRow = z.infer<typeof songRowSchema>;
 export type SongRequestRow = z.infer<typeof songRequestRowSchema>;
 export type JobRow = z.infer<typeof jobRowSchema>;
 export type FavoriteRow = z.infer<typeof favoriteRowSchema>;
+export type RoomRow = z.infer<typeof roomRowSchema>;
+export type RoomMemberRow = z.infer<typeof roomMemberRowSchema>;
+export type QueueItemRow = z.infer<typeof queueItemRowSchema>;
+export type QueueEntryRow = z.infer<typeof queueEntryRowSchema>;
 export type PublishedSongRow = z.infer<typeof publishedSongRowSchema>;
 export type PlaybackFilesRow = z.infer<typeof playbackFilesRowSchema>;
 export type OpenRequestRow = z.infer<typeof openRequestRowSchema>;

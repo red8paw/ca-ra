@@ -14,10 +14,21 @@ import {
   profileRowSchema,
   publishedSongRowSchema,
   favoriteRowSchema,
+  queueEntryRowSchema,
+  roomRowSchema,
   songRequestRowSchema,
   songRowSchema,
 } from "../dto";
-import { toAdminSong, toJob, toOpenRequest, toProfile, toSong, toSongRequest } from "../mappers";
+import {
+  toAdminSong,
+  toJob,
+  toOpenRequest,
+  toProfile,
+  toQueueItem,
+  toRoom,
+  toSong,
+  toSongRequest,
+} from "../mappers";
 
 // PostgREST turns database errors into HTTP statuses: 42501 (no grant, RLS) → 401 signed out or
 // 403 signed in; our PT403/404/409/422 → that status; 23505 (unique) → 409; 23514 (check) → 400.
@@ -168,6 +179,35 @@ export const createSupabaseApi = (client: SupabaseClient): Api => ({
             .upsert({ song_id: songId }, { onConflict: "user_id,song_id", ignoreDuplicates: true })
         : client.from("favorites").delete().eq("song_id", songId),
     );
+  },
+
+  createRoom: async () => toRoom(roomRowSchema.parse(await data(client.rpc("create_room")))),
+
+  joinRoom: async (roomId) =>
+    toRoom(roomRowSchema.parse(await data(client.rpc("join_room", { room_id: roomId })))),
+
+  // RLS returns no rows to a non-member. !inner and the filter drop a song unpublished while queued:
+  // the admin, as host, could read it, and it isn't a published song.
+  listQueue: async (roomId) => {
+    const rows = await data(
+      client
+        .from("queue_items")
+        .select(`id, song:songs!inner(${columns(publishedSongRowSchema)})`)
+        .eq("room_id", roomId)
+        .not("song.published_at", "is", null)
+        .order("created_at")
+        .order("id"),
+    );
+    return z.array(queueEntryRowSchema).parse(rows).map(toQueueItem);
+  },
+
+  // added_by defaults to auth.uid(); the insert policy checks the membership and the song.
+  addToQueue: async ({ roomId, songId }) => {
+    await data(client.from("queue_items").insert({ room_id: roomId, song_id: songId }));
+  },
+
+  removeFromQueue: async (queueItemId) => {
+    await data(client.from("queue_items").delete().eq("id", queueItemId));
   },
 
   listOpenRequests: async () => {

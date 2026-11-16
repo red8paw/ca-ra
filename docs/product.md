@@ -13,6 +13,7 @@ Technical decisions are in [`decisions/`](decisions/README.md).
 3. Play: instrumental + synced lyrics on a canvas.
 4. Switch to the original sound (with vocals).
 5. Pitch shift.
+6. Sing together: a room with one shared queue; everyone adds songs, the host's screen plays them (D62).
 
 Admin: approve song requests, follow each song through the pipeline (audio → lyrics → alignment), fix what failed
 (retry, edit title / artist, type lyrics), review and publish (D35).

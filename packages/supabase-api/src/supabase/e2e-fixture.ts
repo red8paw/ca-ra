@@ -47,6 +47,9 @@ export const tearDownE2e = async (env: TestEnv) => {
   const service = newClient(env, env.SUPABASE_SECRET_KEY);
   await must(service.from("songs").delete().in("youtube_video_id", videoIds));
   await must(service.from("song_requests").delete().in("youtube_video_id", videoIds));
+  // D62: the rooms the specs started; members and queue items go with them.
+  const hosts = await Promise.all(Object.values(emails).map((email) => ensureUser(service, email)));
+  await must(service.from("rooms").delete().in("host_id", hosts));
 };
 
 /** What supabase-js would keep in the browser's localStorage, so it starts signed in without Google. */

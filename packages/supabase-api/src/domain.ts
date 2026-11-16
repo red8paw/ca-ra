@@ -49,6 +49,18 @@ export type SongRequest = {
   createdAt: Date;
 };
 
+/** A karaoke room (D62): the host's screen plays the queue; every member adds songs. */
+export type Room = {
+  id: string;
+  hostId: string;
+};
+
+/** A song in a room's queue. The first item is the one singing now. */
+export type QueueItem = {
+  id: string;
+  song: Song;
+};
+
 /** Requests grouped by video, for videos that have no song yet. */
 export type OpenRequest = {
   youtubeVideoId: string;

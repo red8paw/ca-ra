@@ -72,3 +72,4 @@ app).
 | [D59](D59-youtube-oembed.md)                   | Video titles and a song guess from YouTube oEmbed, in the admin's browser | decided                                  | admin, frontend, security, validation      |
 | [D60](D60-long-lists.md)                       | Long lists: load every song, virtualize the DOM, no paging                | decided · home list built                | performance, frontend, search, data, admin |
 | [D61](D61-lyrics-search-deferred.md)           | Lyrics search is deferred; when built, it runs on the server              | decided                                  | search, lyrics, performance, scope         |
+| [D62](D62-rooms-and-queue.md)                  | Karaoke rooms: one shared queue, Google sign-in, polling                  | accepted (Sam + Claude's recommendation) | data, supabase, security, frontend, player |

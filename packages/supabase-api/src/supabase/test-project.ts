@@ -123,6 +123,8 @@ export const connectTestProject = async (env: TestEnv): Promise<TestProject> => 
 
   const deleteRows = async () => {
     await must(service.from("song_requests").delete().in("requested_by", Object.values(realIds)));
+    // Members and queue items go with their room (on delete cascade).
+    await must(service.from("rooms").delete().in("host_id", Object.values(realIds)));
     // Also removes songs the tests approved; jobs go with their song (on delete cascade).
     await must(service.from("songs").delete().in("youtube_video_id", videoIds));
   };

@@ -5,6 +5,8 @@ import type {
   OpenRequest,
   PipelineStep,
   Profile,
+  QueueItem,
+  Room,
   Song,
   SongRequest,
 } from "./domain";
@@ -38,6 +40,18 @@ export type Api = {
   listFavoriteSongIds: () => Promise<string[]>;
   /** Stars or unstars a song the user can see (else `forbidden`). Doing it twice changes nothing. */
   setFavorite: (input: { songId: string; favorite: boolean }) => Promise<void>;
+
+  // Karaoke rooms (D62).
+  /** A new room; the signed-in user is its host. */
+  createRoom: () => Promise<Room>;
+  /** Joins a room by its id (the link). Twice changes nothing; an unknown room is `not_found`. */
+  joinRoom: (roomId: string) => Promise<Room>;
+  /** The songs not sung yet, oldest first. Empty for a non-member. */
+  listQueue: (roomId: string) => Promise<QueueItem[]>;
+  /** A member adds a published song (else `forbidden`). */
+  addToQueue: (input: { roomId: string; songId: string }) => Promise<void>;
+  /** The host removes a song; for anyone else it removes nothing. */
+  removeFromQueue: (queueItemId: string) => Promise<void>;
 
   // Admin only.
   listOpenRequests: () => Promise<OpenRequest[]>;
