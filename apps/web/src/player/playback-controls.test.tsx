@@ -100,6 +100,16 @@ const press = (target: (audio: HTMLAudioElement) => Element, key: string, init =
       : `seek to ${audio.currentTime}`;
 };
 
+test.each([
+  ["button", "Play", "Try again"], // Play is removed: focus moves to Try again, not to the page
+  ["textbox", "Search", "Search"], // never taken from another control
+] as const)("with focus on the %s %j, a failed load leaves focus on %j", (role, name, expected) => {
+  render(<KeysPage />);
+  screen.getByRole(role, { name }).focus();
+  fireEvent.error(screen.getByTestId("audio"));
+  expect(document.activeElement).toHaveAccessibleName(expected);
+});
+
 const page = () => document.body;
 const playButton = () => screen.getByRole("button", { name: "Play" });
 const slider = () => screen.getByRole("slider", { name: "Position" });

@@ -120,6 +120,10 @@ export const PlaybackControls = ({
             if users hit this often. */}
         <button
           type="button"
+          // Play had focus and was removed: give it to Try again. Never takes it from another control.
+          ref={(button) => {
+            if (document.activeElement === document.body) button?.focus();
+          }}
           onClick={() => location.reload()}
           className="rounded-full bg-ink px-4 py-2 font-medium text-bg"
         >
