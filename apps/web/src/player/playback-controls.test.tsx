@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
 import { useRef } from "react";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { PlaybackControls } from "./playback-controls";
 
 // Lines start at 10, 40 and 50 s; the tests start at 42 s, in the second line.
@@ -54,6 +55,26 @@ test("the button follows the audio: Pause while playing, Play after pause or a n
 
   fireEvent.play(audio);
   fireEvent.emptied(audio); // a new src pauses without a `pause` event
+  expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
+});
+
+test("a failed audio load shows a message; Try again reloads the page; a later good load hides it", async () => {
+  const reload = vi.fn();
+  vi.stubGlobal("location", { reload });
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
+  render(<Controls />);
+  const audio = screen.getByTestId("audio");
+
+  fireEvent.error(audio);
+  expect(screen.getByRole("alert")).toHaveTextContent("Could not load the audio.");
+  expect(screen.queryByRole("button", { name: "Play" })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+  expect(reload).toHaveBeenCalledOnce();
+
+  fireEvent.canPlay(audio); // a sound switch loaded (D42)
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
 });
 

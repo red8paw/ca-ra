@@ -81,6 +81,8 @@ export const vi: typeof en = {
     play: "Phát",
     pause: "Tạm dừng",
     position: "Vị trí",
+    audioError: "Không tải được âm thanh.",
+    tryAgain: "Thử lại",
   },
   admin: {
     link: "Quản trị",

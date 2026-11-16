@@ -80,6 +80,8 @@ export const en = {
     play: "Play",
     pause: "Pause",
     position: "Position",
+    audioError: "Could not load the audio.",
+    tryAgain: "Try again",
   },
   admin: {
     link: "Admin",

@@ -2,7 +2,7 @@
 
 - **Status:** decided · 2026-11-13 · for the demo; a vocal mix level and pitch shift come later
 - **Tags:** audio, player, performance
-- **Code:** `apps/web/src/player/switch-source.ts`, `apps/web/src/player/player.tsx`
+- **Code:** `apps/web/src/player/switch-source.ts`, `apps/web/src/player/player.tsx`, `apps/web/src/player/playback-controls.tsx`
 - **Related:** D10, D30, D41
 
 ## Decision
@@ -34,4 +34,7 @@ sample-locked or the shared music sounds phased. Options for later, with pitch s
 
 - Reuse the same `<audio>` element: iOS Safari allows `play()` without a new tap only on an element the user has
   already started.
+- A failed audio load (a broken file, a network drop, a signed URL older than 1 h) shows "Could not load the
+  audio" and Try again, which reloads the page (Sam, 2026-11-16): new signed URLs, but the song starts at 0:00 with
+  the instrumental. Rejected for now: resume in place, which needs the `<audio>` src out of React's props.
 - The sample files are 320 kbps (~8.9 MB): measure the start time against the < 3 s budget.

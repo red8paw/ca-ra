@@ -41,6 +41,7 @@ export const PlaybackControls = ({
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -65,6 +66,11 @@ export const PlaybackControls = ({
     audio.addEventListener("pause", () => setPlaying(false), { signal });
     // A new source (D42) pauses the element without a `pause` event; `canplay` plays it again.
     audio.addEventListener("emptied", () => setPlaying(false), { signal });
+    // A broken file, a network drop, or a signed URL older than 1 h. The load may have failed before this effect ran.
+    if (audio.error) setFailed(true);
+    audio.addEventListener("error", () => setFailed(true), { signal });
+    // A sound switch after the failure can load again (D42).
+    audio.addEventListener("canplay", () => setFailed(false), { signal });
 
     // Space plays / pauses, arrows seek (keyTarget). Each key keeps its own meaning where it has one: typing in a field,
     // Space on a button or link (the timing editor taps Space on its own button, D51), arrows on the slider.
@@ -105,6 +111,23 @@ export const PlaybackControls = ({
   const seekSlider = (seconds: number) => {
     if (audioRef.current && seek(audioRef.current, seconds)) setTime(seconds);
   };
+
+  if (failed) {
+    return (
+      <div className="flex min-h-11 items-center justify-between gap-3 text-sm">
+        <p role="alert">{t("player.audioError")}</p>
+        {/* shortcut: a reload gets new signed URLs but starts at 0:00 with the instrumental; resume in place
+            if users hit this often. */}
+        <button
+          type="button"
+          onClick={() => location.reload()}
+          className="rounded-full bg-ink px-4 py-2 font-medium text-bg"
+        >
+          {t("player.tryAgain")}
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="flex items-center gap-3 text-sm text-ink/70 tabular-nums">
