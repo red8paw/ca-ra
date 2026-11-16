@@ -472,15 +472,22 @@ describe.runIf(testEnv)("supabase: direct access", () => {
     expect(insert.status).toBe(403);
   });
 
-  test("rooms: no direct room or member rows; songs are added only as yourself (rule 21)", async () => {
+  test("rooms: no direct room or member rows; songs are added only as yourself, at the end (rule 21)", async () => {
     const room = await p.admin.createRoom();
+    await p.user.joinRoom(room.id);
     const members = await p.clients.user.from("room_members").select("*");
     const newRoom = await p.clients.user.from("rooms").insert({ host_id: p.userIds.user });
     const asHost = await p.clients.user
       .from("queue_items")
       .insert({ room_id: room.id, song_id: songIds.published, added_by: p.userIds.admin });
+    // A guest's song first in the queue would cut off the one playing.
+    const first = await p.clients.user
+      .from("queue_items")
+      .insert({ room_id: room.id, song_id: songIds.published, created_at: "2000-01-01T00:00:00Z" });
 
-    expect([members.status, newRoom.status, asHost.status]).toEqual([403, 403, 403]);
+    expect([members.status, newRoom.status, asHost.status, first.status]).toEqual([
+      403, 403, 403, 403,
+    ]);
   });
 
   test("a user can't update or delete songs directly (rule 8)", async () => {

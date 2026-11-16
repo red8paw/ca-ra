@@ -18,8 +18,9 @@
    - `create_room()` makes the room and its host's membership in one transaction (D36).
    - `join_room(id)` adds the user as a member; twice changes nothing; an unknown id → `not_found`. It is
      `security definer` because a user can't see a room before they join it.
-   - Members read the queue and add published songs, as themselves. A non-member reads an empty queue and
-     can't add (`forbidden`).
+   - Members read the queue and add published songs, as themselves, at the end: a client may send only the
+     room and the song (a column grant), so it can't set `created_at` and jump the queue. A non-member reads
+     an empty queue and can't add (`forbidden`).
    - Only the host removes a song. A guest's remove deletes nothing, like another user's unstar (D53).
 4. **The host's screen plays the queue.** It shows the first song in the normal player (D52). When the song
    ends, or the host taps Skip, it removes that song and the next one starts by itself (D58).

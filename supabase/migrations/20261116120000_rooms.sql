@@ -60,7 +60,10 @@ grant execute on function private.is_room_member(uuid), private.is_room_host(uui
 -- Clients read rooms and the queue, add and remove queue items; rooms and members come from the functions.
 revoke all on public.rooms, public.room_members, public.queue_items from anon, authenticated;
 grant select on public.rooms to authenticated;
-grant select, insert, delete on public.queue_items to authenticated;
+grant select, delete on public.queue_items to authenticated;
+-- Only the room and the song: the database sets created_at, which is the queue's order. A client that could
+-- set it would put its song first and cut off the one playing.
+grant insert (room_id, song_id) on public.queue_items to authenticated;
 -- The contract tests' secret key (see 20261113170000_service_role_grants.sql).
 grant select, insert, update, delete on public.rooms, public.room_members, public.queue_items
   to service_role;
