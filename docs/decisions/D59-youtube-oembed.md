@@ -11,9 +11,11 @@
 1. The request list asks YouTube's oEmbed (`https://www.youtube.com/oembed`) for each requested video, from the
    admin's browser: no API key, and it allows CORS. A row shows the video's title and channel instead of its id.
 2. Approve opens the form filled with a guess from that title and channel (`guessSongInfo`): noise such as
-   "(Official Music Video)" removed, "Artist - Title" split, in "TITLE | … | ARTIST" the part that matches the
-   channel is the artist, ALL CAPS made "Title Case", the language is `vi` when a letter only Vietnamese uses
-   appears. The admin checks it and saves. Nothing from YouTube is stored without the admin.
+   "(Official Music Video)" and other brackets removed; the title cut at "-", "|" and " / "; the artist is the part
+   that matches the channel, else one with several performers ("x", "&"), else the first ("Artist - Title") or the
+   second ("TITLE | ARTIST"); "ft. X" moves to the artist; ALL CAPS made "Title Case"; the language is `vi` when a
+   Vietnamese-only letter or two accented vowels appear. The admin checks it and saves. Nothing from YouTube is
+   stored without the admin.
 3. A 4xx answer (not 429) means YouTube has no video to show (deleted, private, not embeddable): the row says
    "Not available on YouTube". Any other failure: the row shows the id and the form is empty, as before.
 
@@ -35,6 +37,10 @@
 - oEmbed's answer is parsed with zod (D21) and shown as text only: the uploader wrote it.
 - One call per video per visit (`staleTime: Infinity`, no retry). oEmbed has no published limit; a refused call
   (429) shows the id, so nothing breaks.
-- The guess fails on "Title - Artist" (the order is reversed) and on a channel that isn't the artist's name.
+- Measured on 200 real music videos (`guess-song-info.samples.ts`, found with yt-dlp searches, labelled by
+  Claude on 2026-11-16): fully right (title, artist, language) for 92/100 English and 68/100 Vietnamese. The test
+  fails if a change drops below that; raise the floors when the guess gets better. Most Vietnamese misses are
+  "Title - Artist" from a label's channel (no sign which part is the artist), a Vietnamese song with an English
+  title (language `en`), and TV-show titles ("Rap Việt 2024 [Performance]").
 - Component tests stub `fetch`. The admin E2E test (real project) calls the real oEmbed under the CSP: its made-up
   video id shows "Not available on YouTube".

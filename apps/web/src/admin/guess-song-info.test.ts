@@ -42,7 +42,34 @@ test.each([
     "en",
   ],
   ["Adele - Hello [Official Audio]", "AdeleVEVO", "Hello", "Adele", "en"],
-  ["Beyoncé - Halo (feat. Someone)", "Beyoncé", "Halo (feat. Someone)", "Beyoncé", "en"],
+  ["Beyoncé - Halo (feat. Someone)", "Beyoncé", "Halo", "Beyoncé feat. Someone", "en"],
+  // "Title - Artist": the part that matches the channel is the artist.
+  ["Thức Giấc - Da LAB (Official Music Video)", "Da LAB Official", "Thức Giấc", "Da LAB", "vi"],
+  // No channel match: the part with several performers is the artist; marketing after it goes.
+  [
+    "Nhường Lại Nỗi Đau - Ngân Ngân x Jin Tuấn Nam - MV OFFICIAL HOT TIKTOK",
+    "Ngân Ngân Official",
+    "Nhường Lại Nỗi Đau",
+    "Ngân Ngân x Jin Tuấn Nam",
+    "vi",
+  ],
+  // A feature after the brackets moves to the artist.
+  [
+    "Travis Scott - SICKO MODE (Official Video) ft. Drake",
+    "Travis Scott",
+    "Sicko Mode",
+    "Travis Scott ft. Drake",
+    "en",
+  ],
+  ["Em - Huỳnh Thật Bolero (MV OFFICIAL)", "Huỳnh Thật Bolero", "Em", "Huỳnh Thật", "vi"],
+  // Known miss: no sign which part is the artist, so "Artist - Title" is assumed. The admin swaps them.
+  [
+    "Cause I Love You - Noo Phước Thịnh [Official Music Video]",
+    "Sony Music Entertainment Vietnam",
+    "Noo Phước Thịnh",
+    "Cause I Love You",
+    "vi",
+  ],
 ])("%s · %s → %s / %s (%s)", (title, channel, songTitle, artist, language) => {
   expect(guessSongInfo({ title, channel })).toEqual({ title: songTitle, artist, language });
 });
