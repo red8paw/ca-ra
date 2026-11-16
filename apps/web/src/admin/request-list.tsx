@@ -9,6 +9,7 @@ import { adminActions, adminList, adminRow, adminThumbnail } from "./admin-rows"
 import { requestsQuery } from "./requests-query";
 import { parseSongInfo } from "./song-info";
 import { SongInfoForm } from "./song-info-form";
+import { youtubeVideoQuery } from "./youtube-video";
 import { secondaryButton } from "../ui/controls";
 
 const approveErrorKey = (error: Error) => {
@@ -23,6 +24,8 @@ const RequestItem = ({ request }: { request: OpenRequest }) => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [approving, setApproving] = useState(false);
+  // Shows what the video is; null when YouTube has no video to show. On a failure the row shows the id, as before.
+  const video = useQuery(youtubeVideoQuery(request.youtubeVideoId));
   const approve = useMutation({
     mutationFn: (form: FormData) =>
       api.approveRequest({ youtubeVideoId: request.youtubeVideoId, ...parseSongInfo(form) }),
@@ -44,9 +47,11 @@ const RequestItem = ({ request }: { request: OpenRequest }) => {
             rel="noreferrer"
             className="font-semibold break-words hover:underline"
           >
-            {t("admin.requests.video", { id: request.youtubeVideoId })}
+            {video.data?.title ?? t("admin.requests.video", { id: request.youtubeVideoId })}
           </a>
           <span className="block text-sm text-ink-muted">
+            {video.data === null && `${t("admin.requests.unavailable")} · `}
+            {video.data && `${video.data.channel} · `}
             {t("admin.requests.count", { count: request.requestCount })} ·{" "}
             {t("admin.requests.lastRequested", { date: request.lastRequestedAt })}
           </span>

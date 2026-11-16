@@ -183,6 +183,7 @@ export const vi: typeof en = {
       loadError: "Không tải được yêu cầu.",
       empty: "Không có yêu cầu nào.",
       video: "Video YouTube {{id}}",
+      unavailable: "Không xem được trên YouTube",
       count_one: "{{count}} yêu cầu",
       count_other: "{{count}} yêu cầu",
       lastRequested: "lần cuối {{date, datetime}}",

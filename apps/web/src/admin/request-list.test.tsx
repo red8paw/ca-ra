@@ -2,13 +2,23 @@ import { ApiError } from "@ca-ra/supabase-api";
 import { createFakeApi } from "@ca-ra/supabase-api/fake";
 import { screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { expect, test, vi } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import { api } from "../api/api";
 import { renderWithProviders } from "../test/render";
 import { AdminGate, AdminLink } from "./admin-gate";
 import { RequestList } from "./request-list";
 
 vi.mock(import("../api/api"), () => ({ api: createFakeApi({ signedInAs: "admin" }) }));
+
+// YouTube's oEmbed (D35), as it answers for the fake's two requested videos: one is there, one was deleted.
+beforeEach(() => {
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+    if (typeof input === "string" && input.includes("HrkPWpB4JFg")) {
+      return Response.json({ title: "Thành Luke - Hey Saigon", author_name: "Thành Luke" });
+    }
+    return new Response("Not Found", { status: 404 });
+  });
+});
 
 const App = () => (
   <>
@@ -29,13 +39,24 @@ const openForm = async (youtubeVideoId: string) => {
 test("the admin sees the Admin link and open requests grouped by video, not videos with a song", async () => {
   renderWithProviders(<App />);
 
-  expect(await screen.findByRole("link", { name: "YouTube video HrkPWpB4JFg" })).toHaveAttribute(
+  expect(await screen.findByRole("link", { name: "Thành Luke - Hey Saigon" })).toHaveAttribute(
     "href",
     "https://www.youtube.com/watch?v=HrkPWpB4JFg",
   );
-  expect(screen.getByText(/^2 requests/)).toBeInTheDocument();
+  expect(screen.getByText(/^Thành Luke · 2 requests/)).toBeInTheDocument();
+  expect(await screen.findByText(/^Not available on YouTube · 1 request/)).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Admin" })).toBeInTheDocument();
   expect(screen.queryByText(/LSMDNL4n0kM/)).not.toBeInTheDocument();
+});
+
+test("when YouTube can't be reached, a request shows its video id", async () => {
+  vi.mocked(fetch).mockRejectedValue(new TypeError("Failed to fetch"));
+  renderWithProviders(<App />);
+
+  expect(
+    await screen.findByRole("link", { name: "YouTube video HrkPWpB4JFg" }),
+  ).toBeInTheDocument();
+  expect(screen.getByText(/^2 requests/)).toBeInTheDocument();
 });
 
 test("approving creates the song at the audio step and opens its page", async () => {

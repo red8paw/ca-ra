@@ -182,6 +182,7 @@ export const en = {
       loadError: "Could not load requests.",
       empty: "No open requests.",
       video: "YouTube video {{id}}",
+      unavailable: "Not available on YouTube",
       count_one: "{{count}} request",
       count_other: "{{count}} requests",
       lastRequested: "last {{date, datetime}}",
