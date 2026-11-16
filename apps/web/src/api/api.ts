@@ -28,6 +28,9 @@ const createApi = async (): Promise<Api> => {
     const { connectSupabase } = await import("@ca-ra/supabase-api/supabase");
     return connectSupabase(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_PUBLISHABLE_KEY);
   }
+  // Only for the bundler, never runs: in a Supabase build Vite turns this into `if ("supabase" === "supabase")`,
+  // so the bundler sees the fake below can't run and leaves it out of the build.
+  if (import.meta.env.VITE_API === "supabase") throw new Error("VITE_API is supabase");
   const { createFakeApi } = await import("@ca-ra/supabase-api/fake");
   // D44: `/?songs=1000` adds made-up songs, to demo and measure search at scale. Read once at startup.
   const generatedSongs = z.coerce
