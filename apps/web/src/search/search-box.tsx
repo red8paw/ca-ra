@@ -1,3 +1,4 @@
+import type { Song } from "@ca-ra/supabase-api";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -38,12 +39,14 @@ const Highlighted = ({ text, terms }: { text: string; terms: string[] }) => (
 
 type SearchBoxProps = {
   /** The query from the URL when the page opens. */
-  initialQuery: string;
-  onQueryChange: (query: string) => void;
+  initialQuery?: string;
+  onQueryChange?: (query: string) => void;
+  /** Instead of opening the song: a room adds it to its queue (D62), and the box clears for the next one. */
+  onChoose?: (song: Song) => void;
 };
 
 /** A combobox (WAI-ARIA list autocomplete): the focus stays in the input, arrows move the active song. */
-export const SearchBox = ({ initialQuery, onQueryChange }: SearchBoxProps) => {
+export const SearchBox = ({ initialQuery = "", onQueryChange, onChoose }: SearchBoxProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const id = useId();
@@ -88,10 +91,17 @@ export const SearchBox = ({ initialQuery, onQueryChange }: SearchBoxProps) => {
   const change = (value: string) => {
     setQuery(value);
     setOpen(true);
-    onQueryChange(value);
+    onQueryChange?.(value);
   };
 
-  const choose = (songId: string) => void navigate({ to: "/songs/$songId", params: { songId } });
+  const choose = (song: Song) => {
+    if (onChoose) {
+      onChoose(song);
+      change("");
+    } else {
+      void navigate({ to: "/songs/$songId", params: { songId: song.id } });
+    }
+  };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     switch (event.key) {
@@ -108,7 +118,7 @@ export const SearchBox = ({ initialQuery, onQueryChange }: SearchBoxProps) => {
       }
       case "Enter": {
         const match = expanded ? matches[activeIndex] : undefined;
-        if (match) choose(match.song.id);
+        if (match) choose(match.song);
         return;
       }
       case "Escape":
@@ -199,7 +209,7 @@ export const SearchBox = ({ initialQuery, onQueryChange }: SearchBoxProps) => {
               id={optionId(index)}
               role="option"
               aria-selected={index === activeIndex}
-              onClick={() => choose(match.song.id)}
+              onClick={() => choose(match.song)}
               className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-line/60 aria-selected:bg-line"
             >
               <Thumbnail thumbnail={match.song.thumbnail} sizes="64px" className="w-16" />

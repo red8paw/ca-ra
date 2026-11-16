@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { favoritesQuery } from "../songs/favorites-query";
 import { blurAfterMouseClick, iconButton } from "../ui/controls";
+import { useCopyLink } from "../ui/use-copy-link";
 
 const favoritesKey = favoritesQuery.queryKey;
 
@@ -36,17 +36,7 @@ export const SongActions = ({ songId }: { songId: string }) => {
         ? queryClient.invalidateQueries({ queryKey: favoritesKey })
         : undefined,
   });
-  const [copyStatus, setCopyStatus] = useState<"copied" | "copyFailed" | null>(null);
-
-  const copyLink = async () => {
-    // `navigator.clipboard` is missing on a non-secure page (http on a phone), and writing can be refused.
-    const copied = await navigator.clipboard?.writeText(window.location.href).then(
-      () => true,
-      () => false,
-    );
-    setCopyStatus(copied ? "copied" : "copyFailed");
-    setTimeout(() => setCopyStatus(null), 2000);
-  };
+  const { status: copyStatus, copy: copyLink } = useCopyLink();
 
   return (
     <div className="flex items-center gap-1">

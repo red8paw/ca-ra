@@ -2,6 +2,7 @@ import { createRootRoute, Link, Outlet } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { AdminLink } from "../admin/admin-gate";
 import { AuthGate } from "../auth/auth-gate";
+import { StartRoomButton } from "../rooms/start-room-button";
 import { MicIcon } from "../ui/mic-icon";
 import { NotFound } from "../ui/not-found";
 import { SettingsMenu } from "../ui/settings-menu";
@@ -38,6 +39,7 @@ const RootLayout = () => {
           ca-ra
         </Link>
         <div className="flex items-center gap-1 text-sm whitespace-nowrap sm:gap-2">
+          <StartRoomButton />
           <AdminLink />
           <SettingsMenu />
         </div>

@@ -32,7 +32,7 @@ const PlayerSkeleton = () => {
   );
 };
 
-export const PlayerPage = ({ songId }: { songId: string }) => {
+export const PlayerPage = ({ songId, onEnded }: { songId: string; onEnded?: () => void }) => {
   const { t } = useTranslation();
   const song = useQuery({ queryKey: ["songs", songId], queryFn: () => api.getSong(songId) });
   const { sources, lyrics } = usePlayback(songId);
@@ -107,6 +107,7 @@ export const PlayerPage = ({ songId }: { songId: string }) => {
               artworkUrl: song.data.thumbnail.src,
             }
           }
+          onEnded={onEnded}
         />
       ) : (
         <PlayerSkeleton />

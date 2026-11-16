@@ -19,11 +19,14 @@ export const Player = ({
   sources,
   lyrics,
   media,
+  onEnded,
 }: {
   sources: PlaybackSources;
   lyrics: SyncedLyrics;
   /** The song for the lock screen and media keys; the admin review player has none. */
   media?: MediaInfo;
+  /** A room plays its next song (D62). */
+  onEnded?: () => void;
 }) => {
   const { t } = useTranslation();
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -55,7 +58,13 @@ export const Player = ({
       {/* `src` is only the first source: switchSource changes it later, outside React (D42).
           crossOrigin: Web Audio gets silence from another origin's file without CORS (D57). */}
       {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- the lyrics are the captions: on the canvas, and as text inside it for screen readers */}
-      <audio ref={audioRef} src={sources.instrumentalUrl} preload="auto" crossOrigin="anonymous" />
+      <audio
+        ref={audioRef}
+        src={sources.instrumentalUrl}
+        preload="auto"
+        crossOrigin="anonymous"
+        onEnded={onEnded}
+      />
       <PlaybackControls audioRef={audioRef} lines={lyrics.lines} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <fieldset className="inline-flex rounded-full bg-ink/10 p-1">

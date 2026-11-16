@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminRequestsRouteImport } from './routes/admin/requests'
+import { Route as RoomsRoomIdRouteImport } from './routes/rooms/$roomId'
 import { Route as SongsSongIdRouteImport } from './routes/songs/$songId'
 import { Route as AdminSongsIndexRouteImport } from './routes/admin/songs/index'
 import { Route as AdminSongsSongIdRouteImport } from './routes/admin/songs/$songId'
@@ -37,6 +38,11 @@ const AdminRequestsRoute = AdminRequestsRouteImport.update({
   path: '/requests',
   getParentRoute: () => AdminRoute,
 } as any)
+const RoomsRoomIdRoute = RoomsRoomIdRouteImport.update({
+  id: '/rooms/$roomId',
+  path: '/rooms/$roomId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SongsSongIdRoute = SongsSongIdRouteImport.update({
   id: '/songs/$songId',
   path: '/songs/$songId',
@@ -57,6 +63,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/admin/requests': typeof AdminRequestsRoute
+  '/rooms/$roomId': typeof RoomsRoomIdRoute
   '/songs/$songId': typeof SongsSongIdRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/songs/$songId': typeof AdminSongsSongIdRoute
@@ -65,6 +72,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin/requests': typeof AdminRequestsRoute
+  '/rooms/$roomId': typeof RoomsRoomIdRoute
   '/songs/$songId': typeof SongsSongIdRoute
   '/admin': typeof AdminIndexRoute
   '/admin/songs/$songId': typeof AdminSongsSongIdRoute
@@ -75,6 +83,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/admin/requests': typeof AdminRequestsRoute
+  '/rooms/$roomId': typeof RoomsRoomIdRoute
   '/songs/$songId': typeof SongsSongIdRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/songs/$songId': typeof AdminSongsSongIdRoute
@@ -86,6 +95,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/admin/requests'
+    | '/rooms/$roomId'
     | '/songs/$songId'
     | '/admin/'
     | '/admin/songs/$songId'
@@ -94,6 +104,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin/requests'
+    | '/rooms/$roomId'
     | '/songs/$songId'
     | '/admin'
     | '/admin/songs/$songId'
@@ -103,6 +114,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/admin/requests'
+    | '/rooms/$roomId'
     | '/songs/$songId'
     | '/admin/'
     | '/admin/songs/$songId'
@@ -112,6 +124,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
+  RoomsRoomIdRoute: typeof RoomsRoomIdRoute
   SongsSongIdRoute: typeof SongsSongIdRoute
 }
 
@@ -144,6 +157,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/requests'
       preLoaderRoute: typeof AdminRequestsRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/rooms/$roomId': {
+      id: '/rooms/$roomId'
+      path: '/rooms/$roomId'
+      fullPath: '/rooms/$roomId'
+      preLoaderRoute: typeof RoomsRoomIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/songs/$songId': {
       id: '/songs/$songId'
@@ -188,6 +208,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
+  RoomsRoomIdRoute: RoomsRoomIdRoute,
   SongsSongIdRoute: SongsSongIdRoute,
 }
 export const routeTree = rootRouteImport
