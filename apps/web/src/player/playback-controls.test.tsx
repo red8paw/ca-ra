@@ -110,6 +110,16 @@ test.each([
   expect(document.activeElement).toHaveAccessibleName(expected);
 });
 
+test("a re-render while the error shows doesn't take focus again", () => {
+  const { rerender } = render(<KeysPage />);
+  screen.getByRole("button", { name: "Play" }).focus();
+  fireEvent.error(screen.getByTestId("audio"));
+  // A mouse click on a sound button blurs it (blurAfterMouseClick), then the player re-renders.
+  screen.getByRole("button", { name: "Try again" }).blur();
+  rerender(<KeysPage />);
+  expect(document.activeElement).toBe(document.body);
+});
+
 const page = () => document.body;
 const playButton = () => screen.getByRole("button", { name: "Play" });
 const slider = () => screen.getByRole("slider", { name: "Position" });

@@ -28,6 +28,12 @@ const togglePlay = (audio: HTMLAudioElement) => {
   else audio.pause();
 };
 
+// Play had focus and was removed: give it to Try again. Never takes it from another control. Outside the
+// component, so it runs once when the button appears, not on every render.
+const focusIfLost = (button: HTMLButtonElement | null) => {
+  if (document.activeElement === document.body) button?.focus();
+};
+
 /** Play / pause, the time slider and the times. React state here changes ~4 times a second (timeupdate). */
 export const PlaybackControls = ({
   audioRef,
@@ -120,10 +126,7 @@ export const PlaybackControls = ({
             if users hit this often. */}
         <button
           type="button"
-          // Play had focus and was removed: give it to Try again. Never takes it from another control.
-          ref={(button) => {
-            if (document.activeElement === document.body) button?.focus();
-          }}
+          ref={focusIfLost}
           onClick={() => location.reload()}
           className="rounded-full bg-ink px-4 py-2 font-medium text-bg"
         >
