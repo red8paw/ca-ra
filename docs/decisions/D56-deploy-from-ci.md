@@ -9,7 +9,8 @@
 
 - A `deploy` job in `ci.yml` runs on a push to `main`, after `check`, `worker` and `e2e` pass. It builds
   `apps/web` with `VITE_API=supabase` and uploads `apps/web/dist` with `wrangler pages deploy` (an exact
-  version) to the Pages project `ca-ra` (a Direct Upload project, created once by hand).
+  version) to the Pages project `cara` (a Direct Upload project, created once by hand; live at
+  `https://cara-99y.pages.dev`).
 - Secrets in GitHub: `CLOUDFLARE_API_TOKEN` (Account → Cloudflare Pages → Edit, nothing else) and
   `CLOUDFLARE_ACCOUNT_ID`. The publishable key is the one the tests already use.
 - Only production. No preview deploys for other branches or PRs.
@@ -30,5 +31,5 @@ whole deploy is in the repo, where it can be read and reviewed.
 
 ## Consequences
 
-- Supabase Auth must allow the Pages URL: Site URL and a redirect URL `https://<project>.pages.dev/**` (D24).
+- Supabase Auth must allow the Pages URL: Site URL and a redirect URL `https://cara-99y.pages.dev/**` (D24).
 - Without the Cloudflare secrets the `deploy` job fails; the checks still show their own result.
