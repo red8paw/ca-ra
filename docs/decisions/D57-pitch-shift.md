@@ -51,5 +51,5 @@ a Mac (stereo), so a budget phone has room.
 - iOS: Web Audio is muted by the silent switch unless `navigator.audioSession.type = "playback"` (Safari only);
   set before the AudioContext. iOS also stops the AudioContext after a call or Siri ("interrupted") and doesn't
   restart it, so Play calls `resume()` (E2E suspends the context and checks Play restarts it). Not checked on a
-  real iPhone yet, nor the lock screen.
+  real iPhone yet, nor the lock screen: the steps are in [`manual-tests.md`](../manual-tests.md).
 - The admin review player has the controls too; the timing editor's slow playback (D51) is not affected.
