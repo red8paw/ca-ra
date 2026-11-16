@@ -1,10 +1,13 @@
 import { languages } from "@ca-ra/supabase-api";
 import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { SearchBox } from "../search/search-box";
 import { FavoriteSongs } from "../songs/favorite-songs";
 import { SongList } from "../songs/song-list";
+import { loadSongView, saveSongView } from "../songs/song-view";
+import { SongViewToggle } from "../songs/song-view-toggle";
 import { chip } from "../ui/controls";
 
 // D21: the URL is user input. A bad `q` becomes no query, not an error page.
@@ -21,6 +24,7 @@ const homeSearchSchema = z.object({
 const HomePage = () => {
   const { t } = useTranslation();
   const navigate = Route.useNavigate();
+  const [view, setView] = useState(loadSongView);
   // Typing uses replace, which keeps the history index; a push (the logo, Back) changes it.
   // A new key builds a fresh box that reads `q` again. Both come from one location:
   // Route.useSearch() updates one render after the location, so the box would get the old `q`.
@@ -55,24 +59,33 @@ const HomePage = () => {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">{t("songs.all")}</h2>
         {/* The language filter lives in the URL, like the admin filters (D49). */}
-        <nav aria-label={t("songs.language")} className="flex gap-1">
-          {([undefined, ...languages] as const).map((language) => (
-            <Link
-              key={language ?? "all"}
-              to="/"
-              search={(prev) => ({ ...prev, lang: language })}
-              // Active only on its own language: "All" (lang undefined) isn't a match for ?lang=vi.
-              activeOptions={{ explicitUndefined: true }}
-              // Stay where the list is (a phone has scrolled past the search).
-              resetScroll={false}
-              className={chip}
-            >
-              {t(`songs.languages.${language ?? "all"}`)}
-            </Link>
-          ))}
-        </nav>
+        <div className="flex flex-wrap items-center gap-2">
+          <nav aria-label={t("songs.language")} className="flex gap-1">
+            {([undefined, ...languages] as const).map((language) => (
+              <Link
+                key={language ?? "all"}
+                to="/"
+                search={(prev) => ({ ...prev, lang: language })}
+                // Active only on its own language: "All" (lang undefined) isn't a match for ?lang=vi.
+                activeOptions={{ explicitUndefined: true }}
+                // Stay where the list is (a phone has scrolled past the search).
+                resetScroll={false}
+                className={chip}
+              >
+                {t(`songs.languages.${language ?? "all"}`)}
+              </Link>
+            ))}
+          </nav>
+          <SongViewToggle
+            view={view}
+            onChange={(next) => {
+              setView(next);
+              saveSongView(next);
+            }}
+          />
+        </div>
       </div>
-      <SongList language={lang} />
+      <SongList language={lang} view={view} />
     </>
   );
 };

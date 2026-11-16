@@ -46,6 +46,8 @@ export const en = {
     scrollForward: "More favourites",
     none: "No songs here yet.",
     language: "Song language",
+    view: "Show songs as",
+    views: { grid: "Grid", list: "List" },
     languages: { all: "All", vi: "Vietnamese", en: "English" },
   },
   player: {

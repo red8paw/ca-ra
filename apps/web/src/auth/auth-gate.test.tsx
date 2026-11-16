@@ -18,7 +18,7 @@ const App = () => (
   <>
     <SignOutButton />
     <AuthGate>
-      <SongList />
+      <SongList view="grid" />
     </AuthGate>
   </>
 );
@@ -28,11 +28,12 @@ test("signed out: the sign-in screen; signing in shows the page, signing out hid
   renderWithProviders(<App />);
 
   await user.click(await screen.findByRole("button", { name: "Sign in with Google" }));
-  expect(await screen.findByRole("link", { name: /Ngã Tư Không Đèn/ })).toBeInTheDocument();
+  // Songs, whichever ones the list renders (D60: jsdom has no layout to place them).
+  expect(await screen.findAllByRole("link", { name: /\d+:\d\d$/ })).not.toHaveLength(0);
 
   await user.click(screen.getByRole("button", { name: "Sign out" }));
   expect(await screen.findByRole("button", { name: "Sign in with Google" })).toBeInTheDocument();
-  expect(screen.queryByRole("link", { name: /Ngã Tư Không Đèn/ })).not.toBeInTheDocument();
+  expect(screen.queryAllByRole("link", { name: /\d+:\d\d$/ })).toHaveLength(0);
   expect(screen.queryByRole("button", { name: "Sign out" })).not.toBeInTheDocument();
 });
 
@@ -68,7 +69,8 @@ test("a failed background check keeps the page: the user is still signed in", as
   });
   await vi.waitFor(() => expect(check).toHaveBeenCalled());
 
-  expect(await screen.findByRole("link", { name: /Ngã Tư Không Đèn/ })).toBeInTheDocument();
+  // Songs, whichever ones the list renders (D60: jsdom has no layout to place them).
+  expect(await screen.findAllByRole("link", { name: /\d+:\d\d$/ })).not.toHaveLength(0);
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
 

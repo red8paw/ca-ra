@@ -59,12 +59,13 @@ test("the logo clears the search, and Back brings it back", async ({ page }) => 
 });
 
 test("?songs=1000 adds made-up songs to search at scale (D44)", async ({ page }) => {
-  const songLinks = page.locator("main a[href^='/songs/']");
+  // The list renders only the songs on screen (D60): count them by the list's size.
+  const firstSong = page.locator("main li[aria-posinset='1']");
 
   await page.goto("/?songs=1000");
-  await expect(songLinks).toHaveCount(9 + 1000);
+  await expect(firstSong).toHaveAttribute("aria-setsize", String(9 + 1000));
 
   // A bad value is ignored.
   await page.goto("/?songs=lots");
-  await expect(songLinks).toHaveCount(9);
+  await expect(firstSong).toHaveAttribute("aria-setsize", "9");
 });

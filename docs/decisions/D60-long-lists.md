@@ -1,8 +1,10 @@
 # D60: Long lists: load every song, virtualize the DOM, no paging
 
-- **Status:** decided (Sam, 2026-11-16) · not built yet
+- **Status:** decided (Sam, 2026-11-16) · home list built 2026-11-16
 - **Tags:** performance, frontend, search, data, admin
-- **Code:** `apps/web/src/songs/song-list.tsx`, `apps/web/src/admin/admin-song-list.tsx`,
+- **Code:** `apps/web/src/songs/song-list.tsx`, `apps/web/src/songs/song-view.ts`,
+  `apps/web/src/songs/song-view-toggle.tsx`, `apps/web/src/main.tsx` (`scrollRestoration`),
+  `apps/web/e2e/song-list.spec.ts`, `apps/web/src/admin/admin-song-list.tsx`,
   `packages/supabase-api/src/supabase/supabase-api.ts` (`listSongs`, `listAdminSongs`)
 - **Related:** D23, D29, D43, D44, D49
 
@@ -15,6 +17,13 @@ A long list has two separate problems: how much **data** we download, and how mu
 2. **DOM: virtualize** the home song list with TanStack Virtual (`@tanstack/react-virtual`): only the rows on
    screen are in the DOM, whatever the number of songs. Rows of cards; the number of columns comes from the
    container's width. The admin list gets the same treatment only if a measurement shows it needs it.
+3. **Grid or list:** two icon buttons next to the language filter. The grid has 2 to 4 cards in a row (cards at
+   least 12rem wide); the list has one song per row. Both are virtualized. The choice is saved on this device
+   (`localStorage`, key `ca-ra.songView`, zod; anything else is the grid), like the karaoke settings (D55). Sam
+   picked both (2026-11-16).
+4. **Back from the player returns to the same place** in the list: TanStack Router's `scrollRestoration`. It
+   works with the virtualizer because the songs come from the query cache, so the list has its full height at
+   once.
 
 ## Why
 
@@ -56,5 +65,24 @@ A long list has two separate problems: how much **data** we download, and how mu
   screen-reader users (pure infinite scroll never lets them reach the footer).
 - **Virtualizing costs to handle:** Ctrl+F only finds rendered songs (the search box covers it); screen readers
   need the position (`aria-setsize`, `aria-posinset`); the scroll position must come back after the player.
-- **Measure** with `/?songs=5000`, production build, 6× CPU slowdown: DOM size, first render, key press and scroll
-  frames, before and after.
+- **Measured** with `/?songs=5000`, production build, 6× CPU slowdown, 1280 × 800, grid view (2026-11-16):
+
+  | 5,009 songs                      | before                 | after                   |
+  | -------------------------------- | ---------------------- | ----------------------- |
+  | Elements in the page             | 55,184                 | 358                     |
+  | Song links in the DOM            | 5,009                  | 24                      |
+  | First render (load → first song) | 11.6 s                 | 3.1 s                   |
+  | Key press in the search box      | 250–650 ms             | 24–56 ms                |
+  | Scrolling 100 px a frame for 3 s | 8 frames (up to 1.1 s) | 101 frames (33 ms each) |
+
+  At 1,009 songs: 11,184 → 358 elements, key press 72–136 → 24–64 ms. The 2.4 s long task left at 5,000 grows
+  with the number of songs while the DOM doesn't: probably making the fake songs and the search index (not
+  profiled yet).
+
+- **Each row is placed by hand** (`position: absolute`), and the first card of a row gives the row's height. A new
+  view or width gives the rows new keys, so no row keeps a height measured for the old layout.
+- **Tests:** jsdom has no layout, so the list's component tests give rows a fixed height; real layout is tested
+  in E2E (`song-list.spec.ts`): the DOM stays small at 5,000, the last song is reachable, Tab moves from song to
+  song past the first screen, and Back returns to the same song.
+- **Tab** reaches the next song because 3 rows are rendered beyond the screen (`overscan`), and new rows come
+  with the next scroll event, a frame later.

@@ -70,4 +70,4 @@ app).
 | [D57](D57-pitch-shift.md)                      | Pitch shift with Signalsmith Stretch (WASM in an AudioWorklet)            | decided                                  | audio, player, performance, security       |
 | [D58](D58-autoplay.md)                         | The song starts by itself; a sound switch plays at once                   | decided                                  | audio, player                              |
 | [D59](D59-youtube-oembed.md)                   | Video titles and a song guess from YouTube oEmbed, in the admin's browser | decided                                  | admin, frontend, security, validation      |
-| [D60](D60-long-lists.md)                       | Long lists: load every song, virtualize the DOM, no paging                | decided · not built yet                  | performance, frontend, search, data, admin |
+| [D60](D60-long-lists.md)                       | Long lists: load every song, virtualize the DOM, no paging                | decided · home list built                | performance, frontend, search, data, admin |

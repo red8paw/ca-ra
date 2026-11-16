@@ -8,7 +8,8 @@ import "./index.css";
 import { routeTree } from "./routeTree.gen";
 
 // A short cross-fade between pages (View Transitions; off with reduced motion, in index.css).
-const router = createRouter({ routeTree, defaultViewTransition: true });
+// Back to the songs comes back to the same place in the list (D60).
+const router = createRouter({ routeTree, defaultViewTransition: true, scrollRestoration: true });
 // A swipe back on iPhone already animates: don't cross-fade after it (capture: before the router's listener).
 addEventListener(
   "popstate",

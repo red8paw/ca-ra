@@ -47,6 +47,8 @@ export const vi: typeof en = {
     scrollForward: "Thêm bài yêu thích",
     none: "Chưa có bài hát nào ở đây.",
     language: "Ngôn ngữ bài hát",
+    view: "Hiển thị bài hát",
+    views: { grid: "Lưới", list: "Danh sách" },
     languages: { all: "Tất cả", vi: "Tiếng Việt", en: "Tiếng Anh" },
   },
   player: {

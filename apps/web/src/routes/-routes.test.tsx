@@ -56,3 +56,16 @@ test("typing a search keeps the chosen language", async () => {
     ).toEqual(["Vietnamese"]),
   );
 });
+
+test("the list view is pressed when chosen and stays chosen on this device (D60)", async () => {
+  renderRoute("/");
+  const list = await screen.findByRole("button", { name: "List" });
+  expect(screen.getByRole("button", { name: "Grid" })).toHaveAttribute("aria-pressed", "true");
+
+  await userEvent.click(list);
+
+  expect(list).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: "Grid" })).toHaveAttribute("aria-pressed", "false");
+  expect(localStorage.getItem("ca-ra.songView")).toBe("list");
+  localStorage.clear();
+});

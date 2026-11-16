@@ -4,7 +4,7 @@ import { screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { expect, test, vi } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import { api } from "../api/api";
 import { renderWithProviders } from "../test/render";
 import { SongList } from "./song-list";
@@ -13,8 +13,13 @@ vi.mock(import("../api/api"), () => ({ api: createFakeApi({ signedInAs: "user" }
 // Spies keep the real code. SongList calls useQuery once per render, so the calls count renders.
 vi.mock(import("@tanstack/react-query"), { spy: true });
 
+// jsdom has no layout: every row would be 0 px tall, and the virtualizer would skip the first ones (D60).
+beforeEach(() => {
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(88);
+});
+
 test("lists the published songs, each linking to its player", async () => {
-  renderWithProviders(<SongList />);
+  renderWithProviders(<SongList view="grid" />);
 
   const link = await screen.findByRole("link", { name: /Ngã Tư Không Đèn/ });
   expect(link).toHaveAttribute("href", expect.stringMatching(/^\/songs\/.+/));
@@ -23,7 +28,7 @@ test("lists the published songs, each linking to its player", async () => {
 
 test("shows an error when the songs fail to load", async () => {
   vi.spyOn(api, "listSongs").mockRejectedValue(new ApiError("forbidden"));
-  renderWithProviders(<SongList />);
+  renderWithProviders(<SongList view="grid" />);
 
   expect(await screen.findByRole("alert")).toHaveTextContent("Could not load songs.");
 });
@@ -34,7 +39,7 @@ test("does not render again when its parent does", async () => {
     return (
       <>
         <button onClick={() => setCount(count + 1)}>Render the parent</button>
-        <SongList />
+        <SongList view="grid" />
       </>
     );
   };
@@ -48,7 +53,7 @@ test("does not render again when its parent does", async () => {
 });
 
 test("a language shows only that language's songs, each with its length", async () => {
-  renderWithProviders(<SongList language="en" />);
+  renderWithProviders(<SongList language="en" view="grid" />);
 
   expect(await screen.findByRole("link", { name: /Shape of You/ })).toBeInTheDocument();
   expect(screen.queryByRole("link", { name: /Ngã Tư Không Đèn/ })).not.toBeInTheDocument();
@@ -61,7 +66,17 @@ test("a language with no songs says so", async () => {
   vi.spyOn(api, "listSongs").mockResolvedValue(
     (await createFakeApi({ signedInAs: "user" }).listSongs()).filter((s) => s.language === "vi"),
   );
-  renderWithProviders(<SongList language="en" />);
+  renderWithProviders(<SongList language="en" view="grid" />);
 
   expect(await screen.findByText("No songs here yet.")).toBeInTheDocument();
+});
+
+test("each song tells screen readers its place in the whole list (D60)", async () => {
+  renderWithProviders(<SongList view="list" />);
+  await screen.findByRole("link", { name: /Ngã Tư Không Đèn/ });
+
+  const items = screen.getAllByRole("listitem");
+  const count = String((await api.listSongs()).length);
+  expect(items[0]).toHaveAttribute("aria-posinset", "1");
+  expect(items.every((item) => item.getAttribute("aria-setsize") === count)).toBe(true);
 });
