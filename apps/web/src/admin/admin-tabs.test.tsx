@@ -32,7 +32,7 @@ test.each([
 test("the tabs count what needs the admin: open requests, failed songs", async () => {
   renderRoute("/admin/songs");
 
-  expect(await screen.findByRole("link", { name: "Requests 2 open" })).toBeInTheDocument();
+  expect(await screen.findByRole("link", { name: "Requests 14 open" })).toBeInTheDocument();
   expect(await screen.findByRole("link", { name: "Songs 2 failed" })).toBeInTheDocument();
 });
 

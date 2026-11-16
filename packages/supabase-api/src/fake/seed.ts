@@ -198,5 +198,20 @@ export const createSeed = () => ({
     request("PeQqjlu1zp8", otherUserId, 11),
     // Already a song: hidden from the open requests.
     request("LSMDNL4n0kM", otherUserId, 13),
+    // Real videos, one per case of the admin's song guess (D59), to try it in dev.
+    ...[
+      "09R8_2nJtjg", // Maroon 5 - Sugar (Official Music Video): Artist - Title
+      "R3trO4a49go", // Thức Giấc - Da LAB: Title - Artist, the channel tells
+      "abPmZCZZrFA", // SƠN TÙNG M-TP | ĐỪNG LÀM TRÁI TIM ANH ĐAU | OFFICIAL MUSIC VIDEO
+      "WcdVPbfF__8", // Nhường Lại Nỗi Đau - Ngân Ngân x Jin Tuấn Nam: several performers tell
+      "rtviC6i42bc", // Đếm Ngày Xa Em | Only C ft. Lou Hoàng | Official MV | …
+      "6ONRf7h3Mdk", // Travis Scott - SICKO MODE (Official Video) ft. Drake
+      "UxxajLWwzqY", // Icona Pop - I Love It (feat. Charli XCX) [OFFICIAL VIDEO]
+      "k5zpLhAnuP4", // Em - Huỳnh Thật Bolero
+      "_E-7A81Ac8U", // Known miss: Cause I Love You - Noo Phước Thịnh (reversed)
+      "okz5RIZRT0U", // Known miss: MONO - Waiting For You (language en)
+      "CulBRA4HFgk", // Known miss: Đỉnh của đỉnh - Rhymastic, … | Theme Song RAP VIỆT
+      "deleted0000", // Not a video: "Not available on YouTube"
+    ].map((videoId, index) => request(videoId, otherUserId, 20 + index)),
   ],
 });

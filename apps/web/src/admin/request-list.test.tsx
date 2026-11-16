@@ -46,7 +46,10 @@ test("the admin sees the Admin link and open requests grouped by video, not vide
     "https://www.youtube.com/watch?v=HrkPWpB4JFg",
   );
   expect(screen.getByText(/^Thành Luke · 2 requests/)).toBeInTheDocument();
-  expect(await screen.findByText(/^Not available on YouTube · 1 request/)).toBeInTheDocument();
+  const deleted = screen.getByRole("button", { name: "Approve PeQqjlu1zp8" }).closest("li");
+  await vi.waitFor(() =>
+    expect(deleted).toHaveTextContent(/Not available on YouTube · 1 request\b/),
+  );
   expect(screen.getByRole("link", { name: "Admin" })).toBeInTheDocument();
   expect(screen.queryByText(/LSMDNL4n0kM/)).not.toBeInTheDocument();
 });
