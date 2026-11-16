@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { blurAfterMouseClick, chip } from "../ui/controls";
 import { FullscreenButton } from "./fullscreen-button";
 import { KaraokeSettingsButton } from "./karaoke-settings-button";
+import { KeyControls } from "./key-controls";
 import { LyricsCanvas } from "./lyrics-canvas";
 import { PlaybackControls } from "./playback-controls";
 import { ShortcutsButton } from "./shortcuts-button";
@@ -26,6 +27,8 @@ export const Player = ({
 }) => {
   const { t } = useTranslation();
   const audioRef = useRef<HTMLAudioElement>(null);
+  // D57: how late the pitch-shifted sound is, so the lyrics wait for it.
+  const delayRef = useRef(0);
   const [sound, setSound] = useState<Sound>("instrumental");
   useMediaSession(audioRef, media);
 
@@ -43,10 +46,11 @@ export const Player = ({
 
   return (
     <div className="space-y-4">
-      <LyricsCanvas lyrics={lyrics} audioRef={audioRef} />
-      {/* `src` is only the first source: switchSource changes it later, outside React (D42). */}
+      <LyricsCanvas lyrics={lyrics} audioRef={audioRef} delayRef={delayRef} />
+      {/* `src` is only the first source: switchSource changes it later, outside React (D42).
+          crossOrigin: Web Audio gets silence from another origin's file without CORS (D57). */}
       {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- the lyrics are the captions: on the canvas, and as text inside it for screen readers */}
-      <audio ref={audioRef} src={sources.instrumentalUrl} preload="auto" />
+      <audio ref={audioRef} src={sources.instrumentalUrl} preload="auto" crossOrigin="anonymous" />
       <PlaybackControls audioRef={audioRef} lines={lyrics.lines} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <fieldset className="inline-flex rounded-full bg-ink/10 p-1">
@@ -66,6 +70,7 @@ export const Player = ({
             </button>
           ))}
         </fieldset>
+        <KeyControls audioRef={audioRef} delayRef={delayRef} />
         <div className="flex items-center gap-1">
           <KaraokeSettingsButton />
           <ShortcutsButton />

@@ -24,7 +24,7 @@ Admin: approve song requests, follow each song through the pipeline (audio → l
 | 500 curated songs                           | At least 100 songs of metadata for search. Low priority.                                          |
 | Search                                      | Kept, as a showcase (see Priorities).                                                             |
 | Instrumental + synced lyrics on canvas      | Kept. Highest priority.                                                                           |
-| Pitch shift                                 | Built last, only if time allows: unknowns in the WASM / AudioWorklet libraries.                   |
+| Pitch shift                                 | Kept. What makes ca-ra more than a YouTube karaoke video (D57).                                   |
 | Themes                                      | One theme, built as a theme system (D14).                                                         |
 | Google OAuth                                | Google-only (D16).                                                                                |
 | Mixpanel, AdSense                           | Cut. Error tracking later instead (D15).                                                          |
@@ -39,15 +39,15 @@ Admin: approve song requests, follow each song through the pipeline (audio → l
 
 ## Priorities (high → low)
 
-1. **Player:** instrumental + synced lyrics on canvas; switch to the original sound.
+1. **Player:** instrumental + synced lyrics on canvas; switch to the original sound; **pitch shift** (WASM +
+   AudioWorklet, D57).
 2. **Search:** Vietnamese normalisation (`đ → d`, strip accents), typo tolerance and ranking, a responsive input, the
    query in the URL, combobox keyboard and ARIA, match highlighting without `innerHTML`, "no results → request
    this song", table-driven unit tests.
 3. **Auth, roles, RLS and CSP**, with E2E tests for signed-out, user and admin.
 4. **i18n** (EN / VI) and the **theme system**.
 5. **Admin:** songs, song requests, job status.
-6. **Pitch shift** (WASM + AudioWorklet), only if time.
-7. **Admin lyric-sync editing** (lowest); error tracking (later).
+6. **Admin lyric-sync editing** (lowest); error tracking (later).
 
 ## Performance budget
 

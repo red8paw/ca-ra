@@ -232,3 +232,69 @@ test("a failed audio load says so, and Try again reloads the player", async ({ p
   await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
   await expect(page.getByRole("alert")).toBeHidden();
 });
+
+/** A mono 16-bit WAV of one tone: its pitch is easy to measure. */
+const toneWav = (hz: number, seconds: number, rate = 44100) => {
+  const samples = rate * seconds;
+  const wav = Buffer.alloc(44 + samples * 2);
+  wav.write("RIFF", 0);
+  wav.writeUInt32LE(36 + samples * 2, 4);
+  wav.write("WAVEfmt ", 8);
+  wav.writeUInt32LE(16, 16); // format chunk size
+  wav.writeUInt16LE(1, 20); // PCM
+  wav.writeUInt16LE(1, 22); // mono
+  wav.writeUInt32LE(rate, 24);
+  wav.writeUInt32LE(rate * 2, 28); // bytes per second
+  wav.writeUInt16LE(2, 32); // bytes per sample
+  wav.writeUInt16LE(16, 34); // bits per sample
+  wav.write("data", 36);
+  wav.writeUInt32LE(samples * 2, 40);
+  for (let i = 0; i < samples; i++) {
+    wav.writeInt16LE(Math.round(16000 * Math.sin((2 * Math.PI * hz * i) / rate)), 44 + i * 2);
+  }
+  return wav;
+};
+
+test("Key up twice plays the song two semitones higher, through the WASM worklet, under the CSP (D57)", async ({
+  page,
+}) => {
+  // The song is a 440 Hz tone. Its file needs CORS, like Supabase's: the <audio> is crossOrigin.
+  await page.route("**/instrumental.mp3", (route) =>
+    route.fulfill({
+      body: toneWav(440, 10),
+      contentType: "audio/wav",
+      headers: { "Access-Control-Allow-Origin": "*" },
+    }),
+  );
+  // Listen at the speakers: the app's AudioContext plays into an analyser, which passes the sound on.
+  await page.addInitScript(() => {
+    class ListenedContext extends AudioContext {
+      constructor(options?: AudioContextOptions) {
+        super(options);
+        const analyser = new AnalyserNode(this, { fftSize: 32768 });
+        analyser.connect(this.destination);
+        Object.defineProperty(this, "destination", { value: analyser });
+        Object.assign(window, { analyser });
+      }
+    }
+    window.AudioContext = ListenedContext;
+  });
+  await page.goto("/");
+  await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
+
+  await page.getByRole("button", { name: "Play" }).click();
+  await page.getByRole("button", { name: "Key up" }).click();
+  await page.getByRole("button", { name: "Key up" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "+2" })).toBeVisible();
+
+  // The loudest frequency: 440 Hz × 2^(2/12) ≈ 493.9 Hz (one FFT bin is ~1.5 Hz).
+  const loudestHz = () =>
+    page.evaluate(() => {
+      const analyser: unknown = Reflect.get(window, "analyser");
+      if (!(analyser instanceof AnalyserNode)) return 0;
+      const levels = new Float32Array(analyser.frequencyBinCount);
+      analyser.getFloatFrequencyData(levels);
+      return (levels.indexOf(Math.max(...levels)) * analyser.context.sampleRate) / analyser.fftSize;
+    });
+  await expect.poll(loudestHz).toBeCloseTo(493.9, -1);
+});

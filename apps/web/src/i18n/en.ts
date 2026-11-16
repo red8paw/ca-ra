@@ -56,6 +56,13 @@ export const en = {
     lyrics: "Synced lyrics",
     sound: "Sound",
     sounds: { instrumental: "Instrumental", original: "Original", vocals: "Vocals only" },
+    key: {
+      title: "Key",
+      down: "Key down",
+      up: "Key up",
+      reset: "Reset",
+      unavailable: "Key change isn't available in this browser.",
+    },
     favorite: "Favourite",
     favoriteError: "Could not save your favourite",
     fullscreen: "Full screen",

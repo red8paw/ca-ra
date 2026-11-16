@@ -57,6 +57,13 @@ export const vi: typeof en = {
     lyrics: "Lời bài hát",
     sound: "Âm thanh",
     sounds: { instrumental: "Nhạc beat", original: "Bản gốc", vocals: "Chỉ giọng hát" },
+    key: {
+      title: "Tông",
+      down: "Hạ tông",
+      up: "Nâng tông",
+      reset: "Đặt lại",
+      unavailable: "Trình duyệt này không đổi tông được.",
+    },
     favorite: "Yêu thích",
     favoriteError: "Không lưu được bài yêu thích",
     fullscreen: "Toàn màn hình",

@@ -9,9 +9,12 @@ import { seek } from "./switch-source";
 export const LyricsCanvas = ({
   lyrics,
   audioRef,
+  delayRef,
 }: {
   lyrics: SyncedLyrics;
   audioRef: RefObject<HTMLAudioElement | null>;
+  /** Seconds the sound comes out after `currentTime` (the pitch shift, D57). */
+  delayRef: RefObject<number>;
 }) => {
   const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -58,7 +61,8 @@ export const LyricsCanvas = ({
     let frame = 0;
     const loop = () => {
       const audio = audioRef.current;
-      if (audio && audio.readyState > HTMLMediaElement.HAVE_NOTHING) time = audio.currentTime;
+      if (audio && audio.readyState > HTMLMediaElement.HAVE_NOTHING)
+        time = audio.currentTime - delayRef.current;
       renderer.draw(time);
       frame = requestAnimationFrame(loop);
     };
@@ -91,7 +95,7 @@ export const LyricsCanvas = ({
       controller.abort();
     };
     // A settings change builds a new renderer: it is rare, and the layout depends on all of them.
-  }, [lyrics, audioRef, fontFamily, size, align, sungColor]);
+  }, [lyrics, audioRef, delayRef, fontFamily, size, align, sungColor]);
 
   return (
     <canvas
