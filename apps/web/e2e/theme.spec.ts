@@ -29,10 +29,14 @@ test.describe("with a light system theme", () => {
     await expect(page.getByRole("heading", { name: "Ngã Tư Không Đèn" })).toBeVisible();
     expect(await bodyColor(page)).not.toBe(light);
 
-    // theme.js marks <html> before the app runs: check the page as the HTML arrives, scripts and all.
-    await page.goto(page.url(), { waitUntil: "commit" });
-    await page.waitForFunction(() => document.body !== null);
-    expect(await page.evaluate(() => "alwaysDark" in document.documentElement.dataset)).toBe(true);
+    // A direct link is dark before the app runs: theme.js marks <html>, and the app clears the mark once the player
+    // is on screen. Block the app's scripts (in /assets/; theme.js isn't, and the CSS must load) to see the first
+    // paint.
+    await page.route("**/assets/*.js", (route) => route.abort());
+    await page.reload();
+    expect(await bodyColor(page)).not.toBe(light);
+    await page.unrouteAll();
+    await page.reload();
 
     await page.getByRole("link", { name: "ca-ra" }).click();
     await expect(page.getByRole("heading", { name: "What do you want to sing?" })).toBeVisible();
