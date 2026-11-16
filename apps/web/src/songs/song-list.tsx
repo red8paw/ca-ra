@@ -53,10 +53,11 @@ export const SongCard = ({
   </Link>
 );
 
-/** Cards at least 12rem wide (192 px), 2 to 4 in a row, from the list's width. */
 const gridGap = 20;
-const columnsFor = (width: number) =>
-  Math.min(4, Math.max(2, Math.floor((width + gridGap) / (192 + gridGap))));
+// The favourites shelf's breakpoints (Tailwind sm and lg), so its cards are as wide as a row's. Media queries,
+// not the list's width: the page padding changes at sm, so one width can be on either side of it.
+const gridColumns = () =>
+  matchMedia("(min-width: 64rem)").matches ? 4 : matchMedia("(min-width: 40rem)").matches ? 3 : 2;
 
 /**
  * D60: only the rows near the screen are in the DOM, whatever the number of songs. The page scrolls (the window
@@ -64,20 +65,25 @@ const columnsFor = (width: number) =>
  */
 const VirtualSongs = ({ songs, view }: { songs: Song[]; view: SongView }) => {
   const listRef = useRef<HTMLUListElement>(null);
-  const [box, setBox] = useState({ width: 0, top: 0 });
+  const [box, setBox] = useState({ width: 0, top: 0, columns: 2 });
   // Before paint: the first frame already has the right number of columns (no layout shift).
   useLayoutEffect(() => {
     const list = listRef.current;
     if (!list) return;
     const measure = () =>
-      setBox({ width: list.clientWidth, top: list.getBoundingClientRect().top + window.scrollY });
+      setBox({
+        width: list.clientWidth,
+        top: list.getBoundingClientRect().top + window.scrollY,
+        // Crossing a breakpoint changes the page padding, so the list's size changes too.
+        columns: gridColumns(),
+      });
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(list);
     return () => observer.disconnect();
   }, []);
 
-  const columns = view === "grid" ? columnsFor(box.width) : 1;
+  const columns = view === "grid" ? box.columns : 1;
   const gap = view === "grid" ? gridGap : 0;
   const cardWidth = Math.max(0, (box.width - (columns - 1) * gap) / columns);
   // oxlint-disable-next-line react/incompatible-library -- no React Compiler in the build; the virtualizer re-renders this component on scroll
@@ -130,7 +136,9 @@ const VirtualSongs = ({ songs, view }: { songs: Song[]; view: SongView }) => {
 // 40–100 ms per key at 6× CPU slowdown; with memo, one frame (D44).
 export const SongList = memo(({ language, view }: { language?: Language; view: SongView }) => {
   const { t } = useTranslation();
-  const songs = useQuery({ queryKey: ["songs"], queryFn: api.listSongs });
+  // gcTime: the player doesn't read the songs, so after 5 minutes of singing they would be dropped. Back would
+  // then find a short "Loading" page and lose its scroll position (D60).
+  const songs = useQuery({ queryKey: ["songs"], queryFn: api.listSongs, gcTime: Infinity });
   // The favourites row goes above this list: wait for it too, so it can't push the list down (CLS). Only for
   // its first try: retries after a failure take seconds, and the songs matter more than the row.
   const favorites = useQuery(favoritesQuery);

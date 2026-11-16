@@ -17,13 +17,14 @@ A long list has two separate problems: how much **data** we download, and how mu
 2. **DOM: virtualize** the home song list with TanStack Virtual (`@tanstack/react-virtual`): only the rows on
    screen are in the DOM, whatever the number of songs. Rows of cards; the number of columns comes from the
    container's width. The admin list gets the same treatment only if a measurement shows it needs it.
-3. **Grid or list:** two icon buttons next to the language filter. The grid has 2 to 4 cards in a row (cards at
-   least 12rem wide); the list has one song per row. Both are virtualized. The choice is saved on this device
+3. **Grid or list:** two icon buttons next to the language filter. The grid has 2, 3 or 4 cards in a row (the
+   favourites shelf's breakpoints, so its cards match a row); the list has one song per row. Both are virtualized. The choice is saved on this device
    (`localStorage`, key `ca-ra.songView`, zod; anything else is the grid), like the karaoke settings (D55). Sam
    picked both (2026-11-16).
 4. **Back from the player returns to the same place** in the list: TanStack Router's `scrollRestoration`. It
    works with the virtualizer because the songs come from the query cache, so the list has its full height at
-   once.
+   once. The songs query never leaves the cache (`gcTime: Infinity`): the player doesn't read it, and after the
+   default 5 minutes Back would find a short "Loading" page.
 
 ## Why
 

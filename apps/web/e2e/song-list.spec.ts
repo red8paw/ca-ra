@@ -33,7 +33,10 @@ test("Tab moves from song to song past the first screen", async ({ page }) => {
   }
 });
 
-test("Back from the player comes back to the same song in the list", async ({ page }) => {
+test("Back from the player, after a long song, comes back to the same song in the list", async ({
+  page,
+}) => {
+  await page.clock.install();
   await page.goto("/?songs=2000");
   await page.locator("main li[aria-posinset='1']").waitFor();
   await page.evaluate(() => window.scrollTo(0, 30_000));
@@ -48,7 +51,32 @@ test("Back from the player comes back to the same song in the list", async ({ pa
   if (!box) throw new Error("The song is not on screen");
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await page.waitForURL(/\/songs\//);
+  // Sing for 6 minutes: longer than the 5 minutes TanStack Query keeps data nobody reads. Wait for the list to
+  // leave first, or its timer starts after the jump.
+  await expect(page.locator("main li[aria-posinset]")).toHaveCount(0);
+  await page.clock.runFor("06:00");
   await page.goBack();
 
   await expect.poll(songAt).toBe(before);
 });
+
+// The favourites shelf's sm and lg breakpoints: its cards are as wide as a row's.
+for (const [width, columns] of [
+  [639, 2],
+  [640, 3],
+  [1023, 3],
+  [1024, 4],
+] as const) {
+  test(`${width} px wide: ${columns} songs in a row`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const first = page.locator("main li[aria-posinset='1']");
+    const top = (await first.boundingBox())?.y;
+
+    const tops = await page
+      .locator("main li[aria-posinset]")
+      .evaluateAll((items) => items.map((item) => item.getBoundingClientRect().y));
+
+    expect(tops.filter((y) => y === top)).toHaveLength(columns);
+  });
+}
