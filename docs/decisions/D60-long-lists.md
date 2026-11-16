@@ -35,8 +35,8 @@ A long list has two separate problems: how much **data** we download, and how mu
   accents), typo tolerance and ranking. Paging the list would break it: search could only find loaded pages.
 - **The data is small:** 7 columns (`id`, `youtube_video_id`, `title`, `artist`, `language`, `duration_seconds`,
   `published_at`), about 150 bytes of JSON per song, so about 150 KB per 1,000 songs before gzip. Downloaded once,
-  cached, shared by three components. The heavy columns stay out: plain lyrics (~1.8 KB per song, a separate lazy
-  request for lyrics search, D43), audio and lyrics paths (signed URLs, one song at a time, D10).
+  cached, shared by three components. The heavy columns stay out: plain lyrics (~1.8 KB per song, searched on the server
+  later, D61), audio and lyrics paths (signed URLs, one song at a time, D10).
 - **At our size the cost is the DOM, not the data:** 1,000 cards are 1,000 links and images. Measured (D44): each
   key press re-rendered the list for 40–100 ms at 6× CPU slowdown until `SongList` got `memo` (16 ms). Rendering
   every card also makes the first render and scrolling slower as the list grows. Virtualizing fixes the cost that

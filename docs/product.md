@@ -9,7 +9,7 @@ Technical decisions are in [`decisions/`](decisions/README.md).
 ## Core flows
 
 1. Sign in (Google).
-2. Search for a song, by title or artist; by lyrics later (low priority, D43).
+2. Search for a song, by title or artist; by lyrics later, on the server (deferred, D61).
 3. Play: instrumental + synced lyrics on a canvas.
 4. Switch to the original sound (with vocals).
 5. Pitch shift.
@@ -69,9 +69,9 @@ Admin: approve song requests, follow each song through the pipeline (audio → l
 ## Open questions
 
 - **Alignment quality and smaller audio files:** planned for later, see [`alignment-plan.md`](alignment-plan.md).
-- **D43:** lyrics search (low priority, after admin): whether its index needs a Web Worker (measure first).
+- **D61:** lyrics search, deferred; it will run on the server.
 - **D60:** virtualize the admin song list (measured: slow at 5,000 songs; the real catalogue is about 30).
 - **D30:** a player E2E test in CI would depend on the sample CDN.
 - **Player:** whether the lyrics domain type lives in `lyrics-core`; how "switch to the original sound" works
   (original file, or instrumental + vocals stems).
-- **Search:** the lyrics query (D29: plain lyrics in `songs.lyrics`) comes with the lyrics slice (D43, low priority).
+- **Search:** the lyrics query (D29: plain lyrics in `songs.lyrics`) comes with lyrics search (D61, deferred).

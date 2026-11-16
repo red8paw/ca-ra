@@ -1,6 +1,6 @@
 # D23: Client-side search with MiniSearch
 
-- **Status:** decided · 2026-11-13 · lyrics search design in D43
+- **Status:** decided · 2026-11-13 · lyrics search: D61 (on the server)
 - **Tags:** search, performance
 - **Code:** `apps/web/src/search`
 - **Related:** D29, D43
@@ -19,4 +19,4 @@ Fuse.js; Postgres full-text search (a network round trip per keystroke).
 
 ## Consequences
 
-Lyrics search (D29) makes the index about 10× bigger: a second index, measured before a worker (D43).
+Lyrics would make the index about 10× bigger, so lyrics search runs on the server instead (D61).
