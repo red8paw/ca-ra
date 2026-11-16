@@ -46,9 +46,15 @@ export const generateSongs = (count: number, seed = 1) => {
 
   const lyricsFrom = (vocabulary: readonly string[]) => {
     const lines: string[] = [];
-    while (lines.join("\n").length < 1800) {
-      lines.push(titleCase(words(vocabulary, 5, 9).join(" ")));
-      if (lines.length % 5 === 4) lines.push(""); // verses of 4 lines
+    // The length of lines.join("\n"), kept as we go: joining on every pass took ~2 s for 5000 songs (D60).
+    let length = -1;
+    const add = (line: string) => {
+      lines.push(line);
+      length += line.length + 1;
+    };
+    while (length < 1800) {
+      add(titleCase(words(vocabulary, 5, 9).join(" ")));
+      if (lines.length % 5 === 4) add(""); // verses of 4 lines
     }
     return lines.join("\n");
   };

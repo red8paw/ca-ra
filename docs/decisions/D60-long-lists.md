@@ -76,9 +76,15 @@ A long list has two separate problems: how much **data** we download, and how mu
   | Key press in the search box      | 250–650 ms             | 24–56 ms                |
   | Scrolling 100 px a frame for 3 s | 8 frames (up to 1.1 s) | 101 frames (33 ms each) |
 
-  At 1,009 songs: 11,184 → 358 elements, key press 72–136 → 24–64 ms. The 2.4 s long task left at 5,000 grows
-  with the number of songs while the DOM doesn't: probably making the fake songs and the search index (not
-  profiled yet).
+  At 1,009 songs: 11,184 → 358 elements, key press 72–136 → 24–64 ms. The 2.4 s long task left at 5,000 was the fake
+  making its songs: the lyrics generator joined all its lines on every pass. Fixed (the same songs, a running
+  length): longest task 2.4 → 1.25 s, first render 3.1 → 2.0 s. What is left (about 1 s at 6×) is making 9 MB of
+  made-up lyrics; the real `listSongs` doesn't download lyrics, so users never pay it. The search index takes
+  about 80 ms, zod about 100 ms.
+
+- **The admin list, measured the same way** (2026-11-16): at 1,009 songs 9,208 elements, first render 1.8 s,
+  scrolling fine; at 5,009 songs 45,208 elements, first render 8.9 s, 13 frames in 3 s of scrolling. Not
+  virtualized yet: the real catalogue is about 30 songs.
 
 - **Each row is placed by hand** (`position: absolute`), and the first card of a row gives the row's height. A new
   view or width gives the rows new keys, so no row keeps a height measured for the old layout.
