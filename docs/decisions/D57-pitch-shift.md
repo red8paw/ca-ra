@@ -49,6 +49,7 @@ a Mac (stereo), so a budget phone has room.
 - E2E (`player.spec.ts`) plays a 440 Hz tone as the song, presses Key up twice, and measures ~494 Hz at the
   speakers: the real build, the real WASM, under the real CSP.
 - iOS: Web Audio is muted by the silent switch unless `navigator.audioSession.type = "playback"` (Safari only);
-  set before the AudioContext. Not checked on a real iPhone yet, nor the lock screen (an AudioContext may stop
-  in the background).
+  set before the AudioContext. iOS also stops the AudioContext after a call or Siri ("interrupted") and doesn't
+  restart it, so Play calls `resume()` (E2E suspends the context and checks Play restarts it). Not checked on a
+  real iPhone yet, nor the lock screen.
 - The admin review player has the controls too; the timing editor's slow playback (D51) is not affected.

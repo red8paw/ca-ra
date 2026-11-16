@@ -297,4 +297,18 @@ test("Key up twice plays the song two semitones higher, through the WASM worklet
       return (levels.indexOf(Math.max(...levels)) * analyser.context.sampleRate) / analyser.fftSize;
     });
   await expect.poll(loudestHz).toBeCloseTo(493.9, -1);
+
+  // A phone call or Siri stops the AudioContext (iOS calls it "interrupted"): Play must bring the sound back.
+  const contextState = (action?: "suspend") =>
+    page.evaluate(async (suspend) => {
+      const analyser: unknown = Reflect.get(window, "analyser");
+      const context = analyser instanceof AnalyserNode ? analyser.context : undefined;
+      if (!(context instanceof AudioContext)) return "none";
+      if (suspend) await context.suspend();
+      return context.state;
+    }, action === "suspend");
+  expect(await contextState("suspend")).toBe("suspended");
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.getByRole("button", { name: "Play" }).click();
+  await expect.poll(() => contextState()).toBe("running");
 });

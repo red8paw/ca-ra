@@ -40,6 +40,8 @@ export const createPitchShift = async (audio: HTMLMediaElement): Promise<PitchSh
     await stretch.start();
     // Last, so a failure above leaves the element playing on its own.
     context.createMediaElementSource(audio).connect(stretch).connect(context.destination);
+    // iOS stops the context after a call or Siri ("interrupted") and never restarts it. Play is a gesture: restart it.
+    audio.addEventListener("play", () => void context.resume());
     return {
       setSemitones: (semitones) => void stretch.schedule({ semitones }),
       delay,
