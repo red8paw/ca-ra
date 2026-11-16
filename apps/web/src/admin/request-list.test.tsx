@@ -33,6 +33,8 @@ const openForm = async (youtubeVideoId: string) => {
   const user = userEvent.setup();
   const { router } = renderWithProviders(<App />);
   await user.click(await screen.findByRole("button", { name: `Approve ${youtubeVideoId}` }));
+  // The form waits for YouTube's answer.
+  await screen.findByLabelText("Title");
   return { user, router };
 };
 
@@ -73,10 +75,19 @@ test("approving creates the song at the audio step and opens its page", async ()
   expect(router.state.location.pathname).toBe(`/admin/songs/${song?.id}`);
 });
 
+test("the form starts with a guess from the YouTube title, for the admin to check", async () => {
+  await openForm("HrkPWpB4JFg");
+
+  expect(screen.getByLabelText("Title")).toHaveValue("Hey Saigon");
+  expect(screen.getByLabelText("Artist")).toHaveValue("Thành Luke");
+  expect(screen.getByLabelText("Language")).toHaveValue("en");
+});
+
 test("a blank title is not sent", async () => {
   const approve = vi.spyOn(api, "approveRequest");
   const { user } = await openForm("HrkPWpB4JFg");
 
+  await user.clear(screen.getByLabelText("Title"));
   await user.type(screen.getByLabelText("Title"), "   ");
   await user.type(screen.getByLabelText("Artist"), "Someone");
   await user.click(screen.getByRole("button", { name: "Create song" }));

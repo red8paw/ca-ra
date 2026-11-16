@@ -3,7 +3,7 @@
 - **Status:** decided · 2026-11-13 · replaces parts of D26, D29, D31
 - **Tags:** data, worker, admin, lyrics
 - **Code:** `packages/supabase-api/src/dto.ts`, `domain.ts`, `fake/views.ts`
-- **Related:** D10, D26, D29, D31, D36
+- **Related:** D10, D26, D29, D31, D36, D59
 
 ## Decision
 
@@ -64,6 +64,7 @@ stored because alignment (and every re-alignment) reads them; the audio step is 
 - Users see a `Song` with every field present; the admin sees `AdminSong` with the stage and the current job.
 - Storing all three audio files costs space; dropping `original_audio_path` later is easy if the player
   doesn't need it (how the player switches to the original sound is decided with the player).
-- Open: prefill title / artist from YouTube in the browser (oEmbed allows CORS) or in the backend.
+- ~~Open: prefill title / artist from YouTube in the browser (oEmbed allows CORS) or in the backend.~~ Closed by
+  D59: in the admin's browser.
 - ~~Open: a job stuck in `running` (the worker died) blocks Retry, and nothing cancels it yet.~~ Closed by D48:
   a job running for over an hour is failed, so Retry works again.

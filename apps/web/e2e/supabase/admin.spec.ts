@@ -12,7 +12,12 @@ test("the admin approves a request: the song starts at the audio step", async ({
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/admin\/requests$/);
 
-  await page.getByRole("button", { name: `Approve ${e2eRequestedVideoId}` }).click();
+  const approve = page.getByRole("button", { name: `Approve ${e2eRequestedVideoId}` });
+  // D59: YouTube's oEmbed answered, under the CSP: it has no video with this made-up id.
+  await expect(page.getByRole("listitem").filter({ has: approve })).toContainText(
+    "Not available on YouTube",
+  );
+  await approve.click();
   await page.getByLabel("Title").fill("[e2e] Approved");
   await page.getByLabel("Artist").fill("E2E");
   await page.getByRole("button", { name: "Create song" }).click();

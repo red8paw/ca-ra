@@ -71,7 +71,6 @@ Admin: approve song requests, follow each song through the pipeline (audio → l
 - **Alignment quality and smaller audio files:** planned for later, see [`alignment-plan.md`](alignment-plan.md).
 - **D43:** lyrics search (low priority, after admin): whether its index needs a Web Worker (measure first).
 - **D30:** a player E2E test in CI would depend on the sample CDN.
-- **D35:** prefill title / artist on approval from YouTube: in the browser (oEmbed allows CORS) or the backend.
 - **Player:** whether the lyrics domain type lives in `lyrics-core`; how "switch to the original sound" works
   (original file, or instrumental + vocals stems).
 - **Search:** the lyrics query (D29: plain lyrics in `songs.lyrics`) comes with the lyrics slice (D43, low priority).

@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { Thumbnail } from "../songs/thumbnail";
 import { adminActions, adminList, adminRow, adminThumbnail } from "./admin-rows";
+import { guessSongInfo } from "./guess-song-info";
 import { requestsQuery } from "./requests-query";
 import { parseSongInfo } from "./song-info";
 import { SongInfoForm } from "./song-info-form";
@@ -70,8 +71,10 @@ const RequestItem = ({ request }: { request: OpenRequest }) => {
           {t(approving ? "admin.requests.cancel" : "admin.requests.approve")}
         </button>
       </div>
-      {approving && (
+      {/* After YouTube answers (or fails): the form's fields are filled only when it first renders. */}
+      {approving && !video.isPending && (
         <SongInfoForm
+          defaultValues={video.data ? guessSongInfo(video.data) : undefined}
           submitLabel={t("admin.requests.create")}
           pending={approve.isPending}
           onSubmit={(form) => approve.mutate(form)}
