@@ -61,7 +61,8 @@ flowchart LR
 | Worker    | pytest                            | the loop, steps and lyrics conversion, without the models                             | `services/song-worker`, `*_test.py` |
 
 CI (`.github/workflows/ci.yml`) runs lint, format check, typecheck, all of the above. Without the Supabase
-secrets (a fork's PR), the hosted tests are skipped.
+secrets (a fork's PR), the hosted tests are skipped. A push to `main` that passes every check deploys to
+Cloudflare Pages (D56).
 
 ## Security
 

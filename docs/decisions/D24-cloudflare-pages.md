@@ -1,6 +1,6 @@
 # D24: Hosting on Cloudflare Pages
 
-- **Status:** decided · 2026-11-13
+- **Status:** decided · 2026-11-13 · how it deploys: D56
 - **Tags:** hosting, security
 - **Code:** `apps/web/public/_headers`, `apps/web/vite.config.ts` (preview sends the same headers)
 - **Related:** D15

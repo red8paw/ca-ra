@@ -16,8 +16,9 @@ const envSchema = z.discriminatedUnion("VITE_API", [
 export const parseApiEnv = (env: Record<string, unknown>, dev: boolean) =>
   envSchema.parse({ ...env, VITE_API: env.VITE_API ?? (dev ? "fake" : undefined) });
 
-// shortcut: checked in the browser, so a typo in a deploy setting breaks the live site, not the build;
-// also check it in vite.config.ts with the deploy slice.
+// shortcut: checked in the browser, not at build time. The deploy (D56) runs only after the E2E build with the
+// same settings passes. A build-time check in vite.config.ts needs Vite's runner config loader (supabase-api is
+// raw .ts); add it if deploy settings ever move out of ci.yml.
 const env = parseApiEnv(import.meta.env, import.meta.env.DEV);
 
 // Dynamic imports: each build downloads only its own Api, so production never loads the fake

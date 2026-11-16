@@ -34,7 +34,7 @@ app).
 | [D21](D21-zod-at-boundaries.md)                | zod at every boundary                                                 | decided                                  | validation, security                      |
 | [D22](D22-i18next.md)                          | i18next for translations                                              | decided                                  | i18n, frontend                            |
 | [D23](D23-client-side-search.md)               | Client-side search with MiniSearch                                    | decided · updated by D43                 | search, performance                       |
-| [D24](D24-cloudflare-pages.md)                 | Hosting on Cloudflare Pages                                           | decided                                  | hosting, security                         |
+| [D24](D24-cloudflare-pages.md)                 | Hosting on Cloudflare Pages                                           | decided · deploy in D56                  | hosting, security                         |
 | [D25](D25-worker-in-workspace.md)              | song-worker is a workspace package (launcher only)                    | decided                                  | worker, structure                         |
 | [D26](D26-worker-polls-jobs.md)                | The worker polls for jobs                                             | decided · updated by D35, D48            | worker, backend                           |
 | [D27](D27-oxlint-typescript-7.md)              | oxlint and TypeScript 7                                               | decided                                  | tooling, lint                             |
@@ -66,3 +66,4 @@ app).
 | [D53](D53-favorites.md)                        | Favourites are a table, private to each user                          | accepted (Claude's recommendation)       | data, supabase, security, frontend        |
 | [D54](D54-light-dark-system-theme.md)          | Light, dark and system theme; the player stays dark                   | decided                                  | styling, frontend                         |
 | [D55](D55-karaoke-settings.md)                 | Karaoke settings on this device; fonts self-hosted with Fontsource    | decided                                  | player, lyrics, frontend, performance     |
+| [D56](D56-deploy-from-ci.md)                   | Deploy from GitHub Actions after every check passes                   | decided                                  | hosting, ci, security                     |
