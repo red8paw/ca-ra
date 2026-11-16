@@ -70,7 +70,7 @@ export const PlaybackControls = ({
     audio.addEventListener("durationchange", readDuration, { signal });
     audio.addEventListener("play", () => setPlaying(true), { signal });
     audio.addEventListener("pause", () => setPlaying(false), { signal });
-    // A new source (D42) pauses the element without a `pause` event; `canplay` plays it again.
+    // A new source (D42) pauses the element without a `pause` event; switchSource plays it again.
     audio.addEventListener("emptied", () => setPlaying(false), { signal });
     // A broken file, a network drop, or a signed URL older than 1 h. The load may have failed before this effect ran.
     if (audio.error) setFailed(true);

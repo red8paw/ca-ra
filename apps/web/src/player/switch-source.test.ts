@@ -26,18 +26,16 @@ const createFakeAudio = ({ paused }: { paused: boolean }) => {
   return { audio, loadNewSource, metadataLoaded, loadFailed };
 };
 
-test("keeps the position and plays again when the new source is ready", () => {
+test("keeps the position and plays the new source at once", () => {
   const { audio, loadNewSource, metadataLoaded } = createFakeAudio({ paused: false });
 
   expect(switchSource(audio, "original.mp3")).toBe(true);
   expect(audio.src).toBe("original.mp3");
+  expect(audio.play).toHaveBeenCalledOnce();
 
   loadNewSource();
   metadataLoaded();
   expect(audio.currentTime).toBe(42);
-
-  audio.dispatchEvent(new Event("canplay"));
-  expect(audio.play).toHaveBeenCalledOnce();
 });
 
 test("stays paused when it was paused", () => {

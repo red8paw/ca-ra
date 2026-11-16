@@ -240,5 +240,5 @@ player stays dark in light theme.
 - Round 8 review: a pause from the lock screen / headset during a sound switch is undone when the new file can
   play (`switchSource` plays on `canplay`). The page's Pause button had the same gap. The D42 change above
   (`play()` right after the new `src`) fixes both.
-- D42: call `play()` right after setting the new `src`, instead of waiting for `canplay`? Simpler, and the button
+- (answered: yes, D58) D42: call `play()` right after setting the new `src`, instead of waiting for `canplay`? Simpler, and the button
   state would never flicker. It changes D42, so not done.

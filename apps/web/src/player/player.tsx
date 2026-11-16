@@ -1,6 +1,6 @@
 import type { SyncedLyrics } from "@ca-ra/lyrics-core/synced-lyrics";
 import type { PlaybackSources } from "@ca-ra/supabase-api";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { blurAfterMouseClick, chip } from "../ui/controls";
 import { FullscreenButton } from "./fullscreen-button";
@@ -31,6 +31,11 @@ export const Player = ({
   const delayRef = useRef(0);
   const [sound, setSound] = useState<Sound>("instrumental");
   useMediaSession(audioRef, media);
+  // Starts once the audio and lyrics are here. Without a recent tap on the page (a direct link; iOS Safari, which
+  // allows play() only inside the tap), the browser refuses it and Play stays.
+  useEffect(() => {
+    audioRef.current?.play().catch(() => {});
+  }, []);
 
   const urls: Record<Sound, string> = {
     instrumental: sources.instrumentalUrl,

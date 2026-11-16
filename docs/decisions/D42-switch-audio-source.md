@@ -1,9 +1,10 @@
 # D42: The player switches the audio source (demo)
 
-- **Status:** decided · 2026-11-13 · for the demo; a vocal mix level comes later; pitch shift is D57
+- **Status:** decided · 2026-11-13 · for the demo; a vocal mix level comes later; pitch shift is D57; `play()` at once
+  after the new `src` in D58
 - **Tags:** audio, player, performance
 - **Code:** `apps/web/src/player/switch-source.ts`, `apps/web/src/player/player.tsx`, `apps/web/src/player/playback-controls.tsx`
-- **Related:** D10, D30, D41, D57
+- **Related:** D10, D30, D41, D57, D58
 
 ## Decision
 

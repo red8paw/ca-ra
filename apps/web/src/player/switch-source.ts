@@ -17,16 +17,9 @@ export const switchSource = (audio: Media, src: string): boolean => {
   audio.src = src;
   // Some browsers ignore `currentTime` until the new file's metadata is loaded.
   audio.addEventListener("loadedmetadata", () => (audio.currentTime = time), { once: true });
-  if (wasPlaying) {
-    audio.addEventListener(
-      "canplay",
-      () => {
-        // If the browser blocks it, the audio controls show "paused" and the user presses play.
-        audio.play().catch(() => {});
-      },
-      { once: true },
-    );
-  }
+  // At once, not on `canplay`: the element waits for the data, and a pause meanwhile (Pause, the lock screen) wins.
+  // If the browser blocks it, the audio controls show "paused" and the user presses play.
+  if (wasPlaying) audio.play().catch(() => {});
   return true;
 };
 

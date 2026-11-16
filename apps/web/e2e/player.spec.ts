@@ -1,11 +1,24 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+/** Opens the sample song and waits for it to start by itself, then mutes and pauses it: Space must play it again. */
+const openPaused = async (page: Page) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  const audio = page.locator("audio");
+  await audio.evaluate((a: HTMLAudioElement) => {
+    a.muted = true;
+    a.pause();
+  });
+  return audio;
+};
 
 // D30: the audio and lyrics come from the public sample bucket, so this test needs the network.
 test("a song shows its lyrics on the canvas and switches sound at the same position", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
+  // Paused: the canvas only moves when the test moves the song.
+  const audio = await openPaused(page);
   await expect(page.getByRole("heading", { name: "Ngã Tư Không Đèn" })).toBeVisible();
 
   // The canvas has drawn the first lines in the theme's light ink: some pixels are light, not transparent
@@ -24,7 +37,6 @@ test("a song shows its lyrics on the canvas and switches sound at the same posit
     )
     .toBe(true);
 
-  const audio = page.locator("audio");
   await audio.evaluate(async (a: HTMLAudioElement) => {
     if (a.readyState < 1) {
       await new Promise((resolve) => a.addEventListener("loadedmetadata", resolve, { once: true }));
@@ -98,10 +110,7 @@ test.describe("on a 320 px phone", () => {
 });
 
 test("the shortcuts list opens; Space still plays; Escape closes it", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
-  const audio = page.locator("audio");
-  await audio.evaluate((a: HTMLAudioElement) => (a.muted = true));
+  const audio = await openPaused(page);
 
   await page.getByRole("button", { name: "Keyboard shortcuts" }).click();
   const title = page.getByRole("heading", { name: "Keyboard shortcuts" });
@@ -116,10 +125,7 @@ test("the shortcuts list opens; Space still plays; Escape closes it", async ({ p
 test("after a click on the star, Space plays the song and leaves the star alone", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
-  const audio = page.locator("audio");
-  await audio.evaluate((a: HTMLAudioElement) => (a.muted = true));
+  const audio = await openPaused(page);
   const star = page.getByRole("button", { name: "Favourite" });
 
   await star.click();
@@ -133,8 +139,8 @@ test("after a click on the star, Space plays the song and leaves the star alone"
 test("lyrics settings change the canvas at once and stay after a reload (D55)", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
+  // Paused: only the setting changes the canvas.
+  await openPaused(page);
   const canvas = page.getByLabel("Synced lyrics");
   await expect(canvas).toBeVisible();
   const settings = page.getByRole("button", { name: "Lyrics settings" });
@@ -161,8 +167,8 @@ test("a picked lyrics font loads from our own site, under the CSP (D55)", async 
   page.on("requestfinished", (request) => {
     if (request.url().endsWith(".woff2")) fontFiles.push(new URL(request.url()).origin);
   });
-  await page.goto("/");
-  await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
+  // Paused: only the setting changes the canvas.
+  await openPaused(page);
   const canvas = page.getByLabel("Synced lyrics");
   await expect(canvas).toBeVisible();
   const before = await canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
@@ -179,10 +185,7 @@ test("a picked lyrics font loads from our own site, under the CSP (D55)", async 
 test("in the lyrics settings, Space plays after a click; a click on the lyrics only closes them", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
-  const audio = page.locator("audio");
-  await audio.evaluate((a: HTMLAudioElement) => (a.muted = true));
+  const audio = await openPaused(page);
   const large = page.getByRole("button", { name: "Large", exact: true });
 
   await page.getByRole("button", { name: "Lyrics settings" }).click();
@@ -205,10 +208,7 @@ test("in the lyrics settings, Space plays after a click; a click on the lyrics o
 });
 
 test("after the header's Settings menu is closed, Space plays the song", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
-  const audio = page.locator("audio");
-  await audio.evaluate((a: HTMLAudioElement) => (a.muted = true));
+  const audio = await openPaused(page);
 
   // exact: the player also has "Lyrics settings".
   await page.getByRole("button", { name: "Settings", exact: true }).click();
@@ -229,7 +229,7 @@ test("a failed audio load says so, and Try again reloads the player", async ({ p
 
   await page.unrouteAll();
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   await expect(page.getByRole("alert")).toBeHidden();
 });
 
@@ -282,7 +282,8 @@ test("Key up twice plays the song two semitones higher, through the WASM worklet
   await page.goto("/");
   await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
 
-  await page.getByRole("button", { name: "Play" }).click();
+  // It starts by itself: the click on the song's link allows it.
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   await page.getByRole("button", { name: "Key up" }).click();
   await page.getByRole("button", { name: "Key up" }).click();
   await expect(page.getByRole("status").filter({ hasText: "+2" })).toBeVisible();
