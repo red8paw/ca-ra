@@ -1,6 +1,6 @@
 import { languages, type SongInfo } from "@ca-ra/supabase-api";
 import { useTranslation } from "react-i18next";
-import { primaryButton } from "../ui/controls";
+import { field, fieldLabel, primaryButton } from "../ui/controls";
 
 type SongInfoFormProps = {
   defaultValues?: SongInfo;
@@ -16,7 +16,6 @@ export const SongInfoForm = ({
   onSubmit,
 }: SongInfoFormProps) => {
   const { t } = useTranslation();
-  const field = "rounded border border-line bg-surface px-2 py-1 text-ink";
 
   return (
     // A container query: in the song page's half-width card the window is wide, but the card isn't.
@@ -28,7 +27,7 @@ export const SongInfoForm = ({
           onSubmit(new FormData(e.currentTarget));
         }}
       >
-        <label className="grid gap-1 text-sm">
+        <label className={fieldLabel}>
           {t("admin.songInfo.title")}
           <input
             name="title"
@@ -38,7 +37,7 @@ export const SongInfoForm = ({
             className={field}
           />
         </label>
-        <label className="grid gap-1 text-sm">
+        <label className={fieldLabel}>
           {t("admin.songInfo.artist")}
           <input
             name="artist"
@@ -48,7 +47,7 @@ export const SongInfoForm = ({
             className={field}
           />
         </label>
-        <label className="grid gap-1 text-sm">
+        <label className={fieldLabel}>
           {t("admin.songInfo.language")}
           <select name="language" defaultValue={defaultValues?.language} className={field}>
             {languages.map((language) => (
@@ -58,7 +57,11 @@ export const SongInfoForm = ({
             ))}
           </select>
         </label>
-        <button type="submit" disabled={pending} className={`${primaryButton} justify-self-start`}>
+        <button
+          type="submit"
+          disabled={pending}
+          className={`${primaryButton} h-11 justify-self-start`}
+        >
           {submitLabel}
         </button>
       </form>

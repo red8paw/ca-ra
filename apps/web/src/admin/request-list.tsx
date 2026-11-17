@@ -74,7 +74,7 @@ const RequestItem = ({ request }: { request: OpenRequest }) => {
         />
       )}
       {approve.isError && (
-        <p role="alert" className="mt-2">
+        <p role="alert" className="mt-2 text-sm text-danger">
           {t(approveErrorKey(approve.error))}
         </p>
       )}

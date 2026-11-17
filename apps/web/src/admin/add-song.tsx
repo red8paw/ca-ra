@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { parseYouTubeVideoId } from "../search/youtube-video-id";
-import { secondaryButton } from "../ui/controls";
+import { field, fieldLabel, primaryButton, secondaryButton } from "../ui/controls";
 import { guessSongInfo } from "./guess-song-info";
 import { approveErrorKey, parseSongInfo } from "./song-info";
 import { SongInfoForm } from "./song-info-form";
@@ -33,7 +33,7 @@ const VideoForm = ({ videoId }: { videoId: string }) => {
 
   if (video.isPending) return null;
   return (
-    <div className="mt-6">
+    <div className="mt-6 rounded-2xl border border-line bg-surface/60 p-5">
       <p className="font-semibold break-words">
         {video.data?.title ?? t("admin.requests.video", { id: videoId })}
       </p>
@@ -48,7 +48,7 @@ const VideoForm = ({ videoId }: { videoId: string }) => {
         onSubmit={(form) => approve.mutate(form)}
       />
       {approve.isError && (
-        <p role="alert" className="mt-2">
+        <p role="alert" className="mt-3 text-sm text-danger">
           {t(approveErrorKey(approve.error))}
         </p>
       )}
@@ -72,7 +72,7 @@ export const AddSong = () => {
           if (typeof input === "string") setLink(input);
         }}
       >
-        <label className="grid flex-1 gap-1 text-sm">
+        <label className={`${fieldLabel} flex-1`}>
           {t("request.link")}
           <input
             name="link"
@@ -83,15 +83,16 @@ export const AddSong = () => {
             autoCorrect="off"
             spellCheck={false}
             placeholder="https://youtu.be/…"
-            className="rounded border border-line bg-surface px-2 py-1 text-ink"
+            className={field}
           />
         </label>
-        <button type="submit" className={`${secondaryButton} justify-self-start`}>
+        {/* The main action until a video is found; then Approve is. */}
+        <button type="submit" className={`${videoId ? secondaryButton : primaryButton} h-11`}>
           {t("admin.add.find")}
         </button>
       </form>
       {link && !videoId && (
-        <p role="alert" className="mt-2">
+        <p role="alert" className="mt-2 text-sm text-danger">
           {t("request.invalid")}
         </p>
       )}

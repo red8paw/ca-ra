@@ -15,6 +15,13 @@ export const primaryButton =
 export const secondaryButton =
   "rounded-full border border-line px-4 py-2 text-sm font-medium transition-colors hover:bg-ink/10 disabled:opacity-60";
 
+/** A form field's label: the text above its input. */
+export const fieldLabel = "grid gap-1.5 text-sm font-medium text-ink-muted";
+
+/** A text input or select. The accent border shows which field has the focus. */
+export const field =
+  "h-11 rounded-lg border border-line bg-bg px-3 text-base text-ink focus:border-accent focus:ring-1 focus:ring-accent focus:outline-hidden";
+
 /**
  * A pill in a row of choices: filters, tabs, the sound switch. The current (aria-current) or pressed one is
  * filled. Its transparent outline shows only in forced colours (Windows high contrast), where the fill goes; not
