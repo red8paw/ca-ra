@@ -12,6 +12,8 @@ dependencies:
       - torch==2.8.0
       - torchaudio==2.8.0
       - demucs==4.0.1
+      # torchaudio's backend for writing wav: demucs saves its stems through it.
+      - soundfile==0.13.1
       - stable-ts==2.19.1
       - openai-whisper==20250625
 variables:
