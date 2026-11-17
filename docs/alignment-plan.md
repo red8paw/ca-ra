@@ -33,14 +33,10 @@ Status: planned by Sam on 2026-11-16, not started. The app (frontend, backend, f
    post-processing in `karaoke.py`.
 5. **Re-align every song** in Supabase with a small script (queue an `alignment` job per song). Then
    check the songs whose numbers changed most, and re-publish.
-6. **Smaller files:** all three files as AAC in `.m4a` (plays in every browser), vocals kept.
+6. **Smaller files:** done in D63 (2026-11-17): AAC 160 kbps `.m4a`, vocals kept, Premium source audio.
+   Then re-process the 6 songs, and grow to 20–30 songs: those are the sample set for step 1.
 
 ## Open points (decide when we start)
 
-- **Keep the vocals** (Sam, 2026-11-16): re-alignment runs on them (otherwise it repeats demucs, 160 s a
-  song), and the player's "Vocals only" sound (D42) stays.
-- **Bitrate: AAC 160 kbps** (Claude's recommendation). The source is YouTube audio, already lossy at about
-  128–160 kbps, so today's 320 kbps mp3 adds size, not quality. 160 leaves a little headroom over 128 for a
-  second lossy encode and demucs' artefacts. About 16 MB a song (3 files), so about 50 songs fit in
-  Supabase's free 1 GB; 128 kbps would fit about 65.
-- A new decision file (D57) for the chosen settings, and D41 ("revisit with real data") updated.
+- Vocals kept, AAC 160 kbps: decided in D63 (2026-11-17).
+- A new decision file for the chosen settings, and D41 ("revisit with real data") updated.
