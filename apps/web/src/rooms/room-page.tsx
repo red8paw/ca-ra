@@ -100,7 +100,7 @@ export const RoomPage = ({ roomId }: { roomId: string }) => {
         <div>
           <h2 className="mb-3 text-lg font-semibold">{t("rooms.add")}</h2>
           <SearchBox onChoose={(song) => add.mutate(song)} />
-          <output className="block text-sm empty:hidden">
+          <output className="block text-sm text-success empty:hidden">
             {add.isSuccess && t("rooms.added", { title: add.variables.title })}
           </output>
           {add.isError && (

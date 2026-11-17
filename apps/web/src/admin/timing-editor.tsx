@@ -220,7 +220,9 @@ const ReviewTimingEditor = ({ song }: { song: AdminSong }) => {
         </div>
       )}
       {/* Always in the page: a live region added with its text isn't announced. */}
-      <output className="block empty:hidden">{save.isSuccess && t("admin.timing.saved")}</output>
+      <output className="block text-success empty:hidden">
+        {save.isSuccess && t("admin.timing.saved")}
+      </output>
       {save.isError && (
         <p role="alert" className="text-danger">
           {t("admin.timing.saveError")}
