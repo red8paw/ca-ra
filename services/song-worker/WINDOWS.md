@@ -91,7 +91,7 @@ Within 10 s the worker log shows, in this order:
 
 ```
 audio: Cast - Sofia the First - Sofia the First Main Title Theme (job …)
-Uploaded <song id>/original.mp3   (and instrumental.mp3, vocals.mp3)
+Uploaded <song id>/original.m4a   (and instrumental.m4a, vocals.m4a)
 Saved to the database: duration_seconds, original_audio_path, instrumental_path, vocals_path
 audio done
 lyrics: …   →   Saved to the database: lyrics   →   lyrics done
@@ -136,7 +136,7 @@ Ngã Tư Không Đèn and publish it from the admin page.
 | torch shows `+cpu` or `cuda.is_available()` is `False`     | `conda run -n ca-ra-models pip install --force-reinstall torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cu128`, then check again. Old driver: update it. |
 | A job fails with `took longer than 30 min`                 | The model ran on the CPU: check the GPU (step 3).                                                                                                                                     |
 | `yt-dlp failed … Sign in to confirm` or `unavailable`      | Update yt-dlp: `winget upgrade yt-dlp.yt-dlp`. Then Retry on the song page.                                                                                                           |
-| A job fails with `The song is too long`                    | The bucket takes files up to 20 MB (about 8½ min at 320 kbps). Pick a shorter video.                                                                                                  |
+| A job fails with `The song is too long`                    | The bucket takes files up to 20 MB (about 16 min at 160 kbps). Pick a shorter video.                                                                                                  |
 | A job fails with `CUDA out of memory`                      | Close other GPU apps (games, browsers with video), then Retry.                                                                                                                        |
 | The worker prints a Traceback about Supabase, then goes on | Network or Supabase was down; it tries again every 10 s. Check `.env` if it never stops.                                                                                              |
 | A job stays `running` after the worker was killed          | After 2 hours the worker fails it; then Retry works. Ctrl+C fails it at once.                                                                                                         |

@@ -170,3 +170,46 @@ def test_env_without_the_key_fails_clearly(tmp_path, monkeypatch):
 
     with pytest.raises(ValueError, match="SUPABASE_SECRET_KEY"):
         load_env(tmp_path / "missing.env")
+
+
+@pytest.fixture
+def worker_env(tmp_path, monkeypatch):
+    """A .env with the two required values; the test adds lines."""
+    for key in ("SUPABASE_URL", "SUPABASE_SECRET_KEY", "AUDIO_BITRATE_KBPS", "YT_COOKIES_FILE"):
+        monkeypatch.delenv(key, raising=False)
+    env_file = tmp_path / ".env"
+
+    def load(*lines: str):
+        required = ["SUPABASE_URL=https://x.supabase.co", "SUPABASE_SECRET_KEY=k"]
+        env_file.write_text("\n".join(required + list(lines)))
+        return load_env(env_file)
+
+    return load
+
+
+def test_audio_defaults_aac_160_without_cookies(worker_env):
+    env = worker_env()
+
+    assert (env.AUDIO_BITRATE_KBPS, env.YT_COOKIES_FILE) == (160, None)
+
+
+def test_audio_settings_from_the_env_file(worker_env, tmp_path):
+    cookies = tmp_path / "cookies.txt"
+    cookies.write_text("# Netscape HTTP Cookie File")
+
+    env = worker_env("AUDIO_BITRATE_KBPS=192", f"YT_COOKIES_FILE={cookies}")
+
+    assert (env.AUDIO_BITRATE_KBPS, env.YT_COOKIES_FILE) == (192, cookies)
+
+
+@pytest.mark.parametrize(
+    ("line", "error"),
+    [
+        ("AUDIO_BITRATE_KBPS=32", "AUDIO_BITRATE_KBPS"),
+        ("AUDIO_BITRATE_KBPS=999", "AUDIO_BITRATE_KBPS"),
+        ("YT_COOKIES_FILE=missing-cookies.txt", "YT_COOKIES_FILE"),
+    ],
+)
+def test_bad_audio_settings_fail_at_start(worker_env, line, error):
+    with pytest.raises(ValueError, match=error):
+        worker_env(line)

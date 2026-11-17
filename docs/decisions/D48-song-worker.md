@@ -1,7 +1,7 @@
 # D48: The song worker: one loop, models in child processes
 
 - **Status:** accepted (Claude's recommendation; Sam: "write all the code based on your recommendation") ·
-  2026-11-14
+  2026-11-14 · audio files (points 6, 8) updated by D63
 - **Tags:** worker, backend, supabase, testing, ci
 - **Code:** `services/song-worker`, `supabase/migrations/20261114120000_worker_functions.sql`,
   `supabase/migrations/20261114140000_stale_jobs_after_two_hours.sql`,

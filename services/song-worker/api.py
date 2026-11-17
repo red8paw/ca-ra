@@ -7,8 +7,8 @@ from pydantic import BaseModel
 from supabase import ClientOptions, create_client
 
 BUCKET = "songs"
-# The bucket accepts only these types (initial migration).
-CONTENT_TYPES = {".mp3": "audio/mpeg", ".json": "application/json"}
+# The bucket accepts only these types (initial migration, D63).
+CONTENT_TYPES = {".m4a": "audio/mp4", ".json": "application/json"}
 
 
 class Song(BaseModel):

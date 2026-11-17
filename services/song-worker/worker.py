@@ -16,10 +16,10 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, Field, HttpUrl
+from pydantic import BaseModel, Field, FilePath, HttpUrl
 
 from api import Api, Job
-from steps import CONDA, STEPS
+from steps import CONDA, AudioSettings, make_steps
 
 HERE = Path(__file__).parent
 POLL_SECONDS = 10
@@ -30,6 +30,9 @@ Step = Callable[[Job, Api, Path], dict[str, Any]]
 class Env(BaseModel):
     SUPABASE_URL: HttpUrl
     SUPABASE_SECRET_KEY: str = Field(min_length=1)
+    # D63: the AAC bitrate of the 3 audio files, and a Premium login for YouTube's best audio.
+    AUDIO_BITRATE_KBPS: int = Field(default=160, ge=64, le=320)
+    YT_COOKIES_FILE: FilePath | None = None
 
 
 def load_env(file: Path) -> Env:
@@ -58,7 +61,7 @@ def upload_files(api: Api, job: Job, outputs: dict[str, Any]) -> dict[str, Any]:
     return uploaded
 
 
-def run_once(api: Api, steps: dict[str, Step] = STEPS) -> bool:
+def run_once(api: Api, steps: dict[str, Step]) -> bool:
     """Runs the next queued job. False when there is none."""
     if stale := api.fail_stale_jobs():
         log(f"Failed {stale} job(s) that ran for over 2 hours")
@@ -101,11 +104,14 @@ def main() -> None:
         sys.exit(f"Not found: {', '.join(missing)}. Install it and add it to PATH (README.md).")
 
     api = Api(str(env.SUPABASE_URL).rstrip("/"), env.SUPABASE_SECRET_KEY)
+    steps = make_steps(AudioSettings(env.AUDIO_BITRATE_KBPS, env.YT_COOKIES_FILE))
+    cookies = "with YouTube cookies" if env.YT_COOKIES_FILE else "without YouTube cookies"
+    log(f"Audio: AAC {env.AUDIO_BITRATE_KBPS} kbps, {cookies}")
     log("Waiting for jobs (Ctrl+C to stop)")
     try:
         while True:
             try:
-                ran = run_once(api)
+                ran = run_once(api, steps)
             except Exception:
                 # Supabase or the network is down: try again later.
                 traceback.print_exc()

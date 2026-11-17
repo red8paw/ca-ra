@@ -5,7 +5,16 @@ import time
 
 import pytest
 
-from steps import MAX_FILE_BYTES, StepFailed, check_size, run
+from pathlib import Path
+
+from steps import (
+    StepFailed,
+    check_duration,
+    download_command,
+    encode_command,
+    max_seconds,
+    run,
+)
 
 
 def python(code: str) -> list[str]:
@@ -56,14 +65,32 @@ def test_a_hang_is_stopped_with_its_children(tmp_path):
     assert not is_running(int(pid_file.read_text()))
 
 
-@pytest.mark.parametrize(("size", "fails"), [(MAX_FILE_BYTES, False), (MAX_FILE_BYTES + 1, True)])
-def test_a_song_too_long_for_the_bucket_fails_before_demucs(tmp_path, size, fails):
-    original = tmp_path / "original.mp3"
-    with original.open("wb") as file:
-        file.truncate(size)
+@pytest.mark.parametrize(("kbps", "seconds"), [(128, 1191), (160, 953), (192, 794), (320, 476)])
+def test_the_longest_song_that_fits_the_bucket(kbps, seconds):
+    assert max_seconds(kbps) == seconds
 
-    if fails:
-        with pytest.raises(StepFailed, match="The song is too long: original.mp3 is 20 MB"):
-            check_size(original)
-    else:
-        check_size(original)
+
+def test_a_song_too_long_for_the_bucket_fails_before_demucs():
+    check_duration(953, 160)
+
+    with pytest.raises(StepFailed, match=r"too long: 15:54\. At 160 kbps, .* up to 15:53\."):
+        check_duration(954, 160)
+
+
+def test_youtube_cookies_only_when_the_file_is_set():
+    url = "https://www.youtube.com/watch?v=x"
+    without = download_command(url, Path("w"), None)
+    with_cookies = download_command(url, Path("w"), Path("c.txt"))
+
+    assert "--cookies" not in without
+    assert with_cookies[with_cookies.index("--cookies") + 1] == "c.txt"
+    assert with_cookies[-1] == without[-1] == url
+
+
+def test_files_are_aac_at_the_bitrate_with_the_index_first():
+    command = encode_command(Path("vocals.wav"), Path("vocals.m4a"), 160)
+
+    assert command[command.index("-c:a") + 1] == "aac"
+    assert command[command.index("-b:a") + 1] == "160k"
+    assert command[command.index("-movflags") + 1] == "+faststart"
+    assert command[-1] == "vocals.m4a"

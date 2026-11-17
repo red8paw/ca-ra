@@ -5,13 +5,13 @@ queued job in Supabase and runs its step. When the step succeeds, Supabase queue
 
 | Step        | Does                                                            | Runs in                     |
 | ----------- | --------------------------------------------------------------- | --------------------------- |
-| `audio`     | yt-dlp downloads the mp3, demucs splits vocals / instrumental   | `ca-ra-models` (demucs)     |
+| `audio`     | yt-dlp downloads, demucs splits, ffmpeg makes AAC `.m4a` (D63)  | `ca-ra-models` (demucs)     |
 | `lyrics`    | plain lyrics from LRCLIB (exact match, then search)             | the worker                  |
 | `alignment` | stable-ts times every word on the vocals, writes `karaoke.json` | `ca-ra-models` (`align.py`) |
 
 After each step, the worker (`run_once` in `worker.py`):
 
-1. uploads the step's files to the private bucket: `<song id>/original.mp3`, `instrumental.mp3`, `vocals.mp3`,
+1. uploads the step's files to the private bucket: `<song id>/original.m4a`, `instrumental.m4a`, `vocals.m4a`,
    `karaoke.json` (`api.upload`);
 2. saves the results in the database (`complete_job`): the song's new fields, the job `succeeded`, the next step
    queued. The log shows `Uploaded …` and `Saved to the database: …`.
@@ -47,6 +47,8 @@ Windows GPU PC, step by step with checks: [WINDOWS.md](WINDOWS.md). In short:
 
 3. Copy `.env.example` to `.env` in this folder and paste the secret key (Supabase → Project Settings → API Keys).
    Never commit it, and keep it on this PC only.
+   Optional (D63): `AUDIO_BITRATE_KBPS` (default 160) and `YT_COOKIES_FILE`, a YouTube Premium cookie file for
+   better source audio. When the worker starts, its log shows both: `Audio: AAC 160 kbps, with YouTube cookies`.
 
 ## Run
 

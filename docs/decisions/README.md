@@ -58,7 +58,7 @@ app).
 | [D45](D45-auth-slice.md)                       | Auth slice: database first, test sessions, session storage                | decided                                  | auth, security, testing, supabase          |
 | [D46](D46-contract-tests-on-hosted-project.md) | Contract tests on the hosted project                                      | decided                                  | testing, supabase, security, ci            |
 | [D47](D47-admin-access.md)                     | Admin pages: guarded in the UI and by RLS; the fake signs in as admin     | decided                                  | admin, auth, security, testing             |
-| [D48](D48-song-worker.md)                      | The song worker: one loop, models in child processes                      | accepted (Claude's recommendation)       | worker, backend, supabase, testing, ci     |
+| [D48](D48-song-worker.md)                      | The song worker: one loop, models in child processes                      | accepted · audio files updated by D63    | worker, backend, supabase, testing, ci     |
 | [D49](D49-admin-job-actions.md)                | Admin song list: filters in the URL, retry and stop from the list         | accepted (Claude's recommendation)       | admin, worker, supabase, frontend          |
 | [D50](D50-youtube-thumbnails.md)               | Song thumbnails from YouTube, as a responsive, lazy image                 | accepted (Sam + Claude's recommendation) | frontend, performance, security, images    |
 | [D51](D51-retap-timing.md)                     | Fix word timings by re-tapping one line                                   | accepted (Claude's recommendation)       | admin, lyrics, player, supabase, storage   |
@@ -73,3 +73,4 @@ app).
 | [D60](D60-long-lists.md)                       | Long lists: load every song, virtualize the DOM, no paging                | decided · home list built                | performance, frontend, search, data, admin |
 | [D61](D61-lyrics-search-deferred.md)           | Lyrics search is deferred; when built, it runs on the server              | decided                                  | search, lyrics, performance, scope         |
 | [D62](D62-rooms-and-queue.md)                  | Karaoke rooms: one shared queue, Google sign-in, polling                  | accepted (Sam + Claude's recommendation) | data, supabase, security, frontend, player |
+| [D63](D63-audio-files-aac.md)                  | Audio files: AAC 160 kbps in .m4a, from YouTube's best audio              | decided                                  | audio, worker, storage, performance        |

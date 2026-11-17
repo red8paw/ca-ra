@@ -1,7 +1,7 @@
 """Aligns lyrics to the vocals with stable-ts (Whisper large-v3), as in v1 step 04.
 
 Runs in the ca-ra-models env, in its own process (steps.py), so a crash only fails the job.
-Usage: python align.py <vocals.mp3> <lyrics.txt> <en|vi> <align.json>
+Usage: python align.py <vocals file> <lyrics.txt> <en|vi> <align.json>
 """
 
 import sys
