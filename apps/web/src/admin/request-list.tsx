@@ -87,7 +87,12 @@ export const RequestList = () => {
   const requests = useQuery(requestsQuery);
 
   if (requests.isPending) return <p className="text-ink-muted">{t("admin.requests.loading")}</p>;
-  if (requests.isError) return <p role="alert">{t("admin.requests.loadError")}</p>;
+  if (requests.isError)
+    return (
+      <p role="alert" className="text-danger">
+        {t("admin.requests.loadError")}
+      </p>
+    );
   if (requests.data.length === 0) return <p>{t("admin.requests.empty")}</p>;
 
   return (

@@ -7,7 +7,12 @@ export const ReviewPlayer = ({ songId }: { songId: string }) => {
   const { t } = useTranslation();
   const { sources, lyrics } = usePlayback(songId);
 
-  if (sources.isError || lyrics.isError) return <p role="alert">{t("admin.song.playerError")}</p>;
+  if (sources.isError || lyrics.isError)
+    return (
+      <p role="alert" className="text-danger">
+        {t("admin.song.playerError")}
+      </p>
+    );
   if (!sources.data || !lyrics.data) return <p className="text-ink-muted">{t("player.loading")}</p>;
   // D54: the player is dark in every theme (its lyrics glow with plus-lighter).
   return (

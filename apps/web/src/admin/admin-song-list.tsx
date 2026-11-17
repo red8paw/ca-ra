@@ -15,7 +15,12 @@ export const AdminSongList = ({ filter }: { filter: SongFilter }) => {
   const songs = useQuery(adminSongsQuery);
 
   if (songs.isPending) return <p className="text-ink-muted">{t("admin.songs.loading")}</p>;
-  if (songs.isError) return <p role="alert">{t("admin.songs.loadError")}</p>;
+  if (songs.isError)
+    return (
+      <p role="alert" className="text-danger">
+        {t("admin.songs.loadError")}
+      </p>
+    );
 
   const shown = songs.data.filter((song) => matchesFilter(song, filter));
   return (

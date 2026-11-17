@@ -133,7 +133,11 @@ const LineTapper = ({ songId, lyrics, onRetimed }: LineTapperProps) => {
           </p>
         </div>
       )}
-      {badTaps && <p role="alert">{t("admin.timing.badTaps")}</p>}
+      {badTaps && (
+        <p role="alert" className="text-danger">
+          {t("admin.timing.badTaps")}
+        </p>
+      )}
       <ol className="divide-y divide-line">
         {lyrics.lines.map((line, index) => (
           <li key={index} className="flex items-center gap-3 py-1.5">
@@ -181,7 +185,11 @@ const ReviewTimingEditor = ({ song }: { song: AdminSong }) => {
     <section className="space-y-3">
       <h2 className="text-lg font-bold">{t("admin.timing.title")}</h2>
       <p className="text-sm text-ink-muted">{t("admin.timing.help")}</p>
-      {lyrics.isError && <p role="alert">{t("admin.song.playerError")}</p>}
+      {lyrics.isError && (
+        <p role="alert" className="text-danger">
+          {t("admin.song.playerError")}
+        </p>
+      )}
       {current && (
         <LineTapper
           songId={song.id}
@@ -213,7 +221,11 @@ const ReviewTimingEditor = ({ song }: { song: AdminSong }) => {
       )}
       {/* Always in the page: a live region added with its text isn't announced. */}
       <output className="block empty:hidden">{save.isSuccess && t("admin.timing.saved")}</output>
-      {save.isError && <p role="alert">{t("admin.timing.saveError")}</p>}
+      {save.isError && (
+        <p role="alert" className="text-danger">
+          {t("admin.timing.saveError")}
+        </p>
+      )}
     </section>
   );
 };

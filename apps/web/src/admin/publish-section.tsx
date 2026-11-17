@@ -30,7 +30,11 @@ export const PublishSection = ({ song }: { song: AdminSong }) => {
       >
         {t(published ? "admin.publish.unpublish" : "admin.publish.publish")}
       </button>
-      {change.isError && <p role="alert">{t("admin.publish.error")}</p>}
+      {change.isError && (
+        <p role="alert" className="text-danger">
+          {t("admin.publish.error")}
+        </p>
+      )}
     </section>
   );
 };

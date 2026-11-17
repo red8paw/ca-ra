@@ -9,7 +9,13 @@ export const AdminGate = ({ children }: { children: ReactNode }) => {
   const profile = useProfile();
 
   if (!profile.data) return null;
-  return profile.data.role === "admin" ? children : <p role="alert">{t("admin.adminsOnly")}</p>;
+  return profile.data.role === "admin" ? (
+    children
+  ) : (
+    <p role="alert" className="text-danger">
+      {t("admin.adminsOnly")}
+    </p>
+  );
 };
 
 export const AdminLink = () => {

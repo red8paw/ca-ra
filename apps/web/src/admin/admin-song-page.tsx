@@ -40,7 +40,9 @@ const SongInfoSection = ({ song }: { song: AdminSong }) => {
       {/* <output> is a live region: always in the page, so screen readers announce the message. */}
       <output className="block empty:hidden">{update.isSuccess && t("admin.song.saved")}</output>
       {update.isError && (
-        <p role="alert">{t(invalid ? "admin.songInfo.invalid" : "admin.song.saveError")}</p>
+        <p role="alert" className="text-danger">
+          {t(invalid ? "admin.songInfo.invalid" : "admin.song.saveError")}
+        </p>
       )}
     </section>
   );
@@ -62,7 +64,11 @@ const JobsSection = ({ song }: { song: AdminSong }) => {
         <RetryButton song={song} />
         <StopButton song={song} />
       </div>
-      {jobs.isError && <p role="alert">{t("admin.song.loadError")}</p>}
+      {jobs.isError && (
+        <p role="alert" className="text-danger">
+          {t("admin.song.loadError")}
+        </p>
+      )}
       {jobs.data?.length === 0 && <p>{t("admin.song.noJobs")}</p>}
       <ol className="divide-y divide-line">
         {jobs.data?.map((job) => (
@@ -92,8 +98,18 @@ export const AdminSongPage = ({
   useDocumentTitle(song.data?.title);
 
   if (song.isPending) return <p className="text-ink-muted">{t("admin.song.loading")}</p>;
-  if (song.isError) return <p role="alert">{t("admin.song.loadError")}</p>;
-  if (!song.data) return <p role="alert">{t("admin.song.notFound")}</p>;
+  if (song.isError)
+    return (
+      <p role="alert" className="text-danger">
+        {t("admin.song.loadError")}
+      </p>
+    );
+  if (!song.data)
+    return (
+      <p role="alert" className="text-danger">
+        {t("admin.song.notFound")}
+      </p>
+    );
 
   const showPlayer = song.data.stage === "review" || song.data.stage === "published";
   return (

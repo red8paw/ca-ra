@@ -44,7 +44,11 @@ export const LyricsSection = ({ song }: { song: AdminSong }) => {
         {t("admin.lyrics.title")}
       </h2>
       {lyrics.isPending && <p className="text-ink-muted">{t("admin.song.loading")}</p>}
-      {lyrics.isError && <p role="alert">{t("admin.lyrics.loadError")}</p>}
+      {lyrics.isError && (
+        <p role="alert" className="text-danger">
+          {t("admin.lyrics.loadError")}
+        </p>
+      )}
       {lyrics.isSuccess && (
         // Uncontrolled: a failed save or a refetch keeps what the admin typed.
         <form
@@ -79,7 +83,11 @@ export const LyricsSection = ({ song }: { song: AdminSong }) => {
       )}
       {/* <output> is a live region: always in the page, so screen readers announce the message. */}
       <output className="block empty:hidden">{save.isSuccess && t("admin.lyrics.saved")}</output>
-      {save.isError && <p role="alert">{t(saveErrorKey(save.error))}</p>}
+      {save.isError && (
+        <p role="alert" className="text-danger">
+          {t(saveErrorKey(save.error))}
+        </p>
+      )}
     </section>
   );
 };
