@@ -48,5 +48,9 @@ the page is visible.
 
 - **The migration must be applied before a push:** `supabase db push`. Until then CI's contract tests on the
   hosted project fail on rule 21, and the deployed rooms would fail.
+- **The host uses one screen (known limit, Sam 2026-11-17).** "This screen plays" follows the signed-in user, not
+  the device. If the host also opens the room on a phone, the phone plays too, and its next poll cuts its own
+  song. If that matters: only the tab that started the room plays (remember the room id in `sessionStorage`);
+  the host's other devices show the queue with Skip and Remove.
 - Old rooms stay in the database. They are a few rows each. Delete them if that ever matters.
 - A song unpublished while it is queued drops out of the queue (the query reads published songs only).
