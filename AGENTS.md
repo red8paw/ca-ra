@@ -30,6 +30,7 @@ pnpm format             # prettier --write .
 pnpm typecheck          # tsc in every package
 pnpm test               # Vitest in every package
 pnpm e2e                # Playwright against the production build of apps/web
+pnpm screenshot /path   # light + dark, desktop + phone screenshots of a page (needs pnpm dev)
 pnpm worker             # the song worker (needs conda; services/song-worker/README.md)
 pnpm dev                # Vite dev server for apps/web (http://localhost:5173)
 ```
@@ -94,6 +95,22 @@ supabase/              schema, RLS policies, SQL functions
 - Joins happen in the query (embedded select, view or SQL function), not in JavaScript.
 - Player: playback time lives in a ref / the audio clock, never in React state per frame. The canvas draws in its
   own `requestAnimationFrame` loop. Resize with a `ResizeObserver`, only when the size changes.
+
+## UI
+
+A change that shows UI is done when it works **and** looks finished. Design target: `docs/player-style.md`, D52, D54.
+
+- Reuse before you style: the classes in `apps/web/src/ui/controls.ts` (`primaryButton`, `secondaryButton`,
+  `field`, `fieldLabel`, `chip`, …) and the colour tokens in `apps/web/src/index.css`. No one-off borders, paddings
+  or colours. A new shared look goes into `controls.ts` (or a token), then into the code.
+- One accent (primary) action per view. Every `role="alert"` uses `text-danger`; a success message `text-success`.
+- Every state has a look: loading, empty, error, and the long text (a long Vietnamese title).
+- Before you say "done":
+  1. `pnpm dev`, then `pnpm screenshot /the/path`: light and dark, desktop (1280 px) and phone (390 px), in
+     `apps/web/test-results/screenshots/`. Look at all four.
+  2. States the URL can't reach (a form filled in, an error): a throwaway Playwright spec
+     (`apps/web/e2e/zz-*.spec.ts`, `page.route` to force an error) that screenshots them; delete it after.
+  3. Fix what you see, then run the `web-design-guidelines` skill on the changed files.
 
 ## Tests
 
