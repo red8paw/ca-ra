@@ -199,6 +199,10 @@ export const vi: typeof en = {
       succeeded: "xong",
       failed: "lỗi",
     },
+    add: {
+      title: "Thêm bài hát",
+      find: "Tìm video",
+    },
     requests: {
       title: "Yêu cầu",
       open: "đang chờ",

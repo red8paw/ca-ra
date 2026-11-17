@@ -1,4 +1,4 @@
-import { ApiError, type OpenRequest } from "@ca-ra/supabase-api";
+import type { OpenRequest } from "@ca-ra/supabase-api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -8,17 +8,10 @@ import { Thumbnail } from "../songs/thumbnail";
 import { adminActions, adminList, adminRow, adminThumbnail } from "./admin-rows";
 import { guessSongInfo } from "./guess-song-info";
 import { requestsQuery } from "./requests-query";
-import { parseSongInfo } from "./song-info";
+import { approveErrorKey, parseSongInfo } from "./song-info";
 import { SongInfoForm } from "./song-info-form";
 import { youtubeVideoQuery } from "./youtube-video";
 import { secondaryButton } from "../ui/controls";
-
-const approveErrorKey = (error: Error) => {
-  if (!(error instanceof ApiError)) return "admin.requests.approveError";
-  if (error.code === "invalid_input") return "admin.songInfo.invalid";
-  if (error.code === "conflict") return "admin.requests.conflict";
-  return "admin.requests.approveError";
-};
 
 const RequestItem = ({ request }: { request: OpenRequest }) => {
   const { t } = useTranslation();

@@ -15,7 +15,7 @@ Technical decisions are in [`decisions/`](decisions/README.md).
 5. Pitch shift.
 6. Sing together: a room with one shared queue; everyone adds songs, the host's screen plays them (D62).
 
-Admin: approve song requests, follow each song through the pipeline (audio → lyrics → alignment), fix what failed
+Admin: approve song requests or add a song from a YouTube link, follow each song through the pipeline (audio → lyrics → alignment), fix what failed
 (retry, edit title / artist, type lyrics), review and publish (D35).
 
 ## Scope (PRD review, 2026-11-13)

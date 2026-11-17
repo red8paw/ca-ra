@@ -52,6 +52,9 @@ const AdminLayout = () => {
           {t("admin.songs.title")}{" "}
           <CountBadge count={failed.data} label={t("admin.songs.failedCount")} danger />
         </Link>
+        <Link to="/admin/add" className={chip}>
+          {t("admin.add.title")}
+        </Link>
       </nav>
       <Outlet />
     </AdminGate>

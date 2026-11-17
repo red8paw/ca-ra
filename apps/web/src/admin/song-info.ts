@@ -13,3 +13,10 @@ export const parseSongInfo = (form: FormData): SongInfo => {
   if (!info.success) throw new ApiError("invalid_input");
   return info.data;
 };
+
+export const approveErrorKey = (error: Error) => {
+  if (!(error instanceof ApiError)) return "admin.requests.approveError";
+  if (error.code === "invalid_input") return "admin.songInfo.invalid";
+  if (error.code === "conflict") return "admin.requests.conflict";
+  return "admin.requests.approveError";
+};

@@ -74,3 +74,4 @@ app).
 | [D61](D61-lyrics-search-deferred.md)           | Lyrics search is deferred; when built, it runs on the server              | decided                                  | search, lyrics, performance, scope         |
 | [D62](D62-rooms-and-queue.md)                  | Karaoke rooms: one shared queue, Google sign-in, polling                  | accepted (Sam + Claude's recommendation) | data, supabase, security, frontend, player |
 | [D63](D63-audio-files-aac.md)                  | Audio files: AAC 160 kbps in .m4a, from YouTube's best audio              | decided                                  | audio, worker, storage, performance        |
+| [D64](D64-admin-adds-songs.md)                 | The admin adds a song from a YouTube link                                 | accepted (Sam + Claude's recommendation) | admin, frontend, supabase                  |

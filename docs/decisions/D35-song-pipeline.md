@@ -3,7 +3,7 @@
 - **Status:** decided · 2026-11-13 · replaces parts of D26, D29, D31
 - **Tags:** data, worker, admin, lyrics
 - **Code:** `packages/supabase-api/src/dto.ts`, `domain.ts`, `fake/views.ts`
-- **Related:** D10, D26, D29, D31, D36, D59
+- **Related:** D10, D26, D29, D31, D36, D59, D64
 
 ## Decision
 
@@ -30,7 +30,7 @@ jobs           id, song_id, step ('audio' | 'lyrics' | 'alignment'),
 - **A request is a log row:** "user X wants video Y". No status, no rejection. A user can request a video that
   already has a song; the admin view hides it. Grouping by video gives a request count.
 - **Approval:** the admin types title, artist and language (prefilled from the YouTube title) and the audio step is
-  queued.
+  queued. The admin can also add a video without a user's request (D64).
 - **Steps** (from the v1 pipeline):
 
   | Step        | Does                                                               | When it fails, the admin…                             |

@@ -199,6 +199,10 @@ export const en = {
       succeeded: "succeeded",
       failed: "failed",
     },
+    add: {
+      title: "Add song",
+      find: "Find video",
+    },
     requests: {
       title: "Requests",
       open: "open",
