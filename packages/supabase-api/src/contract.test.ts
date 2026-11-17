@@ -521,6 +521,7 @@ describe.runIf(testEnv)("supabase: direct access", () => {
 
   test.each([
     ["overwrite the audio", songIds.review, "instrumental.mp3", "audio/mpeg"],
+    ["overwrite the AAC audio (D63)", songIds.review, "instrumental.m4a", "audio/mp4"],
     ["add another kind of file", songIds.review, "notes.json", "application/json"],
     ["write outside a song's folder", "not-a-song", "karaoke-1.json", "application/json"],
   ])("an admin can't %s (rule 19)", async (_, folder, name, type) => {

@@ -110,7 +110,7 @@ export const connectTestProject = async (env: TestEnv): Promise<TestProject> => 
   const songs = service.storage.from("songs");
   const uploads = await Promise.all(
     rows.files.map((path) =>
-      // The bucket allows only these types (initial migration); a Blob sends its own type.
+      // The bucket allows only these types (initial migration, D63); a Blob sends its own type.
       songs.upload(
         path,
         new Blob(["test"], { type: path.endsWith(".json") ? "application/json" : "audio/mpeg" }),
