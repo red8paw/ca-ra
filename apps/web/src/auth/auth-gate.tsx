@@ -55,7 +55,7 @@ const SignIn = () => {
         {t("auth.signIn")}
       </button>
       {signIn.isError && (
-        <p role="alert" className="mt-4">
+        <p role="alert" className="mt-4 text-danger">
           {t("auth.signInError")}
         </p>
       )}
@@ -79,7 +79,12 @@ export const AuthGate = ({ children }: { children: ReactNode }) => {
   // Data first: a failed background check keeps the old answer, and the page (and the song) stay.
   if (profile.data) return children;
   if (profile.data === null) return <SignIn />;
-  if (profile.isError) return <p role="alert">{t("auth.loadError")}</p>;
+  if (profile.isError)
+    return (
+      <p role="alert" className="text-danger">
+        {t("auth.loadError")}
+      </p>
+    );
   // Still loading. The session is in localStorage, so this is short.
   return null;
 };
@@ -107,7 +112,7 @@ export const SignOutButton = () => {
       </button>
       {/* supabase-js keeps the session when the request fails (offline): say so, don't look signed out. */}
       {signOut.isError && (
-        <p role="alert" className="basis-full text-right whitespace-normal">
+        <p role="alert" className="basis-full text-right whitespace-normal text-danger">
           {t("auth.signOutError")}
         </p>
       )}

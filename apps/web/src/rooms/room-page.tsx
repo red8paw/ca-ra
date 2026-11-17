@@ -54,7 +54,7 @@ export const RoomPage = ({ roomId }: { roomId: string }) => {
   }
   if (room.isError) {
     return (
-      <p role="alert" className="py-24 text-center text-lg">
+      <p role="alert" className="py-24 text-center text-lg text-danger">
         {t("rooms.openError")}
       </p>
     );
@@ -104,7 +104,7 @@ export const RoomPage = ({ roomId }: { roomId: string }) => {
             {add.isSuccess && t("rooms.added", { title: add.variables.title })}
           </output>
           {add.isError && (
-            <p role="alert" className="text-sm">
+            <p role="alert" className="text-sm text-danger">
               {t("rooms.addError")}
             </p>
           )}
@@ -112,12 +112,14 @@ export const RoomPage = ({ roomId }: { roomId: string }) => {
         <div>
           <h2 className="mb-3 text-lg font-semibold">{t("rooms.queue")}</h2>
           {remove.isError && (
-            <p role="alert" className="mb-3 text-sm">
+            <p role="alert" className="mb-3 text-sm text-danger">
               {t("rooms.removeError")}
             </p>
           )}
           {queue.isError ? (
-            <p role="alert">{t("rooms.loadError")}</p>
+            <p role="alert" className="text-danger">
+              {t("rooms.loadError")}
+            </p>
           ) : !queue.data ? (
             <output>{t("rooms.loading")}</output>
           ) : queue.data.length === 0 ? (

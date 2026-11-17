@@ -145,7 +145,12 @@ export const SongList = memo(({ language, view }: { language?: Language; view: S
 
   if (songs.isPending || (favorites.isPending && favorites.failureCount === 0))
     return <p className="text-ink-muted">{t("songs.loading")}</p>;
-  if (songs.isError) return <p role="alert">{t("songs.loadError")}</p>;
+  if (songs.isError)
+    return (
+      <p role="alert" className="text-danger">
+        {t("songs.loadError")}
+      </p>
+    );
 
   const shown = songs.data.filter((song) => language === undefined || song.language === language);
   if (shown.length === 0) return <p className="text-ink-muted">{t("songs.none")}</p>;

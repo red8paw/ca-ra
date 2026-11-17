@@ -25,7 +25,7 @@ export const StartRoomButton = () => {
         {t("rooms.start")}
       </button>
       {start.isError && (
-        <p role="alert" className="text-sm">
+        <p role="alert" className="text-sm text-danger">
           {t("rooms.startError")}
         </p>
       )}

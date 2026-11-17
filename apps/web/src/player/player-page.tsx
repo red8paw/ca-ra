@@ -47,7 +47,7 @@ export const PlayerPage = ({ songId, onEnded }: { songId: string; onEnded?: () =
   if (song.isError || sources.isError || lyrics.isError) {
     return (
       <div className="grid justify-items-center gap-4 py-24 text-center">
-        <p role="alert" className="text-lg">
+        <p role="alert" className="text-lg text-danger">
           {t("player.loadError")}
         </p>
         <Link to="/" className="rounded-full bg-ink px-5 py-2 font-medium text-bg">

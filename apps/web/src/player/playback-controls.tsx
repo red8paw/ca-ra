@@ -121,7 +121,9 @@ export const PlaybackControls = ({
   if (failed) {
     return (
       <div className="flex min-h-11 items-center justify-between gap-3 text-sm">
-        <p role="alert">{t("player.audioError")}</p>
+        <p role="alert" className="text-danger">
+          {t("player.audioError")}
+        </p>
         {/* shortcut: a reload gets new signed URLs but starts at 0:00 with the instrumental; resume in place
             if users hit this often. */}
         <button
