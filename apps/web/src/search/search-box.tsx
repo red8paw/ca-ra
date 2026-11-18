@@ -204,7 +204,8 @@ export const SearchBox = ({ initialQuery = "", onQueryChange, onChoose }: Search
           aria-label={t("search.results")}
           // Keep the focus in the input, so blur doesn't close the list before the click lands.
           onMouseDown={(event) => event.preventDefault()}
-          className="absolute z-10 mt-3 w-full overflow-hidden border-2 border-ink bg-surface py-1 shadow-hard"
+          // p-1.5 and the gap: the ink-filled active song never touches the ink border (they would merge).
+          className="absolute z-10 mt-3 grid w-full gap-1 overflow-hidden border-2 border-ink bg-surface p-1.5 shadow-hard"
         >
           {matches.map((match, index) => (
             <div
