@@ -4,7 +4,7 @@ import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { Alert } from "../components/alert";
-import { primaryButton } from "../components/controls";
+import { bigPrimaryButton } from "../components/controls";
 import { LogoMark } from "../components/logo-mark";
 import { Circle } from "../components/memphis-shapes";
 
@@ -22,20 +22,25 @@ export const StartRoomCard = () => {
   });
   return (
     <section aria-labelledby={titleId} className="relative lg:rotate-2">
-      <Circle className="absolute -bottom-3 -left-3 hidden size-10 bg-teal lg:block" />
-      <div className="relative grid gap-3 border-2 border-ink bg-yellow p-4 text-on-pop sm:gap-4 sm:p-5 shadow-hard sm:grid-cols-[1fr_auto] sm:items-center lg:grid-cols-1">
+      <Circle className="absolute -bottom-4 -left-4 hidden size-14 bg-teal lg:block" />
+      <div className="relative grid gap-4 border-2 border-ink bg-yellow p-5 text-on-pop shadow-hard-lg sm:grid-cols-[1fr_auto] sm:items-center sm:gap-6 sm:p-7 lg:grid-cols-1">
         {/* pr: room for the chicken in the corner. */}
-        <div className="pr-10">
-          <h2 id={titleId} className="text-xl leading-tight font-black uppercase">
+        <div className="pr-14">
+          <h2
+            id={titleId}
+            className="text-3xl leading-none font-black text-balance uppercase sm:text-4xl"
+          >
             {t("rooms.promo.title")}
           </h2>
-          <p className="mt-1 text-sm font-medium text-pretty">{t("rooms.promo.text")}</p>
+          <p className="mt-3 text-base font-medium text-pretty sm:text-lg">
+            {t("rooms.promo.text")}
+          </p>
         </div>
         <button
           type="button"
           disabled={start.isPending}
           onClick={() => start.mutate()}
-          className={`${primaryButton} justify-self-start`}
+          className={`${bigPrimaryButton} justify-self-start`}
         >
           {t("rooms.start")} <span aria-hidden>→</span>
         </button>
@@ -45,7 +50,7 @@ export const StartRoomCard = () => {
           </div>
         ) : null}
       </div>
-      <LogoMark className="absolute -top-7 right-0 size-14 -rotate-12 text-pink sm:-right-3" />
+      <LogoMark className="absolute -top-9 right-0 size-20 -rotate-12 text-pink sm:-right-4" />
     </section>
   );
 };

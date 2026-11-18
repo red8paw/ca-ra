@@ -42,7 +42,7 @@ const HomePage = () => {
     <>
       {/* D68: search first (what most visits are for), the room card beside it on wide screens, under it on smaller
           ones. */}
-      <div className="mt-4 mb-8 grid gap-6 sm:mt-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-12">
+      <div className="mt-4 mb-14 grid gap-10 sm:mt-8 lg:mb-20 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-12">
         <div>
           <h1 className="mb-5 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
             {t("songs.title")}

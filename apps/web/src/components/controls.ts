@@ -17,6 +17,9 @@ const pressable =
 /** The main action of a form or row (save, publish, retry): Memphis pink, ink text in both themes. */
 export const primaryButton = `${pressable} px-5 py-2 text-sm font-bold bg-pink text-on-pop`;
 
+/** A page's call to action, bigger than a form's (Start a room on the home page). */
+export const bigPrimaryButton = `${pressable} px-6 py-3 text-lg font-bold bg-pink text-on-pop`;
+
 /** A second action next to a primary one (stop, approve, cancel). */
 export const secondaryButton = `${pressable} px-5 py-2 text-sm font-bold bg-surface text-ink`;
 
