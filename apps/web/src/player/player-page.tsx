@@ -60,7 +60,8 @@ export const PlayerPage = ({ songId, onEnded }: { songId: string; onEnded?: () =
 
   return (
     // D70: the player follows the theme, on the Memphis paper.
-    <article className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-center md:gap-12">
+    // The cover column (280 px) starts at the header logo; the lyrics take the rest.
+    <article className="grid gap-6 md:grid-cols-[17.5rem_minmax(0,1fr)] md:items-center md:gap-12">
       {/* shortcut: D70 turns the cover background off while the lyrics colours are tuned on the paper.
           cover-background.tsx, cover-sprites.ts and the karaoke setting `motion` wait for the Memphis background:
           replace them then, or delete them. */}
@@ -68,18 +69,18 @@ export const PlayerPage = ({ songId, onEnded }: { songId: string; onEnded?: () =
       <header className="flex min-w-0 items-center gap-4 md:flex-col md:gap-5">
         {/* D52: a square crop of the 16:9 thumbnail, which fills the square's height. */}
         <div
-          className={`relative aspect-square w-20 shrink-0 overflow-hidden border-2 border-ink shadow-hard-sm md:w-full md:max-w-80 md:shadow-hard-lg ${song.data ? "" : "bg-ink/10 motion-safe:animate-pulse"}`}
+          className={`relative aspect-square w-20 shrink-0 overflow-hidden border-2 border-ink shadow-hard-sm md:w-full md:shadow-hard-lg ${song.data ? "" : "bg-ink/10 motion-safe:animate-pulse"}`}
         >
           {song.data && (
             <Thumbnail
               thumbnail={song.data.thumbnail}
-              sizes="(min-width: 768px) 320px, 160px"
+              sizes="(min-width: 768px) 280px, 160px"
               priority
               className="absolute top-0 left-1/2 h-full -translate-x-1/2"
             />
           )}
         </div>
-        <div className="flex min-w-0 flex-1 items-center justify-between gap-2 md:w-full md:max-w-80 md:flex-col md:gap-3">
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-2 md:w-full md:flex-col md:gap-3">
           {song.data ? (
             <div className="min-w-0 md:w-full md:text-center">
               <h1 className="truncate text-xl font-bold md:text-2xl">{song.data.title}</h1>

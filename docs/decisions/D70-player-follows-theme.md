@@ -25,6 +25,8 @@
    on light, 9.1:1 on dark). Cream was invisible on light paper. A saved Cream becomes White.
 8. **Unsung lines keep 4.5:1 on the paper:** `--color-ink-faint` is 60% ink in light (4.7:1, was 2.5:1) and 50% in
    dark (5.2:1).
+9. **The cover is 280 px and starts at the header logo** (was 320 px, centred in a 1/3 column): a fixed first
+   column, and the lyrics take the rest. This replaces D69 item 2's column split.
 
 ## Why
 
