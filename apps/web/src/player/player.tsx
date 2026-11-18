@@ -65,7 +65,7 @@ export const Player = ({
         onEnded={onEnded}
       />
       <PlaybackControls audioRef={audioRef} lines={lyrics.lines} />
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
         <fieldset className={segmentGroup}>
           <legend className="sr-only">{t("player.sound")}</legend>
           {sounds.map((s) => (

@@ -50,7 +50,8 @@ export const KeyControls = ({
 
   if (failed) return <p className="text-sm text-ink-muted">{t("player.key.unavailable")}</p>;
 
-  const button = (label: string, text: string, next: number) => (
+  // − and + as bold 16 px icons: the text characters were too small to see and hit.
+  const button = (label: string, path: string, next: number) => (
     <button
       type="button"
       aria-label={label}
@@ -60,7 +61,17 @@ export const KeyControls = ({
       }}
       className={segment}
     >
-      {text}
+      <svg
+        viewBox="0 0 24 24"
+        className="size-4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+        aria-hidden
+      >
+        <path d={path} />
+      </svg>
     </button>
   );
 
@@ -70,11 +81,11 @@ export const KeyControls = ({
       <span aria-hidden className="px-2 text-sm font-bold text-ink-muted">
         {t("player.key.title")}
       </span>
-      {button(t("player.key.down"), "−", semitones - 1)}
+      {button(t("player.key.down"), "M5 12h14", semitones - 1)}
       <output className="w-8 text-center text-sm font-bold tabular-nums">
         {semitones > 0 ? `+${semitones}` : semitones}
       </output>
-      {button(t("player.key.up"), "+", semitones + 1)}
+      {button(t("player.key.up"), "M12 5v14M5 12h14", semitones + 1)}
     </fieldset>
   );
 };
