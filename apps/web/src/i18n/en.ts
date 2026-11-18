@@ -6,7 +6,9 @@ export const en = {
   theme: { label: "Theme", system: "System", light: "Light", dark: "Dark" },
   notFound: { title: "This page does not exist." },
   auth: {
-    title: "Sign in to sing",
+    eyebrow: "Karaoke · Vietnamese + English",
+    // <mark>: the word the sign-in page highlights (D66).
+    title: "Sign in to <mark>sing</mark>",
     pitch: "Sing Vietnamese and English songs with lyrics that follow the music, word by word.",
     features: {
       lyrics: "Lyrics highlighted word by word",
@@ -14,10 +16,18 @@ export const en = {
       languages: "Use it in English or Vietnamese",
     },
     signIn: "Sign in with Google",
-    signInError: "Could not sign in.",
+    signingIn: "Opening Google…",
+    signInError: {
+      title: "Sign-in didn't work",
+      hint: "Something went wrong on the way to Google. Check your internet connection, then try again.",
+    },
     signOut: "Sign out",
     signOutError: "Could not sign out. Try again.",
-    loadError: "Could not check your session.",
+    loadError: {
+      title: "Couldn't check your sign-in",
+      hint: "Check your internet connection, then try again.",
+    },
+    tryAgain: "Try again",
   },
   search: {
     label: "Search songs",

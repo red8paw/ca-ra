@@ -4,6 +4,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { retry } from "./api/retry";
 import "./i18n/i18n";
+import "@fontsource-variable/league-spartan";
 import "./index.css";
 import { routeTree } from "./routeTree.gen";
 

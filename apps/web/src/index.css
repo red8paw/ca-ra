@@ -1,24 +1,65 @@
 @import "tailwindcss";
 
-/* D20, D54: the tokens. Clearing Tailwind's palette means the UI can only use these. Each is
+/* D20, D54, D66: the tokens. Clearing Tailwind's palette means the UI can only use these. Each is
    light-dark(light, dark): it follows the `color-scheme` of the element that uses it, so the system theme needs
    no script and a dark island (the player) is one `color-scheme: dark`.
    `static` keeps every token in the CSS, even unused by classes: the lyrics canvas reads them. */
 @theme static {
   --color-*: initial;
-  --color-bg: light-dark(oklch(0.985 0.004 280), oklch(0.17 0.02 280));
-  --color-surface: light-dark(oklch(1 0 0), oklch(0.22 0.025 280));
-  --color-line: light-dark(oklch(0.9 0.01 280), oklch(0.32 0.03 280));
-  --color-ink: light-dark(oklch(0.2 0.02 280), oklch(0.96 0.01 280));
-  --color-ink-muted: light-dark(oklch(0.48 0.02 280), oklch(0.72 0.02 280));
+  /* D66: Memphis paper; dark is a deep navy "night" paper with the same bright shapes. */
+  --color-bg: light-dark(#fffef7, #16172b);
+  --color-surface: light-dark(#ffffff, #23253f);
+  --color-line: light-dark(#dcdae8, #3a3c5c);
+  --color-ink: light-dark(#16162b, #fffef7);
+  --color-ink-muted: light-dark(#5b5b78, #b4b3cc);
   /* D55: the reference video's warm sung-lyrics colour, a lyrics setting. The player is always dark. */
   --color-cream: #fff6d5;
   /* D52: lyrics not sung yet; translucent, so they take the background's colour. */
-  --color-ink-faint: light-dark(oklch(0.2 0.02 280 / 0.4), oklch(0.96 0.01 280 / 0.4));
-  /* Light values are darker: text in them keeps 4.5:1 on the light background (WCAG AA). */
-  --color-accent: light-dark(oklch(0.56 0.15 55), oklch(0.78 0.16 75));
-  --color-danger: light-dark(oklch(0.55 0.2 25), oklch(0.7 0.19 25));
-  --color-success: light-dark(oklch(0.52 0.13 155), oklch(0.76 0.15 155));
+  --color-ink-faint: light-dark(rgb(22 22 43 / 0.4), rgb(255 254 247 / 0.4));
+  /* Text colours keep 4.5:1 on the background in both themes (WCAG AA): darker in light, lighter in dark. */
+  --color-accent: light-dark(#b5126f, #ff71ce);
+  --color-danger: light-dark(#b42318, #ff8a8a);
+  --color-success: light-dark(#15803d, #5ee0a0);
+  /* D66: the Memphis palette. The same in both themes: fills, shapes and borders, never text on the paper
+     (most are below 3:1 there). Text on them is `on-pop`. */
+  --color-pink: #ff71ce;
+  --color-yellow: #ffce5c;
+  --color-teal: #86ccca;
+  --color-periwinkle: #6a7bb4;
+  --color-coral: #ff6b6b;
+  --color-aqua: #4ecdc4;
+  --color-on-pop: #16162b;
+
+  --font-sans: "League Spartan Variable", ui-sans-serif, system-ui, sans-serif;
+  /* D66: hard offset shadows, in the ink colour (light on the night paper). */
+  --shadow-hard-sm: 3px 3px 0 var(--color-ink);
+  --shadow-hard: 6px 6px 0 var(--color-ink);
+  --shadow-hard-lg: 10px 10px 0 var(--color-ink);
+
+  /* WCAG 2.2.2: decorative motion that starts by itself stops within 5 s. */
+  --animate-float: float 2.4s ease-in-out 2;
+  --animate-wiggle: wiggle 1.2s ease-in-out 3;
+  --animate-pop-in: pop-in 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+
+  @keyframes float {
+    50% {
+      translate: 0 -10px;
+    }
+  }
+  @keyframes wiggle {
+    25% {
+      rotate: -5deg;
+    }
+    75% {
+      rotate: 5deg;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      scale: 0.85;
+    }
+  }
 }
 
 @layer base {
@@ -36,13 +77,26 @@
     color-scheme: dark;
   }
 
+  /* D66: Memphis confetti dots on the paper. */
   body {
     @apply bg-bg text-ink antialiased;
+    background-image: radial-gradient(
+      color-mix(in oklch, var(--color-periwinkle) 45%, transparent) 1.5px,
+      transparent 1.5px
+    );
+    background-size: 28px 28px;
+  }
+  /* D52: the player keeps its Apple Music look: no dots, the system font (also the lyrics' Default font). */
+  html:has([data-always-dark]) body {
+    background-image: none;
+  }
+  [data-always-dark] {
+    font-family: ui-sans-serif, system-ui, sans-serif;
   }
 
-  /* Keyboard users see where they are; a mouse click shows no ring (:focus-visible). */
+  /* Keyboard users see where they are; a mouse click shows no ring (:focus-visible). D66: a dashed ink ring. */
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-accent;
+    @apply outline-3 outline-offset-3 outline-ink outline-dashed;
   }
 }
 

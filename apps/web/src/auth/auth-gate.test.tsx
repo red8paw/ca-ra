@@ -41,7 +41,21 @@ test("shows an error when the session can't be checked", async () => {
   vi.spyOn(api, "getCurrentProfile").mockRejectedValue(new TypeError("Failed to fetch"));
   renderWithProviders(<App />);
 
-  expect(await screen.findByRole("alert")).toHaveTextContent("Could not check your session.");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't check your sign-in");
+});
+
+test("Try again checks the session again: back online, the sign-in screen shows", async () => {
+  const user = userEvent.setup();
+  const check = vi
+    .spyOn(api, "getCurrentProfile")
+    .mockRejectedValueOnce(new TypeError("Failed to fetch"));
+  renderWithProviders(<App />);
+
+  await user.click(await screen.findByRole("button", { name: "Try again" }));
+
+  expect(await screen.findByRole("button", { name: "Sign in with Google" })).toBeInTheDocument();
+  expect(check).toHaveBeenCalledTimes(2);
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
 
 test("shows an error when signing in fails", async () => {
@@ -50,7 +64,7 @@ test("shows an error when signing in fails", async () => {
   renderWithProviders(<App />);
 
   await user.click(await screen.findByRole("button", { name: "Sign in with Google" }));
-  expect(await screen.findByRole("alert")).toHaveTextContent("Could not sign in.");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Sign-in didn't work");
 });
 
 test("a failed background check keeps the page: the user is still signed in", async () => {

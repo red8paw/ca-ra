@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { AdminLink } from "../admin/admin-gate";
 import { AuthGate } from "../auth/auth-gate";
 import { StartRoomButton } from "../rooms/start-room-button";
-import { MicIcon } from "../components/mic-icon";
+import { LogoMark } from "../components/logo-mark";
 import { NotFound } from "../components/not-found";
 import { SettingsMenu } from "../ui/settings-menu";
 
@@ -31,12 +31,14 @@ const RootLayout = () => {
         {t("skipToContent")}
       </a>
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        {/* D66: the chicken in Memphis pink; it sings (wiggles) on hover. */}
         <Link
           to="/"
-          className="flex items-center gap-2 text-2xl font-extrabold tracking-tight whitespace-nowrap text-accent"
+          translate="no"
+          className="group flex items-center gap-2 text-3xl font-black tracking-tight whitespace-nowrap transition-colors hover:text-accent"
         >
-          <MicIcon className="size-7" />
-          ca-ra
+          <LogoMark className="size-10 origin-bottom text-pink motion-safe:group-hover:animate-wiggle" />
+          Cà Ra
         </Link>
         <div className="flex items-center gap-1 text-sm whitespace-nowrap sm:gap-2">
           <StartRoomButton />

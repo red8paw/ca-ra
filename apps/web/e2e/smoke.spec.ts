@@ -17,8 +17,8 @@ test("the current filter chip shows the keyboard focus ring", async ({ page }) =
   await page.keyboard.press("Tab"); // keyboard mode, so :focus-visible applies
   await all.focus();
 
-  // The global ring is a 2 px outline in the accent colour, not hidden by the chip's own styles.
-  expect(await all.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
+  // The global ring is a dashed ink outline (D66), not hidden by the chip's own styles.
+  expect(await all.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("dashed");
   expect(await all.evaluate((el) => getComputedStyle(el).outlineColor)).not.toMatch(
     /rgba\(0, 0, 0, 0\)|transparent/,
   );
@@ -26,7 +26,7 @@ test("the current filter chip shows the keyboard focus ring", async ({ page }) =
 
 test("the first Tab offers to skip the header (WCAG 2.4.1)", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "ca-ra" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Cà Ra" })).toBeVisible();
 
   await page.keyboard.press("Tab");
   const skip = page.getByRole("link", { name: "Skip to content" });

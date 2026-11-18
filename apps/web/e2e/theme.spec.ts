@@ -38,7 +38,7 @@ test.describe("with a light system theme", () => {
     await page.unrouteAll();
     await page.reload();
 
-    await page.getByRole("link", { name: "ca-ra" }).click();
+    await page.getByRole("link", { name: "Cà Ra" }).click();
     await expect(page.getByRole("heading", { name: "What do you want to sing?" })).toBeVisible();
     expect(await bodyColor(page)).toBe(light);
   });

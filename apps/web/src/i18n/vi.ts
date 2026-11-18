@@ -7,7 +7,8 @@ export const vi: typeof en = {
   theme: { label: "Giao diện", system: "Theo hệ thống", light: "Sáng", dark: "Tối" },
   notFound: { title: "Trang này không tồn tại." },
   auth: {
-    title: "Đăng nhập để hát",
+    eyebrow: "Karaoke · Việt + Anh",
+    title: "Đăng nhập để <mark>hát</mark>",
     pitch: "Hát nhạc Việt và nhạc tiếng Anh với lời chạy theo nhạc, từng chữ một.",
     features: {
       lyrics: "Lời bài hát sáng lên theo từng chữ",
@@ -15,10 +16,18 @@ export const vi: typeof en = {
       languages: "Dùng bằng tiếng Việt hoặc tiếng Anh",
     },
     signIn: "Đăng nhập bằng Google",
-    signInError: "Không thể đăng nhập.",
+    signingIn: "Đang mở Google…",
+    signInError: {
+      title: "Đăng nhập chưa thành công",
+      hint: "Có lỗi khi kết nối tới Google. Hãy kiểm tra mạng rồi thử lại.",
+    },
     signOut: "Đăng xuất",
     signOutError: "Không thể đăng xuất. Hãy thử lại.",
-    loadError: "Không thể kiểm tra phiên đăng nhập.",
+    loadError: {
+      title: "Chưa kiểm tra được phiên đăng nhập",
+      hint: "Hãy kiểm tra mạng rồi thử lại.",
+    },
+    tryAgain: "Thử lại",
   },
   search: {
     label: "Tìm bài hát",

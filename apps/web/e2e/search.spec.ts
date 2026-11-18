@@ -51,7 +51,7 @@ test("the logo clears the search, and Back brings it back", async ({ page }) => 
   await search.fill("lac");
   await expect(page).toHaveURL(/\?q=lac$/);
 
-  await page.getByRole("link", { name: "ca-ra" }).click();
+  await page.getByRole("link", { name: "Cà Ra" }).click();
   await expect(search).toHaveValue("");
 
   await page.goBack();
