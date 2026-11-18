@@ -37,9 +37,13 @@ export const SongActions = ({ songId }: { songId: string }) => {
         : undefined,
   });
   const { status: copyStatus, copy: copyLink } = useCopyLink();
+  const message =
+    (copyStatus === "copied" && t("player.linkCopied")) ||
+    (copyStatus === "copyFailed" && t("player.copyFailed")) ||
+    (setFavorite.isError && t("player.favoriteError"));
 
   return (
-    <div className="flex items-center gap-2 sm:gap-3">
+    <div className="relative flex items-center gap-2 sm:gap-3">
       <button
         type="button"
         aria-label={t("player.favorite")}
@@ -82,10 +86,14 @@ export const SongActions = ({ songId }: { songId: string }) => {
           <path d="M14 10a4.5 4.5 0 00-6.4 0l-3 3a4.5 4.5 0 006.4 6.4l1-1" />
         </svg>
       </button>
-      <output className="text-sm text-ink/80">
-        {copyStatus === "copied" && t("player.linkCopied")}
-        {copyStatus === "copyFailed" && t("player.copyFailed")}
-        {setFavorite.isError && t("player.favoriteError")}
+      {/* A bubble under the buttons, like a tooltip: over the page, so nothing moves. Under the right edge on phones
+          (the buttons sit at the screen's edge), centred from 768 px. */}
+      <output className="absolute top-full right-0 z-30 pt-2 md:right-auto md:left-1/2 md:-translate-x-1/2">
+        {message && (
+          <span className="block border-2 border-ink bg-ink px-2 py-1 text-xs font-bold whitespace-nowrap text-bg">
+            {message}
+          </span>
+        )}
       </output>
     </div>
   );
