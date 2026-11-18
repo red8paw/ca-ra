@@ -1,17 +1,25 @@
 /**
  * D66: Memphis decorations. Purely visual (aria-hidden, no pointer events). The caller places, sizes and
  * colours each one with `className` (a `bg-*` or `text-*` Memphis colour), so a page composes its own scene.
+ * `color` is any CSS colour instead, e.g. one read from a picture (D72).
  */
 const decoration = "pointer-events-none select-none";
 
-export const Circle = ({ className }: { className: string }) => (
-  <div aria-hidden className={`${decoration} rounded-full ${className}`} />
+type ShapeProps = { className: string; color?: string };
+
+export const Circle = ({ className, color }: ShapeProps) => (
+  <div
+    aria-hidden
+    className={`${decoration} rounded-full ${className}`}
+    style={{ backgroundColor: color }}
+  />
 );
 
-export const Triangle = ({ className }: { className: string }) => (
+export const Triangle = ({ className, color }: ShapeProps) => (
   <div
     aria-hidden
     className={`${decoration} [clip-path:polygon(50%_0,100%_100%,0_100%)] ${className}`}
+    style={{ backgroundColor: color }}
   />
 );
 
@@ -24,11 +32,12 @@ export const Stripes = ({ className }: { className: string }) => (
 );
 
 /** A zigzag line in the current text colour. */
-export const Squiggle = ({ className }: { className: string }) => (
+export const Squiggle = ({ className, color }: ShapeProps) => (
   <svg
     aria-hidden
     viewBox="0 0 120 24"
     className={`${decoration} ${className}`}
+    style={{ color }}
     fill="none"
     stroke="currentColor"
     strokeWidth="6"

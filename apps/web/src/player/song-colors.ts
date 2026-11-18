@@ -1,26 +1,31 @@
 import { useEffect, useState } from "react";
 
-// D72: the Memphis colours a thumbnail can give. Teal is left out: its hue is aqua's.
-const songColors = ["pink", "coral", "yellow", "aqua", "periwinkle"] as const;
-export type SongColor = (typeof songColors)[number];
-const hues: Record<SongColor, number> = {
-  pink: 321,
-  coral: 0,
-  yellow: 42,
-  aqua: 176,
-  periwinkle: 226,
+/** CSS colours for the player's shapes (D72). */
+export type ShapeColors = { circle: string; triangle: string; zigzag: string };
+
+/** The sign-in page's colours, for a thumbnail that can't be loaded or read, or has no colour (black and white). */
+export const defaultShapeColors: ShapeColors = {
+  circle: "var(--color-yellow)",
+  triangle: "var(--color-aqua)",
+  zigzag: "var(--color-coral)",
 };
 
-const hueOf = (r: number, g: number, b: number) => {
-  const max = Math.max(r, g, b);
-  const chroma = max - Math.min(r, g, b);
+// A bin this grey (max − min channel, of 255) has no hue to keep.
+const minChroma = 16;
+// Hues closer than this look like the same colour once made bright.
+const minHueGap = 30;
+
+const hueOf = ([r, g, b]: number[]) => {
+  const [rr = 0, gg = 0, bb = 0] = [r, g, b];
+  const max = Math.max(rr, gg, bb);
+  const chroma = max - Math.min(rr, gg, bb);
   if (chroma === 0) return 0;
   const sector =
-    max === r
-      ? ((g - b) / chroma + 6) % 6
-      : max === g
-        ? (b - r) / chroma + 2
-        : (r - g) / chroma + 4;
+    max === rr
+      ? ((gg - bb) / chroma + 6) % 6
+      : max === gg
+        ? (bb - rr) / chroma + 2
+        : (rr - gg) / chroma + 4;
   return sector * 60;
 };
 
@@ -29,44 +34,44 @@ const hueDistance = (a: number, b: number) => {
   return Math.min(d, 360 - d);
 };
 
-export type ShapeColors = { circle: SongColor; triangle: SongColor; zigzag: SongColor };
-
-/** The sign-in page's colours: when the thumbnail can't be read, or has too few colours. */
-export const defaultShapeColors: ShapeColors = {
-  circle: "yellow",
-  triangle: "aqua",
-  zigzag: "coral",
-};
-
 /**
- * Each pixel (RGBA) votes for the Memphis colour with the nearest hue, by how colourful it is; grey votes nothing.
- * The circle takes the winner, the triangle the second, the zigzag the third. A colour with under 5% of the votes
- * is noise; the defaults fill its place.
+ * The thumbnail's three main hues, as bright as the Memphis colours (D72). Pixels (RGBA) fall into coarse colour
+ * bins (4 steps per channel); colourful pixels count more, so a dark background doesn't always win. Grey bins are
+ * skipped, and so is a bin whose hue is close to one already picked. A shape takes its bin's average colour, with
+ * the lightness and colourfulness of the Memphis palette (CSS relative colour, so the hue stays the cover's).
  */
 export const pickShapeColors = (pixels: Uint8ClampedArray): ShapeColors => {
-  const votes = new Map<SongColor, number>();
-  let total = 0;
+  const bins = new Map<number, { weight: number; r: number; g: number; b: number }>();
   for (let i = 0; i + 2 < pixels.length; i += 4) {
     const [r = 0, g = 0, b = 0] = pixels.subarray(i, i + 3);
-    const chroma = Math.max(r, g, b) - Math.min(r, g, b);
-    const hue = hueOf(r, g, b);
-    const nearest = songColors.reduce((best, color) =>
-      hueDistance(hues[color], hue) < hueDistance(hues[best], hue) ? color : best,
-    );
-    votes.set(nearest, (votes.get(nearest) ?? 0) + chroma);
-    total += chroma;
+    const weight = 16 + Math.max(r, g, b) - Math.min(r, g, b);
+    const key = ((r >> 6) << 4) | ((g >> 6) << 2) | (b >> 6);
+    const bin = bins.get(key) ?? { weight: 0, r: 0, g: 0, b: 0 };
+    bins.set(key, {
+      weight: bin.weight + weight,
+      r: bin.r + r * weight,
+      g: bin.g + g * weight,
+      b: bin.b + b * weight,
+    });
   }
-  const ranked = [...votes]
-    .filter(([, count]) => count >= total * 0.05 && count > 0)
-    .sort((a, b) => b[1] - a[1])
-    .map(([color]) => color);
-  const defaults = Object.values(defaultShapeColors).filter((color) => !ranked.includes(color));
-  const [circle, triangle, zigzag] = [...ranked, ...defaults];
-  return {
-    circle: circle ?? defaultShapeColors.circle,
-    triangle: triangle ?? defaultShapeColors.triangle,
-    zigzag: zigzag ?? defaultShapeColors.zigzag,
-  };
+  const picked: { rgb: number[]; hue: number }[] = [];
+  for (const { weight, r, g, b } of [...bins.values()].sort((x, y) => y.weight - x.weight)) {
+    const rgb = [r, g, b].map((v) => Math.round(v / weight));
+    const hue = hueOf(rgb);
+    if (Math.max(...rgb) - Math.min(...rgb) < minChroma) continue;
+    if (picked.some((other) => hueDistance(other.hue, hue) < minHueGap)) continue;
+    picked.push({ rgb, hue });
+  }
+  const [main, ...others] = picked;
+  if (!main) return defaultShapeColors;
+  const bright = (rgb: number[], turn = 0) =>
+    `oklch(from rgb(${rgb.join(" ")}) 0.78 max(c, 0.14) ${turn ? `calc(h + ${turn})` : "h"})`;
+  // A cover with fewer than three hues: the main hue turned a third and two thirds of the way round the
+  // colour wheel, so no colour repeats.
+  const [triangle = bright(main.rgb, 120), zigzag = bright(main.rgb, 240)] = others.map(({ rgb }) =>
+    bright(rgb),
+  );
+  return { circle: bright(main.rgb), triangle, zigzag };
 };
 
 /** The shapes' colours from the song's thumbnail; undefined while it loads, the defaults if it can't be read. */

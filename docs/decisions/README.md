@@ -82,4 +82,4 @@ app).
 | [D69](D69-player-chrome-memphis.md)            | The player's controls are Memphis; lyrics and background stay D52         | decided · font and page in D70           | player, frontend, styling, lyrics          |
 | [D70](D70-player-follows-theme.md)             | The player follows the theme, on the Memphis paper                        | decided · background in D72              | player, frontend, styling, lyrics          |
 | [D71](D71-no-vocals-only-no-key-reset.md)      | The player drops "Vocals only" and the Key Reset button                   | decided                                  | player, audio, frontend                    |
-| [D72](D72-song-colour-background.md)           | The player's background: Memphis shapes in the thumbnail's colours        | decided                                  | player, frontend, styling                  |
+| [D72](D72-song-colour-background.md)           | The player's background: Memphis shapes in the cover's colours            | decided                                  | player, frontend, styling                  |
