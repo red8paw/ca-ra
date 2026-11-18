@@ -47,10 +47,10 @@ export const field =
  * buttons, aria-current for links) is filled with ink. Its transparent outline shows only in forced colours, where
  * the fill goes.
  */
-export const segmentGroup = "flex h-10 gap-0.5 border-2 border-ink bg-surface p-0.5 shadow-hard-sm";
+export const segmentGroup = "flex h-10 gap-1 border-2 border-ink bg-surface p-1 shadow-hard-sm";
 export const segment =
   // Not transition-colors: it would fade the focus ring in too.
-  "grid min-w-8 place-items-center px-2.5 text-sm font-bold text-ink-muted transition-[color,background-color] " +
+  "grid min-w-8 place-items-center px-3 text-sm font-bold text-ink-muted transition-[color,background-color] " +
   "not-aria-pressed:not-aria-[current=page]:hover:bg-ink/10 not-aria-pressed:not-aria-[current=page]:hover:text-ink " +
   "aria-pressed:bg-ink aria-pressed:text-bg aria-pressed:not-focus-visible:outline aria-pressed:not-focus-visible:-outline-offset-2 aria-pressed:not-focus-visible:outline-transparent " +
   "aria-[current=page]:bg-ink aria-[current=page]:text-bg aria-[current=page]:not-focus-visible:outline aria-[current=page]:not-focus-visible:-outline-offset-2 aria-[current=page]:not-focus-visible:outline-transparent";

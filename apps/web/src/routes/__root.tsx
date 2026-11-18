@@ -43,7 +43,7 @@ const RootLayout = () => {
               chicken. Browsers without text-box keep the line box, about 2 px off. */}
           <span className="[text-box:trim-both_cap_alphabetic] max-[22.5rem]:sr-only">Cà Ra</span>
         </Link>
-        <div className="flex items-center gap-2 whitespace-nowrap">
+        <div className="flex items-center gap-2 whitespace-nowrap sm:gap-3">
           <LanguageSwitch />
           <ThemeButton />
           <AccountMenu />

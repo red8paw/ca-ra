@@ -42,7 +42,7 @@ const HomePage = () => {
     <>
       {/* D68: search first (what most visits are for), the room card beside it on wide screens, under it on smaller
           ones. */}
-      <div className="mt-4 mb-14 grid gap-10 sm:mt-8 lg:mb-20 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-12">
+      <div className="mt-6 mb-14 grid gap-10 sm:mt-10 lg:mt-14 lg:mb-20 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-12">
         <div>
           <h1 className="mb-5 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
             {t("songs.title")}
@@ -70,7 +70,7 @@ const HomePage = () => {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <SectionHeading marker="pink">{t("songs.all")}</SectionHeading>
         {/* The language filter lives in the URL, like the admin filters (D49). */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-3">
           <nav aria-label={t("songs.language")} className={segmentGroup}>
             {([undefined, ...languages] as const).map((language) => (
               <Link
