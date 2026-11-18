@@ -98,7 +98,7 @@ export const vi: typeof en = {
       font: { title: "Phông chữ", system: "Mặc định" },
       size: { title: "Cỡ chữ", s: "Nhỏ", m: "Vừa", l: "Lớn", xl: "Rất lớn" },
       align: { title: "Căn lề", left: "Trái", center: "Giữa" },
-      sungColor: { title: "Chữ đã hát", white: "Trắng", cream: "Kem", accent: "Hồng" },
+      sungColor: { title: "Chữ đã hát", white: "Trắng", teal: "Xanh ngọc", accent: "Hồng" },
       motion: { title: "Nền", moving: "Chuyển động", calm: "Chậm", still: "Đứng yên" },
     },
     copyLink: "Sao chép liên kết",

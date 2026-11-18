@@ -14,7 +14,7 @@ import { fonts, lyricsFonts } from "./lyrics-fonts";
 
 // The size choices are an "A" in growing sizes; each has its name for screen readers.
 const sizeGlyphs = { s: "text-xs", m: "text-sm", l: "text-base", xl: "text-lg" } as const;
-const swatches = { white: "bg-ink", cream: "bg-cream", accent: "bg-accent" } as const;
+const swatches = { white: "bg-ink", teal: "bg-lyrics-teal", accent: "bg-accent" } as const;
 
 /** One row of choices for one setting, as pressed buttons (like the sound switch). */
 const Choices = <V extends string>({

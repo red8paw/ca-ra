@@ -21,6 +21,8 @@
 6. **The lyrics' Default font is League Spartan,** the app's font (D66): the page loads it already. The canvas waits
    for its files before it draws with it, like the other lyrics fonts (D55). The stored value stays `system`, so
    saved settings keep working. This replaces D69 item 3.
+7. **Teal replaces Cream** as a sung colour: `--color-lyrics-teal`, the Memphis teal, darker on light paper (5.1:1
+   on light, 9.1:1 on dark). Cream was invisible on light paper. A saved Cream becomes White.
 
 ## Why
 
@@ -37,6 +39,5 @@ paper.
 
 ## Consequences
 
-- The "Cream" sung colour is a fixed light colour: invisible on light paper.
 - `theme.js` no longer marks song links dark; `clearBootDarkMark` is gone.
 - E2E: `theme.spec.ts` checks the player's body and lyrics colours follow the theme, also while a song is open.

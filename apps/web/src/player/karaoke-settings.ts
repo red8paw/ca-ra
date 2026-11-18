@@ -4,7 +4,7 @@ import { z } from "zod";
 import { lyricsFonts } from "./lyrics-fonts";
 
 export const lyricsSizes = ["s", "m", "l", "xl"] as const;
-export const sungColors = ["white", "cream", "accent"] as const;
+export const sungColors = ["white", "teal", "accent"] as const;
 export const motions = ["moving", "calm", "still"] as const;
 
 /** Multiplies the lyrics font size the canvas width gives. */

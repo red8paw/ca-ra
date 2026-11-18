@@ -8,11 +8,13 @@ test.each([
   { saved: "not json", expected: defaults },
   { saved: "42", expected: defaults },
   {
-    saved: '{"font":"nunito","size":"xl","align":"center","sungColor":"cream","motion":"still"}',
-    expected: { font: "nunito", size: "xl", align: "center", sungColor: "cream", motion: "still" },
+    saved: '{"font":"nunito","size":"xl","align":"center","sungColor":"teal","motion":"still"}',
+    expected: { font: "nunito", size: "xl", align: "center", sungColor: "teal", motion: "still" },
   },
   // One bad or missing value keeps the others.
   { saved: '{"size":"huge","align":"center"}', expected: { ...defaults, align: "center" } },
+  // D70: Cream became Teal; a saved Cream is white.
+  { saved: '{"sungColor":"cream"}', expected: defaults },
 ])("saved $saved → $expected", ({ saved, expected }) => {
   expect(parseKaraokeSettings(saved)).toEqual(expected);
 });

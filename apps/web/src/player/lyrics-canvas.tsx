@@ -50,7 +50,7 @@ export const LyricsCanvas = ({
       canvas.style.removeProperty("color");
       return color;
     };
-    const sung = { white: "--color-ink", cream: "--color-cream", accent: "--color-accent" }[
+    const sung = { white: "--color-ink", teal: "--color-lyrics-teal", accent: "--color-accent" }[
       sungColor
     ];
     const renderer = createLyricsRenderer(ctx, lyrics, {
