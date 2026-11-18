@@ -1,6 +1,6 @@
 # D57: Pitch shift with Signalsmith Stretch (WASM in an AudioWorklet)
 
-- **Status:** decided (Sam, 2026-11-16) · Reset removed in D71
+- **Status:** decided (Sam, 2026-11-16) · Reset is the key button in D71
 - **Tags:** audio, player, performance, security
 - **Code:** `apps/web/src/player/pitch-shift.ts`, `apps/web/src/player/key-controls.tsx`,
   `apps/web/src/player/signalsmith-stretch.d.ts`, `apps/web/src/player/player.tsx`,

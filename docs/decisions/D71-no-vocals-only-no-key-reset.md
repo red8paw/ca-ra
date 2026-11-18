@@ -13,11 +13,14 @@
    longer signs a URL for the vocals file.
 2. **The vocals file stays:** the worker still makes and uploads it, and the alignment step reads it (D35, D63).
    The `vocals_path` column stays.
-3. **Key has no Reset:** − and + only (−6 … +6). Each song still starts in its own key (D57).
+3. **Key is three square buttons:** −, the key, and + (−6 … +6). The Reset button is gone; a click on the key resets
+   it to 0 instead. On hover and keyboard focus the key shows a reset icon (a phone has no hover: a tap still
+   resets, and − / + undo it). At 0 it is disabled. Each song still starts in its own key (D57).
 
 ## Why
 
-Sam: fewer controls, and the two that go were not needed by singers.
+Sam: fewer controls; Vocals only was not needed by singers. Three separate 40 px buttons are easier to hit than
+small buttons inside one frame.
 
 ## Consequences
 

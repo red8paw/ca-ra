@@ -81,6 +81,7 @@ export const en = {
       title: "Key",
       down: "Key down",
       up: "Key up",
+      reset: "Reset key",
       unavailable: "Key change isn't available in this browser.",
     },
     favorite: "Favourite",

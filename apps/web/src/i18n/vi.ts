@@ -80,6 +80,7 @@ export const vi: typeof en = {
       title: "Tông",
       down: "Hạ tông",
       up: "Nâng tông",
+      reset: "Đặt lại tông",
       unavailable: "Trình duyệt này không đổi tông được.",
     },
     favorite: "Yêu thích",

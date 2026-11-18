@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import { blurAfterMouseClick, segment, segmentGroup } from "../components/controls";
+import { blurAfterMouseClick, iconButton } from "../components/controls";
 import { createPitchShift, maxSemitones, type PitchShift } from "./pitch-shift";
 
 /**
- * D57: − / + change the key one semitone (−6 … +6). Each song starts in its own
+ * D57: − / + change the key one semitone (−6 … +6); the key between them resets it (D71). Each song starts in its own
  * key. The pitch shift loads on the first change, so a song that is never transposed doesn't download it.
  */
 export const KeyControls = ({
@@ -50,8 +50,23 @@ export const KeyControls = ({
 
   if (failed) return <p className="text-sm text-ink-muted">{t("player.key.unavailable")}</p>;
 
-  // − and + as bold 16 px icons: the text characters were too small to see and hit.
-  const button = (label: string, path: string, next: number) => (
+  const value = semitones > 0 ? `+${semitones}` : String(semitones);
+  const icon = (path: string) => (
+    <svg
+      viewBox="0 0 24 24"
+      className="size-4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d={path} />
+    </svg>
+  );
+  // Three separate buttons, each a 40 px target (D71).
+  const button = (label: string, next: number, content: ReactNode, className = "") => (
     <button
       type="button"
       aria-label={label}
@@ -59,33 +74,44 @@ export const KeyControls = ({
         blurAfterMouseClick(event);
         change(next);
       }}
-      className={segment}
+      className={`${iconButton} ${className}`}
     >
-      <svg
-        viewBox="0 0 24 24"
-        className="size-4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
-        aria-hidden
-      >
-        <path d={path} />
-      </svg>
+      {content}
     </button>
   );
 
   return (
-    <fieldset className={`${segmentGroup} items-center`}>
+    <fieldset className="flex items-center gap-2 sm:gap-3">
       <legend className="sr-only">{t("player.key.title")}</legend>
-      <span aria-hidden className="px-2 text-sm font-bold text-ink-muted">
+      <span aria-hidden className="text-sm font-bold text-ink-muted">
         {t("player.key.title")}
       </span>
-      {button(t("player.key.down"), "M5 12h14", semitones - 1)}
-      <output className="w-8 text-center text-sm font-bold tabular-nums">
-        {semitones > 0 ? `+${semitones}` : semitones}
-      </output>
-      {button(t("player.key.up"), "M12 5v14M5 12h14", semitones + 1)}
+      {button(t("player.key.down"), semitones - 1, icon("M5 12h14"))}
+      {/* The key; a click resets it. Hover and focus show a reset icon instead (a phone has no hover: a tap still
+          resets, and − / + undo it). Disabled at 0: nothing to reset. */}
+      <button
+        type="button"
+        aria-label={t("player.key.reset")}
+        disabled={semitones === 0}
+        onClick={(event) => {
+          blurAfterMouseClick(event);
+          change(0);
+        }}
+        className={`${iconButton} group tabular-nums`}
+      >
+        <span
+          aria-hidden
+          className="text-base group-focus-visible:hidden group-enabled:group-hover:hidden"
+        >
+          {value}
+        </span>
+        <span className="hidden group-focus-visible:block group-enabled:group-hover:block">
+          {icon("M3 12a9 9 0 1 0 2.64-6.36L3 8M3 3v5h5")}
+        </span>
+      </button>
+      {/* Screen readers hear the new key here; the button above is named for what it does. */}
+      <output className="sr-only">{value}</output>
+      {button(t("player.key.up"), semitones + 1, icon("M12 5v14M5 12h14"))}
     </fieldset>
   );
 };

@@ -67,7 +67,7 @@ app).
 | [D54](D54-light-dark-system-theme.md)          | Light, dark and system theme; the player stays dark                       | decided · D66, D67; player in D70        | styling, frontend                          |
 | [D55](D55-karaoke-settings.md)                 | Karaoke settings on this device; fonts self-hosted with Fontsource        | decided                                  | player, lyrics, frontend, performance      |
 | [D56](D56-deploy-from-ci.md)                   | Deploy from GitHub Actions after every check passes                       | decided                                  | hosting, ci, security                      |
-| [D57](D57-pitch-shift.md)                      | Pitch shift with Signalsmith Stretch (WASM in an AudioWorklet)            | decided · no Reset in D71                | audio, player, performance, security       |
+| [D57](D57-pitch-shift.md)                      | Pitch shift with Signalsmith Stretch (WASM in an AudioWorklet)            | decided · Key buttons in D71             | audio, player, performance, security       |
 | [D58](D58-autoplay.md)                         | The song starts by itself; a sound switch plays at once                   | decided                                  | audio, player                              |
 | [D59](D59-youtube-oembed.md)                   | Video titles and a song guess from YouTube oEmbed, in the admin's browser | decided                                  | admin, frontend, security, validation      |
 | [D60](D60-long-lists.md)                       | Long lists: load every song, virtualize the DOM, no paging                | decided · home list built                | performance, frontend, search, data, admin |
