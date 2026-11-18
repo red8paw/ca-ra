@@ -105,6 +105,10 @@ export const vi: typeof en = {
   },
   rooms: {
     start: "Mở phòng hát",
+    promo: {
+      title: "Hát cùng bạn bè",
+      text: "Một liên kết, một danh sách: bạn bè thêm bài từ điện thoại.",
+    },
     startError: {
       title: "Chưa mở được phòng",
       hint: "Hãy kiểm tra mạng rồi thử lại.",

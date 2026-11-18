@@ -106,6 +106,10 @@ export const en = {
   },
   rooms: {
     start: "Start a room",
+    promo: {
+      title: "Sing with friends",
+      text: "One link, one queue: friends add songs from their phones.",
+    },
     startError: {
       title: "Couldn't start a room",
       hint: "Check your internet connection, then try again.",

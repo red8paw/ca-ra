@@ -3,6 +3,7 @@ import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
+import { StartRoomCard } from "../rooms/start-room-card";
 import { SearchBox } from "../search/search-box";
 import { FavoriteSongs } from "../songs/favorite-songs";
 import { SongList } from "../songs/song-list";
@@ -38,24 +39,31 @@ const HomePage = () => {
   });
   return (
     <>
-      <h1 className="mt-4 mb-5 text-3xl font-bold tracking-tight sm:mt-8 sm:text-4xl lg:text-5xl">
-        {t("songs.title")}
-      </h1>
-      {/* A search box as wide as a sentence, not the page. */}
-      <div className="mb-6 max-w-2xl">
-        <SearchBox
-          key={historyIndex}
-          initialQuery={q}
-          // replace: one history entry per search, not per key.
-          onQueryChange={(query) =>
-            void navigate({
-              search: (prev) => ({ ...prev, q: query || undefined }),
-              replace: true,
-              // Not on every key: a transition would hold the page while the user types.
-              viewTransition: false,
-            })
-          }
-        />
+      {/* D68: search first (what most visits are for), the room card beside it on wide screens, under it on smaller
+          ones. */}
+      <div className="mt-4 mb-8 grid gap-6 sm:mt-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-end lg:gap-12">
+        <div>
+          <h1 className="mb-5 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
+            {t("songs.title")}
+          </h1>
+          {/* A search box as wide as a sentence, not the page. */}
+          <div className="max-w-2xl">
+            <SearchBox
+              key={historyIndex}
+              initialQuery={q}
+              // replace: one history entry per search, not per key.
+              onQueryChange={(query) =>
+                void navigate({
+                  search: (prev) => ({ ...prev, q: query || undefined }),
+                  replace: true,
+                  // Not on every key: a transition would hold the page while the user types.
+                  viewTransition: false,
+                })
+              }
+            />
+          </div>
+        </div>
+        <StartRoomCard />
       </div>
       <FavoriteSongs />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">

@@ -78,3 +78,4 @@ app).
 | [D65](D65-reuse-signed-urls.md)                | Reuse signed URLs, so the browser caches the songs                        | decided                                  | audio, storage, performance, security      |
 | [D66](D66-memphis-look.md)                     | The app looks Memphis; the logo is the chicken in any Memphis colour      | decided                                  | styling, frontend, brand                   |
 | [D67](D67-header-controls.md)                  | Language and theme sit in the header; an Account menu holds the rest      | decided                                  | frontend, i18n, styling                    |
+| [D68](D68-room-card-on-home.md)                | Start a room is a card on the home page, not a header button              | decided                                  | frontend, rooms                            |

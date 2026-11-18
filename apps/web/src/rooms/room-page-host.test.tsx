@@ -48,6 +48,19 @@ test("Start a room opens a new, empty room", async () => {
   expect(screen.getByText(/everyone who opens it can add songs/)).toBeInTheDocument();
 });
 
+test("when a room can't be started, the home card says what to try", async () => {
+  const user = userEvent.setup();
+  vi.spyOn(api, "createRoom").mockRejectedValueOnce(new TypeError("Failed to fetch"));
+  renderRoute("/");
+
+  await user.click(await screen.findByRole("button", { name: "Start a room" }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Couldn't start a roomCheck your internet connection, then try again.",
+  );
+  expect(screen.getByRole("heading", { name: "What do you want to sing?" })).toBeInTheDocument();
+});
+
 test("a song chosen in the search joins the queue and plays", async () => {
   const user = userEvent.setup();
   await renderRoom();

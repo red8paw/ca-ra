@@ -1,7 +1,6 @@
 import { createRootRoute, Link, Outlet } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { AuthGate } from "../auth/auth-gate";
-import { StartRoomButton } from "../rooms/start-room-button";
 import { LogoMark } from "../components/logo-mark";
 import { NotFound } from "../components/not-found";
 import { LanguageSwitch } from "../i18n/language-switch";
@@ -45,7 +44,6 @@ const RootLayout = () => {
           <span className="[text-box:trim-both_cap_alphabetic] max-[22.5rem]:sr-only">Cà Ra</span>
         </Link>
         <div className="flex items-center gap-2 whitespace-nowrap">
-          <StartRoomButton />
           <LanguageSwitch />
           <ThemeButton />
           <AccountMenu />
