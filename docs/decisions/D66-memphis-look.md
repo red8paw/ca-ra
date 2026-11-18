@@ -1,6 +1,6 @@
 # D66: The app looks Memphis; the logo is the chicken in any Memphis colour
 
-- **Status:** decided (Sam, 2026-11-18)
+- **Status:** decided (Sam, 2026-11-18) · player controls in D69
 - **Tags:** styling, frontend, brand
 - **Code:** `apps/web/src/index.css`, `apps/web/src/components/` (`controls.ts`, `logo-mark.tsx`, `section-heading.tsx`,
   `memphis-shapes.tsx`, `alert.tsx`, `google-button.tsx`), `apps/web/src/auth/sign-in.tsx`,

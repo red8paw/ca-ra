@@ -5,6 +5,8 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { Thumbnail } from "../songs/thumbnail";
+import { Alert } from "../components/alert";
+import { secondaryButton } from "../components/controls";
 import { NotFound } from "../components/not-found";
 import { clearBootDarkMark } from "../ui/theme";
 import { useDocumentTitle } from "../ui/use-document-title";
@@ -13,7 +15,7 @@ import { Player } from "./player";
 import { SongActions } from "./song-actions";
 import { usePlayback } from "./use-playback";
 
-const placeholder = "rounded-full bg-ink/10 motion-safe:animate-pulse";
+const placeholder = "bg-ink/10 motion-safe:animate-pulse";
 
 /** The player's shape while the song loads: no layout shift when it arrives (CLS budget). */
 const PlayerSkeleton = () => {
@@ -46,13 +48,17 @@ export const PlayerPage = ({ songId, onEnded }: { songId: string; onEnded?: () =
   }
   if (song.isError || sources.isError || lyrics.isError) {
     return (
-      <div className="grid justify-items-center gap-4 py-24 text-center">
-        <p role="alert" className="text-lg text-danger">
-          {t("player.loadError")}
-        </p>
-        <Link to="/" className="rounded-full bg-ink px-5 py-2 font-medium text-bg">
-          {t("player.backToSongs")}
-        </Link>
+      <div className="grid justify-items-center py-24">
+        <Alert
+          title={t("player.loadError.title")}
+          action={
+            <Link to="/" className={`${secondaryButton} inline-block`}>
+              {t("player.backToSongs")}
+            </Link>
+          }
+        >
+          {t("player.loadError.hint")}
+        </Alert>
       </div>
     );
   }
@@ -62,14 +68,14 @@ export const PlayerPage = ({ songId, onEnded }: { songId: string; onEnded?: () =
     // (D52, D54).
     <article
       data-always-dark
-      className="grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-center md:gap-12"
+      className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-center md:gap-12"
     >
       {song.data && <CoverBackground src={song.data.thumbnail.src} />}
       {/* min-w-0: a grid item is at least as wide as its content, and the truncated title doesn't wrap. */}
       <header className="flex min-w-0 items-center gap-4 md:flex-col md:gap-5">
         {/* D52: a square crop of the 16:9 thumbnail, which fills the square's height. */}
         <div
-          className={`relative aspect-square w-20 shrink-0 overflow-hidden rounded-lg shadow-2xl md:w-full md:max-w-80 ${song.data ? "" : "bg-ink/10 motion-safe:animate-pulse"}`}
+          className={`relative aspect-square w-20 shrink-0 overflow-hidden border-2 border-ink shadow-hard-sm md:w-full md:max-w-80 md:shadow-hard-lg ${song.data ? "" : "bg-ink/10 motion-safe:animate-pulse"}`}
         >
           {song.data && (
             <Thumbnail
@@ -83,8 +89,8 @@ export const PlayerPage = ({ songId, onEnded }: { songId: string; onEnded?: () =
         <div className="flex min-w-0 flex-1 items-center justify-between gap-2 md:w-full md:max-w-80 md:flex-col md:gap-3">
           {song.data ? (
             <div className="min-w-0 md:w-full md:text-center">
-              <h1 className="truncate text-xl font-bold md:text-lg">{song.data.title}</h1>
-              <p className="truncate text-ink/70">{song.data.artist}</p>
+              <h1 className="truncate text-xl font-bold md:text-2xl">{song.data.title}</h1>
+              <p className="truncate text-ink-muted">{song.data.artist}</p>
             </div>
           ) : (
             // The title and artist's height, so nothing moves when they arrive.

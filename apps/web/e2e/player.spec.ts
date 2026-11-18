@@ -236,7 +236,7 @@ test("a failed audio load says so, and Try again reloads the player", async ({ p
   await page.route("**/*.mp3", (route) => route.fulfill({ status: 400 }));
   await page.goto("/");
   await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
-  await expect(page.getByRole("alert")).toHaveText("Could not load the audio.");
+  await expect(page.getByRole("alert")).toContainText("Couldn't load the audio");
 
   await page.unrouteAll();
   await page.getByRole("button", { name: "Try again" }).click();

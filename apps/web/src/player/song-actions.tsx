@@ -7,7 +7,7 @@ import { useCopyLink } from "../ui/use-copy-link";
 
 const favoritesKey = favoritesQuery.queryKey;
 
-const buttonClass = `${iconButton} aria-pressed:text-accent`;
+const buttonClass = `${iconButton} aria-pressed:bg-pink aria-pressed:text-on-pop`;
 
 /** Favourite and copy link, next to the song's title. */
 export const SongActions = ({ songId }: { songId: string }) => {
@@ -39,7 +39,7 @@ export const SongActions = ({ songId }: { songId: string }) => {
   const { status: copyStatus, copy: copyLink } = useCopyLink();
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center gap-2">
       <button
         type="button"
         aria-label={t("player.favorite")}
@@ -50,7 +50,7 @@ export const SongActions = ({ songId }: { songId: string }) => {
         }}
         className={buttonClass}
       >
-        <svg viewBox="0 0 24 24" className="size-6" aria-hidden>
+        <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
           <path
             d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"
             fill={favorite ? "currentColor" : "none"}
@@ -71,7 +71,7 @@ export const SongActions = ({ songId }: { songId: string }) => {
       >
         <svg
           viewBox="0 0 24 24"
-          className="size-6"
+          className="size-5"
           fill="none"
           stroke="currentColor"
           strokeWidth="1.8"

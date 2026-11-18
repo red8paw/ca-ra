@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import { blurAfterMouseClick, chip } from "../components/controls";
+import { blurAfterMouseClick, segment, segmentGroup } from "../components/controls";
 import { createPitchShift, maxSemitones, type PitchShift } from "./pitch-shift";
 
 /**
@@ -58,20 +58,20 @@ export const KeyControls = ({
         blurAfterMouseClick(event);
         change(next);
       }}
-      className={chip}
+      className={segment}
     >
       {text}
     </button>
   );
 
   return (
-    <fieldset className="inline-flex items-center rounded-full bg-ink/10 p-1">
+    <fieldset className={`${segmentGroup} items-center`}>
       <legend className="sr-only">{t("player.key.title")}</legend>
-      <span aria-hidden className="px-2 text-sm text-ink-muted">
+      <span aria-hidden className="px-2 text-sm font-bold text-ink-muted">
         {t("player.key.title")}
       </span>
       {button(t("player.key.down"), "−", semitones - 1)}
-      <output className="w-8 text-center text-sm tabular-nums">
+      <output className="w-8 text-center text-sm font-bold tabular-nums">
         {semitones > 0 ? `+${semitones}` : semitones}
       </output>
       {button(t("player.key.up"), "+", semitones + 1)}

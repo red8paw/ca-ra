@@ -67,7 +67,10 @@ export const vi: typeof en = {
   },
   player: {
     loading: "Đang tải bài hát…",
-    loadError: "Không tải được bài hát này.",
+    loadError: {
+      title: "Chưa tải được bài hát này",
+      hint: "Hãy kiểm tra mạng rồi tải lại trang.",
+    },
     notFound: "Bài hát này không tồn tại.",
     backToSongs: "Quay lại danh sách bài hát",
     lyrics: "Lời bài hát",
@@ -104,7 +107,10 @@ export const vi: typeof en = {
     play: "Phát",
     pause: "Tạm dừng",
     position: "Vị trí",
-    audioError: "Không tải được âm thanh.",
+    audioError: {
+      title: "Chưa tải được âm thanh",
+      hint: "Hãy kiểm tra mạng rồi thử lại.",
+    },
     tryAgain: "Thử lại",
   },
   rooms: {

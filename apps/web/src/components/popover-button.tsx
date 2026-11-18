@@ -2,7 +2,7 @@ import { useId, type ReactNode } from "react";
 import { blurAfterMouseClick, iconButton } from "./controls";
 
 /**
- * A round icon button that opens a native popover: Escape and a click outside close it. After a mouse click the
+ * An icon button that opens a native popover: Escape and a click outside close it. After a mouse click the
  * focus leaves the button, so Space plays on the player (D52). Popovers are in every browser D54 serves.
  */
 export const PopoverButton = ({
@@ -46,7 +46,7 @@ export const PopoverButton = ({
       <div
         id={id}
         popover="auto"
-        className={`rounded-2xl border border-line bg-surface p-5 text-ink shadow-2xl ${panelClassName}`}
+        className={`border-2 border-ink bg-surface p-5 text-ink shadow-hard ${panelClassName}`}
       >
         {children}
       </div>

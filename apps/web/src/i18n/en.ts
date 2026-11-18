@@ -68,7 +68,10 @@ export const en = {
   },
   player: {
     loading: "Loading the song…",
-    loadError: "Could not load this song.",
+    loadError: {
+      title: "Couldn't load this song",
+      hint: "Check your internet connection, then reload the page.",
+    },
     notFound: "This song does not exist.",
     backToSongs: "Back to the songs",
     lyrics: "Synced lyrics",
@@ -105,7 +108,10 @@ export const en = {
     play: "Play",
     pause: "Pause",
     position: "Position",
-    audioError: "Could not load the audio.",
+    audioError: {
+      title: "Couldn't load the audio",
+      hint: "Check your internet connection, then try again.",
+    },
     tryAgain: "Try again",
   },
   rooms: {

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { memo, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
-import { headerIconButton } from "../components/controls";
+import { iconButton } from "../components/controls";
 import { SectionHeading } from "../components/section-heading";
 import { favoritesQuery } from "./favorites-query";
 import { SongCard } from "./song-list";
@@ -68,7 +68,7 @@ export const FavoriteSongs = memo(() => {
               onClick={() =>
                 listRef.current?.scrollBy({ left: direction * listRef.current.clientWidth * 0.8 })
               }
-              className={`${headerIconButton} disabled:opacity-30`}
+              className={`${iconButton} disabled:opacity-30`}
             >
               <svg
                 viewBox="0 0 24 24"

@@ -2,7 +2,7 @@ import type { SyncedLyrics } from "@ca-ra/lyrics-core/synced-lyrics";
 import type { PlaybackSources } from "@ca-ra/supabase-api";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { blurAfterMouseClick, chip } from "../components/controls";
+import { blurAfterMouseClick, segment, segmentGroup } from "../components/controls";
 import { FullscreenButton } from "./fullscreen-button";
 import { KaraokeSettingsButton } from "./karaoke-settings-button";
 import { KeyControls } from "./key-controls";
@@ -66,8 +66,8 @@ export const Player = ({
         onEnded={onEnded}
       />
       <PlaybackControls audioRef={audioRef} lines={lyrics.lines} />
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <fieldset className="inline-flex rounded-full bg-ink/10 p-1">
+      <div className="flex flex-wrap items-center gap-2">
+        <fieldset className={segmentGroup}>
           <legend className="sr-only">{t("player.sound")}</legend>
           {sounds.map((s) => (
             <button
@@ -78,14 +78,14 @@ export const Player = ({
                 blurAfterMouseClick(event);
                 choose(s);
               }}
-              className={chip}
+              className={segment}
             >
               {t(`player.sounds.${s}`)}
             </button>
           ))}
         </fieldset>
         <KeyControls audioRef={audioRef} delayRef={delayRef} />
-        <div className="flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-2">
           <KaraokeSettingsButton />
           <ShortcutsButton />
           <FullscreenButton />

@@ -1,14 +1,10 @@
 import type { MouseEvent } from "react";
 
-/** A round 40 px icon button (star, copy link, full screen, shortcuts). */
-export const iconButton =
-  "grid size-10 place-items-center rounded-full text-ink/80 transition-colors hover:bg-ink/10 hover:text-ink";
-
 /**
  * D66: a Memphis button lifts on hover (its hard shadow grows) and presses into the page on click. Not with
  * reduced motion: the shadow still changes, without the movement. A disabled button doesn't move.
  */
-const pressable =
+export const pressable =
   "border-2 border-ink shadow-hard-sm motion-safe:transition-[translate,box-shadow] motion-safe:duration-100 " +
   "enabled:hover:shadow-hard motion-safe:enabled:hover:-translate-x-0.5 motion-safe:enabled:hover:-translate-y-0.5 " +
   "enabled:active:shadow-none motion-safe:enabled:active:translate-x-0.5 motion-safe:enabled:active:translate-y-0.5 " +
@@ -28,8 +24,8 @@ const headerBase = `${pressable} inline-flex h-10 items-center justify-center ga
 /** A header button with text: 40 px high, pressable like the others. */
 export const headerButton = `${headerBase} px-3`;
 
-/** A square 40 px icon button in the header (theme, account). */
-export const headerIconButton = `${headerBase} w-10`;
+/** A square 40 px icon button: theme, account, favourite, the player's buttons. */
+export const iconButton = `${headerBase} w-10`;
 
 /** A row in a header menu (Admin, Sign out). */
 export const menuItem =

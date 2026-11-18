@@ -68,7 +68,7 @@ test("a failed audio load shows a message; Try again reloads the page; a later g
   const audio = screen.getByTestId("audio");
 
   fireEvent.error(audio);
-  expect(screen.getByRole("alert")).toHaveTextContent("Could not load the audio.");
+  expect(screen.getByRole("alert")).toHaveTextContent("Couldn't load the audio");
   expect(screen.queryByRole("button", { name: "Play" })).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "Try again" }));
   expect(reload).toHaveBeenCalledOnce();

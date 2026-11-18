@@ -62,7 +62,7 @@ app).
 | [D49](D49-admin-job-actions.md)                | Admin song list: filters in the URL, retry and stop from the list         | accepted (Claude's recommendation)       | admin, worker, supabase, frontend          |
 | [D50](D50-youtube-thumbnails.md)               | Song thumbnails from YouTube, as a responsive, lazy image                 | accepted (Sam + Claude's recommendation) | frontend, performance, security, images    |
 | [D51](D51-retap-timing.md)                     | Fix word timings by re-tapping one line                                   | accepted (Claude's recommendation)       | admin, lyrics, player, supabase, storage   |
-| [D52](D52-player-look.md)                      | The player looks like Apple Music's lyrics view                           | decided                                  | player, frontend, performance, lyrics      |
+| [D52](D52-player-look.md)                      | The player looks like Apple Music's lyrics view                           | decided · Memphis controls in D69        | player, frontend, performance, lyrics      |
 | [D53](D53-favorites.md)                        | Favourites are a table, private to each user                              | accepted (Claude's recommendation)       | data, supabase, security, frontend         |
 | [D54](D54-light-dark-system-theme.md)          | Light, dark and system theme; the player stays dark                       | decided · Memphis D66; theme button D67  | styling, frontend                          |
 | [D55](D55-karaoke-settings.md)                 | Karaoke settings on this device; fonts self-hosted with Fontsource        | decided                                  | player, lyrics, frontend, performance      |
@@ -76,6 +76,7 @@ app).
 | [D63](D63-audio-files-aac.md)                  | Audio files: AAC 160 kbps in .m4a, from YouTube's best audio              | decided                                  | audio, worker, storage, performance        |
 | [D64](D64-admin-adds-songs.md)                 | The admin adds a song from a YouTube link                                 | accepted (Sam + Claude's recommendation) | admin, frontend, supabase                  |
 | [D65](D65-reuse-signed-urls.md)                | Reuse signed URLs, so the browser caches the songs                        | decided                                  | audio, storage, performance, security      |
-| [D66](D66-memphis-look.md)                     | The app looks Memphis; the logo is the chicken in any Memphis colour      | decided                                  | styling, frontend, brand                   |
+| [D66](D66-memphis-look.md)                     | The app looks Memphis; the logo is the chicken in any Memphis colour      | decided · player controls in D69         | styling, frontend, brand                   |
 | [D67](D67-header-controls.md)                  | Language and theme sit in the header; an Account menu holds the rest      | decided                                  | frontend, i18n, styling                    |
 | [D68](D68-room-card-on-home.md)                | Start a room is a card on the home page, not a header button              | decided                                  | frontend, rooms                            |
+| [D69](D69-player-chrome-memphis.md)            | The player's controls are Memphis; lyrics and background stay D52         | decided                                  | player, frontend, styling, lyrics          |

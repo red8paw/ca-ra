@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { AdminLink } from "../admin/admin-gate";
 import { SignOutButton } from "../auth/auth-gate";
 import { useProfile } from "../auth/use-profile";
-import { blurAfterMouseClick, headerIconButton } from "../components/controls";
+import { blurAfterMouseClick, iconButton } from "../components/controls";
 import { Tooltip } from "../components/tooltip";
 
 /**
@@ -28,7 +28,7 @@ export const AccountMenu = () => {
           aria-label={t("account.title")}
           // On the player, Space plays after a click here (D52).
           onClick={blurAfterMouseClick}
-          className={headerIconButton}
+          className={iconButton}
         >
           <svg
             viewBox="0 0 24 24"

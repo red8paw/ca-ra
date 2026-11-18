@@ -102,8 +102,9 @@ export const LyricsCanvas = ({
       ref={canvasRef}
       aria-label={t("player.lyrics")}
       // D52: lines fade out towards the bottom edge. forced-color-adjust-none: in forced colours (Windows high
-      // contrast) `color` would read the system colour, and the tokens are read through it (D54).
-      className="h-[60svh] min-h-80 w-full cursor-pointer mix-blend-plus-lighter forced-color-adjust-none [mask-image:linear-gradient(black_65%,transparent)]"
+      // contrast) `color` would read the system colour, and the tokens are read through it (D54). The system font is
+      // the lyrics' Default font (D69).
+      className="font-[ui-sans-serif,system-ui,sans-serif] h-[60svh] min-h-80 w-full cursor-pointer mix-blend-plus-lighter forced-color-adjust-none [mask-image:linear-gradient(black_65%,transparent)]"
     >
       {/* Screen readers read this text instead of the pixels. */}
       {lyrics.lines.map((line, i) => (

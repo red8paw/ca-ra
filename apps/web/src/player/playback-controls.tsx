@@ -2,7 +2,8 @@ import type { LyricLine } from "@ca-ra/lyrics-core/synced-lyrics";
 import { currentLineIndex } from "@ca-ra/lyrics-core/timeline";
 import { useEffect, useState, type CSSProperties, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import { isTyping } from "../components/controls";
+import { Alert } from "../components/alert";
+import { isTyping, pressable, primaryButton } from "../components/controls";
 import { formatTime } from "../ui/format-time";
 import { seek } from "./switch-source";
 
@@ -120,32 +121,34 @@ export const PlaybackControls = ({
 
   if (failed) {
     return (
-      <div className="flex min-h-11 items-center justify-between gap-3 text-sm">
-        <p role="alert" className="text-danger">
-          {t("player.audioError")}
-        </p>
-        {/* shortcut: a reload gets new signed URLs but starts at 0:00 with the instrumental; resume in place
-            if users hit this often. */}
-        <button
-          type="button"
-          ref={focusIfLost}
-          onClick={() => location.reload()}
-          className="rounded-full bg-ink px-4 py-2 font-medium text-bg"
-        >
-          {t("player.tryAgain")}
-        </button>
-      </div>
+      <Alert
+        title={t("player.audioError.title")}
+        action={
+          // shortcut: a reload gets new signed URLs but starts at 0:00 with the instrumental; resume in place
+          // if users hit this often.
+          <button
+            type="button"
+            ref={focusIfLost}
+            onClick={() => location.reload()}
+            className={primaryButton}
+          >
+            {t("player.tryAgain")}
+          </button>
+        }
+      >
+        {t("player.audioError.hint")}
+      </Alert>
     );
   }
 
   return (
-    <div className="flex items-center gap-3 text-sm text-ink/70 tabular-nums">
+    <div className="flex items-center gap-3 text-sm font-bold text-ink-muted tabular-nums">
       <button
         type="button"
         aria-label={playing ? t("player.pause") : t("player.play")}
         onClick={toggle}
         aria-keyshortcuts="Space"
-        className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-bg transition-transform active:scale-95"
+        className={`${pressable} grid size-12 shrink-0 place-items-center rounded-full bg-pink text-on-pop`}
       >
         <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden>
           {playing ? (

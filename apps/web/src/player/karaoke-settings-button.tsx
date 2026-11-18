@@ -1,7 +1,7 @@
 import { lyricsAligns } from "@ca-ra/lyrics-core/layout";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { blurAfterMouseClick, chip } from "../components/controls";
+import { blurAfterMouseClick, field, segment, segmentGroup } from "../components/controls";
 import { PopoverButton } from "../components/popover-button";
 import {
   changeKaraokeSettings,
@@ -32,8 +32,8 @@ const Choices = <V extends string>({
   label: (value: V) => ReactNode;
 }) => (
   <fieldset>
-    <legend className="mb-2 text-sm text-ink-muted">{title}</legend>
-    <div className="flex flex-wrap gap-1 rounded-full bg-ink/10 p-1">
+    <legend className="mb-2 text-sm font-medium text-ink-muted">{title}</legend>
+    <div className={segmentGroup}>
       {values.map((value) => (
         <button
           key={value}
@@ -44,7 +44,7 @@ const Choices = <V extends string>({
             blurAfterMouseClick(event);
             choose(value);
           }}
-          className={`${chip} flex flex-1 items-center justify-center gap-1.5`}
+          className={`${segment} flex-1 grid-flow-col gap-1.5`}
         >
           {label(value)}
         </button>
@@ -65,7 +65,7 @@ export const KaraokeSettingsButton = () => {
       panelClassName="inset-auto right-4 bottom-4 left-4 m-0 max-h-[calc(100dvh-2rem)] w-auto gap-4 overflow-y-auto open:grid sm:left-auto sm:w-96"
     >
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold">{t("player.settings.title")}</h2>
+        <h2 className="font-bold">{t("player.settings.title")}</h2>
         {/* Shown only when something changed: nothing to reset otherwise. */}
         {JSON.stringify(settings) !== JSON.stringify(defaultKaraokeSettings) && (
           <button
@@ -74,13 +74,13 @@ export const KaraokeSettingsButton = () => {
               blurAfterMouseClick(event);
               changeKaraokeSettings(defaultKaraokeSettings);
             }}
-            className="rounded-full px-2 py-1 text-sm text-ink-muted transition-colors hover:bg-ink/10 hover:text-ink"
+            className="px-2 py-1 text-sm font-bold text-ink-muted transition-colors hover:bg-ink/10 hover:text-ink"
           >
             {t("player.settings.reset")}
           </button>
         )}
       </div>
-      <label className="grid gap-2 text-sm text-ink-muted">
+      <label className="grid gap-2 text-sm font-medium text-ink-muted">
         {t("player.settings.font.title")}
         <select
           value={settings.font}
@@ -88,7 +88,7 @@ export const KaraokeSettingsButton = () => {
             const font = lyricsFonts.find((f) => f === e.target.value);
             if (font) changeKaraokeSettings({ font });
           }}
-          className="h-10 cursor-pointer rounded-full border border-line bg-bg px-4 text-base text-ink"
+          className={`${field} cursor-pointer`}
         >
           {lyricsFonts.map((font) => (
             <option key={font} value={font}>
@@ -127,7 +127,7 @@ export const KaraokeSettingsButton = () => {
           <>
             <span
               aria-hidden
-              className={`size-3 rounded-full ring-1 ring-current/40 ${swatches[color]}`}
+              className={`size-3 rounded-full border border-current ${swatches[color]}`}
             />
             {t(`player.settings.sungColor.${color}`)}
           </>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { blurAfterMouseClick, headerIconButton } from "../components/controls";
+import { blurAfterMouseClick, iconButton } from "../components/controls";
 import { Tooltip } from "../components/tooltip";
 import { readTheme, saveTheme, type Theme } from "./theme";
 
@@ -32,7 +32,7 @@ export const ThemeButton = () => {
           saveTheme(next[theme]);
           setTheme(next[theme]);
         }}
-        className={headerIconButton}
+        className={iconButton}
       >
         <svg
           viewBox="0 0 24 24"
