@@ -5,6 +5,8 @@ import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import { memo, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
+import { Alert } from "../components/alert";
+import { secondaryButton } from "../components/controls";
 import { formatTime } from "../ui/format-time";
 import { favoritesQuery } from "./favorites-query";
 import type { SongView } from "./song-view";
@@ -12,14 +14,19 @@ import { Thumbnail } from "./thumbnail";
 
 const cardLayouts = {
   // The shelf clips what is outside it: the focus ring goes inside the card.
-  card: "flex flex-col gap-2 focus-visible:-outline-offset-2",
-  row: "flex items-center gap-3 py-3",
+  card: "flex flex-col gap-3 focus-visible:-outline-offset-2",
+  row: "flex items-center gap-4 px-2 py-3 transition-colors hover:bg-ink/5",
 } as const;
-const thumbnailBoxes = { card: "w-full", row: "w-28" } as const;
+// D66: the picture in an ink frame. A card lifts and tilts on hover, its hard shadow growing (movement only without
+// reduced motion).
+const frames = {
+  card: "w-full shadow-hard-sm group-hover:shadow-hard group-focus-visible:shadow-hard motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:-rotate-1",
+  row: "w-28",
+} as const;
 // About 16rem wide in the grid's 3–4 columns, half the screen in a phone's 2; 7rem as a row.
 const thumbnailSizes = { card: "(min-width: 40rem) 16rem, 50vw", row: "7rem" } as const;
 
-/** A song as a card or a row, linking to its player. */
+/** A song as a card or a row, linking to its player. The length is the last text: the link's name ends with it. */
 export const SongCard = ({
   song,
   priority = false,
@@ -30,30 +37,38 @@ export const SongCard = ({
   layout: keyof typeof cardLayouts;
 }) => (
   <Link to="/songs/$songId" params={{ songId: song.id }} className={`group ${cardLayouts[layout]}`}>
-    <span className={`relative shrink-0 overflow-hidden rounded-xl ${thumbnailBoxes[layout]}`}>
+    <span
+      className={`relative shrink-0 overflow-hidden border-2 border-ink bg-line motion-safe:transition-[translate,rotate,box-shadow] motion-safe:duration-200 ${frames[layout]}`}
+    >
       <Thumbnail
         thumbnail={song.thumbnail}
         sizes={thumbnailSizes[layout]}
         priority={priority}
-        className="w-full transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
+        className="w-full"
       />
       {/* A play badge on hover / keyboard focus: the card opens the player. */}
-      <span className="absolute right-2 bottom-2 hidden size-10 place-items-center rounded-full bg-accent text-bg opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 sm:grid">
-        <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden>
+      <span className="absolute inset-0 m-auto hidden size-12 scale-75 place-items-center motion-reduce:scale-100 rounded-full border-2 border-ink bg-pink text-on-pop opacity-0 transition-[opacity,scale] group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100 sm:grid">
+        <svg viewBox="0 0 24 24" className="ml-0.5 size-5" fill="currentColor" aria-hidden>
           <path d="M8 5.5v13l11-6.5z" />
         </svg>
       </span>
     </span>
-    <span className="min-w-0">
-      <span className="block truncate font-semibold">{song.title}</span>
+    <span className="min-w-0 flex-1">
+      <span className="block truncate font-bold">{song.title}</span>
       <span className="block truncate text-sm text-ink-muted">
-        {song.artist} · {formatTime(song.durationSeconds)}
+        {song.artist}
+        {layout === "card" ? ` · ${formatTime(song.durationSeconds)}` : null}
       </span>
     </span>
+    {layout === "row" ? (
+      <span className="shrink-0 text-sm font-bold text-ink-muted tabular-nums">
+        {formatTime(song.durationSeconds)}
+      </span>
+    ) : null}
   </Link>
 );
 
-const gridGap = 20;
+const gridGap = 24;
 // The favourites shelf's breakpoints (Tailwind sm and lg), so its cards are as wide as a row's. Media queries,
 // not the list's width: the page padding changes at sm, so one width can be on either side of it.
 const gridColumns = () =>
@@ -111,7 +126,7 @@ const VirtualSongs = ({ songs, view }: { songs: Song[]; view: SongView }) => {
               // Screen readers only see the rendered songs: tell them where this one is in the whole list.
               aria-setsize={songs.length}
               aria-posinset={index + 1}
-              className={`absolute top-0 ${view === "list" ? "border-b border-line" : ""}`}
+              className={`absolute top-0 ${view === "list" ? "border-b-2 border-ink/10" : ""}`}
               style={{
                 left: column * (cardWidth + gap),
                 width: cardWidth,
@@ -132,6 +147,23 @@ const VirtualSongs = ({ songs, view }: { songs: Song[]; view: SongView }) => {
   );
 };
 
+/** The grid's shape while the songs load: eight empty cards, so the page doesn't jump when they come. */
+const SongsLoading = () => {
+  const { t } = useTranslation();
+  return (
+    <output className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
+      <span className="sr-only">{t("songs.loading")}</span>
+      {Array.from({ length: 8 }, (_, i) => (
+        <span key={i} aria-hidden className="grid gap-3 motion-safe:animate-pulse">
+          <span className="aspect-video border-2 border-ink/15 bg-ink/5" />
+          <span className="h-4 w-3/4 bg-ink/10" />
+          <span className="h-3 w-1/2 bg-ink/10" />
+        </span>
+      ))}
+    </output>
+  );
+};
+
 // memo: the home page renders again on every key in the search box. With 1000 songs that cost
 // 40–100 ms per key at 6× CPU slowdown; with memo, one frame (D44).
 export const SongList = memo(({ language, view }: { language?: Language; view: SongView }) => {
@@ -144,15 +176,32 @@ export const SongList = memo(({ language, view }: { language?: Language; view: S
   const favorites = useQuery(favoritesQuery);
 
   if (songs.isPending || (favorites.isPending && favorites.failureCount === 0))
-    return <p className="text-ink-muted">{t("songs.loading")}</p>;
+    return <SongsLoading />;
   if (songs.isError)
     return (
-      <p role="alert" className="text-danger">
-        {t("songs.loadError")}
-      </p>
+      <Alert
+        title={t("songs.loadError.title")}
+        action={
+          <button
+            type="button"
+            onClick={() => void songs.refetch()}
+            disabled={songs.isFetching}
+            className={secondaryButton}
+          >
+            {t("songs.tryAgain")}
+          </button>
+        }
+      >
+        {t("songs.loadError.hint")}
+      </Alert>
     );
 
   const shown = songs.data.filter((song) => language === undefined || song.language === language);
-  if (shown.length === 0) return <p className="text-ink-muted">{t("songs.none")}</p>;
+  if (shown.length === 0)
+    return (
+      <p className="border-2 border-dashed border-ink/30 px-6 py-12 text-center text-ink-muted">
+        {t("songs.none")}
+      </p>
+    );
   return <VirtualSongs songs={shown} view={view} />;
 });

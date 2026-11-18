@@ -9,7 +9,8 @@ import { FavoriteSongs } from "../songs/favorite-songs";
 import { SongList } from "../songs/song-list";
 import { loadSongView, saveSongView } from "../songs/song-view";
 import { SongViewToggle } from "../songs/song-view-toggle";
-import { chip } from "../components/controls";
+import { segment, segmentGroup } from "../components/controls";
+import { SectionHeading } from "../components/section-heading";
 import { useDocumentTitle } from "../ui/use-document-title";
 
 // D21: the URL is user input. A bad `q` becomes no query, not an error page.
@@ -41,7 +42,7 @@ const HomePage = () => {
     <>
       {/* D68: search first (what most visits are for), the room card beside it on wide screens, under it on smaller
           ones. */}
-      <div className="mt-4 mb-8 grid gap-6 sm:mt-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-end lg:gap-12">
+      <div className="mt-4 mb-8 grid gap-6 sm:mt-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-12">
         <div>
           <h1 className="mb-5 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
             {t("songs.title")}
@@ -66,11 +67,11 @@ const HomePage = () => {
         <StartRoomCard />
       </div>
       <FavoriteSongs />
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">{t("songs.all")}</h2>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <SectionHeading marker="pink">{t("songs.all")}</SectionHeading>
         {/* The language filter lives in the URL, like the admin filters (D49). */}
         <div className="flex flex-wrap items-center gap-2">
-          <nav aria-label={t("songs.language")} className="flex gap-1">
+          <nav aria-label={t("songs.language")} className={segmentGroup}>
             {([undefined, ...languages] as const).map((language) => (
               <Link
                 key={language ?? "all"}
@@ -80,7 +81,7 @@ const HomePage = () => {
                 activeOptions={{ explicitUndefined: true }}
                 // Stay where the list is (a phone has scrolled past the search).
                 resetScroll={false}
-                className={chip}
+                className={segment}
               >
                 {t(`songs.languages.${language ?? "all"}`)}
               </Link>

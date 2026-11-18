@@ -27,7 +27,8 @@ const Highlighted = ({ text, terms }: { text: string; terms: string[] }) => (
     {highlight(text, terms).map((part, i) =>
       // The parts of one text never move, so the index is a stable key.
       part.match ? (
-        <mark key={i} className="bg-transparent text-accent">
+        // D66: a yellow marker over the matched letters; ink text on it in both themes.
+        <mark key={i} className="bg-yellow text-on-pop">
           {part.text}
         </mark>
       ) : (
@@ -154,11 +155,13 @@ export const SearchBox = ({ initialQuery = "", onQueryChange, onChoose }: Search
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
         ref={inputRef}
-        className="w-full rounded-full border border-line bg-surface py-3 pr-12 pl-12 text-lg placeholder:text-ink-muted focus:border-accent focus:ring-1 focus:ring-accent focus:outline-hidden"
+        // D66: an ink frame with a hard shadow. Focused, the shadow turns accent pink instead of the dashed ring (the
+        // two overlap here); the accent keeps 4.5:1 on the paper, so the focus stays clear.
+        className="h-14 w-full border-2 border-ink bg-surface pr-12 pl-12 text-lg shadow-hard transition-shadow placeholder:text-ink-muted focus:shadow-[6px_6px_0_var(--color-accent)] focus-visible:outline-none"
       />
       <svg
         viewBox="0 0 24 24"
-        className="pointer-events-none absolute top-3.5 left-4 size-6 text-ink-muted"
+        className="pointer-events-none absolute top-4 left-4 size-6 text-ink-muted"
         fill="none"
         stroke="currentColor"
         strokeWidth="2"
@@ -178,7 +181,7 @@ export const SearchBox = ({ initialQuery = "", onQueryChange, onChoose }: Search
             change("");
             inputRef.current?.focus();
           }}
-          className="absolute top-2 right-2 grid size-10 place-items-center rounded-full text-ink-muted hover:bg-ink/10 hover:text-ink"
+          className="absolute top-2 right-2 grid size-10 place-items-center text-ink-muted transition-colors hover:bg-ink/10 hover:text-ink"
         >
           <svg
             viewBox="0 0 24 24"
@@ -201,7 +204,7 @@ export const SearchBox = ({ initialQuery = "", onQueryChange, onChoose }: Search
           aria-label={t("search.results")}
           // Keep the focus in the input, so blur doesn't close the list before the click lands.
           onMouseDown={(event) => event.preventDefault()}
-          className="absolute z-10 mt-2 w-full overflow-hidden rounded-2xl border border-line bg-surface/95 py-1 shadow-2xl backdrop-blur"
+          className="absolute z-10 mt-3 w-full overflow-hidden border-2 border-ink bg-surface py-1 shadow-hard"
         >
           {matches.map((match, index) => (
             <div
@@ -210,14 +213,19 @@ export const SearchBox = ({ initialQuery = "", onQueryChange, onChoose }: Search
               role="option"
               aria-selected={index === activeIndex}
               onClick={() => choose(match.song)}
-              className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-line/60 aria-selected:bg-line"
+              // The active song is filled with ink (the arrows and Enter act on it); hover is a light tint.
+              className="group flex cursor-pointer items-center gap-3 px-3 py-2 hover:bg-ink/5 aria-selected:bg-ink aria-selected:text-bg"
             >
-              <Thumbnail thumbnail={match.song.thumbnail} sizes="64px" className="w-16" />
+              <Thumbnail
+                thumbnail={match.song.thumbnail}
+                sizes="64px"
+                className="w-16 border-2 border-ink group-aria-selected:border-bg"
+              />
               <span className="min-w-0">
-                <span className="block truncate font-medium">
+                <span className="block truncate font-bold">
                   <Highlighted text={match.song.title} terms={match.terms} />
                 </span>
-                <span className="block truncate text-sm text-ink-muted">
+                <span className="block truncate text-sm text-ink-muted group-aria-selected:text-bg/75">
                   <Highlighted text={match.song.artist} terms={match.terms} />
                 </span>
               </span>

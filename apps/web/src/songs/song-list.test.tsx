@@ -30,7 +30,18 @@ test("shows an error when the songs fail to load", async () => {
   vi.spyOn(api, "listSongs").mockRejectedValue(new ApiError("forbidden"));
   renderWithProviders(<SongList view="grid" />);
 
-  expect(await screen.findByRole("alert")).toHaveTextContent("Could not load songs.");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load the songs");
+});
+
+test("Try again loads the songs after a failure", async () => {
+  const user = userEvent.setup();
+  vi.spyOn(api, "listSongs").mockRejectedValueOnce(new ApiError("forbidden"));
+  renderWithProviders(<SongList view="grid" />);
+
+  await user.click(await screen.findByRole("button", { name: "Try again" }));
+
+  expect(await screen.findByRole("link", { name: /Ngã Tư Không Đèn/ })).toBeInTheDocument();
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
 
 test("does not render again when its parent does", async () => {

@@ -25,9 +25,7 @@ export const Thumbnail = ({
 
   return (
     // self-start: a stretched flex item ignores aspect-ratio.
-    <span
-      className={`block aspect-video shrink-0 self-start overflow-hidden rounded-md bg-line ${className}`}
-    >
+    <span className={`block aspect-video shrink-0 self-start overflow-hidden bg-line ${className}`}>
       {state !== "failed" && (
         <img
           src={thumbnail.src}

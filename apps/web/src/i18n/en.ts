@@ -50,7 +50,11 @@ export const en = {
   },
   songs: {
     loading: "Loading songs…",
-    loadError: "Could not load songs.",
+    loadError: {
+      title: "Couldn't load the songs",
+      hint: "Check your internet connection, then try again.",
+    },
+    tryAgain: "Try again",
     title: "What do you want to sing?",
     all: "All songs",
     favorites: "Your favourites",

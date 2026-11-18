@@ -35,9 +35,22 @@ export const menuItem =
 /** A form field's label: the text above its input. */
 export const fieldLabel = "grid gap-1.5 text-sm font-medium text-ink-muted";
 
-/** A text input or select. The accent border shows which field has the focus. */
+/** A text input or select (D66): ink frame, small hard shadow; the global dashed ring shows the focus. */
 export const field =
-  "h-11 rounded-lg border border-line bg-bg px-3 text-base text-ink focus:border-accent focus:ring-1 focus:ring-accent focus:outline-hidden";
+  "h-11 border-2 border-ink bg-surface px-3 text-base text-ink shadow-hard-sm placeholder:text-ink-muted";
+
+/**
+ * D66: a row of choices in one ink frame (language, song language, grid or list). The current one (aria-pressed for
+ * buttons, aria-current for links) is filled with ink. Its transparent outline shows only in forced colours, where
+ * the fill goes.
+ */
+export const segmentGroup = "flex h-10 gap-0.5 border-2 border-ink bg-surface p-0.5 shadow-hard-sm";
+export const segment =
+  // Not transition-colors: it would fade the focus ring in too.
+  "grid min-w-8 place-items-center px-2.5 text-sm font-bold text-ink-muted transition-[color,background-color] " +
+  "not-aria-pressed:not-aria-[current=page]:hover:bg-ink/10 not-aria-pressed:not-aria-[current=page]:hover:text-ink " +
+  "aria-pressed:bg-ink aria-pressed:text-bg aria-pressed:not-focus-visible:outline aria-pressed:not-focus-visible:-outline-offset-2 aria-pressed:not-focus-visible:outline-transparent " +
+  "aria-[current=page]:bg-ink aria-[current=page]:text-bg aria-[current=page]:not-focus-visible:outline aria-[current=page]:not-focus-visible:-outline-offset-2 aria-[current=page]:not-focus-visible:outline-transparent";
 
 /**
  * A pill in a row of choices: filters, tabs, the sound switch. The current (aria-current) or pressed one is

@@ -40,9 +40,15 @@ test("Back from the player, after a long song, comes back to the same song in th
   await page.goto("/?songs=2000");
   await page.locator("main li[aria-posinset='1']").waitFor();
   await page.evaluate(() => window.scrollTo(0, 30_000));
-  // The song at the top left of the screen.
+  // The first song down the screen's left side (a fixed point can fall in the gap between two rows).
   const songAt = () =>
-    page.evaluate(() => document.elementFromPoint(150, 150)?.closest("li")?.ariaPosInSet);
+    page.evaluate(() => {
+      for (let y = 150; y < 500; y += 10) {
+        const place = document.elementFromPoint(150, y)?.closest("li")?.ariaPosInSet;
+        if (place) return place;
+      }
+      return undefined;
+    });
   await expect.poll(songAt).toBeDefined();
   const before = await songAt();
 

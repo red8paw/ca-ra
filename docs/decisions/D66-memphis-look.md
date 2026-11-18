@@ -2,7 +2,7 @@
 
 - **Status:** decided (Sam, 2026-11-18)
 - **Tags:** styling, frontend, brand
-- **Code:** `apps/web/src/index.css`, `apps/web/src/components/` (`controls.ts`, `logo-mark.tsx`,
+- **Code:** `apps/web/src/index.css`, `apps/web/src/components/` (`controls.ts`, `logo-mark.tsx`, `section-heading.tsx`,
   `memphis-shapes.tsx`, `alert.tsx`, `google-button.tsx`), `apps/web/src/auth/sign-in.tsx`,
   `apps/web/src/routes/__root.tsx`
 - **Related:** D20, D52, D54, D55
@@ -28,6 +28,10 @@
    action button.
 8. **Folder:** shared, visual-only components live in `apps/web/src/components/`.
 9. **The player keeps its look (D52):** no dots, the system font (also the lyrics' Default font).
+10. **Shared looks** in `components/controls.ts` and `components/`: `field` (ink frame, small shadow),
+    `segmentGroup` / `segment` (a row of choices, the current one filled with ink), `SectionHeading` (a coloured
+    diamond before an uppercase title). Song cards: the picture in an ink frame that lifts and tilts on hover; search
+    matches on a yellow marker. `chip` stays as it was: the player's sound switch uses it (D52).
 
 ## Why
 

@@ -49,7 +49,11 @@ export const vi: typeof en = {
   },
   songs: {
     loading: "Đang tải bài hát…",
-    loadError: "Không tải được danh sách bài hát.",
+    loadError: {
+      title: "Chưa tải được danh sách bài hát",
+      hint: "Hãy kiểm tra mạng rồi thử lại.",
+    },
+    tryAgain: "Thử lại",
     title: "Hôm nay hát bài gì?",
     all: "Tất cả bài hát",
     favorites: "Bài hát yêu thích",

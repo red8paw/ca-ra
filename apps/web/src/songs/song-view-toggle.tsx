@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { iconButton } from "../components/controls";
+import { segment, segmentGroup } from "../components/controls";
 import { songViews, type SongView } from "./song-view";
 
 const icons: Record<SongView, string> = {
@@ -17,7 +17,7 @@ export const SongViewToggle = ({
 }) => {
   const { t } = useTranslation();
   return (
-    <fieldset className="flex gap-1">
+    <fieldset className={segmentGroup}>
       <legend className="sr-only">{t("songs.view")}</legend>
       {songViews.map((option) => (
         <button
@@ -26,7 +26,7 @@ export const SongViewToggle = ({
           aria-pressed={view === option}
           aria-label={t(`songs.views.${option}`)}
           onClick={() => onChange(option)}
-          className={`${iconButton} aria-pressed:bg-ink aria-pressed:text-bg`}
+          className={`${segment} w-9`}
         >
           <svg
             viewBox="0 0 24 24"

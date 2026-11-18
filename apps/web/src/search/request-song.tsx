@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
+import { field, secondaryButton } from "../components/controls";
 import { parseYouTubeVideoId } from "./youtube-video-id";
 
 const errorKey = (error: Error) => {
@@ -28,9 +29,9 @@ export const RequestSong = () => {
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className="mt-4 rounded-2xl border border-line bg-surface/60 p-5"
+      className="mt-4 border-2 border-ink bg-surface p-5 shadow-hard"
     >
-      <h2 id={`${id}-title`} className="font-semibold">
+      <h2 id={`${id}-title`} className="text-lg font-black uppercase">
         {t("request.title")}
       </h2>
       <p className="mt-1 text-sm text-ink-muted">{t("request.hint")}</p>
@@ -42,7 +43,7 @@ export const RequestSong = () => {
           if (typeof input === "string") request.mutate(input);
         }}
       >
-        <label htmlFor={id} className="grid flex-1 gap-1 text-sm text-ink-muted">
+        <label htmlFor={id} className="grid flex-1 gap-1.5 text-sm font-medium text-ink-muted">
           {t("request.link")}
           <input
             id={id}
@@ -55,13 +56,14 @@ export const RequestSong = () => {
             autoCorrect="off"
             spellCheck={false}
             placeholder="https://youtu.be/…"
-            className="rounded-full border border-line bg-bg px-4 py-2.5 text-base text-ink focus:border-accent focus:ring-1 focus:ring-accent focus:outline-hidden"
+            className={field}
           />
         </label>
         <button
           type="submit"
           disabled={request.isPending}
-          className="rounded-full bg-accent px-5 py-2.5 font-medium text-bg disabled:opacity-60"
+          // Secondary: the page's one primary is Start a room (D68).
+          className={`${secondaryButton} h-11`}
         >
           {t("request.submit")}
         </button>

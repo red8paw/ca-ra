@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { memo, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
-import { iconButton } from "../components/controls";
+import { headerIconButton } from "../components/controls";
+import { SectionHeading } from "../components/section-heading";
 import { favoritesQuery } from "./favorites-query";
 import { SongCard } from "./song-list";
 
@@ -47,14 +48,14 @@ export const FavoriteSongs = memo(() => {
   return (
     <section aria-labelledby={id} className="mb-10">
       <div className="mb-4 flex items-center justify-between">
-        <h2 id={id} className="text-lg font-semibold">
+        <SectionHeading id={id} marker="yellow">
           {t("songs.favorites")}
-        </h2>
+        </SectionHeading>
         {/* For a mouse without a sideways wheel; hidden when the row fits. Keyboards Tab through the cards
             (the list scrolls them in), so these stay out of the Tab order and the screen reader. */}
         <div
           aria-hidden
-          className={`hidden gap-1 ${edges.start && edges.end ? "" : "any-pointer-fine:flex"}`}
+          className={`hidden gap-2 ${edges.start && edges.end ? "" : "any-pointer-fine:flex"}`}
         >
           {([-1, 1] as const).map((direction) => (
             <button
@@ -67,7 +68,7 @@ export const FavoriteSongs = memo(() => {
               onClick={() =>
                 listRef.current?.scrollBy({ left: direction * listRef.current.clientWidth * 0.8 })
               }
-              className={`${iconButton} disabled:opacity-30`}
+              className={`${headerIconButton} disabled:opacity-30`}
             >
               <svg
                 viewBox="0 0 24 24"
@@ -85,18 +86,19 @@ export const FavoriteSongs = memo(() => {
         </div>
       </div>
       {/* A shelf that scrolls sideways: many favourites don't push "All songs" down. On a phone it runs to
-          the screen's edges, so the next card peeks out. */}
+          the screen's edges, so the next card peeks out. The padding leaves room for a card's lift, tilt and
+          shadow on hover (a scrolling box clips them). */}
       <ul
         ref={listRef}
         onScroll={(event) => setEdges(edgesOf(event.currentTarget))}
-        className="-mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto sm:gap-5 px-4 pb-2 motion-safe:scroll-smooth sm:mx-0 sm:scroll-px-0 sm:px-0"
+        className="-mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pt-2 pb-4 motion-safe:scroll-smooth sm:-mx-2 sm:gap-6 sm:scroll-px-2 sm:px-2"
       >
         {starred.map((song, index) => (
-          // As wide as a grid card (3 columns, 4 from 1024 px; gap 1.25rem): the shelf reads as the grid's
+          // As wide as a grid card (3 columns, 4 from 1024 px; gap 1.5rem): the shelf reads as the grid's
           // first row.
           <li
             key={song.id}
-            className="w-40 shrink-0 snap-start sm:w-[calc((100%-2.5rem)/3)] lg:w-[calc((100%-3.75rem)/4)]"
+            className="w-40 shrink-0 snap-start sm:w-[calc((100%-3rem)/3)] lg:w-[calc((100%-4.5rem)/4)]"
           >
             {/* The first row on the page: its first images load first (D50). */}
             <SongCard song={song} priority={index < 2} layout="card" />

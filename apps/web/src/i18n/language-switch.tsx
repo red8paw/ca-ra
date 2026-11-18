@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { blurAfterMouseClick } from "../components/controls";
+import { blurAfterMouseClick, segment, segmentGroup } from "../components/controls";
 import { Tooltip } from "../components/tooltip";
 import { saveLanguage, uiLanguages, type UiLanguage } from "./language";
 
@@ -14,7 +14,7 @@ export const LanguageSwitch = () => {
   const { t, i18n } = useTranslation();
   return (
     <Tooltip label={t("language.label")}>
-      <fieldset className="flex h-10 gap-0.5 border-2 border-ink bg-surface p-0.5 shadow-hard-sm">
+      <fieldset className={segmentGroup}>
         <legend className="sr-only">{t("language.label")}</legend>
         {uiLanguages.map((language) => (
           <button
@@ -28,8 +28,7 @@ export const LanguageSwitch = () => {
               saveLanguage(language);
               void i18n.changeLanguage(language);
             }}
-            // The transparent outline shows only in forced colours, where the fill goes (like `chip`).
-            className="min-w-8 px-1.5 text-sm font-bold text-ink-muted uppercase transition-colors not-aria-pressed:hover:bg-ink/10 not-aria-pressed:hover:text-ink aria-pressed:bg-ink aria-pressed:text-bg aria-pressed:not-focus-visible:outline aria-pressed:not-focus-visible:-outline-offset-2 aria-pressed:not-focus-visible:outline-transparent"
+            className={`${segment} uppercase`}
           >
             {language}
             <span className="sr-only"> {names[language]}</span>
