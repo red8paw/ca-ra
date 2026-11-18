@@ -29,6 +29,13 @@
   --color-coral: #ff6b6b;
   --color-aqua: #4ecdc4;
   --color-on-pop: #16162b;
+  /* D72: unsung lyrics in the song's colour, the Memphis colour darker or lighter: 4.6:1 on the light paper, 7:1 on the
+     dark (less looks muddy there). */
+  --color-unsung-pink: light-dark(#c43999, #ff72cf);
+  --color-unsung-coral: light-dark(#d03f45, #ff7b7a);
+  --color-unsung-yellow: light-dark(#996c00, #cc9d1c);
+  --color-unsung-aqua: light-dark(#008078, #32b8af);
+  --color-unsung-periwinkle: light-dark(#6171a9, #8fa2de);
 
   --font-sans: "League Spartan Variable", ui-sans-serif, system-ui, sans-serif;
   /* D66: hard offset shadows, in the ink colour (light on the night paper). */
@@ -40,10 +47,19 @@
   --animate-float: float 2.4s ease-in-out 2;
   --animate-wiggle: wiggle 1.2s ease-in-out 3;
   --animate-pop-in: pop-in 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  /* D72: the player's shapes drift for the whole song; the Background setting is the pause control. */
+  --animate-drift: drift 8s ease-in-out infinite alternate;
 
   @keyframes float {
     50% {
       translate: 0 -10px;
+    }
+  }
+  /* Each shape sets where it drifts to (--drift-x, --drift-y, --drift-turn). */
+  @keyframes drift {
+    to {
+      translate: var(--drift-x) var(--drift-y);
+      rotate: var(--drift-turn);
     }
   }
   @keyframes wiggle {

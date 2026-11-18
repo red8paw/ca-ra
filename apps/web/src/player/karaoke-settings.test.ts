@@ -15,6 +15,8 @@ test.each([
   { saved: '{"size":"huge","align":"center"}', expected: { ...defaults, align: "center" } },
   // D70: Cream became Teal; a saved Cream is white.
   { saved: '{"sungColor":"cream"}', expected: defaults },
+  // D72: Calm is gone; a saved Calm moves.
+  { saved: '{"motion":"calm"}', expected: defaults },
 ])("saved $saved → $expected", ({ saved, expected }) => {
   expect(parseKaraokeSettings(saved)).toEqual(expected);
 });

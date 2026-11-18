@@ -1,6 +1,6 @@
 # D70: The player follows the theme, on the Memphis paper; a Memphis background comes later
 
-- **Status:** decided (Sam, 2026-11-18) · in progress
+- **Status:** decided (Sam, 2026-11-18) · background in D72
 - **Tags:** player, frontend, styling, lyrics
 - **Code:** `apps/web/src/player/` (`player-page.tsx`, `lyrics-canvas.tsx`, `karaoke-settings-button.tsx`),
   `apps/web/src/index.css`, `apps/web/public/theme.js`, `apps/web/src/ui/theme.ts`, `apps/web/src/auth/sign-in.tsx`,
@@ -44,4 +44,5 @@ paper.
 ## Consequences
 
 - `theme.js` no longer marks song links dark; `clearBootDarkMark` is gone.
+- D72 brings the background and the Background setting back; the old cover code is deleted.
 - E2E: `theme.spec.ts` checks the player's body and lyrics colours follow the theme, also while a song is open.

@@ -1,10 +1,10 @@
 # D55: Karaoke settings on this device; fonts self-hosted with Fontsource
 
-- **Status:** decided (Sam, 2026-11-15) · Background setting hidden by D70
+- **Status:** decided (Sam, 2026-11-15) · Background setting: Moving / Still in D72
 - **Tags:** player, lyrics, frontend, performance
 - **Code:** `apps/web/src/player/karaoke-settings.ts`, `apps/web/src/player/karaoke-settings-button.tsx`,
   `apps/web/src/player/lyrics-fonts.ts`, `apps/web/src/components/popover-button.tsx`,
-  `apps/web/src/player/lyrics-canvas.tsx`, `apps/web/src/player/cover-background.tsx`,
+  `apps/web/src/player/lyrics-canvas.tsx`, `apps/web/src/player/song-background.tsx`,
   `packages/lyrics-core/src/layout.ts`, `packages/lyrics-core/src/renderer.ts`
 - **Related:** D21, D52, D54
 

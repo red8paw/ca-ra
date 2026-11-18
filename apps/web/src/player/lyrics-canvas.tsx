@@ -4,6 +4,7 @@ import { useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { fontScales, useKaraokeSettings } from "./karaoke-settings";
 import { useLyricsFontFamily } from "./lyrics-fonts";
+import type { SongColor } from "./song-color";
 import { seek } from "./switch-source";
 
 // The tokens are read when a renderer is built: a theme change (a picked one, or the system's) builds a new one.
@@ -24,11 +25,13 @@ export const LyricsCanvas = ({
   lyrics,
   audioRef,
   delayRef,
+  songColor,
 }: {
   lyrics: SyncedLyrics;
   audioRef: RefObject<HTMLAudioElement | null>;
   /** Seconds the sound comes out after `currentTime` (the pitch shift, D57). */
   delayRef: RefObject<number>;
+  songColor?: SongColor;
 }) => {
   const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -53,10 +56,14 @@ export const LyricsCanvas = ({
     const sung = { white: "--color-ink", teal: "--color-lyrics-teal", accent: "--color-accent" }[
       sungColor
     ];
+    // D72: unsung lines in the song colour, unless it is the sung colour's family: then the highlight wouldn't show.
+    const clash = { white: undefined, teal: "aqua", accent: "pink" }[sungColor];
+    const unsung =
+      songColor && songColor !== clash ? `--color-unsung-${songColor}` : "--color-ink-faint";
     const renderer = createLyricsRenderer(ctx, lyrics, {
       colors: {
         sung: token(sung),
-        unsung: token("--color-ink-faint"),
+        unsung: token(unsung),
       },
       fontFamily: fontFamily || style.fontFamily,
       fontScale: fontScales[size],
@@ -110,7 +117,7 @@ export const LyricsCanvas = ({
       controller.abort();
     };
     // A settings change builds a new renderer: it is rare, and the layout depends on all of them.
-  }, [lyrics, audioRef, delayRef, fontFamily, size, align, sungColor, theme]);
+  }, [lyrics, audioRef, delayRef, fontFamily, size, align, sungColor, songColor, theme]);
 
   return (
     <canvas

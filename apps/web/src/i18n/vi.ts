@@ -99,7 +99,7 @@ export const vi: typeof en = {
       size: { title: "Cỡ chữ", s: "Nhỏ", m: "Vừa", l: "Lớn", xl: "Rất lớn" },
       align: { title: "Căn lề", left: "Trái", center: "Giữa" },
       sungColor: { title: "Chữ đã hát", white: "Trắng", teal: "Xanh ngọc", accent: "Hồng" },
-      motion: { title: "Nền", moving: "Chuyển động", calm: "Chậm", still: "Đứng yên" },
+      motion: { title: "Nền", moving: "Chuyển động", still: "Đứng yên" },
     },
     copyLink: "Sao chép liên kết",
     linkCopied: "Đã sao chép liên kết",

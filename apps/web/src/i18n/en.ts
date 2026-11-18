@@ -100,7 +100,7 @@ export const en = {
       size: { title: "Text size", s: "Small", m: "Medium", l: "Large", xl: "Extra large" },
       align: { title: "Alignment", left: "Left", center: "Centre" },
       sungColor: { title: "Sung words", white: "White", teal: "Teal", accent: "Pink" },
-      motion: { title: "Background", moving: "Moving", calm: "Calm", still: "Still" },
+      motion: { title: "Background", moving: "Moving", still: "Still" },
     },
     copyLink: "Copy link",
     linkCopied: "Link copied",

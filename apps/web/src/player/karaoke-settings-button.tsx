@@ -7,6 +7,7 @@ import {
   changeKaraokeSettings,
   defaultKaraokeSettings,
   lyricsSizes,
+  motions,
   sungColors,
   useKaraokeSettings,
 } from "./karaoke-settings";
@@ -52,7 +53,7 @@ const Choices = <V extends string>({
   </fieldset>
 );
 
-/** Lyrics font, size, alignment and sung colour (D55), in a native popover. */
+/** Lyrics font, size, alignment, sung colour (D55) and background motion (D72), in a native popover. */
 export const KaraokeSettingsButton = () => {
   const { t } = useTranslation();
   const settings = useKaraokeSettings();
@@ -131,8 +132,14 @@ export const KaraokeSettingsButton = () => {
           </>
         )}
       />
-      {/* shortcut: the Background choice (`motion`, D55) is hidden while D70 has no background; show it again
-          with the Memphis background, or delete it with the setting. */}
+      {/* D72: the pause control for the drifting background (WCAG 2.2.2). */}
+      <Choices
+        title={t("player.settings.motion.title")}
+        values={motions}
+        current={settings.motion}
+        choose={(motion) => changeKaraokeSettings({ motion })}
+        label={(motion) => t(`player.settings.motion.${motion}`)}
+      />
     </PopoverButton>
   );
 };

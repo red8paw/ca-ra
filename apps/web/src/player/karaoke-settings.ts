@@ -5,7 +5,7 @@ import { lyricsFonts } from "./lyrics-fonts";
 
 export const lyricsSizes = ["s", "m", "l", "xl"] as const;
 export const sungColors = ["white", "teal", "accent"] as const;
-export const motions = ["moving", "calm", "still"] as const;
+export const motions = ["moving", "still"] as const;
 
 /** Multiplies the lyrics font size the canvas width gives. */
 export const fontScales: Record<(typeof lyricsSizes)[number], number> = {

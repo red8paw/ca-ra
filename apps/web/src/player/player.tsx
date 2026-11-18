@@ -9,6 +9,7 @@ import { KeyControls } from "./key-controls";
 import { LyricsCanvas } from "./lyrics-canvas";
 import { PlaybackControls } from "./playback-controls";
 import { ShortcutsButton } from "./shortcuts-button";
+import type { SongColor } from "./song-color";
 import { switchSource } from "./switch-source";
 import { useMediaSession, type MediaInfo } from "./use-media-session";
 
@@ -18,11 +19,14 @@ type Sound = (typeof sounds)[number];
 export const Player = ({
   sources,
   lyrics,
+  songColor,
   media,
   onEnded,
 }: {
   sources: PlaybackSources;
   lyrics: SyncedLyrics;
+  /** The unsung lyrics take it (D72); the admin review player has none. */
+  songColor?: SongColor;
   /** The song for the lock screen and media keys; the admin review player has none. */
   media?: MediaInfo;
   /** A room plays its next song (D62). */
@@ -53,7 +57,7 @@ export const Player = ({
 
   return (
     <div className="space-y-4">
-      <LyricsCanvas lyrics={lyrics} audioRef={audioRef} delayRef={delayRef} />
+      <LyricsCanvas lyrics={lyrics} audioRef={audioRef} delayRef={delayRef} songColor={songColor} />
       {/* `src` is only the first source: switchSource changes it later, outside React (D42).
           crossOrigin: Web Audio gets silence from another origin's file without CORS (D57). */}
       {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- the lyrics are the captions: on the canvas, and as text inside it for screen readers */}
