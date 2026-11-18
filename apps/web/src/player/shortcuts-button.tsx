@@ -25,11 +25,12 @@ export const ShortcutsButton = () => {
       panelClassName={cornerPanel}
     >
       <h2 className="font-bold">{t("player.shortcuts.title")}</h2>
-      <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 text-sm">
+      {/* D66: thick frames and hard shadows need more room around them than thin lines. */}
+      <dl className="grid grid-cols-[auto_1fr] items-center gap-x-5 gap-y-4 text-sm">
         {keys.map(([key, action]) => (
           <div key={action} className="contents">
             <dt>
-              <kbd className="border-2 border-ink bg-bg px-2 py-0.5 font-sans font-bold shadow-hard-sm">
+              <kbd className="inline-block min-w-16 border-2 border-ink bg-bg px-2.5 py-1 text-center font-sans font-bold shadow-hard-sm">
                 {key}
               </kbd>
             </dt>
