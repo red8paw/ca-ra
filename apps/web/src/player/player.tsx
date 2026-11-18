@@ -2,7 +2,7 @@ import type { SyncedLyrics } from "@ca-ra/lyrics-core/synced-lyrics";
 import type { PlaybackSources } from "@ca-ra/supabase-api";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { blurAfterMouseClick, chip } from "../ui/controls";
+import { blurAfterMouseClick, chip } from "../components/controls";
 import { FullscreenButton } from "./fullscreen-button";
 import { KaraokeSettingsButton } from "./karaoke-settings-button";
 import { KeyControls } from "./key-controls";

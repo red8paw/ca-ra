@@ -3,7 +3,7 @@ import { useEffect, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { profileKey, useProfile } from "./use-profile";
-import { MicIcon } from "../ui/mic-icon";
+import { MicIcon } from "../components/mic-icon";
 import { clearBootDarkMark } from "../ui/theme";
 
 const SignIn = () => {

@@ -2,7 +2,7 @@ import { ApiError, isPipelineStep, type AdminSong, type PipelineStep } from "@ca
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
-import { primaryButton, secondaryButton } from "../ui/controls";
+import { primaryButton, secondaryButton } from "../components/controls";
 
 // The song list and the song page show the same buttons for the song's current job (D49).
 

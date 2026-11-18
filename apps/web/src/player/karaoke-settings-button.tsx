@@ -1,8 +1,8 @@
 import { lyricsAligns } from "@ca-ra/lyrics-core/layout";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { blurAfterMouseClick, chip } from "../ui/controls";
-import { PopoverButton } from "../ui/popover-button";
+import { blurAfterMouseClick, chip } from "../components/controls";
+import { PopoverButton } from "../components/popover-button";
 import {
   changeKaraokeSettings,
   defaultKaraokeSettings,

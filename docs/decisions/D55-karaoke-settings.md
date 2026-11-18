@@ -3,7 +3,7 @@
 - **Status:** decided (Sam, 2026-11-15)
 - **Tags:** player, lyrics, frontend, performance
 - **Code:** `apps/web/src/player/karaoke-settings.ts`, `apps/web/src/player/karaoke-settings-button.tsx`,
-  `apps/web/src/player/lyrics-fonts.ts`, `apps/web/src/ui/popover-button.tsx`,
+  `apps/web/src/player/lyrics-fonts.ts`, `apps/web/src/components/popover-button.tsx`,
   `apps/web/src/player/lyrics-canvas.tsx`, `apps/web/src/player/cover-background.tsx`,
   `packages/lyrics-core/src/layout.ts`, `packages/lyrics-core/src/renderer.ts`
 - **Related:** D21, D52, D54

@@ -7,8 +7,8 @@ import { useProfile } from "../auth/use-profile";
 import { PlayerPage } from "../player/player-page";
 import { SearchBox } from "../search/search-box";
 import { Thumbnail } from "../songs/thumbnail";
-import { secondaryButton } from "../ui/controls";
-import { NotFound } from "../ui/not-found";
+import { secondaryButton } from "../components/controls";
+import { NotFound } from "../components/not-found";
 import { useCopyLink } from "../ui/use-copy-link";
 
 // D62: polling, not Realtime. TanStack pauses it while the tab is hidden.

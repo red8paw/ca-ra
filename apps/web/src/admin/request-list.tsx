@@ -11,7 +11,7 @@ import { requestsQuery } from "./requests-query";
 import { approveErrorKey, parseSongInfo } from "./song-info";
 import { SongInfoForm } from "./song-info-form";
 import { youtubeVideoQuery } from "./youtube-video";
-import { secondaryButton } from "../ui/controls";
+import { secondaryButton } from "../components/controls";
 
 const RequestItem = ({ request }: { request: OpenRequest }) => {
   const { t } = useTranslation();

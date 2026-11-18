@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { PillSelect } from "../ui/pill-select";
+import { PillSelect } from "../components/pill-select";
 import { isUiLanguage, saveLanguage, uiLanguages, type UiLanguage } from "./language";
 
 // Each language is named in itself, so a reader can find their own.

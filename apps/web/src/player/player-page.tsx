@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { Thumbnail } from "../songs/thumbnail";
-import { NotFound } from "../ui/not-found";
+import { NotFound } from "../components/not-found";
 import { clearBootDarkMark } from "../ui/theme";
 import { useDocumentTitle } from "../ui/use-document-title";
 import { CoverBackground } from "./cover-background";

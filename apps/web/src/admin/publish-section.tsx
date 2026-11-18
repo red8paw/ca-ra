@@ -2,7 +2,7 @@ import type { AdminSong } from "@ca-ra/supabase-api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
-import { primaryButton } from "../ui/controls";
+import { primaryButton } from "../components/controls";
 
 /** Publish from review; unpublish a published song (to edit its lyrics). Other stages: nothing. */
 export const PublishSection = ({ song }: { song: AdminSong }) => {

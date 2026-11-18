@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import { blurAfterMouseClick, chip } from "../ui/controls";
+import { blurAfterMouseClick, chip } from "../components/controls";
 import { createPitchShift, maxSemitones, type PitchShift } from "./pitch-shift";
 
 /**

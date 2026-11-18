@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { PopoverButton } from "../ui/popover-button";
+import { PopoverButton } from "../components/popover-button";
 import { seekStepSeconds } from "./playback-controls";
 
 const keys = [

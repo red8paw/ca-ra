@@ -6,7 +6,7 @@ import { adminSongsQuery } from "../admin/admin-songs-query";
 import { requestsQuery } from "../admin/requests-query";
 import { matchesFilter } from "../admin/song-filters";
 import { useIsAdmin } from "../auth/use-profile";
-import { chip } from "../ui/controls";
+import { chip } from "../components/controls";
 
 // oxlint-disable-next-line react/only-export-components -- a route file exports `Route` with its component (D38)
 const CountBadge = ({

@@ -4,7 +4,7 @@ import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { refetchWhileActive } from "./refetch";
-import { primaryButton } from "../ui/controls";
+import { primaryButton } from "../components/controls";
 
 const saveErrorKey = (error: Error) => {
   if (!(error instanceof ApiError)) return "admin.lyrics.saveError";

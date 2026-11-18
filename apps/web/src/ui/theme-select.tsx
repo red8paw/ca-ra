@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { PillSelect } from "./pill-select";
+import { PillSelect } from "../components/pill-select";
 import { isTheme, readTheme, saveTheme, themes, type Theme } from "./theme";
 
 // Sun, moon, and a screen for "same as the system".

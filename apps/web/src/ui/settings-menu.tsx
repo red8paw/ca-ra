@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { SignOutButton } from "../auth/auth-gate";
 import { useProfile } from "../auth/use-profile";
 import { LanguageSelect } from "../i18n/language-select";
-import { blurAfterMouseClick, iconButton } from "./controls";
+import { blurAfterMouseClick, iconButton } from "../components/controls";
 import { ThemeSelect } from "./theme-select";
 
 /**

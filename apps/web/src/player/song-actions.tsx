@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { favoritesQuery } from "../songs/favorites-query";
-import { blurAfterMouseClick, iconButton } from "../ui/controls";
+import { blurAfterMouseClick, iconButton } from "../components/controls";
 import { useCopyLink } from "../ui/use-copy-link";
 
 const favoritesKey = favoritesQuery.queryKey;

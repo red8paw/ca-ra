@@ -1,6 +1,6 @@
 import { languages, type SongInfo } from "@ca-ra/supabase-api";
 import { useTranslation } from "react-i18next";
-import { field, fieldLabel, primaryButton } from "../ui/controls";
+import { field, fieldLabel, primaryButton } from "../components/controls";
 
 type SongInfoFormProps = {
   defaultValues?: SongInfo;

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Thumbnail } from "../songs/thumbnail";
-import { chip } from "../ui/controls";
+import { chip } from "../components/controls";
 import { adminSongsQuery } from "./admin-songs-query";
 import { adminActions, adminList, adminRow, adminThumbnail } from "./admin-rows";
 import { RetryButton, StopButton } from "./job-buttons";

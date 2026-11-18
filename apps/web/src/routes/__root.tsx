@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import { AdminLink } from "../admin/admin-gate";
 import { AuthGate } from "../auth/auth-gate";
 import { StartRoomButton } from "../rooms/start-room-button";
-import { MicIcon } from "../ui/mic-icon";
-import { NotFound } from "../ui/not-found";
+import { MicIcon } from "../components/mic-icon";
+import { NotFound } from "../components/not-found";
 import { SettingsMenu } from "../ui/settings-menu";
 
 // oxlint-disable-next-line react/only-export-components -- a route file exports `Route` with its components (D38)

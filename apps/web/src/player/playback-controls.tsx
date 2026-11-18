@@ -2,7 +2,7 @@ import type { LyricLine } from "@ca-ra/lyrics-core/synced-lyrics";
 import { currentLineIndex } from "@ca-ra/lyrics-core/timeline";
 import { useEffect, useState, type CSSProperties, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import { isTyping } from "../ui/controls";
+import { isTyping } from "../components/controls";
 import { formatTime } from "../ui/format-time";
 import { seek } from "./switch-source";
 

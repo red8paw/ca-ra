@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { iconButton } from "../ui/controls";
+import { iconButton } from "../components/controls";
 import { songViews, type SongView } from "./song-view";
 
 const icons: Record<SongView, string> = {

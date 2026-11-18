@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { blurAfterMouseClick, iconButton } from "../ui/controls";
+import { blurAfterMouseClick, iconButton } from "../components/controls";
 
 /** Full screen for singing in front of a TV. Hidden where the browser can't (iPhone Safari). */
 export const FullscreenButton = () => {

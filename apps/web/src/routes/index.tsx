@@ -8,7 +8,7 @@ import { FavoriteSongs } from "../songs/favorite-songs";
 import { SongList } from "../songs/song-list";
 import { loadSongView, saveSongView } from "../songs/song-view";
 import { SongViewToggle } from "../songs/song-view-toggle";
-import { chip } from "../ui/controls";
+import { chip } from "../components/controls";
 
 // D21: the URL is user input. A bad `q` becomes no query, not an error page.
 // The router reads values as JSON, so a typed `?q=3107` (a song title) arrives as a number.

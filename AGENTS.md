@@ -100,7 +100,7 @@ supabase/              schema, RLS policies, SQL functions
 
 A change that shows UI is done when it works **and** looks finished. Design target: `docs/player-style.md`, D52, D54.
 
-- Reuse before you style: the classes in `apps/web/src/ui/controls.ts` (`primaryButton`, `secondaryButton`,
+- Reuse before you style: the classes in `apps/web/src/components/controls.ts` (`primaryButton`, `secondaryButton`,
   `field`, `fieldLabel`, `chip`, …) and the colour tokens in `apps/web/src/index.css`. No one-off borders, paddings
   or colours. A new shared look goes into `controls.ts` (or a token), then into the code.
 - One accent (primary) action per view. Every `role="alert"` uses `text-danger`; a success message `text-success`.

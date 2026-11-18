@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { usePlayback } from "../player/use-playback";
-import { primaryButton } from "../ui/controls";
+import { primaryButton } from "../components/controls";
 
 // D51: the line plays from a little before it, slowly, so each word is easy to catch.
 const leadInSeconds = 2;

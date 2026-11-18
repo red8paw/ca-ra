@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { memo, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
-import { iconButton } from "../ui/controls";
+import { iconButton } from "../components/controls";
 import { favoritesQuery } from "./favorites-query";
 import { SongCard } from "./song-list";
 

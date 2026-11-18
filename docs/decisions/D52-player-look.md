@@ -5,7 +5,7 @@
 - **Tags:** player, frontend, performance, lyrics
 - **Code:** `apps/web/src/player/` (`cover-background.tsx`, `cover-sprites.ts`, `player-page.tsx`, `player.tsx`,
   `playback-controls.tsx`, `lyrics-canvas.tsx`, `song-actions.tsx`, `fullscreen-button.tsx`,
-  `shortcuts-button.tsx`, `use-media-session.ts`, `switch-source.ts` `seek`), `apps/web/src/ui/controls.ts`,
+  `shortcuts-button.tsx`, `use-media-session.ts`, `switch-source.ts` `seek`), `apps/web/src/components/controls.ts`,
   `apps/web/src/index.css`, `apps/web/src/routes/__root.tsx`, `packages/lyrics-core/src/renderer.ts`,
   `packages/lyrics-core/src/layout.ts`, `packages/lyrics-core/src/timeline.ts` (`lyricItems`)
 - **Related:** D14, D41, D42, D50, [`../player-style.md`](../player-style.md)
