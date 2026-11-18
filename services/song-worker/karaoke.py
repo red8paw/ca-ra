@@ -13,6 +13,10 @@ MIN_BREAK_SECONDS = 3.0
 # The last words stable-ts can't align are dropped (drop_unaligned_ending); more lost than this is a
 # bad match.
 MIN_ALIGNED_SHARE = 0.9
+# A pause this long inside a line is a word stable-ts put in the wrong place (alignment-review.md)...
+SPLIT_SECONDS = 3.0
+# ...when the misplaced part sits this close to the next (or the previous) line.
+GLUED_SECONDS = 2.0
 
 
 class BadAlignment(Exception):
@@ -41,14 +45,52 @@ def drop_unaligned_ending(segments: list[dict[str, Any]]) -> list[dict[str, Any]
     return kept
 
 
+def shifted(word: dict[str, Any], start: float) -> dict[str, Any]:
+    return {**word, "start": start, "end": start + word["end"] - word["start"]}
+
+
+def fix_split_lines(segments: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Puts back the words stable-ts glued to a neighbouring line, far from the rest of their own line
+    (alignment-review.md, types A and C). The sung word stays where the singer is: next to its line.
+
+    A, a parked last word: alone after a long pause, it ends just before the next line. It was
+    sung right after the word before it, often as a held note: it moves back there.
+    C, early first words: fewer than the rest of the line, they start just after the previous
+    line. They move forward, to end where the rest of their line starts."""
+    fixed = []
+    for index, segment in enumerate(segments):
+        words = list(segment["words"])
+        before = fixed[-1] if fixed else None
+        after = segments[index + 1] if index + 1 < len(segments) else None
+        gaps = [
+            i for i in range(1, len(words)) if words[i]["start"] - words[i - 1]["end"] > SPLIT_SECONDS
+        ]
+        if gaps:
+            i = gaps[0]
+            if (
+                i == len(words) - 1
+                and after is not None
+                and after["start"] - words[-1]["end"] < GLUED_SECONDS
+            ):
+                words[-1] = shifted(words[-1], words[-2]["end"])
+            elif (
+                i < len(words) - i
+                and before is not None
+                and words[0]["start"] - before["end"] < GLUED_SECONDS
+            ):
+                delta = words[i]["start"] - words[i - 1]["end"]
+                words[:i] = [shifted(word, word["start"] + delta) for word in words[:i]]
+        fixed.append({**segment, "words": words, "start": words[0]["start"], "end": words[-1]["end"]})
+    return fixed
+
+
 def convert(aligned: dict[str, Any], song: Song) -> dict[str, Any]:
     words: list[dict[str, Any]] = []
     lines: list[dict[str, Any]] = []
-    for segment in drop_unaligned_ending(aligned["segments"]):
-        segment_words = segment.get("words") or []
-        # A line without words would point to words that don't exist.
-        if not segment_words:
-            continue
+    # A line without words would point to words that don't exist.
+    segments = [segment for segment in drop_unaligned_ending(aligned["segments"]) if segment["words"]]
+    for segment in fix_split_lines(segments):
+        segment_words = segment["words"]
         first = len(words)
         for index, word in enumerate(segment_words):
             words.append(

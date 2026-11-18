@@ -1,7 +1,7 @@
 import pytest
 
 from api import Song
-from karaoke import BadAlignment, convert
+from karaoke import BadAlignment, convert, fix_split_lines
 
 song = Song(
     id="s1",
@@ -127,3 +127,84 @@ def test_keeps_a_word_with_no_duration_before_the_ending():
     }
 
     assert len(convert(aligned, song)["words"]) == 3
+
+
+def timings(segments: list[dict]) -> list[list[tuple[float, float]]]:
+    return [[(round(w["start"], 3), round(w["end"], 3)) for w in s["words"]] for s in segments]
+
+
+# (start, end) per word, one list per line: before and after the fix.
+@pytest.mark.parametrize(
+    ("case", "lines", "fixed"),
+    [
+        (
+            "A: a parked last word moves back after the word before it",
+            [[(1, 2), (2, 3), (9.5, 9.8)], [(10, 11)]],
+            [[(1, 2), (2, 3), (3, 3.3)], [(10, 11)]],
+        ),
+        (
+            "A: a last word far from the next line stays",
+            [[(1, 2), (2, 3), (9.5, 9.8)], [(20, 21)]],
+            None,
+        ),
+        (
+            "A and C: a pause of 3 s or less is the singer's",
+            [[(0, 1)], [(2.5, 3), (3, 4), (7, 8)], [(8.5, 9)]],
+            None,
+        ),
+        (
+            "A: the last line has no next line to judge by",
+            [[(1, 2), (2, 3), (9.5, 9.8)]],
+            None,
+        ),
+        (
+            "C: early first words move forward, to end where the rest starts",
+            [[(0, 2)], [(2.5, 3), (3, 3.5), (10, 11), (11, 12), (12, 13)]],
+            [[(0, 2)], [(9, 9.5), (9.5, 10), (10, 11), (11, 12), (12, 13)]],
+        ),
+        (
+            "C: as many words before the pause as after it stay",
+            [[(0, 2)], [(2.5, 3), (3, 3.5), (10, 11), (11, 12)]],
+            None,
+        ),
+        (
+            "C: first words far from the previous line stay",
+            [[(0, 2)], [(5, 6), (10, 11), (11, 12)]],
+            None,
+        ),
+        (
+            "C: the first line has no previous line to judge by",
+            [[(2.5, 3), (10, 11), (11, 12)]],
+            None,
+        ),
+    ],
+)
+def test_fix_split_lines(case, lines, fixed):
+    segments = [segment("x", *(word("w", a, b) for a, b in line)) for line in lines]
+
+    result = fix_split_lines(segments)
+
+    assert timings(result) == (fixed or lines)
+    assert [(s["start"], s["end"]) for s in result] == [
+        (s["words"][0]["start"], s["words"][-1]["end"]) for s in result
+    ]
+
+
+def test_the_karaoke_line_ends_with_its_moved_last_word():
+    aligned = {
+        "segments": [
+            segment(" một hai", word(" một", 1.0, 2.0), word(" hai", 8.5, 9.0)),
+            segment(" ba", word(" ba", 10.0, 10.5)),
+        ]
+    }
+
+    result = convert(aligned, song)
+
+    assert result["words"][1] == {
+        "text": "hai",
+        "start": 2.0,
+        "end": 2.5,
+        "lineIndex": 0,
+        "wordIndex": 1,
+    }
+    assert result["lines"][0]["end"] == 2.0 + 0.5
