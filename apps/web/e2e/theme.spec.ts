@@ -3,12 +3,10 @@ import { expect, test, type Page } from "@playwright/test";
 const bodyColor = (page: Page) =>
   page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
-/** The lyrics canvas's ink: its most opaque pixel is lighter or darker than the paper. An unresolved light-dark()
- * token would draw in the default black, also in dark (D54). */
+/** The lyrics canvas's ink: its most opaque pixel is light or dark. An unresolved light-dark() token would draw in
+ * the default black, also in dark (D54). */
 const lyricsInk = (page: Page) =>
   page.getByLabel("Synced lyrics").evaluate((c: HTMLCanvasElement) => {
-    const paper = getComputedStyle(document.body).backgroundColor.match(/\d+/g)?.map(Number) ?? [];
-    const paperBrightness = paper.slice(0, 3).reduce((sum, v) => sum + v, 0) / 3;
     const pixels = c.getContext("2d")?.getImageData(0, 0, c.width, c.height).data ?? [];
     let best = 0;
     let brightness = 0;
@@ -17,7 +15,7 @@ const lyricsInk = (page: Page) =>
       if (a > best) [best, brightness] = [a, (r + g + b) / 3];
     }
     if (best === 0) return "none";
-    return brightness > paperBrightness ? "light" : "dark";
+    return brightness > 128 ? "light" : "dark";
   });
 
 test.describe("with a light system theme", () => {

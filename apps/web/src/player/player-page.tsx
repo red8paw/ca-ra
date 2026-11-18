@@ -11,7 +11,7 @@ import { useDocumentTitle } from "../ui/use-document-title";
 import { Player } from "./player";
 import { SongActions } from "./song-actions";
 import { SongBackground } from "./song-background";
-import { useSongColor } from "./song-color";
+import { useShapeColors } from "./song-colors";
 import { usePlayback } from "./use-playback";
 
 const placeholder = "bg-ink/10 motion-safe:animate-pulse";
@@ -37,7 +37,7 @@ export const PlayerPage = ({ songId, onEnded }: { songId: string; onEnded?: () =
   const { t } = useTranslation();
   const song = useQuery({ queryKey: ["songs", songId], queryFn: () => api.getSong(songId) });
   const { sources, lyrics } = usePlayback(songId);
-  const songColor = useSongColor(song.data?.thumbnail.src);
+  const shapeColors = useShapeColors(song.data?.thumbnail.src);
   useDocumentTitle(song.data?.title);
 
   // An unknown or unpublished song (RLS hides it): say it isn't there, not that loading failed.
@@ -65,7 +65,7 @@ export const PlayerPage = ({ songId, onEnded }: { songId: string; onEnded?: () =
     // D70: the player follows the theme, on the Memphis paper.
     // The cover column (280 px) starts at the header logo; the lyrics take the rest.
     <article className="grid gap-6 md:grid-cols-[17.5rem_minmax(0,1fr)] md:items-center md:gap-12">
-      {songColor && <SongBackground color={songColor} />}
+      {shapeColors && <SongBackground colors={shapeColors} />}
       {/* min-w-0: a grid item is at least as wide as its content, and the truncated title doesn't wrap. */}
       <header className="flex min-w-0 items-center gap-4 md:flex-col md:gap-5">
         {/* D52: a square crop of the 16:9 thumbnail, which fills the square's height. */}
@@ -101,7 +101,6 @@ export const PlayerPage = ({ songId, onEnded }: { songId: string; onEnded?: () =
         <Player
           sources={sources.data}
           lyrics={lyrics.data}
-          songColor={songColor}
           media={
             song.data && {
               title: song.data.title,
