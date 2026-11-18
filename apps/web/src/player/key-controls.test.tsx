@@ -30,7 +30,7 @@ test("starts in the song's key, without loading the pitch shift", () => {
   expect(createPitchShift).not.toHaveBeenCalled();
 });
 
-test("− / + move one semitone, from −6 to +6; Reset goes back to 0", async () => {
+test("− / + move one semitone, from −6 to +6", async () => {
   const { pitch, user } = setup();
   const up = screen.getByRole("button", { name: "Key up" });
   const down = screen.getByRole("button", { name: "Key down" });
@@ -42,8 +42,7 @@ test("− / + move one semitone, from −6 to +6; Reset goes back to 0", async (
   for (let i = 0; i < 7; i++) await user.click(up);
   expect(screen.getByRole("status")).toHaveTextContent("+6");
 
-  await user.click(screen.getByRole("button", { name: "Reset" }));
-  for (let i = 0; i < 8; i++) await user.click(down);
+  for (let i = 0; i < 14; i++) await user.click(down);
   expect(screen.getByRole("status")).toHaveTextContent("-6");
   expect(pitch.setSemitones).toHaveBeenLastCalledWith(-6);
 });

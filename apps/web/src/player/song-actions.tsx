@@ -39,7 +39,7 @@ export const SongActions = ({ songId }: { songId: string }) => {
   const { status: copyStatus, copy: copyLink } = useCopyLink();
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2 sm:gap-3">
       <button
         type="button"
         aria-label={t("player.favorite")}

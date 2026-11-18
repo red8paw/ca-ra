@@ -4,7 +4,7 @@ import { blurAfterMouseClick, segment, segmentGroup } from "../components/contro
 import { createPitchShift, maxSemitones, type PitchShift } from "./pitch-shift";
 
 /**
- * D57: − / + change the key one semitone (−6 … +6); Reset goes back to the original. Each song starts in its own
+ * D57: − / + change the key one semitone (−6 … +6). Each song starts in its own
  * key. The pitch shift loads on the first change, so a song that is never transposed doesn't download it.
  */
 export const KeyControls = ({
@@ -75,7 +75,6 @@ export const KeyControls = ({
         {semitones > 0 ? `+${semitones}` : semitones}
       </output>
       {button(t("player.key.up"), "+", semitones + 1)}
-      {button(t("player.key.reset"), t("player.key.reset"), 0)}
     </fieldset>
   );
 };

@@ -17,7 +17,6 @@ import type {
 export type PlaybackSources = {
   originalUrl: string;
   instrumentalUrl: string;
-  vocalsUrl: string;
   syncedLyricsUrl: string;
 };
 

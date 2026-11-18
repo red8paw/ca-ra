@@ -92,7 +92,6 @@ export const publishedSongRowSchema = songRowSchema
 export const playbackFilesRowSchema = z.object({
   original_audio_path: z.string().min(1),
   instrumental_path: z.string().min(1),
-  vocals_path: z.string().min(1),
   synced_lyrics_path: z.string().min(1),
 });
 

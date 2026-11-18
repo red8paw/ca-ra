@@ -52,7 +52,7 @@ app).
 | [D39](D39-api-module.md)                       | The app imports one `api` module; each test file mocks it                 | decided                                  | architecture, frontend, testing            |
 | [D40](D40-lyrics-format-in-lyrics-core.md)     | The synced lyrics format lives in lyrics-core                             | decided                                  | lyrics, architecture, validation           |
 | [D41](D41-highlight-follows-timestamps.md)     | The word highlight follows the JSON timestamps exactly                    | decided · revisit with real data         | lyrics, player                             |
-| [D42](D42-switch-audio-source.md)              | The player switches the audio source (demo)                               | decided · play timing in D58; pitch D57  | audio, player, performance                 |
+| [D42](D42-switch-audio-source.md)              | The player switches the audio source (demo)                               | decided · D57, D58; no vocals in D71     | audio, player, performance                 |
 | [D43](D43-search-two-indexes.md)               | Search: two indexes, one search box                                       | decided · lyrics search in D61           | search, performance, lyrics                |
 | [D44](D44-generated-songs.md)                  | Generated songs to test search at scale                                   | decided                                  | search, performance, testing               |
 | [D45](D45-auth-slice.md)                       | Auth slice: database first, test sessions, session storage                | decided                                  | auth, security, testing, supabase          |
@@ -67,7 +67,7 @@ app).
 | [D54](D54-light-dark-system-theme.md)          | Light, dark and system theme; the player stays dark                       | decided · D66, D67; player in D70        | styling, frontend                          |
 | [D55](D55-karaoke-settings.md)                 | Karaoke settings on this device; fonts self-hosted with Fontsource        | decided                                  | player, lyrics, frontend, performance      |
 | [D56](D56-deploy-from-ci.md)                   | Deploy from GitHub Actions after every check passes                       | decided                                  | hosting, ci, security                      |
-| [D57](D57-pitch-shift.md)                      | Pitch shift with Signalsmith Stretch (WASM in an AudioWorklet)            | decided                                  | audio, player, performance, security       |
+| [D57](D57-pitch-shift.md)                      | Pitch shift with Signalsmith Stretch (WASM in an AudioWorklet)            | decided · no Reset in D71                | audio, player, performance, security       |
 | [D58](D58-autoplay.md)                         | The song starts by itself; a sound switch plays at once                   | decided                                  | audio, player                              |
 | [D59](D59-youtube-oembed.md)                   | Video titles and a song guess from YouTube oEmbed, in the admin's browser | decided                                  | admin, frontend, security, validation      |
 | [D60](D60-long-lists.md)                       | Long lists: load every song, virtualize the DOM, no paging                | decided · home list built                | performance, frontend, search, data, admin |
@@ -81,3 +81,4 @@ app).
 | [D68](D68-room-card-on-home.md)                | Start a room is a card on the home page, not a header button              | decided                                  | frontend, rooms                            |
 | [D69](D69-player-chrome-memphis.md)            | The player's controls are Memphis; lyrics and background stay D52         | decided · font and page in D70           | player, frontend, styling, lyrics          |
 | [D70](D70-player-follows-theme.md)             | The player follows the theme, on the Memphis paper                        | decided · in progress                    | player, frontend, styling, lyrics          |
+| [D71](D71-no-vocals-only-no-key-reset.md)      | The player drops "Vocals only" and the Key Reset button                   | decided                                  | player, audio, frontend                    |

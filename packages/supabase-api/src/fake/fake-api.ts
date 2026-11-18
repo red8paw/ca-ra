@@ -201,7 +201,6 @@ export const createFakeApi = ({
         return {
           originalUrl: `${CDN_BASE_URL}/${files.data.original_audio_path}`,
           instrumentalUrl: `${CDN_BASE_URL}/${files.data.instrumental_path}`,
-          vocalsUrl: `${CDN_BASE_URL}/${files.data.vocals_path}`,
           syncedLyricsUrl: fileUrl(files.data.synced_lyrics_path),
         };
       }),

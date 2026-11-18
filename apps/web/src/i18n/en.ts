@@ -14,7 +14,7 @@ export const en = {
     pitch: "Sing Vietnamese and English songs with lyrics that follow the music, word by word.",
     features: {
       lyrics: "Lyrics highlighted word by word",
-      sound: "Instrumental, original or vocals only",
+      sound: "Instrumental or original",
       languages: "Use it in English or Vietnamese",
     },
     signIn: "Sign in with Google",
@@ -76,12 +76,11 @@ export const en = {
     backToSongs: "Back to the songs",
     lyrics: "Synced lyrics",
     sound: "Sound",
-    sounds: { instrumental: "Instrumental", original: "Original", vocals: "Vocals only" },
+    sounds: { instrumental: "Instrumental", original: "Original" },
     key: {
       title: "Key",
       down: "Key down",
       up: "Key up",
-      reset: "Reset",
       unavailable: "Key change isn't available in this browser.",
     },
     favorite: "Favourite",

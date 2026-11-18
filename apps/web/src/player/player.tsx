@@ -12,7 +12,7 @@ import { ShortcutsButton } from "./shortcuts-button";
 import { switchSource } from "./switch-source";
 import { useMediaSession, type MediaInfo } from "./use-media-session";
 
-const sounds = ["instrumental", "original", "vocals"] as const;
+const sounds = ["instrumental", "original"] as const;
 type Sound = (typeof sounds)[number];
 
 export const Player = ({
@@ -43,7 +43,6 @@ export const Player = ({
   const urls: Record<Sound, string> = {
     instrumental: sources.instrumentalUrl,
     original: sources.originalUrl,
-    vocals: sources.vocalsUrl,
   };
 
   const choose = (next: Sound) => {
@@ -85,7 +84,7 @@ export const Player = ({
           ))}
         </fieldset>
         <KeyControls audioRef={audioRef} delayRef={delayRef} />
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">
           <KaraokeSettingsButton />
           <ShortcutsButton />
           <FullscreenButton />

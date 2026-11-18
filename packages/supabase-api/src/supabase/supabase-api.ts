@@ -149,7 +149,6 @@ export const createSupabaseApi = (client: SupabaseClient, storage?: UrlStorage):
     return {
       originalUrl: url(files.data.original_audio_path),
       instrumentalUrl: url(files.data.instrumental_path),
-      vocalsUrl: url(files.data.vocals_path),
       syncedLyricsUrl: url(files.data.synced_lyrics_path),
     };
   },

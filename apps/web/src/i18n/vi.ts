@@ -13,7 +13,7 @@ export const vi: typeof en = {
     pitch: "Hát nhạc Việt và nhạc tiếng Anh với lời chạy theo nhạc, từng chữ một.",
     features: {
       lyrics: "Lời bài hát sáng lên theo từng chữ",
-      sound: "Nhạc beat, bản gốc hoặc chỉ giọng hát",
+      sound: "Nhạc beat hoặc bản gốc",
       languages: "Dùng bằng tiếng Việt hoặc tiếng Anh",
     },
     signIn: "Đăng nhập bằng Google",
@@ -75,12 +75,11 @@ export const vi: typeof en = {
     backToSongs: "Quay lại danh sách bài hát",
     lyrics: "Lời bài hát",
     sound: "Âm thanh",
-    sounds: { instrumental: "Nhạc beat", original: "Bản gốc", vocals: "Chỉ giọng hát" },
+    sounds: { instrumental: "Nhạc beat", original: "Bản gốc" },
     key: {
       title: "Tông",
       down: "Hạ tông",
       up: "Nâng tông",
-      reset: "Đặt lại",
       unavailable: "Trình duyệt này không đổi tông được.",
     },
     favorite: "Yêu thích",

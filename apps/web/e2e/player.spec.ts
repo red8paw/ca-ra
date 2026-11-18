@@ -49,7 +49,7 @@ test("a song shows its lyrics on the canvas and switches sound at the same posit
 
   // Two quick clicks: the second is ignored while the first file loads, so the song keeps its place.
   await page.getByRole("button", { name: "Original" }).click();
-  await page.getByRole("button", { name: "Vocals only" }).click();
+  await page.getByRole("button", { name: "Instrumental" }).click();
 
   // While the new file loads, the canvas keeps showing 30 s, not the first line.
   expect(await canvasPixels()).toBe(at30);

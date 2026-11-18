@@ -155,10 +155,10 @@ describe.each(backends)("$name", (backend) => {
       });
     });
 
-    test("playback sources: original, instrumental, vocals and synced lyrics", async () => {
+    test("playback sources: original, instrumental and synced lyrics", async () => {
       const sources = await api.user.getPlaybackSources(songIds.published);
 
-      expect(sources.vocalsUrl).toMatch(/\/vocals\.mp3(\?|$)/);
+      expect(sources.instrumentalUrl).toMatch(/\/instrumental\.mp3(\?|$)/);
       expect(sources.syncedLyricsUrl).toMatch(/\/karaoke\.json(\?|$)/);
     });
 
