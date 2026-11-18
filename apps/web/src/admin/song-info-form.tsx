@@ -1,6 +1,7 @@
 import { languages, type SongInfo } from "@ca-ra/supabase-api";
 import { useTranslation } from "react-i18next";
 import { field, fieldLabel, primaryButton } from "../components/controls";
+import { RequiredMark } from "../components/required-mark";
 
 type SongInfoFormProps = {
   defaultValues?: SongInfo;
@@ -28,7 +29,10 @@ export const SongInfoForm = ({
         }}
       >
         <label className={fieldLabel}>
-          {t("admin.songInfo.title")}
+          <span>
+            {t("admin.songInfo.title")}
+            <RequiredMark />
+          </span>
           <input
             name="title"
             defaultValue={defaultValues?.title}
@@ -38,7 +42,10 @@ export const SongInfoForm = ({
           />
         </label>
         <label className={fieldLabel}>
-          {t("admin.songInfo.artist")}
+          <span>
+            {t("admin.songInfo.artist")}
+            <RequiredMark />
+          </span>
           <input
             name="artist"
             defaultValue={defaultValues?.artist}

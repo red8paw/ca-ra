@@ -38,9 +38,12 @@ export const menuItem =
 /** A form field's label: the text above its input. */
 export const fieldLabel = "grid gap-1.5 text-sm font-medium text-ink-muted";
 
-/** A text input or select (D66): ink frame, small hard shadow; the global dashed ring shows the focus. */
+/**
+ * A text input or select (D66): ink frame, small hard shadow. Focused, like the search: the shadow grows in accent
+ * pink instead of the dashed ring (the accent keeps 4.5:1 on the paper, so the focus stays clear).
+ */
 export const field =
-  "h-11 border-2 border-ink bg-surface px-3 text-base text-ink shadow-hard-sm placeholder:text-ink-muted";
+  "h-11 border-2 border-ink bg-surface px-3 text-base text-ink shadow-hard-sm transition-shadow placeholder:text-ink-muted focus:shadow-[5px_5px_0_var(--color-accent)] focus-visible:outline-none";
 
 /**
  * D66: a row of choices in one ink frame (language, song language, grid or list). The current one (aria-pressed for

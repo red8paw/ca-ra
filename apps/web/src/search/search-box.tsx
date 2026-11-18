@@ -236,8 +236,25 @@ export const SearchBox = ({ initialQuery = "", onQueryChange, onChoose }: Search
       )}
       {/* oxlint-enable jsx-a11y/prefer-tag-over-role, jsx-a11y/interactive-supports-focus, jsx-a11y/click-events-have-key-events */}
       {/* <output> is a live region (role status). Always in the DOM, so screen readers announce the message. */}
-      <output className="mt-3 block empty:hidden">
-        {noResults && t("search.noResults", { query: deferredQuery.trim() })}
+      {/* D66: in the accent colour with an icon, so it's noticed; the request form follows it. */}
+      <output className="mt-4 flex items-center gap-2 font-bold text-accent empty:hidden">
+        {noResults ? (
+          <>
+            <svg
+              viewBox="0 0 24 24"
+              className="size-5 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              aria-hidden
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5M8.5 8.5l5 5M13.5 8.5l-5 5" />
+            </svg>
+            {t("search.noResults", { query: deferredQuery.trim() })}
+          </>
+        ) : null}
       </output>
       {noResults && <RequestSong />}
     </div>

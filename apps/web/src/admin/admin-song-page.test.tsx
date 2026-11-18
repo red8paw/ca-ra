@@ -92,8 +92,8 @@ test("editing the song info saves it, and says so in a live region", async () =>
   // Already in the page before the save: screen readers skip a live region added with its text.
   const [status] = screen.getAllByRole("status");
 
-  await user.clear(screen.getByLabelText("Title"));
-  await user.type(screen.getByLabelText("Title"), "Chuyện Dở Dang (Live)");
+  await user.clear(screen.getByRole("textbox", { name: "Title" }));
+  await user.type(screen.getByRole("textbox", { name: "Title" }), "Chuyện Dở Dang (Live)");
   await user.click(screen.getByRole("button", { name: "Save" }));
 
   await expect.poll(() => status?.textContent).toBe("Saved.");

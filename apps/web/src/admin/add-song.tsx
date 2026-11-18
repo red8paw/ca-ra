@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { parseYouTubeVideoId } from "../search/youtube-video-id";
 import { field, fieldLabel, primaryButton, secondaryButton } from "../components/controls";
+import { RequiredMark } from "../components/required-mark";
 import { guessSongInfo } from "./guess-song-info";
 import { approveErrorKey, parseSongInfo } from "./song-info";
 import { SongInfoForm } from "./song-info-form";
@@ -73,7 +74,10 @@ export const AddSong = () => {
         }}
       >
         <label className={`${fieldLabel} flex-1`}>
-          {t("request.link")}
+          <span>
+            {t("request.link")}
+            <RequiredMark />
+          </span>
           <input
             name="link"
             required

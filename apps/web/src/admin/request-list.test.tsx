@@ -34,7 +34,7 @@ const openForm = async (youtubeVideoId: string) => {
   const { router } = renderWithProviders(<App />);
   await user.click(await screen.findByRole("button", { name: `Approve ${youtubeVideoId}` }));
   // The form waits for YouTube's answer.
-  await screen.findByLabelText("Title");
+  await screen.findByRole("textbox", { name: "Title" });
   return { user, router };
 };
 
@@ -67,8 +67,8 @@ test("when YouTube can't be reached, a request shows its video id", async () => 
 test("approving creates the song at the audio step and opens its page", async () => {
   const { user, router } = await openForm("PeQqjlu1zp8");
 
-  await user.type(screen.getByLabelText("Title"), " Hẹn Một Mai ");
-  await user.type(screen.getByLabelText("Artist"), "Bùi Anh Tuấn");
+  await user.type(screen.getByRole("textbox", { name: "Title" }), " Hẹn Một Mai ");
+  await user.type(screen.getByRole("textbox", { name: "Artist" }), "Bùi Anh Tuấn");
   await user.selectOptions(screen.getByLabelText("Language"), "Vietnamese");
   await user.click(screen.getByRole("button", { name: "Create song" }));
 
@@ -81,8 +81,8 @@ test("approving creates the song at the audio step and opens its page", async ()
 test("the form starts with a guess from the YouTube title, for the admin to check", async () => {
   await openForm("HrkPWpB4JFg");
 
-  expect(screen.getByLabelText("Title")).toHaveValue("Hey Saigon");
-  expect(screen.getByLabelText("Artist")).toHaveValue("Thành Luke");
+  expect(screen.getByRole("textbox", { name: "Title" })).toHaveValue("Hey Saigon");
+  expect(screen.getByRole("textbox", { name: "Artist" })).toHaveValue("Thành Luke");
   expect(screen.getByLabelText("Language")).toHaveValue("en");
 });
 
@@ -90,9 +90,9 @@ test("a blank title is not sent", async () => {
   const approve = vi.spyOn(api, "approveRequest");
   const { user } = await openForm("HrkPWpB4JFg");
 
-  await user.clear(screen.getByLabelText("Title"));
-  await user.type(screen.getByLabelText("Title"), "   ");
-  await user.type(screen.getByLabelText("Artist"), "Someone");
+  await user.clear(screen.getByRole("textbox", { name: "Title" }));
+  await user.type(screen.getByRole("textbox", { name: "Title" }), "   ");
+  await user.type(screen.getByRole("textbox", { name: "Artist" }), "Someone");
   await user.click(screen.getByRole("button", { name: "Create song" }));
 
   expect(await screen.findByRole("alert")).toHaveTextContent("Title and artist can't be empty.");
@@ -103,8 +103,8 @@ test("a video that already has a song says so", async () => {
   vi.spyOn(api, "approveRequest").mockRejectedValue(new ApiError("conflict"));
   const { user } = await openForm("HrkPWpB4JFg");
 
-  await user.type(screen.getByLabelText("Title"), "Title");
-  await user.type(screen.getByLabelText("Artist"), "Artist");
+  await user.type(screen.getByRole("textbox", { name: "Title" }), "Title");
+  await user.type(screen.getByRole("textbox", { name: "Artist" }), "Artist");
   await user.click(screen.getByRole("button", { name: "Create song" }));
 
   expect(await screen.findByRole("alert")).toHaveTextContent("This video already has a song.");
