@@ -88,24 +88,28 @@ export const KeyControls = ({
       </span>
       {button(t("player.key.down"), semitones - 1, icon("M5 12h14"))}
       {/* The key; a click resets it. Hover and focus show a reset icon instead (a phone has no hover: a tap still
-          resets, and − / + undo it). Disabled at 0: nothing to reset. */}
+          resets, and − / + undo it). At 0 there is nothing to reset: it looks the same, but a click does nothing. */}
       <button
         type="button"
         aria-label={t("player.key.reset")}
-        disabled={semitones === 0}
+        aria-disabled={semitones === 0}
         onClick={(event) => {
           blurAfterMouseClick(event);
           change(0);
         }}
-        className={`${iconButton} group tabular-nums`}
+        className={`${iconButton} group tabular-nums aria-disabled:pointer-events-none`}
       >
         <span
           aria-hidden
-          className="text-base group-focus-visible:hidden group-enabled:group-hover:hidden"
+          className={`text-base ${semitones === 0 ? "" : "group-hover:hidden group-focus-visible:hidden"}`}
         >
           {value}
         </span>
-        <span className="hidden group-focus-visible:block group-enabled:group-hover:block">
+        <span
+          className={
+            semitones === 0 ? "hidden" : "hidden group-hover:block group-focus-visible:block"
+          }
+        >
           {icon("M3 12a9 9 0 1 0 2.64-6.36L3 8M3 3v5h5")}
         </span>
       </button>

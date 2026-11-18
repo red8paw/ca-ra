@@ -15,7 +15,7 @@
    The `vocals_path` column stays.
 3. **Key is three square buttons:** −, the key, and + (−6 … +6). The Reset button is gone; a click on the key resets
    it to 0 instead. On hover and keyboard focus the key shows a reset icon (a phone has no hover: a tap still
-   resets, and − / + undo it). At 0 it is disabled. Each song still starts in its own key (D57).
+   resets, and − / + undo it). At 0 it looks the same, but a click does nothing. Each song still starts in its own key (D57).
 
 ## Why
 

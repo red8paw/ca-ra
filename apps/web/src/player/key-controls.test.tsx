@@ -89,10 +89,10 @@ test("leaving the song closes its audio graph", async () => {
   await vi.waitFor(() => expect(pitch.close).toHaveBeenCalledOnce());
 });
 
-test("the key in the middle resets it to 0; at 0 it is disabled", async () => {
+test("the key in the middle resets it to 0; at 0 a click does nothing", async () => {
   const { pitch, user } = setup();
   const reset = screen.getByRole("button", { name: "Reset key" });
-  expect(reset).toBeDisabled();
+  expect(reset).toHaveAttribute("aria-disabled", "true");
 
   await user.click(screen.getByRole("button", { name: "Key up" }));
   await user.click(screen.getByRole("button", { name: "Key up" }));
@@ -101,5 +101,5 @@ test("the key in the middle resets it to 0; at 0 it is disabled", async () => {
 
   expect(screen.getByRole("status")).toHaveTextContent("0");
   await vi.waitFor(() => expect(pitch.setSemitones).toHaveBeenLastCalledWith(0));
-  expect(reset).toBeDisabled();
+  expect(reset).toHaveAttribute("aria-disabled", "true");
 });
