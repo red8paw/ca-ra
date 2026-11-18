@@ -10,6 +10,7 @@ import { Thumbnail } from "../songs/thumbnail";
 import { secondaryButton } from "../components/controls";
 import { NotFound } from "../components/not-found";
 import { useCopyLink } from "../ui/use-copy-link";
+import { useDocumentTitle } from "../ui/use-document-title";
 
 // D62: polling, not Realtime. TanStack pauses it while the tab is hidden.
 const pollMs = 5000;
@@ -44,6 +45,8 @@ export const RoomPage = ({ roomId }: { roomId: string }) => {
     mutationFn: (queueItemId: string) => api.removeFromQueue(queueItemId),
     onSettled: refetchQueue,
   });
+  // The song the room is on, for guests too (the host's player names the tab the same way).
+  useDocumentTitle(queue.data?.[0]?.song.title);
 
   // A malformed id is invalid_input (Postgres can't read it as a uuid): no such room either way.
   if (

@@ -1,11 +1,11 @@
 import { useEffect } from "react";
 
-const appName = "ca-ra";
+const appName = "Cà Ra";
 
-/** Names the browser tab after the page (WCAG 2.4.2), e.g. "Ngã Tư Không Đèn · ca-ra"; the app name alone before. */
+/** Names the browser tab after the page (WCAG 2.4.2), e.g. "Cà Ra - Ngã Tư Không Đèn"; the app name alone before. */
 export const useDocumentTitle = (title: string | undefined) => {
   useEffect(() => {
-    document.title = title ? `${title} · ${appName}` : appName;
+    document.title = title ? `${appName} - ${title}` : appName;
     return () => {
       document.title = appName;
     };

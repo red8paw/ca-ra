@@ -29,7 +29,16 @@ test("the player names the browser tab after the song", async () => {
   if (!song) throw new Error("No seed song");
   renderRoute(`/songs/${song.id}`);
 
-  await vi.waitFor(() => expect(document.title).toBe(`${song.title} · ca-ra`));
+  await vi.waitFor(() => expect(document.title).toBe(`Cà Ra - ${song.title}`));
+});
+
+test.each([
+  ["/", "Cà Ra - Songs"],
+  ["/admin/requests", "Cà Ra - Admin"],
+])("the browser tab at %s says %s", async (path, title) => {
+  renderRoute(path);
+
+  await vi.waitFor(() => expect(document.title).toBe(title));
 });
 
 test.each([

@@ -6,6 +6,7 @@ export const vi: typeof en = {
   settings: { title: "Cài đặt" },
   theme: { label: "Giao diện", system: "Theo hệ thống", light: "Sáng", dark: "Tối" },
   notFound: { title: "Trang này không tồn tại." },
+  pageTitle: { songs: "Bài hát", admin: "Quản trị" },
   auth: {
     eyebrow: "Karaoke · Việt + Anh",
     title: "Đăng nhập để <mark>hát</mark>",
@@ -90,7 +91,7 @@ export const vi: typeof en = {
       font: { title: "Phông chữ", system: "Mặc định" },
       size: { title: "Cỡ chữ", s: "Nhỏ", m: "Vừa", l: "Lớn", xl: "Rất lớn" },
       align: { title: "Căn lề", left: "Trái", center: "Giữa" },
-      sungColor: { title: "Chữ đã hát", white: "Trắng", cream: "Kem", accent: "Hổ phách" },
+      sungColor: { title: "Chữ đã hát", white: "Trắng", cream: "Kem", accent: "Hồng" },
       motion: { title: "Nền", moving: "Chuyển động", calm: "Chậm", still: "Đứng yên" },
     },
     copyLink: "Sao chép liên kết",

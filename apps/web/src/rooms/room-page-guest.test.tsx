@@ -33,6 +33,12 @@ test("a guest sees the queue, but no player and no skip or remove", async () => 
   expect(screen.queryByRole("button", { name: "Skip" })).not.toBeInTheDocument();
 });
 
+test("the browser tab names the song the room is on, for a guest too", async () => {
+  await openHostsRoom();
+
+  await vi.waitFor(() => expect(document.title).toBe("Cà Ra - Perfect"));
+});
+
 test("a guest's song joins the end of the queue", async () => {
   const user = userEvent.setup();
   const queue = await openHostsRoom();

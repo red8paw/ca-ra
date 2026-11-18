@@ -7,6 +7,7 @@ import { requestsQuery } from "../admin/requests-query";
 import { matchesFilter } from "../admin/song-filters";
 import { useIsAdmin } from "../auth/use-profile";
 import { chip } from "../components/controls";
+import { useDocumentTitle } from "../ui/use-document-title";
 
 // oxlint-disable-next-line react/only-export-components -- a route file exports `Route` with its component (D38)
 const CountBadge = ({
@@ -30,6 +31,7 @@ const CountBadge = ({
 // oxlint-disable-next-line react/only-export-components -- a route file exports `Route` with its component (D38)
 const AdminLayout = () => {
   const { t } = useTranslation();
+  useDocumentTitle(t("pageTitle.admin"));
   // What needs the admin: open requests, and songs whose job failed. Both queries are the pages' own (cached).
   const isAdmin = useIsAdmin();
   const requests = useQuery({ ...requestsQuery, enabled: isAdmin });

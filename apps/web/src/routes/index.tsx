@@ -9,6 +9,7 @@ import { SongList } from "../songs/song-list";
 import { loadSongView, saveSongView } from "../songs/song-view";
 import { SongViewToggle } from "../songs/song-view-toggle";
 import { chip } from "../components/controls";
+import { useDocumentTitle } from "../ui/use-document-title";
 
 // D21: the URL is user input. A bad `q` becomes no query, not an error page.
 // The router reads values as JSON, so a typed `?q=3107` (a song title) arrives as a number.
@@ -23,6 +24,7 @@ const homeSearchSchema = z.object({
 // oxlint-disable-next-line react/only-export-components -- a route file exports `Route` with its component (D38)
 const HomePage = () => {
   const { t } = useTranslation();
+  useDocumentTitle(t("pageTitle.songs"));
   const navigate = Route.useNavigate();
   const [view, setView] = useState(loadSongView);
   // Typing uses replace, which keeps the history index; a push (the logo, Back) changes it.

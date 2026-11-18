@@ -5,6 +5,8 @@ export const en = {
   settings: { title: "Settings" },
   theme: { label: "Theme", system: "System", light: "Light", dark: "Dark" },
   notFound: { title: "This page does not exist." },
+  // The browser tab: "Cà Ra - Songs".
+  pageTitle: { songs: "Songs", admin: "Admin" },
   auth: {
     eyebrow: "Karaoke · Vietnamese + English",
     // <mark>: the word the sign-in page highlights (D66).
@@ -90,7 +92,7 @@ export const en = {
       font: { title: "Font", system: "Default" },
       size: { title: "Text size", s: "Small", m: "Medium", l: "Large", xl: "Extra large" },
       align: { title: "Alignment", left: "Left", center: "Centre" },
-      sungColor: { title: "Sung words", white: "White", cream: "Cream", accent: "Amber" },
+      sungColor: { title: "Sung words", white: "White", cream: "Cream", accent: "Pink" },
       motion: { title: "Background", moving: "Moving", calm: "Calm", still: "Still" },
     },
     copyLink: "Copy link",

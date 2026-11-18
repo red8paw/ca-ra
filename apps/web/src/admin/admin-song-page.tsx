@@ -4,7 +4,6 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { Thumbnail } from "../songs/thumbnail";
-import { useDocumentTitle } from "../ui/use-document-title";
 import { adminSongsQuery } from "./admin-songs-query";
 import { RetryButton, StopButton } from "./job-buttons";
 import { LyricsSection } from "./lyrics-section";
@@ -97,7 +96,6 @@ export const AdminSongPage = ({
     ...adminSongsQuery,
     select: (songs) => songs.find((s) => s.id === songId),
   });
-  useDocumentTitle(song.data?.title);
 
   if (song.isPending) return <p className="text-ink-muted">{t("admin.song.loading")}</p>;
   if (song.isError)
