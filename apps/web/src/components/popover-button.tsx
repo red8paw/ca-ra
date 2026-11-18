@@ -6,7 +6,7 @@ import { blurAfterMouseClick, iconButton } from "./controls";
  * view and react live. Full width on phones.
  */
 export const cornerPanel =
-  "inset-auto right-4 bottom-4 left-4 m-0 max-h-[calc(100dvh-2rem)] w-auto gap-4 overflow-y-auto open:grid sm:left-auto sm:w-96";
+  "inset-auto right-4 bottom-4 left-4 m-0 max-h-[calc(100dvh-2rem)] w-auto gap-6 overflow-y-auto open:grid sm:left-auto sm:w-96";
 
 /**
  * An icon button that opens a native popover: Escape and a click outside close it. After a mouse click the
@@ -53,7 +53,7 @@ export const PopoverButton = ({
       <div
         id={id}
         popover="auto"
-        className={`border-2 border-ink bg-surface p-5 text-ink shadow-hard ${panelClassName}`}
+        className={`border-2 border-ink bg-surface p-6 text-ink shadow-hard ${panelClassName}`}
       >
         {children}
       </div>

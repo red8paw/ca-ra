@@ -31,7 +31,7 @@ const Choices = <V extends string>({
   label: (value: V) => ReactNode;
 }) => (
   <fieldset>
-    <legend className="mb-2 text-sm font-medium text-ink-muted">{title}</legend>
+    <legend className="mb-3 text-sm font-medium text-ink-muted">{title}</legend>
     <div className={segmentGroup}>
       {values.map((value) => (
         <button
@@ -78,7 +78,7 @@ export const KaraokeSettingsButton = () => {
           </button>
         )}
       </div>
-      <label className="grid gap-2 text-sm font-medium text-ink-muted">
+      <label className="grid gap-3 text-sm font-medium text-ink-muted">
         {t("player.settings.font.title")}
         <select
           value={settings.font}
