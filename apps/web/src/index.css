@@ -14,8 +14,8 @@
   --color-ink-muted: light-dark(#5b5b78, #b4b3cc);
   /* D70: the Teal sung-lyrics colour (a lyrics setting): the Memphis teal, darker on light paper (4.5:1 or more). */
   --color-lyrics-teal: light-dark(#0b7a75, #4ecdc4);
-  /* D52: lyrics not sung yet; translucent, so they take the background's colour. */
-  --color-ink-faint: light-dark(rgb(22 22 43 / 0.4), rgb(255 254 247 / 0.4));
+  /* D52: lyrics not sung yet, translucent ink. D70: 4.5:1 or more on the paper (4.7:1 light, 5.2:1 dark). */
+  --color-ink-faint: light-dark(rgb(22 22 43 / 0.6), rgb(255 254 247 / 0.5));
   /* Text colours keep 4.5:1 on the background in both themes (WCAG AA): darker in light, lighter in dark. */
   --color-accent: light-dark(#b5126f, #ff71ce);
   --color-danger: light-dark(#b42318, #ff8a8a);
