@@ -2,7 +2,7 @@ import { lyricsAligns } from "@ca-ra/lyrics-core/layout";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { blurAfterMouseClick, field, segment, segmentGroup } from "../components/controls";
-import { PopoverButton } from "../components/popover-button";
+import { cornerPanel, PopoverButton } from "../components/popover-button";
 import {
   changeKaraokeSettings,
   defaultKaraokeSettings,
@@ -60,8 +60,7 @@ export const KaraokeSettingsButton = () => {
     <PopoverButton
       label={t("player.settings.title")}
       icon={<path d="M3 19 8.5 5 14 19M5 14h7M15.5 19l3.25-8L22 19M16.5 16.5h4.5" />}
-      // No backdrop, and at the bottom corner: the lyrics change live next to it.
-      panelClassName="inset-auto right-4 bottom-4 left-4 m-0 max-h-[calc(100dvh-2rem)] w-auto gap-4 overflow-y-auto open:grid sm:left-auto sm:w-96"
+      panelClassName={cornerPanel}
     >
       <div className="flex items-center justify-between">
         <h2 className="font-bold">{t("player.settings.title")}</h2>

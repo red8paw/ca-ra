@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { PopoverButton } from "../components/popover-button";
+import { cornerPanel, PopoverButton } from "../components/popover-button";
 import { seekStepSeconds } from "./playback-controls";
 
 const keys = [
@@ -22,9 +22,9 @@ export const ShortcutsButton = () => {
       }
       // Keys need a keyboard: shown with any fine pointer (also an iPad with a trackpad), not on phones.
       className="hidden any-pointer-fine:grid"
-      panelClassName="m-auto backdrop:bg-bg/60"
+      panelClassName={cornerPanel}
     >
-      <h2 className="mb-3 font-bold">{t("player.shortcuts.title")}</h2>
+      <h2 className="font-bold">{t("player.shortcuts.title")}</h2>
       <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 text-sm">
         {keys.map(([key, action]) => (
           <div key={action} className="contents">

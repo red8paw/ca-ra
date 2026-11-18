@@ -2,6 +2,13 @@ import { useId, type ReactNode } from "react";
 import { blurAfterMouseClick, iconButton } from "./controls";
 
 /**
+ * The player's panels (lyrics settings, shortcuts): in the bottom corner, without a backdrop, so the lyrics stay in
+ * view and react live. Full width on phones.
+ */
+export const cornerPanel =
+  "inset-auto right-4 bottom-4 left-4 m-0 max-h-[calc(100dvh-2rem)] w-auto gap-4 overflow-y-auto open:grid sm:left-auto sm:w-96";
+
+/**
  * An icon button that opens a native popover: Escape and a click outside close it. After a mouse click the
  * focus leaves the button, so Space plays on the player (D52). Popovers are in every browser D54 serves.
  */
