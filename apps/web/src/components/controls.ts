@@ -21,7 +21,7 @@ export const secondaryButton = `${pressable} px-5 py-2 text-sm font-bold bg-surf
 
 const headerBase = `${pressable} inline-flex h-10 items-center justify-center gap-2 bg-surface text-sm font-bold text-ink`;
 
-/** A header button with text: 40 px high, pressable like the others. */
+/** A button with text, 40 px high like the icon buttons: the player's Key. */
 export const headerButton = `${headerBase} px-3`;
 
 /** A square 40 px icon button: theme, account, favourite, the player's buttons. */

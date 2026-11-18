@@ -43,7 +43,7 @@ test("− / + move one semitone, from −6 to +6", async () => {
   expect(screen.getByRole("status")).toHaveTextContent("+6");
 
   for (let i = 0; i < 14; i++) await user.click(down);
-  expect(screen.getByRole("status")).toHaveTextContent("-6");
+  expect(screen.getByRole("status")).toHaveTextContent("−6");
   expect(pitch.setSemitones).toHaveBeenLastCalledWith(-6);
 });
 

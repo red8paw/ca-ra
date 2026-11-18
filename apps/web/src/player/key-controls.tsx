@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import { blurAfterMouseClick, iconButton } from "../components/controls";
+import { blurAfterMouseClick, headerButton, iconButton } from "../components/controls";
 import { createPitchShift, maxSemitones, type PitchShift } from "./pitch-shift";
 
 /**
@@ -50,7 +50,8 @@ export const KeyControls = ({
 
   if (failed) return <p className="text-sm text-ink-muted">{t("player.key.unavailable")}</p>;
 
-  const value = semitones > 0 ? `+${semitones}` : String(semitones);
+  // A real minus sign (−1), like the − button, not a hyphen.
+  const value = semitones > 0 ? `+${semitones}` : semitones < 0 ? `−${-semitones}` : "0";
   const icon = (path: string) => (
     <svg
       viewBox="0 0 24 24"
@@ -66,7 +67,7 @@ export const KeyControls = ({
     </svg>
   );
   // Three separate buttons, each a 40 px target (D71).
-  const button = (label: string, next: number, content: ReactNode, className = "") => (
+  const button = (label: string, next: number, content: ReactNode) => (
     <button
       type="button"
       aria-label={label}
@@ -74,7 +75,7 @@ export const KeyControls = ({
         blurAfterMouseClick(event);
         change(next);
       }}
-      className={`${iconButton} ${className}`}
+      className={iconButton}
     >
       {content}
     </button>
@@ -83,12 +84,10 @@ export const KeyControls = ({
   return (
     <fieldset className="flex items-center gap-2 sm:gap-3">
       <legend className="sr-only">{t("player.key.title")}</legend>
-      <span aria-hidden className="text-sm font-bold text-ink-muted">
-        {t("player.key.title")}
-      </span>
       {button(t("player.key.down"), semitones - 1, icon("M5 12h14"))}
-      {/* The key; a click resets it. Hover and focus show a reset icon instead (a phone has no hover: a tap still
-          resets, and − / + undo it). At 0 there is nothing to reset: it looks the same, but a click does nothing. */}
+      {/* "Key 0", "Key +2": the key; a click resets it. Hover and focus show a reset icon instead of the number (a
+          phone has no hover: a tap still resets, and − / + undo it). At 0 there is nothing to reset: it looks the
+          same, but a click does nothing. */}
       <button
         type="button"
         aria-label={t("player.key.reset")}
@@ -97,20 +96,24 @@ export const KeyControls = ({
           blurAfterMouseClick(event);
           change(0);
         }}
-        className={`${iconButton} group tabular-nums aria-disabled:pointer-events-none`}
+        className={`${headerButton} group tabular-nums aria-disabled:pointer-events-none`}
       >
-        <span
-          aria-hidden
-          className={`text-base ${semitones === 0 ? "" : "group-hover:hidden group-focus-visible:hidden"}`}
-        >
-          {value}
-        </span>
-        <span
-          className={
-            semitones === 0 ? "hidden" : "hidden group-hover:block group-focus-visible:block"
-          }
-        >
-          {icon("M3 12a9 9 0 1 0 2.64-6.36L3 8M3 3v5h5")}
+        <span aria-hidden>{t("player.key.title")}</span>
+        {/* A fixed slot: the button keeps its width from 0 to +6. */}
+        <span className="grid w-6 place-items-center text-base">
+          <span
+            aria-hidden
+            className={semitones === 0 ? "" : "group-hover:hidden group-focus-visible:hidden"}
+          >
+            {value}
+          </span>
+          <span
+            className={
+              semitones === 0 ? "hidden" : "hidden group-hover:block group-focus-visible:block"
+            }
+          >
+            {icon("M3 12a9 9 0 1 0 2.64-6.36L3 8M3 3v5h5")}
+          </span>
         </span>
       </button>
       {/* Screen readers hear the new key here; the button above is named for what it does. */}
