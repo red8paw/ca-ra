@@ -50,7 +50,7 @@ test("the admin sees the Admin link and open requests grouped by video, not vide
   await vi.waitFor(() =>
     expect(deleted).toHaveTextContent(/Not available on YouTube · 1 request\b/),
   );
-  expect(screen.getByRole("link", { name: "Admin" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Admin dashboard" })).toBeInTheDocument();
   expect(screen.queryByText(/LSMDNL4n0kM/)).not.toBeInTheDocument();
 });
 

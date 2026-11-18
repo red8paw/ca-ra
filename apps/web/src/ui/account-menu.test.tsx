@@ -15,5 +15,7 @@ test("Sign out sits in a popover behind one Account button; a user sees no Admin
   expect(menu).toHaveAttribute("popover", "auto");
   expect(button).toHaveAttribute("popovertarget", menu?.id);
   expect(await screen.findByRole("button", { name: "Sign out", hidden: true })).toBeInTheDocument();
-  expect(screen.queryByRole("link", { name: "Admin", hidden: true })).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("link", { name: "Admin dashboard", hidden: true }),
+  ).not.toBeInTheDocument();
 });

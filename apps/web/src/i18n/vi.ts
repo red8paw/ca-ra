@@ -136,7 +136,7 @@ export const vi: typeof en = {
     openError: "Không mở được phòng này.",
   },
   admin: {
-    link: "Quản trị",
+    link: "Trang quản trị",
     adminsOnly: "Chỉ dành cho quản trị viên.",
     nav: "Trang quản trị",
     songInfo: {

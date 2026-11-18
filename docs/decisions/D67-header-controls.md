@@ -13,7 +13,8 @@
 2. **Language: two codes, `EN | VI`**, the current one filled (a `fieldset` of two pressed buttons). Each button's
    name is the code plus the language in itself ("VI Tiếng Việt").
 3. **Theme: one button cycles System → Light → Dark** (D54's three choices). The icon shows the current theme.
-4. **Account menu** (a popover, signed in only): Admin (admins only) and Sign out.
+4. **Account menu** (a popover, signed in only): "Admin dashboard" (admins only, the only way to the admin pages) and
+   Sign out.
 5. **Tooltips** on the icon controls: on hover after 300 ms and on keyboard focus; Escape hides them (WCAG 1.4.13).
    The control's accessible name carries the same text.
 6. **One row on every phone:** below 360 px the logo shows only the chicken. Hidden text stays for screen readers.

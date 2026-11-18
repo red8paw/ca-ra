@@ -18,5 +18,5 @@ test("a user sees no Admin link, and admin pages say admins only", async () => {
 
   expect(await screen.findByRole("alert")).toHaveTextContent("Admins only.");
   expect(screen.queryByText("Admin page")).not.toBeInTheDocument();
-  expect(screen.queryByRole("link", { name: "Admin" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Admin dashboard" })).not.toBeInTheDocument();
 });

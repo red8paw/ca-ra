@@ -138,7 +138,7 @@ export const en = {
     openError: "Could not open this room.",
   },
   admin: {
-    link: "Admin",
+    link: "Admin dashboard",
     adminsOnly: "Admins only.",
     nav: "Admin pages",
     songInfo: {
