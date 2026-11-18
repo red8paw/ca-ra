@@ -9,16 +9,28 @@ export const iconButton =
  * reduced motion: the shadow still changes, without the movement. A disabled button doesn't move.
  */
 const pressable =
-  "border-2 border-ink px-5 py-2 text-sm font-bold shadow-hard-sm motion-safe:transition-[translate,box-shadow] motion-safe:duration-100 " +
+  "border-2 border-ink shadow-hard-sm motion-safe:transition-[translate,box-shadow] motion-safe:duration-100 " +
   "enabled:hover:shadow-hard motion-safe:enabled:hover:-translate-x-0.5 motion-safe:enabled:hover:-translate-y-0.5 " +
   "enabled:active:shadow-none motion-safe:enabled:active:translate-x-0.5 motion-safe:enabled:active:translate-y-0.5 " +
   "disabled:cursor-not-allowed disabled:opacity-60";
 
 /** The main action of a form or row (save, publish, retry): Memphis pink, ink text in both themes. */
-export const primaryButton = `${pressable} bg-pink text-on-pop`;
+export const primaryButton = `${pressable} px-5 py-2 text-sm font-bold bg-pink text-on-pop`;
 
 /** A second action next to a primary one (stop, approve, cancel). */
-export const secondaryButton = `${pressable} bg-surface text-ink`;
+export const secondaryButton = `${pressable} px-5 py-2 text-sm font-bold bg-surface text-ink`;
+
+const headerBase = `${pressable} inline-flex h-10 items-center justify-center gap-2 bg-surface text-sm font-bold text-ink`;
+
+/** A header button with text: 40 px high, pressable like the others. */
+export const headerButton = `${headerBase} px-3`;
+
+/** A square 40 px icon button in the header (theme, account). */
+export const headerIconButton = `${headerBase} w-10`;
+
+/** A row in a header menu (Admin, Sign out). */
+export const menuItem =
+  "flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-bold text-ink transition-colors hover:bg-ink/10 disabled:opacity-60";
 
 /** A form field's label: the text above its input. */
 export const fieldLabel = "grid gap-1.5 text-sm font-medium text-ink-muted";

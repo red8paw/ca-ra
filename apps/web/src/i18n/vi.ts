@@ -3,8 +3,8 @@ import type { en } from "./en";
 export const vi: typeof en = {
   skipToContent: "Chuyển đến nội dung chính",
   language: { label: "Ngôn ngữ" },
-  settings: { title: "Cài đặt" },
-  theme: { label: "Giao diện", system: "Theo hệ thống", light: "Sáng", dark: "Tối" },
+  account: { title: "Tài khoản" },
+  theme: { current: "Giao diện: {{theme}}", system: "Theo hệ thống", light: "Sáng", dark: "Tối" },
   notFound: { title: "Trang này không tồn tại." },
   pageTitle: { songs: "Bài hát", admin: "Quản trị" },
   auth: {
@@ -105,7 +105,10 @@ export const vi: typeof en = {
   },
   rooms: {
     start: "Mở phòng hát",
-    startError: "Không mở được phòng. Thử lại.",
+    startError: {
+      title: "Chưa mở được phòng",
+      hint: "Hãy kiểm tra mạng rồi thử lại.",
+    },
     title: "Phòng hát",
     hostHint: "Chia sẻ liên kết: ai mở liên kết cũng thêm được bài. Màn hình này phát lần lượt.",
     guestHint: "Thêm bài hát: bài sẽ phát lần lượt trên màn hình của chủ phòng.",

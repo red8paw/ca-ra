@@ -10,14 +10,14 @@ test.describe("with a light system theme", () => {
     await page.goto("/");
     const light = await bodyColor(page);
 
-    await page.getByRole("button", { name: "Settings" }).click();
-    await page.getByRole("combobox", { name: "Theme" }).selectOption("dark");
+    // System → Light → Dark.
+    await page.getByRole("button", { name: "Theme: System" }).click();
+    await page.getByRole("button", { name: "Theme: Light" }).click();
     expect(await bodyColor(page)).not.toBe(light);
 
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await page.getByRole("button", { name: "Settings" }).click();
-    await expect(page.getByRole("combobox", { name: "Theme" })).toHaveValue("dark");
+    await expect(page.getByRole("button", { name: "Theme: Dark" })).toBeVisible();
   });
 
   test("the player is dark (D52, D54), from the first paint of a direct link; home is light again", async ({

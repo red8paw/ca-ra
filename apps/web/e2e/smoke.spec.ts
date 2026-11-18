@@ -39,13 +39,16 @@ test("the first Tab offers to skip the header (WCAG 2.4.1)", async ({ page }) =>
   expect(await page.evaluate(() => history.length)).toBe(entries); // no extra Back press
 });
 
-test("sign out from the Settings menu: the menu closes and the sign-in page shows", async ({
+test("sign out from the Account menu: the menu closes and the sign-in page shows", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Account" }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
 
   await expect(page.getByRole("button", { name: "Sign in with Google" })).toBeVisible();
-  await expect(page.getByRole("combobox", { name: "Theme" })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeHidden();
+  // Signed out, the language and theme stay in the header.
+  await expect(page.getByRole("group", { name: "Language" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Theme: System" })).toBeVisible();
 });

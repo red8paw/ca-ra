@@ -64,7 +64,7 @@ app).
 | [D51](D51-retap-timing.md)                     | Fix word timings by re-tapping one line                                   | accepted (Claude's recommendation)       | admin, lyrics, player, supabase, storage   |
 | [D52](D52-player-look.md)                      | The player looks like Apple Music's lyrics view                           | decided                                  | player, frontend, performance, lyrics      |
 | [D53](D53-favorites.md)                        | Favourites are a table, private to each user                              | accepted (Claude's recommendation)       | data, supabase, security, frontend         |
-| [D54](D54-light-dark-system-theme.md)          | Light, dark and system theme; the player stays dark                       | decided · Memphis colours in D66         | styling, frontend                          |
+| [D54](D54-light-dark-system-theme.md)          | Light, dark and system theme; the player stays dark                       | decided · Memphis D66; theme button D67  | styling, frontend                          |
 | [D55](D55-karaoke-settings.md)                 | Karaoke settings on this device; fonts self-hosted with Fontsource        | decided                                  | player, lyrics, frontend, performance      |
 | [D56](D56-deploy-from-ci.md)                   | Deploy from GitHub Actions after every check passes                       | decided                                  | hosting, ci, security                      |
 | [D57](D57-pitch-shift.md)                      | Pitch shift with Signalsmith Stretch (WASM in an AudioWorklet)            | decided                                  | audio, player, performance, security       |
@@ -77,3 +77,4 @@ app).
 | [D64](D64-admin-adds-songs.md)                 | The admin adds a song from a YouTube link                                 | accepted (Sam + Claude's recommendation) | admin, frontend, supabase                  |
 | [D65](D65-reuse-signed-urls.md)                | Reuse signed URLs, so the browser caches the songs                        | decided                                  | audio, storage, performance, security      |
 | [D66](D66-memphis-look.md)                     | The app looks Memphis; the logo is the chicken in any Memphis colour      | decided                                  | styling, frontend, brand                   |
+| [D67](D67-header-controls.md)                  | Language and theme sit in the header; an Account menu holds the rest      | decided                                  | frontend, i18n, styling                    |

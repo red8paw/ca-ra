@@ -3,12 +3,12 @@
 - **Status:** decided (Sam, 2026-11-15) · supersedes D14
 - **Tags:** styling, frontend
 - **Code:** `apps/web/src/index.css`, `apps/web/public/theme.js`, `apps/web/src/ui/theme.ts`,
-  `apps/web/src/ui/theme-select.tsx`, `apps/web/src/player/player-page.tsx`, `apps/web/src/admin/review-player.tsx`
+  `apps/web/src/ui/theme-button.tsx`, `apps/web/src/player/player-page.tsx`, `apps/web/src/admin/review-player.tsx`
 - **Related:** D14, D20, D52, D55
 
 ## Decision
 
-1. **Three choices:** System (the default), Light, Dark. A select in the header's Settings menu.
+1. **Three choices:** System (the default), Light, Dark. One header button cycles through them (D67).
 2. **Saved on this device** (`localStorage`, key `ca-ra.theme`). A theme suits the device, not the account.
 3. **Tokens are `light-dark(light, dark)`** values in `@theme`. They follow the CSS `color-scheme` of the element
    that uses them: `<html>` gets `light dark` (system), or `light` / `dark` from `data-theme`.
@@ -40,4 +40,4 @@ theme. A dark island is one `color-scheme: dark`.
 - The lyrics canvas reads tokens through `color` (only a colour property resolves `light-dark()`). It is
   `forced-color-adjust: none`, or Windows high contrast would replace that colour and the lyrics would vanish.
 - **Browser floor:** Chrome 123, Safari 17.5, Firefox 125 (2024): `light-dark()`, and the native popover the
-  Settings menu and the player's popovers use. Older browsers get no colours; nothing checks for them.
+  Account menu and the player's popovers use. Older browsers get no colours; nothing checks for them.

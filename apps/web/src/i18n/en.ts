@@ -2,8 +2,8 @@
 export const en = {
   skipToContent: "Skip to content",
   language: { label: "Language" },
-  settings: { title: "Settings" },
-  theme: { label: "Theme", system: "System", light: "Light", dark: "Dark" },
+  account: { title: "Account" },
+  theme: { current: "Theme: {{theme}}", system: "System", light: "Light", dark: "Dark" },
   notFound: { title: "This page does not exist." },
   // The browser tab: "Cà Ra - Songs".
   pageTitle: { songs: "Songs", admin: "Admin" },
@@ -106,7 +106,10 @@ export const en = {
   },
   rooms: {
     start: "Start a room",
-    startError: "Could not start a room. Try again.",
+    startError: {
+      title: "Couldn't start a room",
+      hint: "Check your internet connection, then try again.",
+    },
     title: "Karaoke room",
     hostHint:
       "Share the link: everyone who opens it can add songs. This screen plays them in order.",

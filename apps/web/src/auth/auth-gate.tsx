@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { Alert } from "../components/alert";
-import { secondaryButton } from "../components/controls";
+import { menuItem, secondaryButton } from "../components/controls";
 import { SignIn } from "./sign-in";
 import { useProfile } from "./use-profile";
 
@@ -56,13 +56,13 @@ export const SignOutButton = () => {
         type="button"
         onClick={() => signOut.mutate()}
         disabled={signOut.isPending}
-        className="rounded-full px-3 py-1.5 text-ink-muted transition-colors hover:bg-ink/10 hover:text-ink disabled:opacity-60"
+        className={menuItem}
       >
         {t("auth.signOut")}
       </button>
       {/* supabase-js keeps the session when the request fails (offline): say so, don't look signed out. */}
       {signOut.isError && (
-        <p role="alert" className="basis-full text-right whitespace-normal text-danger">
+        <p role="alert" className="px-3 pb-1 text-sm text-danger">
           {t("auth.signOutError")}
         </p>
       )}

@@ -207,17 +207,28 @@ test("in the lyrics settings, Space plays after a click; a click on the lyrics o
   expect(await audio.evaluate((a: HTMLAudioElement) => a.currentTime)).toBe(30);
 });
 
-test("after the header's Settings menu is closed, Space plays the song", async ({ page }) => {
+test("after the header's Account menu is closed, Space plays the song", async ({ page }) => {
   const audio = await openPaused(page);
 
-  // exact: the player also has "Lyrics settings".
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
-  await expect(page.getByRole("combobox", { name: "Theme" })).toBeVisible();
+  await page.getByRole("button", { name: "Account" }).click();
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.keyboard.press("Space");
 
   await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.paused)).toBe(false);
-  await expect(page.getByRole("combobox", { name: "Theme" })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeHidden();
+});
+
+test("after a click on the header's theme button, Space plays the song, not the button", async ({
+  page,
+}) => {
+  const audio = await openPaused(page);
+
+  await page.getByRole("button", { name: "Theme: System" }).click();
+  await page.keyboard.press("Space");
+
+  await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.paused)).toBe(false);
+  await expect(page.getByRole("button", { name: "Theme: Light" })).toBeVisible();
 });
 
 test("a failed audio load says so, and Try again reloads the player", async ({ page }) => {

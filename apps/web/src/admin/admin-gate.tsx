@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useIsAdmin, useProfile } from "../auth/use-profile";
+import { menuItem } from "../components/controls";
 
 /** Admin pages show only to admins. RLS is the real guard; this is the UI, like AuthGate. */
 export const AdminGate = ({ children }: { children: ReactNode }) => {
@@ -24,7 +25,9 @@ export const AdminLink = () => {
   return (
     <Link
       to="/admin/requests"
-      className="rounded-full px-3 py-1.5 text-ink-muted transition-colors hover:bg-ink/10 hover:text-ink"
+      // In the account menu: the page changes under it, so close it.
+      onClick={(event) => event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover()}
+      className={menuItem}
     >
       {t("admin.link")}
     </Link>

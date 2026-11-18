@@ -44,7 +44,7 @@ test.describe("user", () => {
   // Last in the file: signing out ends this session on the server too.
   test("signing out stays signed out after a reload", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByRole("button", { name: "Account" }).click();
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(signInButton(page)).toBeVisible();
 
