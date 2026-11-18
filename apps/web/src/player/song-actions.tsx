@@ -7,7 +7,10 @@ import { useCopyLink } from "../ui/use-copy-link";
 
 const favoritesKey = favoritesQuery.queryKey;
 
-const buttonClass = `${iconButton} aria-pressed:bg-pink aria-pressed:text-on-pop`;
+// The result shows on the button itself for a moment (green copied, red failed): nothing moves.
+const buttonClass =
+  `${iconButton} aria-pressed:bg-pink aria-pressed:text-on-pop ` +
+  "data-[status=ok]:bg-success data-[status=ok]:text-bg data-[status=failed]:bg-danger data-[status=failed]:text-bg";
 
 /** Favourite and copy link, next to the song's title. */
 export const SongActions = ({ songId }: { songId: string }) => {
@@ -37,17 +40,15 @@ export const SongActions = ({ songId }: { songId: string }) => {
         : undefined,
   });
   const { status: copyStatus, copy: copyLink } = useCopyLink();
-  const message =
-    (copyStatus === "copied" && t("player.linkCopied")) ||
-    (copyStatus === "copyFailed" && t("player.copyFailed")) ||
-    (setFavorite.isError && t("player.favoriteError"));
 
   return (
-    <div className="relative flex items-center gap-2 sm:gap-3">
+    <div className="flex items-center gap-2 sm:gap-3">
       <button
         type="button"
         aria-label={t("player.favorite")}
         aria-pressed={favorite}
+        // Red until the next click; the star is back as it was.
+        data-status={setFavorite.isError ? "failed" : undefined}
         onClick={(event) => {
           blurAfterMouseClick(event);
           setFavorite.mutate(!favorite);
@@ -67,6 +68,9 @@ export const SongActions = ({ songId }: { songId: string }) => {
       <button
         type="button"
         aria-label={t("player.copyLink")}
+        data-status={
+          copyStatus === "copied" ? "ok" : copyStatus === "copyFailed" ? "failed" : undefined
+        }
         onClick={(event) => {
           blurAfterMouseClick(event);
           void copyLink();
@@ -82,18 +86,22 @@ export const SongActions = ({ songId }: { songId: string }) => {
           strokeLinecap="round"
           aria-hidden
         >
-          <path d="M10 14a4.5 4.5 0 006.4 0l3-3a4.5 4.5 0 00-6.4-6.4l-1 1" />
-          <path d="M14 10a4.5 4.5 0 00-6.4 0l-3 3a4.5 4.5 0 006.4 6.4l1-1" />
+          {/* A check or a cross too, not colour alone (WCAG 1.4.1). */}
+          {copyStatus === "copied" && <path d="M5 12.5l4.5 4.5L19 7" />}
+          {copyStatus === "copyFailed" && <path d="M6 6l12 12M18 6L6 18" />}
+          {copyStatus === null && (
+            <>
+              <path d="M10 14a4.5 4.5 0 006.4 0l3-3a4.5 4.5 0 00-6.4-6.4l-1 1" />
+              <path d="M14 10a4.5 4.5 0 00-6.4 0l-3 3a4.5 4.5 0 006.4 6.4l1-1" />
+            </>
+          )}
         </svg>
       </button>
-      {/* A bubble under the buttons, like a tooltip: over the page, so nothing moves. Under the right edge on phones
-          (the buttons sit at the screen's edge), centred from 768 px. */}
-      <output className="absolute top-full right-0 z-30 pt-2 md:right-auto md:left-1/2 md:-translate-x-1/2">
-        {message && (
-          <span className="block border-2 border-ink bg-ink px-2 py-1 text-xs font-bold whitespace-nowrap text-bg">
-            {message}
-          </span>
-        )}
+      {/* For screen readers; the buttons show it on screen. */}
+      <output className="sr-only">
+        {copyStatus === "copied" && t("player.linkCopied")}
+        {copyStatus === "copyFailed" && t("player.copyFailed")}
+        {setFavorite.isError && t("player.favoriteError")}
       </output>
     </div>
   );

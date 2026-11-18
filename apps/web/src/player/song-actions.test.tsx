@@ -21,9 +21,12 @@ test("copy link copies the page URL and says so", async () => {
   setClipboard({ writeText });
   renderWithProviders(<SongActions songId={await publishedSongId()} />);
 
-  fireEvent.click(await screen.findByRole("button", { name: "Copy link" }));
+  const button = await screen.findByRole("button", { name: "Copy link" });
+  fireEvent.click(button);
 
   expect(await screen.findByText("Link copied")).toBeInTheDocument();
+  // Green for a moment.
+  expect(button).toHaveAttribute("data-status", "ok");
   expect(writeText).toHaveBeenCalledWith(window.location.href);
 });
 
@@ -34,9 +37,11 @@ test.each([
   setClipboard(clipboard);
   renderWithProviders(<SongActions songId={await publishedSongId()} />);
 
-  fireEvent.click(await screen.findByRole("button", { name: "Copy link" }));
+  const button = await screen.findByRole("button", { name: "Copy link" });
+  fireEvent.click(button);
 
   expect(await screen.findByText("Could not copy the link")).toBeInTheDocument();
+  expect(button).toHaveAttribute("data-status", "failed");
 });
 
 test("the star saves the favourite, and unstarring removes it (D53)", async () => {
