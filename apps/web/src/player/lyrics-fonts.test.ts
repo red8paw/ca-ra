@@ -9,7 +9,8 @@ Object.defineProperty(document, "fonts", {
   value: {
     load: (font: string) =>
       new Promise<void>((resolve, reject) => {
-        pending.set(font.includes("Nunito") ? "nunito" : "lexend", { resolve, reject });
+        const name = ["Nunito", "Lexend", "League Spartan"].find((n) => font.includes(n)) ?? font;
+        pending.set(name, { resolve, reject });
       }),
   },
 });
@@ -27,8 +28,8 @@ test("the page font until the picked one loads; a font picked earlier but loaded
   expect(result.current).toBe("");
 
   rerender({ font: "lexend" });
-  await settle("lexend", "resolve");
-  await settle("nunito", "resolve");
+  await settle("Lexend", "resolve");
+  await settle("Nunito", "resolve");
 
   expect(result.current).toBe('"Lexend Variable"');
 });
@@ -37,11 +38,20 @@ test("a font that fails to load falls back to the page font", async () => {
   const { result, rerender } = renderHook(({ font }) => useLyricsFontFamily(font, "ơ"), {
     initialProps: { font: "lexend" as LyricsFont },
   });
-  await settle("lexend", "resolve");
+  await settle("Lexend", "resolve");
   expect(result.current).toBe('"Lexend Variable"');
 
   rerender({ font: "nunito" });
-  await settle("nunito", "reject");
+  await settle("Nunito", "reject");
 
   expect(result.current).toBe("");
+});
+
+test("Default is League Spartan, once its files are loaded (D70)", async () => {
+  const { result } = renderHook(() => useLyricsFontFamily("system", "ơ"));
+  expect(result.current).toBe("");
+
+  await settle("League Spartan", "resolve");
+
+  expect(result.current).toBe('"League Spartan Variable"');
 });

@@ -79,5 +79,5 @@ app).
 | [D66](D66-memphis-look.md)                     | The app looks Memphis; the logo is the chicken in any Memphis colour      | decided · player controls in D69         | styling, frontend, brand                   |
 | [D67](D67-header-controls.md)                  | Language and theme sit in the header; an Account menu holds the rest      | decided                                  | frontend, i18n, styling                    |
 | [D68](D68-room-card-on-home.md)                | Start a room is a card on the home page, not a header button              | decided                                  | frontend, rooms                            |
-| [D69](D69-player-chrome-memphis.md)            | The player's controls are Memphis; lyrics and background stay D52         | decided                                  | player, frontend, styling, lyrics          |
+| [D69](D69-player-chrome-memphis.md)            | The player's controls are Memphis; lyrics and background stay D52         | decided · font and page in D70           | player, frontend, styling, lyrics          |
 | [D70](D70-player-follows-theme.md)             | The player follows the theme, on the Memphis paper                        | decided · in progress                    | player, frontend, styling, lyrics          |

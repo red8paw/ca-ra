@@ -3,7 +3,8 @@
 - **Status:** decided (Sam, 2026-11-18) · in progress
 - **Tags:** player, frontend, styling, lyrics
 - **Code:** `apps/web/src/player/` (`player-page.tsx`, `lyrics-canvas.tsx`, `karaoke-settings-button.tsx`),
-  `apps/web/src/index.css`, `apps/web/public/theme.js`, `apps/web/src/ui/theme.ts`, `apps/web/src/auth/sign-in.tsx`
+  `apps/web/src/index.css`, `apps/web/public/theme.js`, `apps/web/src/ui/theme.ts`, `apps/web/src/auth/sign-in.tsx`,
+  `apps/web/src/player/lyrics-fonts.ts`
 - **Related:** D52, D54, D55, D66, D69
 
 ## Decision
@@ -17,6 +18,9 @@
 4. **No `plus-lighter` blend on the lyrics:** on light paper it turns every colour white.
 5. **The lyrics redraw on a theme change** (a picked theme or the system's): the canvas reads the colour tokens when
    it builds its renderer, so a theme change builds a new one.
+6. **The lyrics' Default font is League Spartan,** the app's font (D66): the page loads it already. The canvas waits
+   for its files before it draws with it, like the other lyrics fonts (D55). The stored value stays `system`, so
+   saved settings keep working. This replaces D69 item 3.
 
 ## Why
 
@@ -26,6 +30,8 @@ paper.
 ## Rejected
 
 - **Keep the player dark in every theme** (D54 item 5): it looks like a different app.
+- **The system font for the lyrics** (D69 item 3): reads a little better at a distance, but the player is the
+  only place that doesn't look like the app.
 - **Design the new background first:** the lyrics colours must work on plain paper before anything moves behind
   them.
 

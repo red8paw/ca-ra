@@ -49,6 +49,10 @@ export const fonts: Record<
   },
 };
 
+// D70: "system" (shown as Default; the stored value keeps its old name) is the page's font, League Spartan. main.tsx
+// loads its CSS; the canvas still waits for the files.
+const pageFont = { family: '"League Spartan Variable"', load: () => Promise.resolve() };
+
 /**
  * The CSS font family for the lyrics canvas once its files are loaded ("" = the page's font). Until then, and
  * while the next font loads, the last one stays: the lyrics are never blank. A canvas doesn't redraw when a font
@@ -59,8 +63,7 @@ export const useLyricsFontFamily = (font: LyricsFont, text: string) => {
   useEffect(() => {
     let current = true;
     const load = async () => {
-      if (font === "system") return "";
-      const { family, load } = fonts[font];
+      const { family, load } = font === "system" ? pageFont : fonts[font];
       await load();
       // `text`: only the subsets the lyrics use (Latin, Vietnamese) are downloaded.
       await document.fonts.load(`700 1em ${family}`, text);

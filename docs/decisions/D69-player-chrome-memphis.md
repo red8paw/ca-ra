@@ -1,6 +1,6 @@
 # D69: The player's controls are Memphis; the lyrics and background stay Apple Music
 
-- **Status:** decided (Sam, 2026-11-18)
+- **Status:** decided (Sam, 2026-11-18) · item 3 (font) superseded by D70
 - **Tags:** player, frontend, styling, lyrics
 - **Code:** `apps/web/src/player/` (`player-page.tsx`, `player.tsx`, `playback-controls.tsx`, `key-controls.tsx`,
   `karaoke-settings-button.tsx`, `shortcuts-button.tsx`, `song-actions.tsx`, `lyrics-canvas.tsx`),
