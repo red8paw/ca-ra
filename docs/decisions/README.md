@@ -22,7 +22,7 @@ app).
 | [D06b](D06b-supabase-is-the-backend.md)        | Supabase is the whole backend; one package talks to it                    | decided                                  | backend, supabase, architecture, security  |
 | [D07](D07-admin-lyric-sync-lowest.md)          | Admin lyric-sync editing: lowest priority                                 | decided · raised by D51                  | scope, admin, lyrics                       |
 | [D08](D08-alignment-on-gpu-pc.md)              | The alignment model runs on a local GPU PC                                | decided                                  | worker, testing                            |
-| [D10](D10-audio-private-bucket.md)             | Audio: private bucket, signed URLs, never in git                          | decided                                  | audio, security, storage                   |
+| [D10](D10-audio-private-bucket.md)             | Audio: private bucket, signed URLs, never in git                          | decided · URL reuse in D65               | audio, security, storage                   |
 | [D13](D13-i18n-en-vi.md)                       | English and Vietnamese UI                                                 | decided                                  | i18n, frontend                             |
 | [D14](D14-theme-system.md)                     | One theme, built as a theme system                                        | superseded by D54                        | styling, frontend                          |
 | [D15](D15-error-tracking-later.md)             | Error tracking (Sentry) later                                             | deferred                                 | observability                              |
@@ -75,3 +75,4 @@ app).
 | [D62](D62-rooms-and-queue.md)                  | Karaoke rooms: one shared queue, Google sign-in, polling                  | accepted (Sam + Claude's recommendation) | data, supabase, security, frontend, player |
 | [D63](D63-audio-files-aac.md)                  | Audio files: AAC 160 kbps in .m4a, from YouTube's best audio              | decided                                  | audio, worker, storage, performance        |
 | [D64](D64-admin-adds-songs.md)                 | The admin adds a song from a YouTube link                                 | accepted (Sam + Claude's recommendation) | admin, frontend, supabase                  |
+| [D65](D65-reuse-signed-urls.md)                | Reuse signed URLs, so the browser caches the songs                        | decided                                  | audio, storage, performance, security      |

@@ -1,6 +1,6 @@
 # D10: Audio: private bucket, signed URLs, never in git
 
-- **Status:** decided · 2026-11-13
+- **Status:** decided · 2026-11-13 · signed URLs last 24 h and are reused (D65)
 - **Tags:** audio, security, storage
 - **Code:** `.gitignore`
 - **Related:** D29, D30

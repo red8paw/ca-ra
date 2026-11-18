@@ -72,7 +72,7 @@ export const PlaybackControls = ({
     audio.addEventListener("pause", () => setPlaying(false), { signal });
     // A new source (D42) pauses the element without a `pause` event; switchSource plays it again.
     audio.addEventListener("emptied", () => setPlaying(false), { signal });
-    // A broken file, a network drop, or a signed URL older than 1 h. The load may have failed before this effect ran.
+    // A broken file, a network drop, or an expired signed URL. The load may have failed before this effect ran.
     if (audio.error) setFailed(true);
     audio.addEventListener("error", () => setFailed(true), { signal });
     // A sound switch after the failure can load again (D42).

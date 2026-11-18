@@ -29,6 +29,7 @@ import {
   toSong,
   toSongRequest,
 } from "../mappers";
+import { signWithReuse, type Sign, type UrlStorage } from "./signed-urls";
 
 // PostgREST turns database errors into HTTP statuses: 42501 (no grant, RLS) → 401 signed out or
 // 403 signed in; our PT403/404/409/422 → that status; 23505 (unique) → 409; 23514 (check) → 400.
@@ -71,10 +72,8 @@ const found = <T>(row: T | null, what: string): T => {
 /** Select exactly the columns a DTO schema reads. */
 const columns = (schema: z.ZodObject) => Object.keys(schema.shape).join(",");
 
-// Long enough to sing a song and seek in it; the player asks again for the next song.
-const signedUrlSeconds = 60 * 60;
-
-export const createSupabaseApi = (client: SupabaseClient): Api => ({
+/** `storage` keeps signed URLs for reuse (D65): the browser's localStorage; none in Node tests. */
+export const createSupabaseApi = (client: SupabaseClient, storage?: UrlStorage): Api => ({
   getCurrentProfile: async () => {
     const { data: auth } = await client.auth.getSession();
     if (!auth.session) return null;
@@ -133,14 +132,20 @@ export const createSupabaseApi = (client: SupabaseClient): Api => ({
     );
     const files = playbackFilesRowSchema.safeParse(found(row, `Song ${songId}`));
     if (!files.success) throw new ApiError("conflict", "Song files are not ready");
-    const paths = Object.values(files.data);
-    const signed = await client.storage.from("songs").createSignedUrls(paths, signedUrlSeconds);
-    if (signed.error) throw signed.error;
-    const url = (path: string) => {
-      const entry = signed.data.find((s) => s.path === path);
-      if (!entry?.signedUrl) throw new Error(`No signed URL for ${path}: ${entry?.error}`);
-      return entry.signedUrl;
+    const sign: Sign = async (paths, seconds) => {
+      const signed = await client.storage.from("songs").createSignedUrls(paths, seconds);
+      if (signed.error) throw signed.error;
+      return Object.fromEntries(
+        signed.data.map((entry) => {
+          if (!entry.path || !entry.signedUrl) {
+            throw new Error(`No signed URL for ${entry.path}: ${entry.error}`);
+          }
+          return [entry.path, entry.signedUrl];
+        }),
+      );
     };
+    // D65: the same URL as last time when we have one, so the browser plays the song from its cache.
+    const url = await signWithReuse(Object.values(files.data), sign, storage);
     return {
       originalUrl: url(files.data.original_audio_path),
       instrumentalUrl: url(files.data.instrumental_path),
@@ -289,6 +294,18 @@ export const createSupabaseApi = (client: SupabaseClient): Api => ({
 });
 
 /** The app's Api: a browser client that keeps the session in localStorage (D45). */
+// Reading `localStorage` throws when the browser blocks site data; then URLs are signed every time.
+const browserStorage = (): UrlStorage | undefined => {
+  try {
+    return window.localStorage;
+  } catch {
+    return undefined;
+  }
+};
+
 export const connectSupabase = (url: string, publishableKey: string): Api =>
-  // PKCE: Google sends back a one-time code, not the tokens, so no token lands in the URL or history.
-  createSupabaseApi(createClient(url, publishableKey, { auth: { flowType: "pkce" } }));
+  createSupabaseApi(
+    // PKCE: Google sends back a one-time code, not the tokens, so no token lands in the URL or history.
+    createClient(url, publishableKey, { auth: { flowType: "pkce" } }),
+    browserStorage(),
+  );
