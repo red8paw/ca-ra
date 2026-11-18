@@ -1,10 +1,24 @@
 import { createLyricsRenderer } from "@ca-ra/lyrics-core/renderer";
 import type { SyncedLyrics } from "@ca-ra/lyrics-core/synced-lyrics";
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { fontScales, useKaraokeSettings } from "./karaoke-settings";
 import { useLyricsFontFamily } from "./lyrics-fonts";
 import { seek } from "./switch-source";
+
+// The tokens are read when a renderer is built: a theme change (a picked one, or the system's) builds a new one.
+const subscribeTheme = (onChange: () => void) => {
+  const system = matchMedia("(prefers-color-scheme: dark)");
+  system.addEventListener("change", onChange);
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  return () => {
+    system.removeEventListener("change", onChange);
+    observer.disconnect();
+  };
+};
+const themeSnapshot = () =>
+  `${document.documentElement.dataset.theme} ${matchMedia("(prefers-color-scheme: dark)").matches}`;
 
 export const LyricsCanvas = ({
   lyrics,
@@ -19,6 +33,7 @@ export const LyricsCanvas = ({
   const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { font, size, align, sungColor } = useKaraokeSettings();
+  const theme = useSyncExternalStore(subscribeTheme, themeSnapshot);
   const fontFamily = useLyricsFontFamily(font, lyrics.lines.map((line) => line.text).join(" "));
 
   useEffect(() => {
@@ -95,7 +110,7 @@ export const LyricsCanvas = ({
       controller.abort();
     };
     // A settings change builds a new renderer: it is rare, and the layout depends on all of them.
-  }, [lyrics, audioRef, delayRef, fontFamily, size, align, sungColor]);
+  }, [lyrics, audioRef, delayRef, fontFamily, size, align, sungColor, theme]);
 
   return (
     <canvas
@@ -104,7 +119,7 @@ export const LyricsCanvas = ({
       // D52: lines fade out towards the bottom edge. forced-color-adjust-none: in forced colours (Windows high
       // contrast) `color` would read the system colour, and the tokens are read through it (D54). The system font is
       // the lyrics' Default font (D69).
-      className="font-[ui-sans-serif,system-ui,sans-serif] h-[60svh] min-h-80 w-full cursor-pointer mix-blend-plus-lighter forced-color-adjust-none [mask-image:linear-gradient(black_65%,transparent)]"
+      className="font-[ui-sans-serif,system-ui,sans-serif] h-[60svh] min-h-80 w-full cursor-pointer forced-color-adjust-none [mask-image:linear-gradient(black_65%,transparent)]"
     >
       {/* Screen readers read this text instead of the pixels. */}
       {lyrics.lines.map((line, i) => (

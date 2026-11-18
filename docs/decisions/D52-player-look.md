@@ -1,6 +1,6 @@
 # D52: The player looks like Apple Music's lyrics view
 
-- **Status:** decided · Memphis controls in D69 (Sam: the reference video, Canvas 2D not PixiJS, full width with the header, a square
+- **Status:** decided · Memphis controls in D69; background and dark page replaced by D70 (Sam: the reference video, Canvas 2D not PixiJS, full width with the header, a square
   cover; the details are Claude's) · 2026-11-14
 - **Tags:** player, frontend, performance, lyrics
 - **Code:** `apps/web/src/player/` (`cover-background.tsx`, `cover-sprites.ts`, `player-page.tsx`, `player.tsx`,

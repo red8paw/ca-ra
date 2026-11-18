@@ -1,12 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { Alert } from "../components/alert";
 import { GoogleButton } from "../components/google-button";
 import { LogoMark } from "../components/logo-mark";
 import { Circle, Squiggle, Stripes, Triangle } from "../components/memphis-shapes";
-import { clearBootDarkMark } from "../ui/theme";
 import { profileKey } from "./use-profile";
 
 // D66: the singing chicken on a Memphis scene. Static, so built once (no props, no state).
@@ -52,8 +50,6 @@ const features = [
 /** Signed out, every page shows this (D16): what ca-ra is, and the one action, Sign in with Google. */
 export const SignIn = () => {
   const { t } = useTranslation();
-  // A signed-out visitor on a song link: the sign-in page follows the theme, not the player's dark (D54).
-  useEffect(clearBootDarkMark, []);
   const queryClient = useQueryClient();
   // Supabase leaves the page for Google and comes back to this URL; the fake signs in at once.
   const signIn = useMutation({

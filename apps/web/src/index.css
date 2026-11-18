@@ -71,9 +71,7 @@
   html[data-theme="light"] {
     color-scheme: light;
   }
-  html[data-theme="dark"],
-  html[data-always-dark],
-  html:has([data-always-dark]) {
+  html[data-theme="dark"] {
     color-scheme: dark;
   }
 
@@ -85,10 +83,6 @@
       transparent 1.5px
     );
     background-size: 28px 28px;
-  }
-  /* D52: the player keeps its Apple Music background: no dots. */
-  html:has([data-always-dark]) body {
-    background-image: none;
   }
 
   /* Keyboard users see where they are; a mouse click shows no ring (:focus-visible). D66: a dashed ink ring. */

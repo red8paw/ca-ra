@@ -1,16 +1,13 @@
 import { ApiError } from "@ca-ra/supabase-api";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { Thumbnail } from "../songs/thumbnail";
 import { Alert } from "../components/alert";
 import { secondaryButton } from "../components/controls";
 import { NotFound } from "../components/not-found";
-import { clearBootDarkMark } from "../ui/theme";
 import { useDocumentTitle } from "../ui/use-document-title";
-import { CoverBackground } from "./cover-background";
 import { Player } from "./player";
 import { SongActions } from "./song-actions";
 import { usePlayback } from "./use-playback";
@@ -39,8 +36,6 @@ export const PlayerPage = ({ songId, onEnded }: { songId: string; onEnded?: () =
   const song = useQuery({ queryKey: ["songs", songId], queryFn: () => api.getSong(songId) });
   const { sources, lyrics } = usePlayback(songId);
   useDocumentTitle(song.data?.title);
-  // On mount: by then the article's own data-always-dark (or a "not found" page) is on screen.
-  useEffect(clearBootDarkMark, []);
 
   // An unknown or unpublished song (RLS hides it): say it isn't there, not that loading failed.
   if (song.error instanceof ApiError && song.error.code === "not_found") {
@@ -64,13 +59,11 @@ export const PlayerPage = ({ songId, onEnded }: { songId: string; onEnded?: () =
   }
 
   return (
-    // data-always-dark: the whole page is dark, in every theme, so the lyrics glow on the cover background
-    // (D52, D54).
-    <article
-      data-always-dark
-      className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-center md:gap-12"
-    >
-      {song.data && <CoverBackground src={song.data.thumbnail.src} />}
+    // D70: the player follows the theme, on the Memphis paper.
+    <article className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-center md:gap-12">
+      {/* shortcut: D70 turns the cover background off while the lyrics colours are tuned on the paper.
+          cover-background.tsx, cover-sprites.ts and the karaoke setting `motion` wait for the Memphis background:
+          replace them then, or delete them. */}
       {/* min-w-0: a grid item is at least as wide as its content, and the truncated title doesn't wrap. */}
       <header className="flex min-w-0 items-center gap-4 md:flex-col md:gap-5">
         {/* D52: a square crop of the 16:9 thumbnail, which fills the square's height. */}

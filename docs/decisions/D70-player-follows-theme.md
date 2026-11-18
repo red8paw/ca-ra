@@ -1,0 +1,36 @@
+# D70: The player follows the theme, on the Memphis paper; a Memphis background comes later
+
+- **Status:** decided (Sam, 2026-11-18) · in progress
+- **Tags:** player, frontend, styling, lyrics
+- **Code:** `apps/web/src/player/` (`player-page.tsx`, `lyrics-canvas.tsx`, `karaoke-settings-button.tsx`),
+  `apps/web/src/index.css`, `apps/web/public/theme.js`, `apps/web/src/ui/theme.ts`, `apps/web/src/auth/sign-in.tsx`
+- **Related:** D52, D54, D55, D66, D69
+
+## Decision
+
+1. **The player follows the theme** (light, dark or system), like every other page. It sits on the Memphis paper,
+   with its dots. This replaces D54 item 5 (the player is dark in every theme) and D52's background.
+2. **The cover background is off** for now: first the lyrics colours must work on the paper in both themes. A new
+   background in the Memphis style replaces it later (Sam picks from options).
+3. **The Background setting (D55 `motion`) is hidden** while there is no background. Its code stays, with a
+   `shortcut:` comment, until the new background is in.
+4. **No `plus-lighter` blend on the lyrics:** on light paper it turns every colour white.
+5. **The lyrics redraw on a theme change** (a picked theme or the system's): the canvas reads the colour tokens when
+   it builds its renderer, so a theme change builds a new one.
+
+## Why
+
+Sam wants one look across the app (D66). The glow of D52 needed a dark cover background, which doesn't fit Memphis
+paper.
+
+## Rejected
+
+- **Keep the player dark in every theme** (D54 item 5): it looks like a different app.
+- **Design the new background first:** the lyrics colours must work on plain paper before anything moves behind
+  them.
+
+## Consequences
+
+- The "Cream" sung colour is a fixed light colour: invisible on light paper.
+- `theme.js` no longer marks song links dark; `clearBootDarkMark` is gone.
+- E2E: `theme.spec.ts` checks the player's body and lyrics colours follow the theme, also while a song is open.

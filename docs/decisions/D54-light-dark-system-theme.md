@@ -1,6 +1,6 @@
 # D54: Light, dark and system theme; the player stays dark
 
-- **Status:** decided (Sam, 2026-11-15) · supersedes D14
+- **Status:** decided (Sam, 2026-11-15) · supersedes D14 · item 5 superseded by D70
 - **Tags:** styling, frontend
 - **Code:** `apps/web/src/index.css`, `apps/web/public/theme.js`, `apps/web/src/ui/theme.ts`,
   `apps/web/src/ui/theme-button.tsx`, `apps/web/src/player/player-page.tsx`, `apps/web/src/admin/review-player.tsx`

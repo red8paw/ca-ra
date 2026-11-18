@@ -27,11 +27,3 @@ export const saveTheme = (theme: Theme) => {
     // Not kept; the page still switches.
   }
 };
-
-/**
- * theme.js marks `<html>` dark on a direct song link, before React (D54). The page React shows takes over: the
- * player marks itself, anything else (sign-in, "not found") follows the theme.
- */
-export const clearBootDarkMark = () => {
-  delete document.documentElement.dataset.alwaysDark;
-};

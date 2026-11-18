@@ -62,9 +62,9 @@ app).
 | [D49](D49-admin-job-actions.md)                | Admin song list: filters in the URL, retry and stop from the list         | accepted (Claude's recommendation)       | admin, worker, supabase, frontend          |
 | [D50](D50-youtube-thumbnails.md)               | Song thumbnails from YouTube, as a responsive, lazy image                 | accepted (Sam + Claude's recommendation) | frontend, performance, security, images    |
 | [D51](D51-retap-timing.md)                     | Fix word timings by re-tapping one line                                   | accepted (Claude's recommendation)       | admin, lyrics, player, supabase, storage   |
-| [D52](D52-player-look.md)                      | The player looks like Apple Music's lyrics view                           | decided · Memphis controls in D69        | player, frontend, performance, lyrics      |
+| [D52](D52-player-look.md)                      | The player looks like Apple Music's lyrics view                           | decided · controls D69; background D70   | player, frontend, performance, lyrics      |
 | [D53](D53-favorites.md)                        | Favourites are a table, private to each user                              | accepted (Claude's recommendation)       | data, supabase, security, frontend         |
-| [D54](D54-light-dark-system-theme.md)          | Light, dark and system theme; the player stays dark                       | decided · Memphis D66; theme button D67  | styling, frontend                          |
+| [D54](D54-light-dark-system-theme.md)          | Light, dark and system theme; the player stays dark                       | decided · D66, D67; player in D70        | styling, frontend                          |
 | [D55](D55-karaoke-settings.md)                 | Karaoke settings on this device; fonts self-hosted with Fontsource        | decided                                  | player, lyrics, frontend, performance      |
 | [D56](D56-deploy-from-ci.md)                   | Deploy from GitHub Actions after every check passes                       | decided                                  | hosting, ci, security                      |
 | [D57](D57-pitch-shift.md)                      | Pitch shift with Signalsmith Stretch (WASM in an AudioWorklet)            | decided                                  | audio, player, performance, security       |
@@ -80,3 +80,4 @@ app).
 | [D67](D67-header-controls.md)                  | Language and theme sit in the header; an Account menu holds the rest      | decided                                  | frontend, i18n, styling                    |
 | [D68](D68-room-card-on-home.md)                | Start a room is a card on the home page, not a header button              | decided                                  | frontend, rooms                            |
 | [D69](D69-player-chrome-memphis.md)            | The player's controls are Memphis; lyrics and background stay D52         | decided                                  | player, frontend, styling, lyrics          |
+| [D70](D70-player-follows-theme.md)             | The player follows the theme, on the Memphis paper                        | decided · in progress                    | player, frontend, styling, lyrics          |
