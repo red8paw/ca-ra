@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { segment, segmentGroup } from "../components/controls";
+import { iconSegment, segmentGroup } from "../components/controls";
 import { songViews, type SongView } from "./song-view";
 
 const icons: Record<SongView, string> = {
@@ -26,7 +26,7 @@ export const SongViewToggle = ({
           aria-pressed={view === option}
           aria-label={t(`songs.views.${option}`)}
           onClick={() => onChange(option)}
-          className={`${segment} w-9`}
+          className={iconSegment}
         >
           <svg
             viewBox="0 0 24 24"

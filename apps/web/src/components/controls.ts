@@ -48,12 +48,18 @@ export const field =
  * the fill goes.
  */
 export const segmentGroup = "flex h-10 gap-1 border-2 border-ink bg-surface p-1 shadow-hard-sm";
-export const segment =
+const segmentBase =
   // Not transition-colors: it would fade the focus ring in too.
-  "grid min-w-8 place-items-center px-3 text-sm font-bold text-ink-muted transition-[color,background-color] " +
+  "grid place-items-center text-sm font-bold text-ink-muted transition-[color,background-color] " +
   "not-aria-pressed:not-aria-[current=page]:hover:bg-ink/10 not-aria-pressed:not-aria-[current=page]:hover:text-ink " +
   "aria-pressed:bg-ink aria-pressed:text-bg aria-pressed:not-focus-visible:outline aria-pressed:not-focus-visible:-outline-offset-2 aria-pressed:not-focus-visible:outline-transparent " +
   "aria-[current=page]:bg-ink aria-[current=page]:text-bg aria-[current=page]:not-focus-visible:outline aria-[current=page]:not-focus-visible:-outline-offset-2 aria-[current=page]:not-focus-visible:outline-transparent";
+
+/** A text choice in a segment group. */
+export const segment = `${segmentBase} min-w-8 px-3`;
+
+/** An icon choice in a segment group: square, no side padding, so the icon sits in the middle. */
+export const iconSegment = `${segmentBase} w-8`;
 
 /**
  * A pill in a row of choices: filters, tabs, the sound switch. The current (aria-current) or pressed one is
