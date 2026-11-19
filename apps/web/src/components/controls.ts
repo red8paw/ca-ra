@@ -27,6 +27,10 @@ export const headerButton = `${headerBase} px-3`;
 /** A square 40 px icon button: theme, account, favourite, the player's buttons. */
 export const iconButton = `${headerBase} w-10`;
 
+/** An action's result on its own button for a moment (data-status ok or failed): nothing moves around it. */
+export const statusColors =
+  "data-[status=ok]:bg-success data-[status=ok]:text-bg data-[status=failed]:bg-danger data-[status=failed]:text-bg";
+
 /** A row in a header menu (Admin, Sign out). */
 export const menuItem =
   "flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-bold text-ink transition-colors hover:bg-ink/10 disabled:opacity-60";

@@ -22,7 +22,7 @@ const PlayerSkeleton = () => {
   return (
     <output className="block space-y-4">
       <span className="sr-only">{t("player.loading")}</span>
-      <div className="h-[60svh] min-h-80 space-y-8 pt-[12svh]">
+      <div className="h-[var(--lyrics-height,60svh)] min-h-80 space-y-8 pt-[12svh]">
         {["w-3/4", "w-2/3", "w-1/2"].map((width) => (
           <div key={width} className={`h-8 ${width} ${placeholder}`} />
         ))}
@@ -33,7 +33,16 @@ const PlayerSkeleton = () => {
   );
 };
 
-export const PlayerPage = ({ songId, onEnded }: { songId: string; onEnded?: () => void }) => {
+export const PlayerPage = ({
+  songId,
+  onEnded,
+  withHeader = true,
+}: {
+  songId: string;
+  onEnded?: () => void;
+  // A room shows the song in its own panel.
+  withHeader?: boolean;
+}) => {
   const { t } = useTranslation();
   const song = useQuery({ queryKey: ["songs", songId], queryFn: () => api.getSong(songId) });
   const { sources, lyrics } = usePlayback(songId);
@@ -61,11 +70,39 @@ export const PlayerPage = ({ songId, onEnded }: { songId: string; onEnded?: () =
     );
   }
 
+  const player =
+    sources.data && lyrics.data ? (
+      <Player
+        sources={sources.data}
+        lyrics={lyrics.data}
+        media={
+          song.data && {
+            title: song.data.title,
+            artist: song.data.artist,
+            artworkUrl: song.data.thumbnail.src,
+          }
+        }
+        onEnded={onEnded}
+      />
+    ) : (
+      <PlayerSkeleton />
+    );
+  const background = shapeColors && <SongBackground songId={songId} colors={shapeColors} />;
+
+  if (!withHeader) {
+    return (
+      <article>
+        {background}
+        {player}
+      </article>
+    );
+  }
+
   return (
     // D70: the player follows the theme, on the Memphis paper.
     // The cover column (280 px) starts at the header logo; the lyrics take the rest.
     <article className="grid gap-6 md:grid-cols-[17.5rem_minmax(0,1fr)] md:items-center md:gap-12">
-      {shapeColors && <SongBackground songId={songId} colors={shapeColors} />}
+      {background}
       {/* min-w-0: a grid item is at least as wide as its content, and the truncated title doesn't wrap. */}
       <header className="flex min-w-0 items-center gap-4 md:flex-col md:gap-5">
         {/* D52: a square crop of the 16:9 thumbnail, which fills the square's height. */}
@@ -97,22 +134,7 @@ export const PlayerPage = ({ songId, onEnded }: { songId: string; onEnded?: () =
           <SongActions songId={songId} />
         </div>
       </header>
-      {sources.data && lyrics.data ? (
-        <Player
-          sources={sources.data}
-          lyrics={lyrics.data}
-          media={
-            song.data && {
-              title: song.data.title,
-              artist: song.data.artist,
-              artworkUrl: song.data.thumbnail.src,
-            }
-          }
-          onEnded={onEnded}
-        />
-      ) : (
-        <PlayerSkeleton />
-      )}
+      {player}
     </article>
   );
 };

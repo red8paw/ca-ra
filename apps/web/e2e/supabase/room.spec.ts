@@ -22,8 +22,10 @@ test("a guest opens the room link and adds a song; the host's screen shows it", 
   await expect(guest.getByText(`Added “${e2eSongs.published.title}”.`)).toBeVisible();
 
   // The poll runs every 5 s.
-  const hostQueue = host.getByRole("list", { name: "Queue" });
-  await expect(hostQueue).toContainText(e2eSongs.published.title, { timeout: 10_000 });
+  await expect(host.getByRole("region", { name: "Singing now" })).toContainText(
+    e2eSongs.published.title,
+    { timeout: 10_000 },
+  );
   // Only the host gets Skip.
   await expect(host.getByRole("button", { name: "Skip" })).toBeVisible();
   await expect(guest.getByRole("button", { name: "Skip" })).toBeHidden();

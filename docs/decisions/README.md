@@ -83,3 +83,4 @@ app).
 | [D70](D70-player-follows-theme.md)             | The player follows the theme, on the Memphis paper                        | decided · background in D72              | player, frontend, styling, lyrics          |
 | [D71](D71-no-vocals-only-no-key-reset.md)      | The player drops "Vocals only" and the Key Reset button                   | decided                                  | player, audio, frontend                    |
 | [D72](D72-song-colour-background.md)           | The player's background: Memphis shapes in the cover's colours            | decided                                  | player, frontend, styling                  |
+| [D73](D73-room-layout.md)                      | The room page: the lyrics and a room panel side by side                   | decided                                  | frontend, rooms, player, styling           |

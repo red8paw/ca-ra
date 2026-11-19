@@ -14,7 +14,8 @@ test("a room plays its queue in order, one song after another", async ({ page })
   await addSong(page, "ngã tư", /Ngã Tư Không Đèn/);
   await addSong(page, "perfect", /Perfect/);
 
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ngã Tư Không Đèn");
+  const singingNow = page.getByRole("region", { name: "Singing now" });
+  await expect(singingNow).toContainText("Ngã Tư Không Đèn");
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   await page.locator("audio").evaluate(async (a: HTMLAudioElement) => {
     a.muted = true;
@@ -24,8 +25,7 @@ test("a room plays its queue in order, one song after another", async ({ page })
     a.currentTime = a.duration - 0.5;
   });
 
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Perfect");
+  await expect(singingNow).toContainText("Perfect");
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
-  const queue = page.getByRole("list", { name: "Queue" }).getByRole("listitem");
-  await expect(queue).toHaveCount(1);
+  await expect(page.getByRole("list", { name: "Up next" }).getByRole("listitem")).toHaveCount(0);
 });

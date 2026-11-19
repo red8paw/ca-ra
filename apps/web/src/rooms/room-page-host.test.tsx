@@ -30,11 +30,12 @@ const renderRoom = async (titles: string[] = []) => {
   renderRoute(`/rooms/${room.id}`);
 };
 
-const queueTitles = async () => {
-  const queue = await screen.findByRole("list", { name: "Queue" });
-  return within(queue)
-    .getAllByRole("listitem")
-    .map((item) => item.querySelector(".font-semibold")?.textContent);
+const singingNow = () => screen.findByRole("region", { name: "Singing now" });
+const upNextTitles = async () => {
+  const upNext = await screen.findByRole("list", { name: "Up next" });
+  return within(upNext)
+    .queryAllByRole("listitem")
+    .map((item) => item.querySelector(".font-bold")?.textContent);
 };
 
 test("Start a room opens a new, empty room", async () => {
@@ -45,7 +46,7 @@ test("Start a room opens a new, empty room", async () => {
 
   expect(await screen.findByRole("heading", { name: "Karaoke room" })).toBeInTheDocument();
   expect(await screen.findByText("No songs yet. Add the first one.")).toBeInTheDocument();
-  expect(screen.getByText(/everyone who opens it can add songs/)).toBeInTheDocument();
+  expect(screen.getByText(/friends can add songs too/)).toBeInTheDocument();
 });
 
 test("when a room can't be started, the home card says what to try", async () => {
@@ -69,32 +70,45 @@ test("a song chosen in the search joins the queue and plays", async () => {
   await user.click(await screen.findByRole("option", { name: /Perfect/ }));
 
   expect(await screen.findByText("Added “Perfect”.")).toBeInTheDocument();
-  expect(await queueTitles()).toEqual(["Perfect"]);
-  expect(await screen.findByRole("heading", { level: 1, name: "Perfect" })).toBeInTheDocument();
+  expect(await singingNow()).toHaveTextContent("Perfect");
+  expect(await upNextTitles()).toEqual([]);
+  expect(screen.getByRole("button", { name: "End the song" })).toBeInTheDocument();
   expect(screen.getByRole("combobox", { name: "Search songs" })).toHaveValue("");
 });
 
 test("when a song ends, the next one plays", async () => {
   const user = userEvent.setup();
   await renderRoom(["Perfect", "Ngã Tư Không Đèn"]);
-  expect(await screen.findByRole("heading", { level: 1, name: "Perfect" })).toBeInTheDocument();
+  expect(await singingNow()).toHaveTextContent("Perfect");
 
   await user.click(await screen.findByRole("button", { name: "End the song" }));
 
-  expect(
-    await screen.findByRole("heading", { level: 1, name: "Ngã Tư Không Đèn" }),
-  ).toBeInTheDocument();
-  expect(await queueTitles()).toEqual(["Ngã Tư Không Đèn"]);
+  await vi.waitFor(async () => expect(await singingNow()).toHaveTextContent("Ngã Tư Không Đèn"));
+  expect(await upNextTitles()).toEqual([]);
 });
 
 test("the host skips the song singing now and removes one coming up", async () => {
   const user = userEvent.setup();
-  await renderRoom(["Perfect", "Ngã Tư Không Đèn", "Perfect"]);
-  expect(await queueTitles()).toHaveLength(3);
+  await renderRoom(["Perfect", "Ngã Tư Không Đèn", "Lạc Trôi"]);
+  expect(await upNextTitles()).toEqual(["Ngã Tư Không Đèn", "Lạc Trôi"]);
 
   await user.click(screen.getByRole("button", { name: "Skip" }));
-  await vi.waitFor(async () => expect(await queueTitles()).toHaveLength(2));
-  await user.click(screen.getByRole("button", { name: "Remove Perfect" }));
+  await vi.waitFor(async () => expect(await singingNow()).toHaveTextContent("Ngã Tư Không Đèn"));
+  await user.click(screen.getByRole("button", { name: "Remove Lạc Trôi" }));
 
-  await vi.waitFor(async () => expect(await queueTitles()).toEqual(["Ngã Tư Không Đèn"]));
+  await vi.waitFor(async () => expect(await upNextTitles()).toEqual([]));
+});
+
+test("Share copies the room link and says Copied on the button", async () => {
+  // user-event stands in for the clipboard.
+  const user = userEvent.setup();
+  await renderRoom();
+
+  await user.click(await screen.findByRole("button", { name: "Share" }));
+
+  expect(await screen.findByRole("button", { name: "Copied" })).toHaveAttribute(
+    "data-status",
+    "ok",
+  );
+  expect(await navigator.clipboard.readText()).toBe(window.location.href);
 });

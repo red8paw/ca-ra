@@ -20,16 +20,15 @@ const openHostsRoom = async () => {
   const perfect = (await fake.host.listSongs()).find((s) => s.title === "Perfect");
   await fake.host.addToQueue({ roomId: room.id, songId: perfect?.id ?? "" });
   renderRoute(`/rooms/${room.id}`);
-  return screen.findByRole("list", { name: "Queue" });
+  return screen.findByRole("region", { name: "Singing now" });
 };
 
 test("a guest sees the queue, but no player and no skip or remove", async () => {
-  const queue = await openHostsRoom();
+  const singingNow = await openHostsRoom();
 
-  expect(within(queue).getByText("Perfect")).toBeInTheDocument();
-  expect(within(queue).getByText("Singing now")).toBeInTheDocument();
+  expect(singingNow).toHaveTextContent("Perfect");
   expect(screen.getByRole("heading", { level: 1, name: "Karaoke room" })).toBeInTheDocument();
-  expect(screen.getByText(/they play in order on the host’s screen/)).toBeInTheDocument();
+  expect(screen.getByText(/it plays on the host’s screen/)).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Skip" })).not.toBeInTheDocument();
 });
 
@@ -41,18 +40,16 @@ test("the browser tab names the song the room is on, for a guest too", async () 
 
 test("a guest's song joins the end of the queue", async () => {
   const user = userEvent.setup();
-  const queue = await openHostsRoom();
+  const singingNow = await openHostsRoom();
 
   await user.type(screen.getByRole("combobox", { name: "Search songs" }), "ngã tư");
   await user.click(await screen.findByRole("option", { name: /Ngã Tư Không Đèn/ }));
 
+  const upNext = await screen.findByRole("list", { name: "Up next" });
   await vi.waitFor(() =>
-    expect(
-      within(queue)
-        .getAllByRole("listitem")
-        .map((item) => item.textContent),
-    ).toEqual([expect.stringContaining("Perfect"), expect.stringContaining("Ngã Tư Không Đèn")]),
+    expect(within(upNext).getByRole("listitem")).toHaveTextContent("Ngã Tư Không Đèn"),
   );
+  expect(singingNow).toHaveTextContent("Perfect");
 });
 
 test.each([

@@ -2,15 +2,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { favoritesQuery } from "../songs/favorites-query";
-import { blurAfterMouseClick, iconButton } from "../components/controls";
-import { useCopyLink } from "../ui/use-copy-link";
+import { blurAfterMouseClick, iconButton, statusColors } from "../components/controls";
+import { CopyLinkButton } from "../ui/copy-link-button";
 
 const favoritesKey = favoritesQuery.queryKey;
 
-// The result shows on the button itself for a moment (green copied, red failed): nothing moves.
-const buttonClass =
-  `${iconButton} aria-pressed:bg-pink aria-pressed:text-on-pop ` +
-  "data-[status=ok]:bg-success data-[status=ok]:text-bg data-[status=failed]:bg-danger data-[status=failed]:text-bg";
+// Red on the button itself for a moment when the save fails: nothing moves.
+const buttonClass = `${iconButton} ${statusColors} aria-pressed:bg-pink aria-pressed:text-on-pop`;
 
 /** Favourite and copy link, next to the song's title. */
 export const SongActions = ({ songId }: { songId: string }) => {
@@ -39,7 +37,6 @@ export const SongActions = ({ songId }: { songId: string }) => {
         ? queryClient.invalidateQueries({ queryKey: favoritesKey })
         : undefined,
   });
-  const { status: copyStatus, copy: copyLink } = useCopyLink();
 
   return (
     <div className="flex items-center gap-2 sm:gap-3">
@@ -65,44 +62,9 @@ export const SongActions = ({ songId }: { songId: string }) => {
           />
         </svg>
       </button>
-      <button
-        type="button"
-        aria-label={t("player.copyLink")}
-        data-status={
-          copyStatus === "copied" ? "ok" : copyStatus === "copyFailed" ? "failed" : undefined
-        }
-        onClick={(event) => {
-          blurAfterMouseClick(event);
-          void copyLink();
-        }}
-        className={buttonClass}
-      >
-        <svg
-          viewBox="0 0 24 24"
-          className="size-5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          aria-hidden
-        >
-          {/* A check or a cross too, not colour alone (WCAG 1.4.1). */}
-          {copyStatus === "copied" && <path d="M5 12.5l4.5 4.5L19 7" />}
-          {copyStatus === "copyFailed" && <path d="M6 6l12 12M18 6L6 18" />}
-          {copyStatus === null && (
-            <>
-              <path d="M10 14a4.5 4.5 0 006.4 0l3-3a4.5 4.5 0 00-6.4-6.4l-1 1" />
-              <path d="M14 10a4.5 4.5 0 00-6.4 0l-3 3a4.5 4.5 0 006.4 6.4l1-1" />
-            </>
-          )}
-        </svg>
-      </button>
-      {/* For screen readers; the buttons show it on screen. */}
-      <output className="sr-only">
-        {copyStatus === "copied" && t("player.linkCopied")}
-        {copyStatus === "copyFailed" && t("player.copyFailed")}
-        {setFavorite.isError && t("player.favoriteError")}
-      </output>
+      <CopyLinkButton />
+      {/* For screen readers; the button shows it on screen. */}
+      <output className="sr-only">{setFavorite.isError && t("player.favoriteError")}</output>
     </div>
   );
 };

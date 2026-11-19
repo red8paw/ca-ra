@@ -114,6 +114,10 @@ export const en = {
     },
     tryAgain: "Try again",
   },
+  share: {
+    copied: "Copied",
+    failed: "Not copied",
+  },
   rooms: {
     start: "Start a room",
     promo: {
@@ -125,17 +129,16 @@ export const en = {
       hint: "Check your internet connection, then try again.",
     },
     title: "Karaoke room",
-    hostHint:
-      "Share the link: everyone who opens it can add songs. This screen plays them in order.",
-    guestHint: "Add songs: they play in order on the host’s screen.",
-    copyLink: "Copy the room link",
+    hostHint: "Send the link, so friends can add songs too!",
+    guestHint: "Pick a song: it plays on the host’s screen.",
+    share: "Share",
     add: "Add a song",
     added: "Added “{{title}}”.",
     addError: "Could not add the song. Try again.",
-    queue: "Queue",
     loading: "Loading the queue…",
     loadError: "Could not load the queue.",
     empty: "No songs yet. Add the first one.",
+    upNext: "Up next",
     singing: "Singing now",
     skip: "Skip",
     remove: "Remove {{title}}",
