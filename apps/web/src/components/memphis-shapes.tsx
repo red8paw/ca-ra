@@ -23,11 +23,12 @@ export const Triangle = ({ className, color }: ShapeProps) => (
   />
 );
 
-/** Diagonal ink stripes: they follow the theme (light stripes on the night paper). */
-export const Stripes = ({ className }: { className: string }) => (
+/** Diagonal stripes, in ink unless `color` is given: they follow the theme (light stripes on the night paper). */
+export const Stripes = ({ className, color }: ShapeProps) => (
   <div
     aria-hidden
-    className={`${decoration} bg-[repeating-linear-gradient(45deg,var(--color-ink)_0_5px,transparent_5px_12px)] ${className}`}
+    className={`${decoration} bg-[repeating-linear-gradient(45deg,currentColor_0_5px,transparent_5px_12px)] text-ink ${className}`}
+    style={{ color }}
   />
 );
 

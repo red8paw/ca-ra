@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 
 /** CSS colours for the player's shapes (D72). */
-export type ShapeColors = { circle: string; triangle: string; zigzag: string };
+export type ShapeColors = { circle: string; triangle: string; zigzag: string; stripes: string };
 
 /** The sign-in page's colours, for a thumbnail that can't be loaded or read, or has no colour (black and white). */
 export const defaultShapeColors: ShapeColors = {
   circle: "var(--color-yellow)",
   triangle: "var(--color-aqua)",
   zigzag: "var(--color-coral)",
+  stripes: "var(--color-ink)",
 };
 
 // A bin this grey (max − min channel, of 255) has no hue to keep.
@@ -35,7 +36,7 @@ const hueDistance = (a: number, b: number) => {
 };
 
 /**
- * The thumbnail's three main hues, as bright as the Memphis colours (D72). Pixels (RGBA) fall into coarse colour
+ * The thumbnail's four main hues, as bright as the Memphis colours (D72). Pixels (RGBA) fall into coarse colour
  * bins (4 steps per channel); colourful pixels count more, so a dark background doesn't always win. Grey bins are
  * skipped, and so is a bin whose hue is close to one already picked. A shape takes its bin's average colour, with
  * the lightness and colourfulness of the Memphis palette (CSS relative colour, so the hue stays the cover's).
@@ -66,12 +67,14 @@ export const pickShapeColors = (pixels: Uint8ClampedArray): ShapeColors => {
   if (!main) return defaultShapeColors;
   const bright = (rgb: number[], turn = 0) =>
     `oklch(from rgb(${rgb.join(" ")}) 0.78 max(c, 0.14) ${turn ? `calc(h + ${turn})` : "h"})`;
-  // A cover with fewer than three hues: the main hue turned a third and two thirds of the way round the
-  // colour wheel, so no colour repeats.
-  const [triangle = bright(main.rgb, 120), zigzag = bright(main.rgb, 240)] = others.map(({ rgb }) =>
-    bright(rgb),
-  );
-  return { circle: bright(main.rgb), triangle, zigzag };
+  // A cover with fewer than four hues: the main hue turned a quarter, a half and three quarters of the way round
+  // the colour wheel, so no colour repeats.
+  const [
+    triangle = bright(main.rgb, 90),
+    zigzag = bright(main.rgb, 180),
+    stripes = bright(main.rgb, 270),
+  ] = others.map(({ rgb }) => bright(rgb));
+  return { circle: bright(main.rgb), triangle, zigzag, stripes };
 };
 
 /** The shapes' colours from the song's thumbnail; undefined while it loads, the defaults if it can't be read. */

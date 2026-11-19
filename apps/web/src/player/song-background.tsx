@@ -26,6 +26,7 @@ export const SongBackground = ({ colors }: { colors: ShapeColors }) => {
         className={`absolute top-[11vh] -right-[4vmax] hidden size-[9vmax] rotate-[14deg] xl:block ${drift} [--drift-turn:40deg] [--drift-x:-2vmax] [--drift-y:3vmax] motion-safe:[animation-duration:7s]`}
       />
       <Stripes
+        color={colors.stripes}
         className={`absolute top-[16vh] left-[2vw] hidden h-[34vh] w-[9vw] -rotate-10 md:block ${drift} [--drift-turn:-2deg] [--drift-x:1vmax] [--drift-y:2vmax]`}
       />
       <Squiggle

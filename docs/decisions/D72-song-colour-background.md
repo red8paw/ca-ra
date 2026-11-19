@@ -10,16 +10,16 @@
 
 1. **The shapes take the cover's hues**, so every song looks different. The browser draws the YouTube thumbnail
    at 32 × 18 px; pixels fall into coarse colour bins (4 steps per channel), colourful pixels count more. The
-   circle, triangle and zigzag take the three biggest bins; grey bins and hues within 30° of one already picked
-   are skipped (they would look the same). Many covers have one or two hues (skin, warm light): the missing
-   shapes take the main hue turned 120° and 240° round the colour wheel, so no colour repeats. `i.ytimg.com`
+   circle, triangle, zigzag and stripes take the four biggest bins; grey bins and hues within 30° of one already
+   picked are skipped (they would look the same). Many covers have one or two hues (skin, warm light): the missing
+   shapes take the main hue turned 90°, 180° and 270° round the colour wheel, so no colour repeats. `i.ytimg.com`
    sends CORS headers, so the image loads with `crossOrigin="anonymous"` and the canvas can read it. No library.
 2. **Made bright like the Memphis palette:** each shape keeps its bin's hue with the palette's lightness and
    colourfulness, in CSS: `oklch(from rgb(…) 0.78 max(c, 0.14) h)`. A cover's real colours average out to
    browns and greys, and a near-black shape disappears on the dark paper.
 3. **Defaults** (the sign-in page's yellow circle, aqua triangle, coral zigzag) only when the thumbnail can't be
-   loaded or read, or is black and white. The stripes stay ink.
-4. **Big flat shapes** behind the page: a circle, a triangle, ink stripes and a zigzag, at the edges and never
+   loaded or read, or is black and white; the stripes are ink then.
+4. **Big flat shapes** behind the page: a circle, a triangle, stripes and a zigzag, at the edges and never
    behind text (the lyrics canvas, the artist, the times). On a phone the page is taller than the screen, so the
    shapes scroll with it and only the circle shows, behind the header's buttons.
 5. **They drift for the whole song**: CSS animations of `translate` and `rotate` (6–9 s, back and forth), no frame
@@ -49,4 +49,5 @@ Sam's aim: the cover's colours make the background different on every song, so i
 - The old cover background (`cover-background.tsx`, `cover-sprites.ts`, D52 item 2) is deleted.
 - On a phone only the circle shows, so only the main colour.
 - CSS relative colour needs Chrome 119, Safari 18 or Firefox 128; an older browser shows no shape colour.
-- `Circle`, `Triangle` and `Squiggle` take an optional CSS `color` besides their class.
+- `Circle`, `Triangle`, `Stripes` and `Squiggle` take an optional CSS `color` besides their class; `Stripes`
+  stays ink without one (the sign-in page).
