@@ -65,7 +65,7 @@ export const PlayerPage = ({ songId, onEnded }: { songId: string; onEnded?: () =
     // D70: the player follows the theme, on the Memphis paper.
     // The cover column (280 px) starts at the header logo; the lyrics take the rest.
     <article className="grid gap-6 md:grid-cols-[17.5rem_minmax(0,1fr)] md:items-center md:gap-12">
-      {shapeColors && <SongBackground colors={shapeColors} />}
+      {shapeColors && <SongBackground songId={songId} colors={shapeColors} />}
       {/* min-w-0: a grid item is at least as wide as its content, and the truncated title doesn't wrap. */}
       <header className="flex min-w-0 items-center gap-4 md:flex-col md:gap-5">
         {/* D52: a square crop of the 16:9 thumbnail, which fills the square's height. */}

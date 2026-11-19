@@ -1,3 +1,5 @@
+import { confettiPaths, type ConfettiShape } from "./confetti-shapes";
+
 /**
  * D66: Memphis decorations. Purely visual (aria-hidden, no pointer events). The caller places, sizes and
  * colours each one with `className` (a `bg-*` or `text-*` Memphis colour), so a page composes its own scene.
@@ -46,5 +48,24 @@ export const Squiggle = ({ className, color }: ShapeProps) => (
     strokeLinejoin="round"
   >
     <path d="M4 18 18 6l14 12 14-12 14 12 14-12 14 12 14-12 12 10" />
+  </svg>
+);
+
+/** One small shape, filled with `color`, turned by `turn` degrees. */
+export const Confetti = ({
+  shape,
+  className,
+  color,
+  turn = 0,
+}: ShapeProps & { shape: ConfettiShape; turn?: number }) => (
+  <svg
+    aria-hidden
+    viewBox="0 0 24 24"
+    className={`${decoration} ${className}`}
+    style={{ color, rotate: `${turn}deg` }}
+    fill="currentColor"
+    fillRule="evenodd"
+  >
+    <path d={confettiPaths[shape]} />
   </svg>
 );
