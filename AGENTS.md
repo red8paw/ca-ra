@@ -64,6 +64,7 @@ supabase/              schema, RLS policies, SQL functions
   `const languages = ["en", "vi"] as const; type Language = (typeof languages)[number];`
 - Strict mode plus `noUncheckedIndexedAccess`: `arr[i]` is `T | undefined`. Handle it; don't cast it away.
 - No `as` casts on data from outside the app. Parse it with zod at the boundary.
+- No `any`, and none leaking in from a library: parse it or type it `unknown` first (lint-enforced, D79).
 - Generic arrow functions in `.tsx` need a trailing comma: `const first = <T,>(items: T[]) => items[0];`
 
 ## Imports and exports (D37)
@@ -105,9 +106,10 @@ A change that shows UI is done when it works **and** looks finished. Design targ
 [`player-look.md`](docs/decisions/player-look.md).
 
 - Reuse before you style: the classes in `apps/web/src/components/controls.ts` (`primaryButton`, `secondaryButton`,
-  `field`, `fieldLabel`, `chip`, …) and the colour tokens in `apps/web/src/index.css`. No one-off borders, paddings
+  `field`, `fieldLabel`, `segment`, …) and the colour tokens in `apps/web/src/index.css`. No one-off borders, paddings
   or colours. A new shared look goes into `controls.ts` (or a token), then into the code.
-- Shared, visual-only components (logo, shapes, `Alert`, …) live in `apps/web/src/components/`.
+- Shared, visual-only components (logo, shapes, `Alert`, …) live in `apps/web/src/components/`. They can't import
+  the api, React Query or `@ca-ra/supabase-api` (lint-enforced, D79).
 - One accent (primary) action per view. Every `role="alert"` uses `text-danger`; a success message `text-success`.
 - Every state has a look: loading, empty, error, and the long text (a long Vietnamese title).
 - Before you say "done":

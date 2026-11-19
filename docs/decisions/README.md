@@ -21,7 +21,7 @@ To find one: search this folder for a file path or an ID (code comments cite IDs
 | File                                               | Covers                                                                         | IDs                                                 |
 | -------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------- |
 | [stack.md](stack.md)                               | Scope, libraries, workspace, hosting, deploy                                   | D02 D03 D04 D06 D13 D15 D18 D19 D20 D22 D24 D25 D56 |
-| [code-style.md](code-style.md)                     | Why the code style rules (the rules are in AGENTS.md)                          | D27 D34 D37 D38                                     |
+| [code-style.md](code-style.md)                     | Why the code style rules (the rules are in AGENTS.md)                          | D27 D34 D37 D38 D79                                 |
 | [testing.md](testing.md)                           | Unit, component, E2E and contract tests; the fake's data                       | D30 D32 D33 D39 D44 D45 D46                         |
 | [backend-and-security.md](backend-and-security.md) | Supabase, supabase-api layers, RLS, SQL practices, audio files and signed URLs | D05 D06b D10 D17 D21 D28 D36 D45 D65                |
 | [song-pipeline.md](song-pipeline.md)               | Requests, songs, jobs; the worker; audio format                                | D08 D29 D35 D48 D63                                 |

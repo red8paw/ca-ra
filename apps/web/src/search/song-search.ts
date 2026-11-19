@@ -28,7 +28,7 @@ export const createSongSearch = (songs: Song[]) => {
 
   return (query: string): SongMatch[] =>
     index.search(query).flatMap((result) => {
-      const song = byId.get(result.id);
+      const song = byId.get(String(result.id)); // MiniSearch types ids as `any`
       return song ? [{ song, terms: result.terms }] : [];
     });
 };

@@ -9,6 +9,13 @@
     // async handlers passed where a void callback is expected (e.g. onClick)
     "typescript/no-misused-promises": "error",
     "typescript/switch-exhaustiveness-check": "error",
+    // D79: no `any`, and none can leak in from a library or JSON: outside data is parsed (zod) first.
+    "typescript/no-explicit-any": "error",
+    "typescript/no-unsafe-argument": "error",
+    "typescript/no-unsafe-assignment": "error",
+    "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-member-access": "error",
+    "typescript/no-unsafe-return": "error",
     // House style (AGENTS.md): `type` not `interface`; arrow functions, not `function`.
     "typescript/consistent-type-definitions": ["error", "type"],
     "typescript/method-signature-style": ["error", "property"],
@@ -57,6 +64,44 @@
             ]
           }
         ]
+      }
+    },
+    {
+      // D79: components/ is visual only: props in, markup out. Data and domain logic live in the feature folders.
+      "files": ["apps/web/src/components/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              { "name": ".", "message": "Import from the file directly (D37)." },
+              { "name": "..", "message": "Import from the file directly (D37)." },
+              { "name": "@ca-ra/supabase-api", "message": "components/ is visual only (D79)." },
+              { "name": "@tanstack/react-query", "message": "components/ is visual only (D79)." }
+            ],
+            "patterns": [
+              {
+                "group": ["**/index", "**/index.js", "**/index.ts", "**/index.tsx"],
+                "message": "Import from the file directly (D37)."
+              },
+              {
+                "group": ["@supabase/*"],
+                "message": "Import from @ca-ra/supabase-api instead (D06b)."
+              },
+              { "group": ["**/api/*"], "message": "components/ is visual only (D79)." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // D79: tests may poke at untyped values (mocks, page.evaluate) to check them.
+      "files": ["**/*.test.ts", "**/*.test.tsx", "**/e2e/**", "**/test/**"],
+      "rules": {
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off"
       }
     },
     {

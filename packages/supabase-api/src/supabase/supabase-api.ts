@@ -229,7 +229,7 @@ export const createSupabaseApi = (client: SupabaseClient, storage?: UrlStorage):
   },
 
   approveRequest: async ({ youtubeVideoId, title, artist, language }) => {
-    const row = await data(
+    const row = await data<unknown>(
       client.rpc("approve_request", { youtube_video_id: youtubeVideoId, title, artist, language }),
     );
     return toAdminSong(adminSongRowSchema.parse(row));
@@ -309,6 +309,7 @@ const browserStorage = (): UrlStorage | undefined => {
 export const connectSupabase = (url: string, publishableKey: string): Api =>
   createSupabaseApi(
     // PKCE: Google sends back a one-time code, not the tokens, so no token lands in the URL or history.
+    // oxlint-disable-next-line typescript/no-unsafe-argument -- no generated DB types, so the client is `any`-typed; zod parses every row (dto.ts)
     createClient(url, publishableKey, { auth: { flowType: "pkce" } }),
     browserStorage(),
   );

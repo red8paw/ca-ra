@@ -34,3 +34,15 @@ The rules themselves are in [`AGENTS.md`](../../AGENTS.md). This file keeps only
   The folder shows the URL structure; links and params stay type-safe; each route is its own chunk.
 - `routeTree.gen.ts` is committed and excluded from lint and Prettier. Route files export a named `Route` (D37).
 - **Rejected:** code-based routes (every route and lazy import wired by hand).
+
+## D79 · Lint: no `any`, and `components/` is visual only
+
+- Code: `.oxlintrc.json`.
+- **No `any`:** `no-explicit-any` and the type-aware `no-unsafe-*` rules. A library or `JSON.parse` can hand back
+  `any`, which then flows into typed code unchecked; the rules force it through zod (or `unknown`) first. Tests are
+  exempt from `no-unsafe-*`: they poke at mocks and `page.evaluate` results on purpose.
+- **`components/` is visual only:** files there can't import `api/`, React Query or `@ca-ra/supabase-api`. Props in,
+  markup out; data and domain rules stay in the feature folders.
+- Both were conventions in AGENTS.md; now lint checks them, for people and AI agents alike. Claude's
+  recommendation, accepted.
+- **Rejected:** `no-unsafe-type-assertion` (flags `as` on our own values too, mostly in tests).
