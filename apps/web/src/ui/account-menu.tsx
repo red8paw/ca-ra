@@ -54,7 +54,8 @@ export const AccountMenu = () => {
             once: true,
           });
         }}
-        className="absolute inset-auto m-0 w-56 gap-1 border-2 border-ink bg-surface p-2 text-ink shadow-hard open:grid"
+        // whitespace-normal: the header row is nowrap, but a long name here wraps (wrap-anywhere: even one long word).
+        className="absolute inset-auto m-0 w-56 gap-1 border-2 border-ink bg-surface p-2 whitespace-normal text-ink shadow-hard open:grid"
       >
         {/* D78: who is signed in, as Google names them. */}
         <div className="flex items-center gap-3 px-3 pt-1 pb-2">
@@ -63,7 +64,7 @@ export const AccountMenu = () => {
             avatarUrl={profile.data.avatarUrl}
             className="size-10 text-lg"
           />
-          <h2 className="min-w-0 font-bold break-words">
+          <h2 className="min-w-0 font-bold wrap-anywhere">
             {profile.data.name ?? t("account.title")}
           </h2>
         </div>
