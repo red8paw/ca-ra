@@ -1,7 +1,7 @@
 // The song list and the request list share their row layout. Full class names: Tailwind reads the source.
 
-/** As wide as a row needs: the actions stay near their song on wide screens. */
-export const adminList = "max-w-4xl divide-y-2 divide-ink/10 border-y-2 border-ink/10";
+/** As wide as the page, like the nav and the song page above it. */
+export const adminList = "divide-y-2 divide-ink/10 border-y-2 border-ink/10";
 
 /** Thumbnail, text, actions. On phones the actions go under the text, beside the thumbnail. */
 export const adminRow =

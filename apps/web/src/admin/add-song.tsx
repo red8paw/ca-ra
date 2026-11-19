@@ -64,7 +64,7 @@ export const AddSong = () => {
   const videoId = link ? parseYouTubeVideoId(link) : null;
 
   return (
-    <section className="max-w-4xl">
+    <section>
       <form
         className="flex flex-col gap-2 sm:flex-row sm:items-end"
         onSubmit={(e) => {
