@@ -4,7 +4,8 @@ import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { refetchWhileActive } from "./refetch";
-import { primaryButton } from "../components/controls";
+import { primaryButton, textArea } from "../components/controls";
+import { SectionHeading } from "../components/section-heading";
 
 const saveErrorKey = (error: Error) => {
   if (!(error instanceof ApiError)) return "admin.lyrics.saveError";
@@ -40,9 +41,9 @@ export const LyricsSection = ({ song }: { song: AdminSong }) => {
 
   return (
     <section>
-      <h2 id={headingId} className="mb-3 text-lg font-bold">
+      <SectionHeading id={headingId} marker="yellow">
         {t("admin.lyrics.title")}
-      </h2>
+      </SectionHeading>
       {lyrics.isPending && <p className="text-ink-muted">{t("admin.song.loading")}</p>}
       {lyrics.isError && (
         <p role="alert" className="text-danger">
@@ -66,7 +67,7 @@ export const LyricsSection = ({ song }: { song: AdminSong }) => {
             disabled={locked}
             required
             rows={12}
-            className="rounded border border-line bg-surface p-2 text-ink disabled:opacity-60"
+            className={textArea}
           />
           {locked ? (
             <p className="text-ink-muted">{t("admin.lyrics.locked")}</p>

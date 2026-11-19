@@ -15,7 +15,7 @@ export const ReviewPlayer = ({ songId }: { songId: string }) => {
     );
   if (!sources.data || !lyrics.data) return <p className="text-ink-muted">{t("player.loading")}</p>;
   return (
-    <div className="rounded-2xl border border-line bg-bg p-4 text-ink">
+    <div className="border-2 border-ink bg-bg p-4 text-ink shadow-hard">
       <Player sources={sources.data} lyrics={lyrics.data} />
     </div>
   );

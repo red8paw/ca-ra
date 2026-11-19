@@ -16,7 +16,7 @@ const dotColor = (song: AdminSong) => {
 export const StageBadge = ({ song, job = false }: { song: AdminSong; job?: boolean }) => {
   const { t } = useTranslation();
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-ink/5 px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">
+    <span className="inline-flex items-center gap-1.5 border-2 border-ink bg-surface px-2 py-0.5 text-xs font-bold whitespace-nowrap">
       <span aria-hidden className={`size-2 shrink-0 rounded-full ${dotColor(song)}`} />
       {t(`admin.stages.${song.stage}`)}
       {job && song.currentJob && ` · ${t(`admin.jobStatuses.${song.currentJob.status}`)}`}

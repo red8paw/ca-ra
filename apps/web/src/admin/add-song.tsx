@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { parseYouTubeVideoId } from "../search/youtube-video-id";
-import { field, fieldLabel, primaryButton, secondaryButton } from "../components/controls";
+import { card, field, fieldLabel, primaryButton, secondaryButton } from "../components/controls";
 import { RequiredMark } from "../components/required-mark";
 import { guessSongInfo } from "./guess-song-info";
 import { approveErrorKey, parseSongInfo } from "./song-info";
@@ -34,8 +34,8 @@ const VideoForm = ({ videoId }: { videoId: string }) => {
 
   if (video.isPending) return null;
   return (
-    <div className="mt-6 rounded-2xl border border-line bg-surface/60 p-5">
-      <p className="font-semibold break-words">
+    <div className={`mt-6 ${card}`}>
+      <p className="font-bold break-words">
         {video.data?.title ?? t("admin.requests.video", { id: videoId })}
       </p>
       <p className="text-sm text-ink-muted">

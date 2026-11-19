@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
+import { SectionHeading } from "../components/section-heading";
 import { Thumbnail } from "../songs/thumbnail";
 import { adminSongsQuery } from "./admin-songs-query";
 import { RetryButton, StopButton } from "./job-buttons";
@@ -16,8 +17,6 @@ import { SongInfoForm } from "./song-info-form";
 import { StageBadge } from "./stage-badge";
 import { TimingEditor } from "./timing-editor";
 
-const heading = "mb-3 text-lg font-bold";
-
 const SongInfoSection = ({ song }: { song: AdminSong }) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -29,7 +28,7 @@ const SongInfoSection = ({ song }: { song: AdminSong }) => {
 
   return (
     <section>
-      <h2 className={heading}>{t("admin.song.info")}</h2>
+      <SectionHeading marker="pink">{t("admin.song.info")}</SectionHeading>
       <SongInfoForm
         defaultValues={song}
         submitLabel={t("admin.song.save")}
@@ -60,7 +59,7 @@ const JobsSection = ({ song }: { song: AdminSong }) => {
 
   return (
     <section>
-      <h2 className={heading}>{t("admin.song.jobs")}</h2>
+      <SectionHeading marker="teal">{t("admin.song.jobs")}</SectionHeading>
       <div className="mb-3 flex flex-wrap gap-2 empty:hidden">
         <RetryButton song={song} />
         <StopButton song={song} />
@@ -71,7 +70,7 @@ const JobsSection = ({ song }: { song: AdminSong }) => {
         </p>
       )}
       {jobs.data?.length === 0 && <p>{t("admin.song.noJobs")}</p>}
-      <ol className="divide-y divide-line">
+      <ol className="divide-y-2 divide-ink/10">
         {jobs.data?.map((job) => (
           <li key={job.id} className="py-2">
             {t(`admin.stages.${job.step}`)} · {t(`admin.jobStatuses.${job.status}`)}
@@ -113,9 +112,9 @@ export const AdminSongPage = ({
 
   const showPlayer = song.data.stage === "review" || song.data.stage === "published";
   return (
-    // Each section (info, lyrics, timings, jobs…) is a card, styled here so the sections stay plain. Two columns
-    // on wide screens: listen, publish and the jobs on the left; the edits on the right.
-    <article className="[&_section]:rounded-2xl [&_section]:border [&_section]:border-line [&_section]:bg-surface [&_section]:p-5">
+    // Each section (info, lyrics, timings, jobs…) is a card (controls.ts), styled here so the sections stay plain.
+    // Two columns on wide screens: listen, publish and the jobs on the left; the edits on the right.
+    <article className="[&_h2]:mb-4 [&_section]:border-2 [&_section]:border-ink [&_section]:bg-surface [&_section]:p-5 [&_section]:shadow-hard">
       <Link
         to="/admin/songs"
         search={{ filter: listFilter }}
@@ -124,9 +123,15 @@ export const AdminSongPage = ({
         <span aria-hidden>←</span> {t("admin.songs.title")}
       </Link>
       <header className="mb-6 flex items-center gap-4">
-        <Thumbnail thumbnail={song.data.thumbnail} sizes="128px" className="w-32 rounded-lg" />
+        <Thumbnail
+          thumbnail={song.data.thumbnail}
+          sizes="128px"
+          className="w-32 border-2 border-ink"
+        />
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold break-words">{song.data.title}</h1>
+          <h1 className="text-2xl font-black tracking-tight break-words sm:text-3xl">
+            {song.data.title}
+          </h1>
           <p className="mb-2 truncate text-ink-muted">{song.data.artist}</p>
           <StageBadge song={song.data} />
         </div>

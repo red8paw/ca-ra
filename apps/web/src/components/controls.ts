@@ -19,6 +19,12 @@ export const bigPrimaryButton = `${pressable} px-6 py-3 text-lg font-bold bg-pin
 /** A second action next to a primary one (stop, approve, cancel). */
 export const secondaryButton = `${pressable} px-5 py-2 text-sm font-bold bg-surface text-ink`;
 
+/** An action repeated on every row of a long list (Re-tap a line). */
+export const smallButton = `${pressable} px-3 py-1 text-sm font-bold bg-surface text-ink`;
+
+/** A box of related content on the paper: a form, a section of the admin song page. */
+export const card = "border-2 border-ink bg-surface p-5 shadow-hard";
+
 const headerBase = `${pressable} inline-flex h-10 items-center justify-center gap-2 bg-surface text-sm font-bold text-ink`;
 
 /** A button with text, 40 px high like the icon buttons: the player's Key. */
@@ -42,8 +48,12 @@ export const fieldLabel = "grid gap-1.5 text-sm font-medium text-ink-muted";
  * A text input or select (D66): ink frame, small hard shadow. Focused, like the search: the shadow grows in accent
  * pink instead of the dashed ring (the accent keeps 4.5:1 on the paper, so the focus stays clear).
  */
-export const field =
-  "h-11 border-2 border-ink bg-surface px-3 text-base text-ink shadow-hard-sm transition-shadow placeholder:text-ink-muted focus:shadow-[5px_5px_0_var(--color-accent)] focus-visible:outline-none";
+const fieldFrame =
+  "border-2 border-ink bg-surface px-3 text-base text-ink shadow-hard-sm transition-shadow placeholder:text-ink-muted focus:shadow-[5px_5px_0_var(--color-accent)] focus-visible:outline-none";
+export const field = `h-11 ${fieldFrame}`;
+
+/** A multi-line field (lyrics): the field's look, as high as its rows. */
+export const textArea = `${fieldFrame} py-2 disabled:opacity-60`;
 
 /**
  * D66: a row of choices in one ink frame (language, song language, grid or list). The current one (aria-pressed for
@@ -63,16 +73,6 @@ export const segment = `${segmentBase} min-w-8 px-3`;
 
 /** An icon choice in a segment group: square, no side padding, so the icon sits in the middle. */
 export const iconSegment = `${segmentBase} w-8`;
-
-/**
- * A pill in a row of choices: filters, tabs, the sound switch. The current (aria-current) or pressed one is
- * filled. Its transparent outline shows only in forced colours (Windows high contrast), where the fill goes; not
- * while focused, so the focus ring stays. Full class names: Tailwind finds classes by reading the source.
- */
-export const chip =
-  "rounded-full px-3 py-1.5 text-sm text-ink-muted transition-colors hover:text-ink " +
-  "aria-[current=page]:bg-ink aria-[current=page]:text-bg aria-[current=page]:not-focus-visible:outline aria-[current=page]:not-focus-visible:outline-transparent " +
-  "aria-pressed:bg-ink aria-pressed:text-bg aria-pressed:not-focus-visible:outline aria-pressed:not-focus-visible:outline-transparent";
 
 /**
  * After a mouse click the focus leaves the button, so the next Space plays the song (the player's key) instead of

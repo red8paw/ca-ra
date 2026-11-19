@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Thumbnail } from "../songs/thumbnail";
-import { chip } from "../components/controls";
+import { segment, segmentGroup } from "../components/controls";
 import { adminSongsQuery } from "./admin-songs-query";
 import { adminActions, adminList, adminRow, adminThumbnail } from "./admin-rows";
 import { RetryButton, StopButton } from "./job-buttons";
@@ -25,17 +25,21 @@ export const AdminSongList = ({ filter }: { filter: SongFilter }) => {
   const shown = songs.data.filter((song) => matchesFilter(song, filter));
   return (
     <>
-      <nav aria-label={t("admin.songs.filter")} className="mb-4 flex flex-wrap gap-2">
+      {/* Five filters don't fit a phone: the row scrolls sideways. */}
+      <nav
+        aria-label={t("admin.songs.filter")}
+        className={`mb-4 w-fit max-w-full overflow-x-auto ${segmentGroup}`}
+      >
         {songFilters.map((f) => (
           <Link
             key={f}
             to="/admin/songs"
             search={{ filter: f === "all" ? undefined : f }}
-            // The filter prop marks the chosen chip; explicitUndefined stops the router from also marking
+            // The filter prop marks the chosen filter; explicitUndefined stops the router from also marking
             // "All" (filter undefined matched ?filter=failed as a subset).
             aria-current={f === filter ? "page" : undefined}
             activeOptions={{ explicitUndefined: true }}
-            className={chip}
+            className={`${segment} shrink-0 whitespace-nowrap`}
           >
             {t(`admin.songs.filters.${f}`)} (
             {songs.data.filter((song) => matchesFilter(song, f)).length})

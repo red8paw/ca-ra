@@ -6,7 +6,13 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { usePlayback } from "../player/use-playback";
-import { primaryButton } from "../components/controls";
+import {
+  bigPrimaryButton,
+  primaryButton,
+  secondaryButton,
+  smallButton,
+} from "../components/controls";
+import { SectionHeading } from "../components/section-heading";
 
 // D51: the line plays from a little before it, slowly, so each word is easy to catch.
 const leadInSeconds = 2;
@@ -94,7 +100,7 @@ const LineTapper = ({ songId, lyrics, onRetimed }: LineTapperProps) => {
       {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- the admin listens to tap the words; the words are on screen */}
       <audio ref={audioRef} src={sources.data?.originalUrl} preload="auto" />
       {tappingLine && (
-        <div className="rounded-lg border border-accent p-4">
+        <div className="border-2 border-ink p-4 shadow-hard-sm">
           <p className="mb-3 text-lg">
             {lyrics.words
               .slice(tappingLine.wordStartIndex, tappingLine.wordEndIndex + 1)
@@ -116,15 +122,11 @@ const LineTapper = ({ songId, lyrics, onRetimed }: LineTapperProps) => {
               onKeyDown={onTapKey}
               onPointerDown={tap}
               aria-describedby="timing-next-word"
-              className="rounded-full border border-transparent bg-accent px-6 py-3 font-bold text-bg"
+              className={bigPrimaryButton}
             >
               {t("admin.timing.tap")}
             </button>
-            <button
-              type="button"
-              onClick={stop}
-              className="rounded-lg border border-line px-4 py-2"
-            >
+            <button type="button" onClick={stop} className={secondaryButton}>
               {t("admin.timing.cancel")}
             </button>
           </div>
@@ -138,7 +140,7 @@ const LineTapper = ({ songId, lyrics, onRetimed }: LineTapperProps) => {
           {t("admin.timing.badTaps")}
         </p>
       )}
-      <ol className="divide-y divide-line">
+      <ol className="divide-y-2 divide-ink/10">
         {lyrics.lines.map((line, index) => (
           <li key={index} className="flex items-center gap-3 py-1.5">
             <span className="w-14 shrink-0 text-sm text-ink-muted tabular-nums">
@@ -153,7 +155,7 @@ const LineTapper = ({ songId, lyrics, onRetimed }: LineTapperProps) => {
               onClick={() => start(index)}
               disabled={tapping !== null || !sources.data}
               aria-label={t("admin.timing.retapLine", { line: line.text })}
-              className="shrink-0 rounded-lg border border-line px-3 py-1 text-sm disabled:opacity-60"
+              className={`shrink-0 ${smallButton}`}
             >
               {t("admin.timing.retap")}
             </button>
@@ -183,7 +185,7 @@ const ReviewTimingEditor = ({ song }: { song: AdminSong }) => {
   const current = edited ?? lyrics.data;
   return (
     <section className="space-y-3">
-      <h2 className="text-lg font-bold">{t("admin.timing.title")}</h2>
+      <SectionHeading marker="teal">{t("admin.timing.title")}</SectionHeading>
       <p className="text-sm text-ink-muted">{t("admin.timing.help")}</p>
       {lyrics.isError && (
         <p role="alert" className="text-danger">
@@ -210,11 +212,7 @@ const ReviewTimingEditor = ({ song }: { song: AdminSong }) => {
           >
             {t("admin.timing.save")}
           </button>
-          <button
-            type="button"
-            onClick={() => setEdited(null)}
-            className="rounded-lg border border-line px-4 py-2"
-          >
+          <button type="button" onClick={() => setEdited(null)} className={secondaryButton}>
             {t("admin.timing.discard")}
           </button>
         </div>

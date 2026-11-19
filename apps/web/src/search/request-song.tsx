@@ -3,7 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
-import { field, secondaryButton } from "../components/controls";
+import { card, field, secondaryButton } from "../components/controls";
 import { RequiredMark } from "../components/required-mark";
 import { parseYouTubeVideoId } from "./youtube-video-id";
 
@@ -28,10 +28,7 @@ export const RequestSong = () => {
   });
 
   return (
-    <section
-      aria-labelledby={`${id}-title`}
-      className="mt-4 border-2 border-ink bg-surface p-5 shadow-hard"
-    >
+    <section aria-labelledby={`${id}-title`} className={`mt-4 ${card}`}>
       <h2 id={`${id}-title`} className="text-lg font-black uppercase">
         {t("request.title")}
       </h2>
