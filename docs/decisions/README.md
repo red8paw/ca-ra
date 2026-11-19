@@ -86,3 +86,4 @@ app).
 | [D73](D73-room-layout.md)                      | The room page: the lyrics and a room panel side by side                   | decided                                  | frontend, rooms, player, styling           |
 | [D74](D74-queue-song-once.md)                  | A room's queue holds each song once                                       | decided                                  | data, supabase, rooms                      |
 | [D75](D75-full-screen-song-only.md)            | Full screen shows the song only                                           | decided                                  | player, frontend, rooms, styling           |
+| [D76](D76-lyrics-size-from-canvas.md)          | The lyrics size comes from the canvas's width and height                  | decided                                  | player, lyrics, frontend                   |

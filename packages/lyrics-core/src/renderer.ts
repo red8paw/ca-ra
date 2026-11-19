@@ -24,7 +24,7 @@ export type LyricsColors = { sung: string; unsung: string };
 export type LyricsOptions = {
   colors: LyricsColors;
   fontFamily: string;
-  /** Multiplies the font size the width gives (D55). */
+  /** Multiplies the font size the canvas gives (D55, D76). */
   fontScale?: number;
   align?: LyricsAlign;
 };
@@ -81,7 +81,8 @@ export const createLyricsRenderer = (
     ctx.canvas.height = Math.round(cssHeight * pixelRatio);
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
-    fontSize = Math.min(44, Math.max(20, cssWidth / 16)) * fontScale;
+    // D76: about 30 letters fit in a row and about 5 lines on the screen, so full screen gets bigger text.
+    fontSize = Math.max(20, Math.min(cssWidth / 16, cssHeight / 10)) * fontScale;
     rowHeight = fontSize * 1.25;
     ctx.font = `700 ${fontSize}px ${fontFamily}`;
     ctx.textBaseline = "middle";

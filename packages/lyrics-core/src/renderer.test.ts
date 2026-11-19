@@ -180,6 +180,19 @@ describe("createLyricsRenderer", () => {
     expect(fake.ctx.font).toBe("700 37.5px sans-serif");
   });
 
+  // D76: the smaller of width / 16 and height / 10, at least 20 px.
+  test.each([
+    { width: 776, height: 480, font: 48 }, // the song page on a laptop: the height wins
+    { width: 1152, height: 848, font: 72 }, // full screen on a TV: the width wins
+    { width: 1152, height: 568, font: 56.8 }, // full screen on a laptop
+    { width: 200, height: 400, font: 20 }, // a narrow phone: never below 20 px
+  ])("a $width × $height canvas uses $font px", ({ width, height, font }) => {
+    const renderer = renderAt(0);
+    renderer.resize(width, height, 1);
+
+    expect(fake.ctx.font).toBe(`700 ${font}px sans-serif`);
+  });
+
   test("centred: lines and the countdown dots are centred in the canvas (D55)", () => {
     renderAt(1.5, lyrics, { align: "center" });
     // "ab cd" is 50 px wide in 400: it starts at 175.
