@@ -1,6 +1,6 @@
 # Manual tests
 
-What the E2E tests can't check: a real phone. Run on the live site (https://cara-99y.pages.dev), signed in.
+What the E2E tests can't check: a real phone, and browsers other than Chromium. Run on the live site (https://cara-99y.pages.dev), signed in.
 
 ## iPhone (Safari): lock screen and interruptions (D57, D58)
 
@@ -20,3 +20,12 @@ treats differently from a plain `<audio>`.
 | 9   | Pause with headphones (button or AirPods tap) during 8 | It stays paused when the new file has loaded                                   |        |
 
 If a step fails: note the iOS version and which step, and whether Play fixes it.
+
+## Not checked yet (only headless Chromium so far)
+
+- Safari 17.5 and Firefox: `light-dark()` colours, the native popovers (Account menu, lyrics settings, shortcuts) and
+  their placement, lyrics fonts (`document.fonts.load`), the time slider, a click or tap on a lyric line.
+- A real TV and an Android phone: full screen (D75).
+- A real phone: 60 fps in the player (measured only in headless Chrome at 6× CPU slowdown).
+- Windows high contrast (only Chromium's forced-colors emulation): the header and the lyrics.
+- A screen reader: the lyrics settings popover, the loading state of the player.

@@ -15,10 +15,12 @@ Every file must be easy to explain: small, clean and well tested beats big.
 These files are the source of truth. If notes elsewhere disagree, the repo wins.
 
 - Product scope, flows, priorities and the performance budget: [`docs/product.md`](docs/product.md).
-- Technical and product decisions: [`docs/decisions/`](docs/decisions/README.md), one file per decision.
-- Before changing code a decision covers, read it: search `docs/decisions` for the file path, a tag or the ID.
+- Technical and product decisions: [`docs/decisions/`](docs/decisions/README.md), one file per topic, only what is
+  true now.
+- Before changing code a decision covers, read it: search `docs/decisions` for the file path or the ID.
   If the change goes against a decision, stop and ask Sam.
-- When Sam makes a new decision, add a decision file and an index row in the same commit as the code.
+- When Sam makes a new decision, add it (next ID) to its topic file in the same commit as the code. A changed
+  decision is edited in place; git keeps the history.
 - Cite the ID in code comments only where the reason isn't obvious, e.g. `// D06b: …`.
 
 ## Commands
