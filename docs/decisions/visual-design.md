@@ -62,9 +62,15 @@ The Memphis look, the themes, the header and images. How to apply it in code: [`
 - Code: `packages/supabase-api/src/mappers.ts` (`toThumbnail`), `apps/web/src/songs/thumbnail.tsx`,
   `apps/web/public/_headers`, `apps/web/index.html`, `apps/web/e2e/thumbnails.spec.ts`.
 - **Source:** `https://i.ytimg.com/vi/<id>/…`, built in the mapper; nothing stored. The app gets a `Thumbnail`
-  (`src`, `srcSet`, `width`, `height`).
-- **Files:** `mqdefault.jpg` (320×180) and `hqdefault.jpg` (480×360) in `srcset`, `sizes` per place. `hqdefault`'s
-  black bars are cropped by `object-fit: cover` in a 16:9 box.
+  (`src`, `srcSet`, `fallbackSrcSet`, `width`, `height`).
+- **Files:** `mqdefault.jpg` (320×180), `hqdefault.jpg` (480×360) and `sddefault.jpg` (640×480) in `srcset`,
+  `sizes` per place (the real drawn width). The player's cover on a Retina screen needs about 1000 px: `hqdefault`
+  was blurry; `sddefault` is enough (about 31 KB). The 4:3 files' black bars are cropped by
+  `object-fit: cover` in a 16:9 box.
+- **Missing sizes:** `sddefault` doesn't exist for some low-resolution videos. YouTube answers a
+  missing file with 404 and a 120×90 grey image, which the browser loads, so an image drawn at less than half its
+  box's width (`naturalWidth` is in CSS pixels with `srcset`) counts as failed. A failed image tries again with only `mqdefault` and `hqdefault` in `srcset` (they exist for almost every
+  video; when they don't either, the image ends as the empty box).
 - **Loading:** `lazy` + `fetchpriority="auto"`, except the first images (first 3 rows, the player's cover): `eager` +
   `high`. `decoding="async"`. `preconnect` to `i.ytimg.com`.
 - **No layout shift:** an `aspect-video` box with `width` / `height` (CLS < 0.1, tested in E2E).
@@ -72,5 +78,6 @@ The Memphis look, the themes, the header and images. How to apply it in code: [`
 - **Privacy and CSP:** `referrerpolicy="no-referrer"`; `img-src 'self' https://i.ytimg.com`; `alt=""` (the title is
   next to it).
 - **Why:** YouTube's CDN serves every size, cached, free. Our private bucket would need a signed URL per image.
-- **Rejected:** Storage (signed URLs, no cache); WebP (10–13% smaller, sometimes bigger); `maxresdefault` (missing for
-  some videos); a blurred placeholder (one more request).
+- **Rejected:** `maxresdefault` (1280×720: about 65 KB, slower to load, and missing for more videos); Storage
+  (signed URLs, no cache); WebP (10–13% smaller, sometimes bigger); a blurred placeholder (one
+  more request).

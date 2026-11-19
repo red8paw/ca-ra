@@ -21,13 +21,16 @@ import type {
   UserMetadata,
 } from "./dto";
 
-// YouTube hosts the thumbnails, so we store nothing (D50). Both always exist: mqdefault is 16:9;
-// hqdefault is 4:3 with black bars, which `object-fit: cover` in a 16:9 box crops away.
+// YouTube hosts the thumbnails, so we store nothing (D50). mqdefault and hqdefault exist for almost every video;
+// sddefault is missing for some videos (the image then uses `fallbackSrcSet`).
+// hqdefault and sddefault are 4:3 with black bars, which `object-fit: cover` in a 16:9 box crops away.
 const toThumbnail = (youtubeVideoId: string): Thumbnail => {
   const url = (name: string) => `https://i.ytimg.com/vi/${youtubeVideoId}/${name}.jpg`;
+  const fallbackSrcSet = `${url("mqdefault")} 320w, ${url("hqdefault")} 480w`;
   return {
     src: url("mqdefault"),
-    srcSet: `${url("mqdefault")} 320w, ${url("hqdefault")} 480w`,
+    srcSet: `${fallbackSrcSet}, ${url("sddefault")} 640w`,
+    fallbackSrcSet,
     width: 320,
     height: 180,
   };

@@ -42,6 +42,8 @@ test("toSong maps names, dates and the thumbnail", () => {
     thumbnail: {
       src: "https://i.ytimg.com/vi/LSMDNL4n0kM/mqdefault.jpg",
       srcSet:
+        "https://i.ytimg.com/vi/LSMDNL4n0kM/mqdefault.jpg 320w, https://i.ytimg.com/vi/LSMDNL4n0kM/hqdefault.jpg 480w, https://i.ytimg.com/vi/LSMDNL4n0kM/sddefault.jpg 640w",
+      fallbackSrcSet:
         "https://i.ytimg.com/vi/LSMDNL4n0kM/mqdefault.jpg 320w, https://i.ytimg.com/vi/LSMDNL4n0kM/hqdefault.jpg 480w",
       width: 320,
       height: 180,

@@ -9,7 +9,7 @@ const song = (stage: SongStage, status: JobStatus | null): AdminSong => ({
   artist: "a",
   language: "vi",
   durationSeconds: null,
-  thumbnail: { src: "", srcSet: "", width: 320, height: 180 },
+  thumbnail: { src: "", srcSet: "", fallbackSrcSet: "", width: 320, height: 180 },
   stage,
   currentJob: status && { status, error: null },
   publishedAt: null,

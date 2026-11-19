@@ -108,8 +108,11 @@ export const PlayerPage = ({
         >
           {song.data && (
             <Thumbnail
+              // A new song gets a new image: no load state left from the last one (the room keeps this page).
+              key={song.data.thumbnail.src}
               thumbnail={song.data.thumbnail}
-              sizes="(min-width: 768px) 280px, 160px"
+              // The 16:9 image fills the square's height (17.5rem wide, 5rem on phones), so it's 16/9 as wide.
+              sizes="(min-width: 48rem) calc(17.5rem * 16 / 9), calc(5rem * 16 / 9)"
               priority
               className="absolute top-0 left-1/2 h-full -translate-x-1/2"
             />

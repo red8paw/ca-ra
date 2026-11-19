@@ -18,10 +18,14 @@ export type SongStage = (typeof songStages)[number];
 export const isPipelineStep = (stage: SongStage): stage is PipelineStep =>
   stage === "audio" || stage === "lyrics" || stage === "alignment";
 
-/** A responsive image: `src` is the smallest candidate, and `width` × `height` its size (16:9). */
+/**
+ * A responsive image: `src` is the smallest candidate, and `width` × `height` its size (16:9). `srcSet`'s large
+ * files can be missing; `fallbackSrcSet` has only files that almost always exist.
+ */
 export type Thumbnail = {
   src: string;
   srcSet: string;
+  fallbackSrcSet: string;
   width: number;
   height: number;
 };
