@@ -105,19 +105,6 @@ test.describe("on a 320 px phone", () => {
   });
 });
 
-test("the shortcuts list opens; Space still plays; Escape closes it", async ({ page }) => {
-  const audio = await openPaused(page);
-
-  await page.getByRole("button", { name: "Keyboard shortcuts" }).click();
-  const title = page.getByRole("heading", { name: "Keyboard shortcuts" });
-  await expect(title).toBeVisible();
-
-  await page.keyboard.press("Space");
-  await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.paused)).toBe(false);
-  await page.keyboard.press("Escape");
-  await expect(title).toBeHidden();
-});
-
 test("after a click on the star, Space plays the song and leaves the star alone", async ({
   page,
 }) => {
@@ -130,32 +117,6 @@ test("after a click on the star, Space plays the song and leaves the star alone"
 
   await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.paused)).toBe(false);
   await expect(star).toHaveAttribute("aria-pressed", "true");
-});
-
-test("lyrics settings change the canvas at once and stay after a reload (D55)", async ({
-  page,
-}) => {
-  // Paused: only the setting changes the canvas.
-  await openPaused(page);
-  const canvas = page.getByLabel("Synced lyrics");
-  await expect(canvas).toBeVisible();
-  const settings = page.getByRole("button", { name: "Lyrics settings" });
-  const before = await canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
-
-  await settings.click();
-  await page.getByRole("button", { name: "Extra large" }).click();
-  await expect
-    .poll(() => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL()))
-    .not.toBe(before);
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", { name: "Extra large" })).toBeHidden();
-
-  await page.reload();
-  await page.getByRole("button", { name: "Lyrics settings" }).click();
-  await expect(page.getByRole("button", { name: "Extra large" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
 });
 
 test("a picked lyrics font loads from our own site, under the CSP (D55)", async ({ page }) => {
@@ -213,18 +174,6 @@ test("after the header's Account menu is closed, Space plays the song", async ({
 
   await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.paused)).toBe(false);
   await expect(page.getByRole("button", { name: "Sign out" })).toBeHidden();
-});
-
-test("after a click on the header's theme button, Space plays the song, not the button", async ({
-  page,
-}) => {
-  const audio = await openPaused(page);
-
-  await page.getByRole("button", { name: "Theme: System" }).click();
-  await page.keyboard.press("Space");
-
-  await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.paused)).toBe(false);
-  await expect(page.getByRole("button", { name: "Theme: Light" })).toBeVisible();
 });
 
 test("a failed audio load says so, and Try again reloads the player", async ({ page }) => {

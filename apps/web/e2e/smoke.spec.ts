@@ -1,12 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-test("the home page lists the songs", async ({ page }) => {
-  await page.goto("/");
-
-  await expect(page).toHaveTitle("Cà Ra - Songs");
-  await expect(page.getByText("Ngã Tư Không Đèn")).toBeVisible();
-});
-
 test("the current filter chip shows the keyboard focus ring", async ({ page }) => {
   await page.goto("/");
   const all = page

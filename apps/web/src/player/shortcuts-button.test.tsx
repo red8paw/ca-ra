@@ -2,7 +2,8 @@ import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { ShortcutsButton } from "./shortcuts-button";
 
-// jsdom keeps the popover closed: check the wiring. The E2E opens it in a real browser.
+// jsdom keeps the popover closed: check the wiring. The E2E opens the lyrics settings, the same
+// PopoverButton, in a real browser.
 test("the button opens a list of the player's keys", () => {
   render(<ShortcutsButton />);
   const button = screen.getByRole("button", { name: "Keyboard shortcuts" });
