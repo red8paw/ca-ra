@@ -13,7 +13,7 @@
 ## Decision
 
 1. **Target look:** the reference video and its effect names in [`player-style.md`](../player-style.md).
-2. **Background:** Apple's recipe (4 rotating copies of the cover, blurred, more saturated), drawn with
+2. **Background** _(replaced by D72)_: Apple's recipe (4 rotating copies of the cover, blurred, more saturated), drawn with
    **Canvas 2D** on a 64 px wide canvas that CSS stretches to the window, at 15 fps. The filter values are
    tuned against the reference: Apple's contrast 1.9 and 50% black layer turn darker YouTube thumbnails black.
 3. **Layout:** the player page uses the site's `max-w-6xl` width (every page has it since session 2); the site header stays. Two

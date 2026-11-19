@@ -9,7 +9,7 @@
 
 ## Decision
 
-1. **Memphis controls, D52 core:** the page stays dark, with the cover-colour background and the glowing lyrics
+1. **Memphis controls, D52 core** _(dark page and background replaced by D70, D72)_: the page stays dark, with the cover-colour background and the glowing lyrics
    (D52). Everything around them is Memphis (D66): the cover in an ink frame with a hard shadow, the title in League
    Spartan, a round pink Play button that presses like the other buttons, a pink time slider, the sound switch and
    Key as segment groups, square icon buttons, popovers with an ink frame and a hard shadow, and the errors as

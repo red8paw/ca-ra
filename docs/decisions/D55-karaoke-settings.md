@@ -12,7 +12,7 @@
 
 1. **Settings:** lyrics font, text size (S / M / L / XL: ×0.8, ×1, ×1.25, ×1.5 of the size the width gives),
    alignment (left like Apple Music, or centred like classic karaoke), sung-word colour (white, the reference
-   video's cream `#fff6d5`, or the accent), and background motion (moving, calm, still).
+   video's cream `#fff6d5`, or the accent), and background motion (moving, calm, still; now Moving / Still, D72).
 2. **Saved on this device** (`localStorage`, key `ca-ra.karaoke`), parsed with zod (D21): each bad or missing
    value falls back to its default on its own. The right text size depends on the screen (phone or TV).
 3. **One store for the page** (`useSyncExternalStore`), so the lyrics canvas and the background change together.
@@ -23,7 +23,7 @@
    Montserrat, Lexend, Playfair Display, Dancing Script. The canvas waits for the font's files
    (`document.fonts.load` with the lyrics' text, so only the Latin and Vietnamese subsets download); while a new
    font loads, the old one stays.
-6. **Calm** uses the reduced-motion speeds; the system's reduced-motion setting still makes "moving" calm.
+6. _(Replaced by D72.)_ **Calm** uses the reduced-motion speeds; the system's reduced-motion setting still makes "moving" calm.
    **Still** draws one frame and only redraws after a resize.
 
 ## Why

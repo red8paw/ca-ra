@@ -11,9 +11,9 @@
 
 1. **The player follows the theme** (light, dark or system), like every other page. It sits on the Memphis paper,
    with its dots. This replaces D54 item 5 (the player is dark in every theme) and D52's background.
-2. **The cover background is off** for now: first the lyrics colours must work on the paper in both themes. A new
+2. _(Done in D72.)_ **The cover background is off** for now: first the lyrics colours must work on the paper in both themes. A new
    background in the Memphis style replaces it later (Sam picks from options).
-3. **The Background setting (D55 `motion`) is hidden** while there is no background. Its code stays, with a
+3. _(Done in D72.)_ **The Background setting (D55 `motion`) is hidden** while there is no background. Its code stays, with a
    `shortcut:` comment, until the new background is in.
 4. **No `plus-lighter` blend on the lyrics:** on light paper it turns every colour white.
 5. **The lyrics redraw on a theme change** (a picked theme or the system's): the canvas reads the colour tokens when
