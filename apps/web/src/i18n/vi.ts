@@ -134,6 +134,7 @@ export const vi: typeof en = {
     add: "Thêm bài hát",
     added: "Đã thêm “{{title}}”.",
     addError: "Không thêm được bài. Thử lại.",
+    alreadyQueued: "“{{title}}” đã có trong danh sách chờ.",
     loading: "Đang tải danh sách chờ…",
     loadError: "Không tải được danh sách chờ.",
     empty: "Chưa có bài nào. Hãy thêm bài đầu tiên.",

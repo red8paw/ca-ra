@@ -135,6 +135,7 @@ export const en = {
     add: "Add a song",
     added: "Added “{{title}}”.",
     addError: "Could not add the song. Try again.",
+    alreadyQueued: "“{{title}}” is already in the queue.",
     loading: "Loading the queue…",
     loadError: "Could not load the queue.",
     empty: "No songs yet. Add the first one.",

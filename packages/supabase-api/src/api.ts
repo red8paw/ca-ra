@@ -47,7 +47,7 @@ export type Api = {
   joinRoom: (roomId: string) => Promise<Room>;
   /** The songs not sung yet, oldest first. Empty for a non-member. */
   listQueue: (roomId: string) => Promise<QueueItem[]>;
-  /** A member adds a published song (else `forbidden`). */
+  /** A member adds a published song (else `forbidden`), once: a song already in the queue → `conflict`. */
   addToQueue: (input: { roomId: string; songId: string }) => Promise<void>;
   /** The host removes a song; for anyone else it removes nothing. */
   removeFromQueue: (queueItemId: string) => Promise<void>;

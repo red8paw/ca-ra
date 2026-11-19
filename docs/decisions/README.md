@@ -72,7 +72,7 @@ app).
 | [D59](D59-youtube-oembed.md)                   | Video titles and a song guess from YouTube oEmbed, in the admin's browser | decided                                  | admin, frontend, security, validation      |
 | [D60](D60-long-lists.md)                       | Long lists: load every song, virtualize the DOM, no paging                | decided · home list built                | performance, frontend, search, data, admin |
 | [D61](D61-lyrics-search-deferred.md)           | Lyrics search is deferred; when built, it runs on the server              | decided                                  | search, lyrics, performance, scope         |
-| [D62](D62-rooms-and-queue.md)                  | Karaoke rooms: one shared queue, Google sign-in, polling                  | accepted (Sam + Claude's recommendation) | data, supabase, security, frontend, player |
+| [D62](D62-rooms-and-queue.md)                  | Karaoke rooms: one shared queue, Google sign-in, polling                  | accepted · layout D73; song once in D74  | data, supabase, security, frontend, player |
 | [D63](D63-audio-files-aac.md)                  | Audio files: AAC 160 kbps in .m4a, from YouTube's best audio              | decided                                  | audio, worker, storage, performance        |
 | [D64](D64-admin-adds-songs.md)                 | The admin adds a song from a YouTube link                                 | accepted (Sam + Claude's recommendation) | admin, frontend, supabase                  |
 | [D65](D65-reuse-signed-urls.md)                | Reuse signed URLs, so the browser caches the songs                        | decided                                  | audio, storage, performance, security      |
@@ -84,3 +84,4 @@ app).
 | [D71](D71-no-vocals-only-no-key-reset.md)      | The player drops "Vocals only" and the Key Reset button                   | decided                                  | player, audio, frontend                    |
 | [D72](D72-song-colour-background.md)           | The player's background: Memphis shapes in the cover's colours            | decided                                  | player, frontend, styling                  |
 | [D73](D73-room-layout.md)                      | The room page: the lyrics and a room panel side by side                   | decided                                  | frontend, rooms, player, styling           |
+| [D74](D74-queue-song-once.md)                  | A room's queue holds each song once                                       | decided                                  | data, supabase, rooms                      |

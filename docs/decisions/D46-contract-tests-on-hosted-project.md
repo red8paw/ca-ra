@@ -39,7 +39,8 @@
       `forbidden`); starring or unstarring twice changes nothing.
   21. Rooms (D62): the host is a member; joining twice changes nothing, an unknown room → `not_found`; a
       non-member reads an empty queue and can't add (`forbidden`); members add published songs only, oldest
-      first, and can't set the order; only the host removes a song; an unpublished song drops out of the queue.
+      first, and can't set the order; a song once (D74, `conflict`); only the host removes a song; an unpublished
+      song drops out of the queue.
 - **Same project as the app.** The tests own their rows: three users (`contract-*@ca-ra.test`, kept between
   runs), the fake's five seed songs with `[test]` titles and made-up video ids (`t-…`), their jobs, requests and
   dummy files. Each test inserts them again; the end of the run deletes them. Deletes match these ids only.

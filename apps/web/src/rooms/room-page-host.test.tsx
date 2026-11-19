@@ -112,3 +112,14 @@ test("Share copies the room link and says Copied on the button", async () => {
   );
   expect(await navigator.clipboard.readText()).toBe(window.location.href);
 });
+
+test("a song already in the queue isn't added twice, and the room says so (D74)", async () => {
+  const user = userEvent.setup();
+  await renderRoom(["Perfect", "Lạc Trôi"]);
+
+  await user.type(await screen.findByRole("combobox", { name: "Search songs" }), "lac");
+  await user.click(await screen.findByRole("option", { name: /Lạc Trôi/ }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("“Lạc Trôi” is already in the queue.");
+  expect(await upNextTitles()).toEqual(["Lạc Trôi"]);
+});

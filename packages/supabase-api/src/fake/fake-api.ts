@@ -293,6 +293,10 @@ export const createFakeApi = ({
         if (!isRoomMember(roomId, user) || !song || song.published_at === null) {
           throw new ApiError("forbidden");
         }
+        // unique (room_id, song_id), D74.
+        if (db.queueItems.some((item) => item.room_id === roomId && item.song_id === songId)) {
+          throw new ApiError("conflict", "The song is already in the queue");
+        }
         db.queueItems.push(
           queueItemRowSchema.parse({
             id: crypto.randomUUID(),

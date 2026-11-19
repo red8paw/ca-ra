@@ -127,7 +127,9 @@ export const RoomPage = ({ roomId }: { roomId: string }) => {
         </output>
         {add.isError && (
           <p role="alert" className="text-sm text-danger">
-            {t("rooms.addError")}
+            {add.error instanceof ApiError && add.error.code === "conflict"
+              ? t("rooms.alreadyQueued", { title: add.variables.title })
+              : t("rooms.addError")}
           </p>
         )}
         {remove.isError && (

@@ -242,6 +242,20 @@ describe.each(backends)("$name", (backend) => {
       expect(await queue(api.user, room.id)).toEqual([]);
     });
 
+    test("a song is in the queue once; after it leaves, it can be added again (D74)", async () => {
+      const room = await api.admin.createRoom();
+      await api.user.joinRoom(room.id);
+      await api.admin.addToQueue({ roomId: room.id, songId: songIds.published });
+
+      await expect(
+        api.user.addToQueue({ roomId: room.id, songId: songIds.published }),
+      ).rejects.toMatchObject({ code: "conflict" });
+      const [item] = await api.admin.listQueue(room.id);
+      await api.admin.removeFromQueue(item?.id ?? "");
+      await api.user.addToQueue({ roomId: room.id, songId: songIds.published });
+      expect(await queue(api.user, room.id)).toEqual([songIds.published]);
+    });
+
     test("a song unpublished while queued drops out, even for the admin", async () => {
       const room = await api.admin.createRoom();
       await api.admin.addToQueue({ roomId: room.id, songId: songIds.published });
