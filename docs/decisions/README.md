@@ -88,3 +88,4 @@ app).
 | [D75](D75-full-screen-song-only.md)            | Full screen shows the song only                                           | decided                                  | player, frontend, rooms, styling           |
 | [D76](D76-lyrics-size-from-canvas.md)          | The lyrics size comes from the canvas's width and height                  | decided                                  | player, lyrics, frontend                   |
 | [D77](D77-admin-song-page-layout.md)           | The admin song page: actions in the header; review player plays on click  | decided                                  | admin, frontend, player, styling           |
+| [D78](D78-google-name-and-photo.md)            | The signed-in user's Google name and photo: greeting and Account menu     | decided                                  | auth, frontend, security, images           |

@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { Alert } from "../components/alert";
+import { highlight } from "../components/controls";
 import { GoogleButton } from "../components/google-button";
 import { LogoMark } from "../components/logo-mark";
 import { Circle, Squiggle, Stripes, Triangle } from "../components/memphis-shapes";
@@ -69,9 +70,7 @@ export const SignIn = () => {
             <Trans
               i18nKey="auth.title"
               components={{
-                mark: (
-                  <mark className="mx-1 inline-block -rotate-3 bg-yellow px-3 pt-[0.12em] leading-[0.9] text-on-pop shadow-hard" />
-                ),
+                mark: <mark className={highlight} />,
               }}
             />
           </h1>

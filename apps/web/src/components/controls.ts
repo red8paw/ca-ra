@@ -10,6 +10,10 @@ export const pressable =
   "enabled:active:shadow-none motion-safe:enabled:active:translate-x-0.5 motion-safe:enabled:active:translate-y-0.5 " +
   "disabled:cursor-not-allowed disabled:opacity-60";
 
+/** A highlighted word in a heading (`<mark>`): yellow, tilted, a hard shadow (D66). */
+export const highlight =
+  "mx-1 inline-block -rotate-3 bg-yellow px-3 pt-[0.12em] leading-[0.9] text-on-pop shadow-hard";
+
 /** The main action of a form or row (save, publish, retry): Memphis pink, ink text in both themes. */
 export const primaryButton = `${pressable} px-5 py-2 text-sm font-bold bg-pink text-on-pop`;
 

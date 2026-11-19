@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { AdminLink } from "../admin/admin-gate";
 import { SignOutButton } from "../auth/auth-gate";
 import { useProfile } from "../auth/use-profile";
+import { Avatar } from "../components/avatar";
 import { blurAfterMouseClick, iconButton } from "../components/controls";
 import { Tooltip } from "../components/tooltip";
 
@@ -30,19 +31,11 @@ export const AccountMenu = () => {
           onClick={blurAfterMouseClick}
           className={iconButton}
         >
-          <svg
-            viewBox="0 0 24 24"
-            className="size-5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden
-          >
-            <circle cx="12" cy="8" r="4" />
-            <path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" />
-          </svg>
+          <Avatar
+            name={profile.data.name}
+            avatarUrl={profile.data.avatarUrl}
+            className="size-7 text-sm"
+          />
         </button>
       </Tooltip>
       <div
@@ -63,9 +56,17 @@ export const AccountMenu = () => {
         }}
         className="absolute inset-auto m-0 w-56 gap-1 border-2 border-ink bg-surface p-2 text-ink shadow-hard open:grid"
       >
-        <h2 className="px-3 pt-1 pb-1 text-xs font-bold tracking-widest text-ink-muted uppercase">
-          {t("account.title")}
-        </h2>
+        {/* D78: who is signed in, as Google names them. */}
+        <div className="flex items-center gap-3 px-3 pt-1 pb-2">
+          <Avatar
+            name={profile.data.name}
+            avatarUrl={profile.data.avatarUrl}
+            className="size-10 text-lg"
+          />
+          <h2 className="min-w-0 font-bold break-words">
+            {profile.data.name ?? t("account.title")}
+          </h2>
+        </div>
         <AdminLink />
         <SignOutButton />
       </div>

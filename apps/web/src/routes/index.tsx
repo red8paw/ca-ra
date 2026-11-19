@@ -6,6 +6,7 @@ import { z } from "zod";
 import { StartRoomCard } from "../rooms/start-room-card";
 import { SearchBox } from "../search/search-box";
 import { FavoriteSongs } from "../songs/favorite-songs";
+import { Greeting } from "../songs/greeting";
 import { SongList } from "../songs/song-list";
 import { loadSongView, saveSongView } from "../songs/song-view";
 import { SongViewToggle } from "../songs/song-view-toggle";
@@ -44,6 +45,7 @@ const HomePage = () => {
           ones. */}
       <div className="mt-6 mb-14 grid gap-10 sm:mt-10 lg:mt-14 lg:mb-20 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-12">
         <div>
+          <Greeting />
           <h1 className="mb-5 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
             {t("songs.title")}
           </h1>

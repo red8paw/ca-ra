@@ -26,9 +26,12 @@ export type Thumbnail = {
   height: number;
 };
 
+/** `name` and `avatarUrl` come from Google; null when it didn't give them (D78). */
 export type Profile = {
   id: string;
   role: Role;
+  name: string | null;
+  avatarUrl: string | null;
 };
 
 /** A published song: the only kind users see, so every field is present. */

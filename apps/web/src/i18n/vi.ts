@@ -54,6 +54,7 @@ export const vi: typeof en = {
       hint: "Hãy kiểm tra mạng rồi thử lại.",
     },
     tryAgain: "Thử lại",
+    greeting: "Chào <mark>{{name}}</mark>,",
     title: "Hôm nay hát bài gì?",
     all: "Tất cả bài hát",
     favorites: "Bài hát yêu thích",

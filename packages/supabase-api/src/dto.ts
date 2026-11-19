@@ -19,6 +19,16 @@ export const profileRowSchema = z.object({
   role: z.enum(roles),
 });
 
+// ---- Auth: what Google gives Supabase Auth (D78). Lenient: a bad value hides it, never blocks sign-in. ----
+
+export const userMetadataSchema = z.object({
+  full_name: z.string().trim().min(1).optional().catch(undefined),
+  avatar_url: z
+    .url({ protocol: /^https$/ })
+    .optional()
+    .catch(undefined),
+});
+
 export const songRowSchema = z.object({
   id: z.uuid(),
   youtube_video_id: youtubeVideoId,
@@ -127,6 +137,7 @@ export const adminSongRowSchema = songRowSchema
   });
 
 export type ProfileRow = z.infer<typeof profileRowSchema>;
+export type UserMetadata = z.infer<typeof userMetadataSchema>;
 export type SongRow = z.infer<typeof songRowSchema>;
 export type SongRequestRow = z.infer<typeof songRequestRowSchema>;
 export type JobRow = z.infer<typeof jobRowSchema>;

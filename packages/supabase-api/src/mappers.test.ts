@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { adminSongRowSchema, publishedSongRowSchema } from "./dto";
-import { toAdminSong, toSong } from "./mappers";
+import { adminSongRowSchema, publishedSongRowSchema, userMetadataSchema } from "./dto";
+import { toAdminSong, toProfile, toSong } from "./mappers";
 
 const publishedRow = {
   id: "4e85bfd1-0e9a-441a-8486-c6f0054edaf2",
@@ -76,5 +76,28 @@ describe("toAdminSong", () => {
     const row = { ...adminRow, stage: "review", current_job_status: null, current_job_error: null };
 
     expect(toAdminSong(adminSongRowSchema.parse(row)).currentJob).toBeNull();
+  });
+});
+
+const profileRow = { id: "4e85bfd1-0e9a-441a-8486-c6f0054edaf2", role: "user" } as const;
+const photo = "https://lh3.googleusercontent.com/a/photo=s96-c";
+
+// D78: Google's metadata is outside data. A bad value hides the name or photo, never breaks sign-in.
+test.each([
+  ["both", { full_name: "Sam Doan", avatar_url: photo }, "Sam Doan", photo],
+  ["neither (a test user)", {}, null, null],
+  ["a blank name", { full_name: "  " }, null, null],
+  [
+    "a photo that isn't https",
+    { full_name: "Sam Doan", avatar_url: "http://x.dev/a.png" },
+    "Sam Doan",
+    null,
+  ],
+  ["wrong types", { full_name: 42, avatar_url: ["x"] }, null, null],
+])("toProfile with %s from Google", (_, metadata, name, avatarUrl) => {
+  expect(toProfile(profileRow, userMetadataSchema.parse(metadata))).toEqual({
+    ...profileRow,
+    name,
+    avatarUrl,
   });
 });

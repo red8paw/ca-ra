@@ -148,6 +148,13 @@ const request = (youtubeVideoId: string, requestedBy: string, minute: number) =>
 });
 
 export const createSeed = () => ({
+  // auth.users: the fake has no photos (D78), so the UI shows the first letter.
+  users: [
+    { id: userId, user_metadata: { full_name: "Sam Doan" } },
+    { id: otherUserId, user_metadata: { full_name: "Minh Trần" } },
+    // A long Vietnamese name: the dev default (admin) shows the long-text case.
+    { id: adminId, user_metadata: { full_name: "Nguyễn Hoàng Bảo Ngọc Thanh" } },
+  ],
   profiles: [
     { id: userId, role: "user" },
     { id: otherUserId, role: "user" },

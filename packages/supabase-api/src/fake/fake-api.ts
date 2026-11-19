@@ -15,6 +15,7 @@ import {
   roomRowSchema,
   songRequestRowSchema,
   songRowSchema,
+  userMetadataSchema,
   type FavoriteRow,
   type ProfileRow,
   type SongRow,
@@ -45,6 +46,7 @@ export const createFakeDb = (generatedSongs = 0) => {
   const seed = createSeed();
   return {
     profiles: z.array(profileRowSchema).parse(seed.profiles),
+    users: z.array(z.object({ id: z.uuid(), user_metadata: userMetadataSchema })).parse(seed.users),
     songs: z.array(songRowSchema).parse([...seed.songs, ...generateSongs(generatedSongs)]),
     songRequests: z.array(songRequestRowSchema).parse(seed.songRequests),
     jobs: z.array(jobRowSchema).parse(seed.jobs),
@@ -170,7 +172,12 @@ export const createFakeApi = ({
     toAdminSong(adminSongRowSchema.parse(toAdminSongRow(song, db.jobs)));
 
   return {
-    getCurrentProfile: () => run(() => (current ? toProfile(current) : null)),
+    getCurrentProfile: () =>
+      run(() => {
+        if (!current) return null;
+        const { id } = current;
+        return toProfile(current, db.users.find((u) => u.id === id)?.user_metadata ?? {});
+      }),
 
     signIn: () =>
       run(() => {

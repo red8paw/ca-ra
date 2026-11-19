@@ -18,6 +18,7 @@ import {
   roomRowSchema,
   songRequestRowSchema,
   songRowSchema,
+  userMetadataSchema,
 } from "../dto";
 import {
   toAdminSong,
@@ -84,7 +85,10 @@ export const createSupabaseApi = (client: SupabaseClient, storage?: UrlStorage):
         .eq("id", auth.session.user.id)
         .single(),
     );
-    return toProfile(profileRowSchema.parse(row));
+    return toProfile(
+      profileRowSchema.parse(row),
+      userMetadataSchema.parse(auth.session.user.user_metadata),
+    );
   },
 
   // Google comes back to the same page, so a deep link still works after signing in.

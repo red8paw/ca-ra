@@ -55,6 +55,8 @@ export const en = {
       hint: "Check your internet connection, then try again.",
     },
     tryAgain: "Try again",
+    // <mark>: the name the home page highlights (D78).
+    greeting: "Hi <mark>{{name}}</mark>,",
     title: "What do you want to sing?",
     all: "All songs",
     favorites: "Your favourites",

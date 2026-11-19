@@ -18,6 +18,7 @@ import type {
   QueueEntryRow,
   RoomRow,
   SongRequestRow,
+  UserMetadata,
 } from "./dto";
 
 // YouTube hosts the thumbnails, so we store nothing (D50). Both always exist: mqdefault is 16:9;
@@ -34,7 +35,12 @@ const toThumbnail = (youtubeVideoId: string): Thumbnail => {
 
 const toDateOrNull = (value: string | null) => (value === null ? null : new Date(value));
 
-export const toProfile = (row: ProfileRow): Profile => ({ id: row.id, role: row.role });
+export const toProfile = (row: ProfileRow, user: UserMetadata): Profile => ({
+  id: row.id,
+  role: row.role,
+  name: user.full_name ?? null,
+  avatarUrl: user.avatar_url ?? null,
+});
 
 export const toSong = (row: PublishedSongRow): Song => ({
   id: row.id,
