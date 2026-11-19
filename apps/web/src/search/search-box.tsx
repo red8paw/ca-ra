@@ -12,7 +12,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { api } from "../api/api";
+import { songsQuery } from "../songs/songs-query";
 import { Thumbnail } from "../songs/thumbnail";
 import { isTyping } from "../components/controls";
 import { highlight } from "./highlight";
@@ -51,12 +51,13 @@ export const SearchBox = ({ initialQuery = "", onQueryChange, onChoose }: Search
   const { t } = useTranslation();
   const navigate = useNavigate();
   const id = useId();
-  const songs = useQuery({ queryKey: ["songs"], queryFn: api.listSongs });
-  const search = useMemo(() => songs.data && createSongSearch(songs.data), [songs.data]);
+  // `select` builds the index once per song list: Query keeps the result until the data changes.
+  const { data: search } = useQuery({ ...songsQuery, select: createSongSearch });
 
   // The input updates on every key; the results follow when React has time (D23).
   const [query, setQuery] = useState(initialQuery);
   const deferredQuery = useDeferredValue(query);
+  // useMemo: the urgent render on each key keeps the old deferred query, so it must not search again.
   const matches = useMemo(
     () => search?.(deferredQuery).slice(0, maxOptions) ?? [],
     [search, deferredQuery],

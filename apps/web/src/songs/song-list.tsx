@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import { memo, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { api } from "../api/api";
+import { songsQuery } from "./songs-query";
 import { Alert } from "../components/alert";
 import { secondaryButton } from "../components/controls";
 import { formatTime } from "../ui/format-time";
@@ -168,9 +168,7 @@ const SongsLoading = () => {
 // 40–100 ms per key at 6× CPU slowdown; with memo, one frame (D44).
 export const SongList = memo(({ language, view }: { language?: Language; view: SongView }) => {
   const { t } = useTranslation();
-  // gcTime: the player doesn't read the songs, so after 5 minutes of singing they would be dropped. Back would
-  // then find a short "Loading" page and lose its scroll position (D60).
-  const songs = useQuery({ queryKey: ["songs"], queryFn: api.listSongs, gcTime: Infinity });
+  const songs = useQuery(songsQuery);
   // The favourites row goes above this list: wait for it too, so it can't push the list down (CLS). Only for
   // its first try: retries after a failure take seconds, and the songs matter more than the row.
   const favorites = useQuery(favoritesQuery);

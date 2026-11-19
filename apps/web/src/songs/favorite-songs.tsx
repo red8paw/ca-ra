@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { memo, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { api } from "../api/api";
+import { songsQuery } from "./songs-query";
 import { iconButton } from "../components/controls";
 import { SectionHeading } from "../components/section-heading";
 import { favoritesQuery } from "./favorites-query";
@@ -19,7 +19,7 @@ export const FavoriteSongs = memo(() => {
   const id = useId();
   const listRef = useRef<HTMLUListElement>(null);
   const [edges, setEdges] = useState({ start: true, end: true });
-  const songs = useQuery({ queryKey: ["songs"], queryFn: api.listSongs });
+  const songs = useQuery(songsQuery);
   const favorites = useQuery(favoritesQuery);
 
   // From the published list: a starred song that was unpublished drops out.

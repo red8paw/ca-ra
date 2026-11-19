@@ -28,17 +28,6 @@ export const KeyControls = ({
     [],
   );
 
-  // Every key, also those chosen while it loads, reaches the pitch shift in order: last one wins.
-  useEffect(() => {
-    pitchRef.current?.then(
-      (pitch) => {
-        delayRef.current = pitch.delay;
-        pitch.setSemitones(semitones);
-      },
-      () => setFailed(true),
-    );
-  }, [semitones, delayRef]);
-
   const change = (next: number) => {
     const audio = audioRef.current;
     const clamped = Math.max(-maxSemitones, Math.min(maxSemitones, next));
@@ -46,6 +35,14 @@ export const KeyControls = ({
     // In the click: browsers start an AudioContext only from a user gesture.
     pitchRef.current ??= createPitchShift(audio);
     setSemitones(clamped);
+    // Every key, also those chosen while it loads, reaches the pitch shift in click order: last one wins.
+    pitchRef.current.then(
+      (pitch) => {
+        delayRef.current = pitch.delay;
+        pitch.setSemitones(clamped);
+      },
+      () => setFailed(true),
+    );
   };
 
   if (failed) return <p className="text-sm text-ink-muted">{t("player.key.unavailable")}</p>;
