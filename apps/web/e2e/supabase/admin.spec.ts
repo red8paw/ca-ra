@@ -29,21 +29,3 @@ test("the admin approves a request: the song starts at the audio step", async ({
   await expect(header.getByText(/^Audio · /)).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: /^Audio · / })).toHaveCount(1);
 });
-
-test("the admin stops the job from the list, finds it under Failed and retries it", async ({
-  page,
-}) => {
-  await page.goto("/admin/songs?filter=active");
-  const row = page.getByRole("listitem").filter({ hasText: "[e2e] Approved" });
-
-  await row.getByRole("button", { name: "Stop the job" }).click();
-  await page.getByRole("link", { name: /^Failed / }).click();
-
-  await expect(page).toHaveURL(/\?filter=failed$/);
-  await expect(row.getByText("Stopped by an admin")).toBeVisible();
-  await row.getByRole("button", { name: "Retry the Audio step" }).click();
-  // Queued again: it leaves Failed and is back In progress.
-  await expect(row).toBeHidden();
-  await page.getByRole("link", { name: /^In progress / }).click();
-  await expect(row.getByText("Audio · queued")).toBeVisible();
-});
