@@ -59,8 +59,9 @@ export const SignIn = () => {
   });
 
   return (
-    // overflow-x-clip: the shapes may stick out of the column, never out of a phone's screen.
-    <section className="overflow-x-clip pb-12">
+    // overflow-x-clip: the shapes may stick out of the column, never out of a phone's screen. The negative
+    // margin moves the clip out to the page gutter, so the tilted cards and the lifting button keep their border.
+    <section className="-mx-4 overflow-x-clip px-4 pb-12 sm:-mx-6 sm:px-6">
       <div className="grid items-center gap-10 py-6 sm:py-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
         <div className="grid justify-items-start gap-6">
           <p className="text-sm font-bold tracking-[0.18em] text-accent uppercase">
