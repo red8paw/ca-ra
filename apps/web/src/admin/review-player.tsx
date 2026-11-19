@@ -14,9 +14,8 @@ export const ReviewPlayer = ({ songId }: { songId: string }) => {
       </p>
     );
   if (!sources.data || !lyrics.data) return <p className="text-ink-muted">{t("player.loading")}</p>;
-  // D54: the player is dark in every theme (its lyrics glow with plus-lighter).
   return (
-    <div className="rounded-2xl border border-line bg-bg p-4 text-ink scheme-dark">
+    <div className="rounded-2xl border border-line bg-bg p-4 text-ink">
       <Player sources={sources.data} lyrics={lyrics.data} />
     </div>
   );

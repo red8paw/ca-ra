@@ -2,7 +2,7 @@
 
 /* D20, D54, D66: the tokens. Clearing Tailwind's palette means the UI can only use these. Each is
    light-dark(light, dark): it follows the `color-scheme` of the element that uses it, so the system theme needs
-   no script and a dark island (the player) is one `color-scheme: dark`.
+   no script.
    `static` keeps every token in the CSS, even unused by classes: the lyrics canvas reads them. */
 @theme static {
   --color-*: initial;
@@ -72,8 +72,7 @@
 }
 
 @layer base {
-  /* D54: the system theme, unless the user picked one (theme.ts). The player page is always dark (D52); theme.js
-     marks <html> before the first paint when a song link is opened directly. */
+  /* D54: the system theme, unless the user picked one (theme.ts). The player follows it too (D70). */
   html {
     color-scheme: light dark;
   }
