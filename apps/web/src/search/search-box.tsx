@@ -256,7 +256,8 @@ export const SearchBox = ({ initialQuery = "", onQueryChange, onChoose }: Search
           </>
         ) : null}
       </output>
-      {noResults && <RequestSong />}
+      {/* Not in a room: there the search fills the queue, and the form would push the queue away. */}
+      {noResults && !onChoose && <RequestSong />}
     </div>
   );
 };

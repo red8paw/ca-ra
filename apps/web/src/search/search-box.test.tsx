@@ -50,6 +50,15 @@ describe("typing", () => {
     expect(screen.getByRole("textbox", { name: "YouTube link" })).toBeInTheDocument();
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
+
+  test("no match in a room: says so, without the request form", async () => {
+    renderWithProviders(<SearchBox onChoose={vi.fn()} />);
+
+    await userEvent.type(await screen.findByRole("combobox", { name: "Search songs" }), "xyz");
+
+    expect(await screen.findByText("No songs match “xyz”.")).toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "YouTube link" })).not.toBeInTheDocument();
+  });
 });
 
 describe("keyboard", () => {
