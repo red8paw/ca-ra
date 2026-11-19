@@ -81,8 +81,8 @@ export const createLyricsRenderer = (
     ctx.canvas.height = Math.round(cssHeight * pixelRatio);
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
-    // D76: about 30 letters fit in a row and about 5 lines on the screen, so full screen gets bigger text.
-    fontSize = Math.max(20, Math.min(cssWidth / 16, cssHeight / 10)) * fontScale;
+    // D76: about 38 letters fit in a row and about 5 lines on the screen, so full screen gets bigger text.
+    fontSize = Math.max(20, Math.min(cssWidth / 20, cssHeight / 10)) * fontScale;
     rowHeight = fontSize * 1.25;
     ctx.font = `700 ${fontSize}px ${fontFamily}`;
     ctx.textBaseline = "middle";

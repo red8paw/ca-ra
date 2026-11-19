@@ -63,7 +63,7 @@ describe("createLyricsRenderer", () => {
       fontFamily: "sans-serif",
       ...options,
     });
-    renderer.resize(400, 400, 2);
+    renderer.resize(500, 400, 2);
     renderer.draw(time);
     return renderer;
   };
@@ -134,7 +134,7 @@ describe("createLyricsRenderer", () => {
     expect(find("ab")).toBeUndefined();
   });
 
-  // 400 px canvas: font 25 px, rows 31.25 px, gaps 20 px, the current item's top at 80 px. At 0 s: "ab" at 80,
+  // 500 × 400 px canvas: font 25 px, rows 31.25 px, gaps 20 px, the current item's top at 80 px. At 0 s: "ab" at 80,
   // "ef" at 131.25, the countdown at 182.5, "gh" at 233.75.
   test.each([
     [0, 147, 5], // the middle of "ef"
@@ -159,7 +159,7 @@ describe("createLyricsRenderer", () => {
   test("resize sizes the canvas in device pixels", () => {
     renderAt(0);
 
-    expect(fake.ctx.canvas).toEqual({ width: 800, height: 800 });
+    expect(fake.ctx.canvas).toEqual({ width: 1000, height: 800 });
   });
 
   test("measures text on resize only, not on every frame", () => {
@@ -176,16 +176,16 @@ describe("createLyricsRenderer", () => {
   test("fontScale sizes the font (D55)", () => {
     renderAt(0, lyrics, { fontScale: 1.5 });
 
-    // 400 px wide: 400 / 16 = 25 px, times 1.5.
+    // 500 px wide: 500 / 20 = 25 px, times 1.5.
     expect(fake.ctx.font).toBe("700 37.5px sans-serif");
   });
 
-  // D76: the smaller of width / 16 and height / 10, at least 20 px.
+  // D76: the smaller of width / 20 and height / 10, at least 20 px.
   test.each([
-    { width: 776, height: 480, font: 48 }, // the song page on a laptop: the height wins
-    { width: 1152, height: 848, font: 72 }, // full screen on a TV: the width wins
-    { width: 1152, height: 568, font: 56.8 }, // full screen on a laptop
-    { width: 200, height: 400, font: 20 }, // a narrow phone: never below 20 px
+    { width: 776, height: 480, font: 38.8 }, // the song page on a laptop: the width wins
+    { width: 1152, height: 848, font: 57.6 }, // full screen on a TV: the width wins
+    { width: 1152, height: 568, font: 56.8 }, // full screen on a laptop: the height wins
+    { width: 358, height: 506, font: 20 }, // a phone: never below 20 px
   ])("a $width × $height canvas uses $font px", ({ width, height, font }) => {
     const renderer = renderAt(0);
     renderer.resize(width, height, 1);
@@ -195,13 +195,13 @@ describe("createLyricsRenderer", () => {
 
   test("centred: lines and the countdown dots are centred in the canvas (D55)", () => {
     renderAt(1.5, lyrics, { align: "center" });
-    // "ab cd" is 50 px wide in 400: it starts at 175.
-    expect(find("ab")?.x).toBe(175);
+    // "ab cd" is 50 px wide in 500: it starts at 225.
+    expect(find("ab")?.x).toBe(225);
 
     renderAt(9, lyrics, { align: "center" });
     const dots = fake.drawn.filter((d) => d.what === "dot").map((d) => d.x);
     const middle = ((dots.at(0) ?? 0) + (dots.at(-1) ?? 0)) / 2;
-    expect(middle).toBeCloseTo(200);
+    expect(middle).toBeCloseTo(250);
   });
 
   test("skips the frame when the time hasn't changed", () => {
