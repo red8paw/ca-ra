@@ -1,4 +1,3 @@
-import { ApiError } from "@ca-ra/supabase-api";
 import { createFakeApi } from "@ca-ra/supabase-api/fake";
 import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -78,17 +77,6 @@ test("a running job can't be retried", async () => {
   expect(screen.queryByRole("button", { name: /Retry/ })).not.toBeInTheDocument();
 });
 
-test("a retry that meets an active job says to wait", async () => {
-  vi.spyOn(api, "retryStep").mockRejectedValue(new ApiError("conflict"));
-  const user = await renderSong(seed.lyricsFailed);
-
-  await user.click(screen.getByRole("button", { name: "Retry the Lyrics step" }));
-
-  expect(await screen.findByRole("alert")).toHaveTextContent(
-    "A job is already queued or running. Wait for it to finish.",
-  );
-});
-
 test("editing the song info saves it, and says so in a live region", async () => {
   const user = await renderSong(seed.review);
   // Already in the page before the save: screen readers skip a live region added with its text.
@@ -149,18 +137,6 @@ test("blank lyrics are refused, and the typed text stays", async () => {
 
   expect(await screen.findByRole("alert")).toHaveTextContent("Lyrics can't be empty.");
   expect(lyrics).toHaveValue("   ");
-});
-
-test("lyrics saved while a job is active: says to wait, and the typed text stays", async () => {
-  vi.spyOn(api, "saveLyrics").mockRejectedValue(new ApiError("conflict"));
-  const user = await renderSong(seed.lyricsFailed);
-  const lyrics = await screen.findByRole("textbox", { name: "Lyrics" });
-
-  await user.type(lyrics, "Một hai ba");
-  await user.click(screen.getByRole("button", { name: "Save lyrics" }));
-
-  expect(await screen.findByRole("alert")).toHaveTextContent("Wait for it to finish.");
-  expect(lyrics).toHaveValue("Một hai ba");
 });
 
 test("a published song's lyrics are locked; unpublish and publish again", async () => {

@@ -20,11 +20,14 @@ const renderWithJobQueuedElsewhere = async (youtubeVideoId: string, step: Pipeli
   return user;
 };
 
-test("a retry that meets a job queued elsewhere shows that job", async () => {
+test("a retry that meets a job queued elsewhere says to wait and shows that job", async () => {
   const user = await renderWithJobQueuedElsewhere("lpXf305Qd_8", "alignment");
 
   await user.click(screen.getByRole("button", { name: "Retry the Alignment step" }));
 
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "A job is already queued or running. Wait for it to finish.",
+  );
   expect(
     await within(screen.getByRole("region", { name: "Jobs" })).findByText("Alignment · queued"),
   ).toBeInTheDocument();
