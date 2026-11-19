@@ -1,7 +1,6 @@
 # Song pipeline and worker
 
-From a YouTube link to a published song. Alignment quality: [`../alignment-plan.md`](../alignment-plan.md) and
-[`../alignment-review.md`](../alignment-review.md).
+From a YouTube link to a published song. Alignment quality: [`../alignment.md`](../alignment.md).
 
 ## D35 · Requests, songs, jobs: store facts, derive state
 

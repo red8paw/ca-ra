@@ -101,7 +101,8 @@ supabase/              schema, RLS policies, SQL functions
 ## UI
 
 A change that shows UI is done when it works **and** looks finished. Design target: the Memphis look (D66,
-`brand-guide/`), `docs/player-style.md` for the player, D52, D54.
+`brand-guide/`, [`visual-design.md`](docs/decisions/visual-design.md)); the player:
+[`player-look.md`](docs/decisions/player-look.md).
 
 - Reuse before you style: the classes in `apps/web/src/components/controls.ts` (`primaryButton`, `secondaryButton`,
   `field`, `fieldLabel`, `chip`, …) and the colour tokens in `apps/web/src/index.css`. No one-off borders, paddings

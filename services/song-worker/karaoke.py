@@ -13,7 +13,7 @@ MIN_BREAK_SECONDS = 3.0
 # The last words stable-ts can't align are dropped (drop_unaligned_ending); more lost than this is a
 # bad match.
 MIN_ALIGNED_SHARE = 0.9
-# A pause this long inside a line is a word stable-ts put in the wrong place (alignment-review.md)...
+# A pause this long inside a line is a word stable-ts put in the wrong place (docs/alignment.md)...
 SPLIT_SECONDS = 3.0
 # ...when the misplaced part sits this close to the next (or the previous) line.
 GLUED_SECONDS = 2.0
@@ -51,7 +51,7 @@ def shifted(word: dict[str, Any], start: float) -> dict[str, Any]:
 
 def fix_split_lines(segments: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Puts back the words stable-ts glued to a neighbouring line, far from the rest of their own line
-    (alignment-review.md, types A and C). The sung word stays where the singer is: next to its line.
+    (docs/alignment.md, types A and C). The sung word stays where the singer is: next to its line.
 
     A, a parked last word: alone after a long pause, it ends just before the next line. It was
     sung right after the word before it, often as a held note: it moves back there.

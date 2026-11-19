@@ -25,6 +25,8 @@ If a step fails: note the iOS version and which step, and whether Play fixes it.
 
 - Safari 17.5 and Firefox: `light-dark()` colours, the native popovers (Account menu, lyrics settings, shortcuts) and
   their placement, lyrics fonts (`document.fonts.load`), the time slider, a click or tap on a lyric line.
+- Safari and Firefox: the song starts by itself after a click on the list (D58); Safari: a replay comes from the
+  browser cache, not a new download (D65).
 - A real TV and an Android phone: full screen (D75).
 - A real phone: 60 fps in the player (measured only in headless Chrome at 6× CPU slowdown).
 - Windows high contrast (only Chromium's forced-colors emulation): the header and the lyrics.

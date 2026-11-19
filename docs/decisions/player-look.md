@@ -1,7 +1,6 @@
 # Player: look and lyrics
 
-What the player shows. The sound is in [`player-audio.md`](player-audio.md); the reference video's effects in
-[`../player-style.md`](../player-style.md).
+What the player shows. The sound is in [`player-audio.md`](player-audio.md).
 
 ## D40 · The synced lyrics format lives in lyrics-core
 
@@ -38,12 +37,18 @@ What the player shows. The sound is in [`player-audio.md`](player-audio.md); the
   switch and Key as segment groups, square `iconButton`s, popovers with an ink frame and a hard shadow, errors as
   `Alert`s with a next step. They read the audio's `timeupdate` (~4 per second), so React re-renders only them.
 - **Star and copy link** next to the title. The star is a favourite (D53).
-- **Lyrics** (look from the reference video, `player-style.md`): left-aligned by default; sung text in the sung colour
-  (default ink); unsung text `--color-ink-faint` (4.5:1 or more on the paper in both themes). No `plus-lighter` blend:
-  on light paper it turns every colour white. A soft gradient edge wipes each word. A pause of 4 s or more (and the
-  intro) shows 3 countdown dots. On a line change the list scrolls up in 0.5 s, starting 0.25 s early, lower lines
-  50 ms later each; the finished line fades. Lines fade towards the bottom edge. Everything is computed from the audio
-  time, so seeking and pausing need no state.
+- **Lyrics** move like Apple Music's lyrics view (the reference video, https://youtu.be/gp5JrcqhmMw, read frame by
+  frame): one font size and weight for every line; left-aligned by default; sung text in the sung colour (default
+  ink); unsung text `--color-ink-faint` (4.5:1 or more on the paper in both themes). No `plus-lighter` blend: on light
+  paper it turns every colour white.
+  - **Soft word wipe:** each word fills left to right with a soft gradient edge, on its timestamps (D41). Sung words
+    don't lift.
+  - **Countdown dots:** a pause of 4 s or more (and the intro) shows 3 dots in the next line's place. Each fades from
+    faint to full in turn, splitting the pause in three; no pulse, no size change.
+  - **Line change:** the current line sits high (its top at 20% of the canvas). The list scrolls up in 0.5 s, starting
+    0.25 s early; each lower line starts 50 ms later. The finished line fades as it leaves. Lines fade towards the
+    bottom edge (a CSS mask).
+  - Everything is computed from the audio time, so seeking and pausing need no state.
 - **The canvas reads the colour tokens** through `color` (only a colour property resolves `light-dark()`) when it builds
   its renderer, so a theme change builds a new one. It is `forced-color-adjust: none`, or Windows high contrast would
   hide the lyrics.

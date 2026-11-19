@@ -44,7 +44,7 @@ How to write the tests is in [`AGENTS.md`](../../AGENTS.md#tests). This file kee
   `samples/<youtubeVideoId>/{original,instrumental,vocals}.mp3` and `karaoke.json`, for 2 songs. The bucket holds only
   these 8 files (`audio/mpeg`, `application/json`, 20 MB limit). Checked: CORS `*`, Range requests, right Content-Type.
 - **Why:** the same shape as the real signed URLs, and nothing in git.
-- Anyone with the URL can download the 2 songs: delete the bucket after the interview if that matters.
+- The player E2E in CI plays these files: deleting the bucket breaks it. Anyone with the URL can download the 2 songs.
 - **Rejected:** committing samples; a script that copies them from v1.
 
 ## D44 · Generated songs to test search at scale

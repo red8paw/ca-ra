@@ -38,7 +38,7 @@ export type LyricsRenderer = {
   lineStartAt: (y: number) => number | undefined;
 };
 
-// D52 (docs/player-style.md). Everything on screen is a function of the audio time, so a seek or a pause
+// D52 (docs/decisions/player-look.md). Everything on screen is a function of the audio time, so a seek or a pause
 // needs no animation state.
 const leadSeconds = 0.25; // the list starts to move a little before the next line starts
 const scrollSeconds = 0.5;
