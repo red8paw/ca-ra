@@ -27,7 +27,7 @@ These files are the source of truth. If notes elsewhere disagree, the repo wins.
 
 ```sh
 pnpm install            # Node 24 (.node-version), pnpm (packageManager)
-pnpm lint               # oxlint --type-aware
+pnpm lint               # oxlint --type-aware, then every cited decision ID has a section
 pnpm format             # prettier --write .
 pnpm typecheck          # tsc in every package
 pnpm test               # Vitest in every package

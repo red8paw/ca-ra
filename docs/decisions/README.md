@@ -9,6 +9,7 @@ To find one: search this folder for a file path or an ID (code comments cite IDs
 ## Rules
 
 - One file per topic; one section per decision, headed by its ID: `## D72 · …`. IDs are stable: code cites them.
+  `pnpm lint` fails when the repo cites an ID that has no section (`scripts/check-decision-ids.ts`).
 - **A changed decision is edited in place.** Git keeps the old text; don't keep it here.
 - **Remove a rule when the code no longer does it.**
 - **A new decision** gets the next ID (D79, D80, …) as a new section in the topic it fits. A new file only when no
