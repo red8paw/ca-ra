@@ -1,6 +1,6 @@
 import { ApiError, type PipelineStep } from "@ca-ra/supabase-api";
 import { createFakeApi } from "@ca-ra/supabase-api/fake";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 import { api } from "../api/api";
@@ -25,7 +25,9 @@ test("a retry that meets a job queued elsewhere shows that job", async () => {
 
   await user.click(screen.getByRole("button", { name: "Retry the Alignment step" }));
 
-  expect(await screen.findByText("Alignment · queued")).toBeInTheDocument();
+  expect(
+    await within(screen.getByRole("region", { name: "Jobs" })).findByText("Alignment · queued"),
+  ).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /Retry/ })).not.toBeInTheDocument();
 });
 
@@ -36,7 +38,9 @@ test("lyrics saved while a job is queued elsewhere: shows that job, and the type
   await user.type(lyrics, "Một hai ba");
   await user.click(screen.getByRole("button", { name: "Save lyrics" }));
 
-  expect(await screen.findByText("Lyrics · queued")).toBeInTheDocument();
+  expect(
+    await within(screen.getByRole("region", { name: "Jobs" })).findByText("Lyrics · queued"),
+  ).toBeInTheDocument();
   expect(screen.getByRole("alert")).toHaveTextContent("Wait for it to finish.");
   expect(lyrics).toHaveValue("Một hai ba");
 });

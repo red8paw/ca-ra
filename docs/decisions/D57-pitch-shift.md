@@ -52,4 +52,4 @@ a Mac (stereo), so a budget phone has room.
   set before the AudioContext. iOS also stops the AudioContext after a call or Siri ("interrupted") and doesn't
   restart it, so Play calls `resume()` (E2E suspends the context and checks Play restarts it). Not checked on a
   real iPhone yet, nor the lock screen: the steps are in [`manual-tests.md`](../manual-tests.md).
-- The admin review player has the controls too; the timing editor's slow playback (D51) is not affected.
+- The admin review player has no Key controls (D77); the timing editor's slow playback (D51) is not affected.

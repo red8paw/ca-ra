@@ -15,8 +15,9 @@ export const ReviewPlayer = ({ songId }: { songId: string }) => {
     );
   if (!sources.data || !lyrics.data) return <p className="text-ink-muted">{t("player.loading")}</p>;
   return (
-    <div className="border-2 border-ink bg-bg p-4 text-ink shadow-hard">
-      <Player sources={sources.data} lyrics={lyrics.data} />
+    // D77: full width, so a shorter canvas than the song page's keeps the lyrics small and the timings in view.
+    <div className="border-2 border-ink bg-bg p-4 text-ink shadow-hard [--lyrics-height:18rem]">
+      <Player sources={sources.data} lyrics={lyrics.data} review />
     </div>
   );
 };

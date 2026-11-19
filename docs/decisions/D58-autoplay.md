@@ -1,14 +1,14 @@
 # D58: The song starts by itself; a sound switch plays at once
 
-- **Status:** decided (Sam, 2026-11-16)
+- **Status:** decided (Sam, 2026-11-16) · admin review player in D77
 - **Tags:** audio, player
 - **Code:** `apps/web/src/player/player.tsx`, `apps/web/src/player/switch-source.ts`, `apps/web/e2e/player.spec.ts`
 - **Related:** D42, D57
 
 ## Decision
 
-1. **Autoplay:** when the audio URLs and the lyrics have loaded, the player calls `play()` once. Also the admin
-   review player.
+1. **Autoplay:** when the audio URLs and the lyrics have loaded, the player calls `play()` once. Not the admin
+   review player (D77).
 2. **Sound switch (changes D42):** `switchSource` calls `play()` right after it sets the new `src`, not on `canplay`.
 
 ## Why

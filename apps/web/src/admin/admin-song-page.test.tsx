@@ -1,6 +1,6 @@
 import { ApiError } from "@ca-ra/supabase-api";
 import { createFakeApi } from "@ca-ra/supabase-api/fake";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { api } from "../api/api";
@@ -41,8 +41,8 @@ test("shows the song's stage and every job, newest first, with its error", async
   await renderSong(seed.lyricsFailed);
 
   expect(screen.getByText("Cá Hồi Hoang")).toBeInTheDocument();
-  // The stage badge (the job's status is in the jobs list).
-  expect(screen.getByText("Lyrics", { selector: "span" })).toBeInTheDocument();
+  // The header's badge (D77): the stage and its job's status.
+  expect(screen.getByText("Lyrics · failed", { selector: "span" })).toBeInTheDocument();
   const jobs = await screen.findAllByRole("listitem");
   expect(jobs.map((job) => job.textContent)).toEqual([
     "Lyrics · failedNo lyrics found on LRCLIB for 'Cá Hồi Hoang — Beertalks'",
@@ -55,7 +55,9 @@ test("retry queues the failed step again, and then can't be clicked twice", asyn
 
   await user.click(screen.getByRole("button", { name: "Retry the Alignment step" }));
 
-  expect(await screen.findByText("Alignment · queued")).toBeInTheDocument();
+  expect(
+    await within(screen.getByRole("region", { name: "Jobs" })).findByText("Alignment · queued"),
+  ).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /Retry/ })).not.toBeInTheDocument();
 });
 
@@ -116,7 +118,9 @@ test("new lyrics for a song in review: saved, and alignment is queued again", as
   await user.click(screen.getByRole("button", { name: "Save lyrics" }));
 
   await expect.poll(() => status?.textContent).toBe("Lyrics saved.");
-  expect(await screen.findByText("Alignment · queued")).toBeInTheDocument();
+  expect(
+    await within(screen.getByRole("region", { name: "Jobs" })).findByText("Alignment · queued"),
+  ).toBeInTheDocument();
   expect(await api.getSongLyrics((await adminSong(seed.review)).id)).toBe("Câu chuyện mới");
 });
 

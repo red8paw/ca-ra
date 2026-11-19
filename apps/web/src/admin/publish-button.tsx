@@ -5,7 +5,7 @@ import { api } from "../api/api";
 import { primaryButton } from "../components/controls";
 
 /** Publish from review; unpublish a published song (to edit its lyrics). Other stages: nothing. */
-export const PublishSection = ({ song }: { song: AdminSong }) => {
+export const PublishButton = ({ song }: { song: AdminSong }) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const published = song.stage === "published";
@@ -21,7 +21,7 @@ export const PublishSection = ({ song }: { song: AdminSong }) => {
 
   if (song.stage !== "review" && !published) return null;
   return (
-    <section>
+    <>
       <button
         type="button"
         onClick={() => change.mutate()}
@@ -35,6 +35,6 @@ export const PublishSection = ({ song }: { song: AdminSong }) => {
           {t("admin.publish.error")}
         </p>
       )}
-    </section>
+    </>
   );
 };

@@ -1,5 +1,5 @@
 import { createFakeApi } from "@ca-ra/supabase-api/fake";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 import { api } from "../api/api";
@@ -26,5 +26,7 @@ test("stopping a running job fails it, and then the step can be retried", async 
   expect(await screen.findByText("Stopped by an admin")).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Stop the job" })).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Retry the Audio step" }));
-  expect(await screen.findByText("Audio · queued")).toBeInTheDocument();
+  expect(
+    await within(screen.getByRole("region", { name: "Jobs" })).findByText("Audio · queued"),
+  ).toBeInTheDocument();
 });

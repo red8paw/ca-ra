@@ -68,7 +68,7 @@ app).
 | [D55](D55-karaoke-settings.md)                 | Karaoke settings on this device; fonts self-hosted with Fontsource        | decided · Background setting in D72      | player, lyrics, frontend, performance      |
 | [D56](D56-deploy-from-ci.md)                   | Deploy from GitHub Actions after every check passes                       | decided                                  | hosting, ci, security                      |
 | [D57](D57-pitch-shift.md)                      | Pitch shift with Signalsmith Stretch (WASM in an AudioWorklet)            | decided · Key buttons in D71             | audio, player, performance, security       |
-| [D58](D58-autoplay.md)                         | The song starts by itself; a sound switch plays at once                   | decided                                  | audio, player                              |
+| [D58](D58-autoplay.md)                         | The song starts by itself; a sound switch plays at once                   | decided · not the review player in D77   | audio, player                              |
 | [D59](D59-youtube-oembed.md)                   | Video titles and a song guess from YouTube oEmbed, in the admin's browser | decided                                  | admin, frontend, security, validation      |
 | [D60](D60-long-lists.md)                       | Long lists: load every song, virtualize the DOM, no paging                | decided · home list built                | performance, frontend, search, data, admin |
 | [D61](D61-lyrics-search-deferred.md)           | Lyrics search is deferred; when built, it runs on the server              | decided                                  | search, lyrics, performance, scope         |
@@ -87,3 +87,4 @@ app).
 | [D74](D74-queue-song-once.md)                  | A room's queue holds each song once                                       | decided                                  | data, supabase, rooms                      |
 | [D75](D75-full-screen-song-only.md)            | Full screen shows the song only                                           | decided                                  | player, frontend, rooms, styling           |
 | [D76](D76-lyrics-size-from-canvas.md)          | The lyrics size comes from the canvas's width and height                  | decided                                  | player, lyrics, frontend                   |
+| [D77](D77-admin-song-page-layout.md)           | The admin song page: actions in the header; review player plays on click  | decided                                  | admin, frontend, player, styling           |
