@@ -32,5 +32,5 @@ To find one: search this folder for a file path or an ID (code comments cite IDs
 | [accounts.md](accounts.md)                         | Google sign-in, name and photo, favourites                                     | D16 D53 D78                                         |
 | [rooms.md](rooms.md)                               | Rooms, the queue, the home card, the room page                                 | D62 D68 D73 D74                                     |
 
-Removed IDs (no code cites them): D07 (built as D51), D14 (replaced by D54), D26 (replaced by D35, D48), D31 (replaced
+Removed IDs (applied migrations still cite them; don't edit those): D07 (built as D51), D14 (replaced by D54), D26 (replaced by D35, D48), D31 (replaced
 by D35, D36). D01, D09 and D11 were about the interview, not the app.

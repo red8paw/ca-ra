@@ -15,7 +15,7 @@ const errorKey = (error: Error) => {
   return "request.error";
 };
 
-/** D31: a request is a YouTube link. The admin approves it and types the title. */
+/** D35: a request is a YouTube link. The admin approves it and types the title. */
 export const RequestSong = () => {
   const { t } = useTranslation();
   const id = useId();

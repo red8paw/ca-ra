@@ -66,7 +66,7 @@ Cloudflare Pages (D56).
 
 ## Security
 
-- **RLS on every table (D31, D36).** Default grants revoked; each rule has a contract test.
+- **RLS on every table (D36).** Default grants revoked; each rule has a contract test.
 - **Audio in a private bucket (D10),** played through short-lived signed URLs, for signed-in users only.
 - **Strict CSP (D24)** in `apps/web/public/_headers`: scripts only from our origin, connections only to our
   Supabase project; an E2E test checks it.

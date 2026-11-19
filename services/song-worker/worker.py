@@ -1,4 +1,4 @@
-"""The song worker (D26, D48): every 10 s it claims the next queued job and runs its step.
+"""The song worker (D48): every 10 s it claims the next queued job and runs its step.
 
 A step that fails, crashes or hangs fails its job; the worker goes on with the next one.
 Start it with `pnpm --filter @ca-ra/song-worker start` (README.md).
