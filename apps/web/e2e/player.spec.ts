@@ -320,3 +320,39 @@ test("Key up twice plays the song two semitones higher, through the WASM worklet
   await page.getByRole("button", { name: "Play" }).click();
   await expect.poll(() => contextState()).toBe("running");
 });
+
+/** The drifting shapes behind the player (D72). */
+const drifts = (page: Page) =>
+  page.evaluate(
+    () =>
+      document.getAnimations().filter((a) => (a as CSSAnimation).animationName === "drift").length,
+  );
+const circleColor = (page: Page) =>
+  page
+    .locator("article > div[aria-hidden] > div")
+    .first()
+    .evaluate((e) => getComputedStyle(e).backgroundColor);
+const defaultYellow = "rgb(255, 206, 92)";
+
+test("the background drifts in the cover's colours, and Still stops it (D72)", async ({ page }) => {
+  await openPaused(page);
+  await expect.poll(() => drifts(page)).toBeGreaterThan(4);
+  expect(await circleColor(page)).not.toBe(defaultYellow);
+
+  await page.getByRole("button", { name: "Lyrics settings" }).click();
+  await page.getByRole("button", { name: "Still" }).click();
+  expect(await drifts(page)).toBe(0);
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("nothing moves, and a thumbnail that can't load gives the default colours (D72)", async ({
+    page,
+  }) => {
+    await page.route("https://i.ytimg.com/**", (route) => route.abort());
+    await openPaused(page);
+    await expect.poll(() => circleColor(page)).toBe(defaultYellow);
+    expect(await drifts(page)).toBe(0);
+  });
+});
