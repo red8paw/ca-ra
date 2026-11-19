@@ -3,8 +3,7 @@ export type UiLanguage = (typeof uiLanguages)[number];
 
 const storageKey = "ca-ra.language";
 
-export const isUiLanguage = (value: unknown): value is UiLanguage =>
-  uiLanguages.some((l) => l === value);
+const isUiLanguage = (value: unknown): value is UiLanguage => uiLanguages.some((l) => l === value);
 
 /** The saved choice wins, then the browser's languages in order ("vi-VN" → "vi"), then English. */
 export const pickLanguage = (

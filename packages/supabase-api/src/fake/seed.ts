@@ -115,7 +115,7 @@ const searchSongs = [
   ),
 ];
 
-export const searchSongIds = searchSongs.map((s) => s.id);
+const searchSongIds = searchSongs.map((s) => s.id);
 
 const job = (
   songId: string,

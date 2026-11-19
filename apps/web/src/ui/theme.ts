@@ -4,7 +4,7 @@ export type Theme = (typeof themes)[number];
 // public/theme.js reads the same key before the first paint (D54).
 const storageKey = "ca-ra.theme";
 
-export const isTheme = (value: unknown): value is Theme => themes.some((t) => t === value);
+const isTheme = (value: unknown): value is Theme => themes.some((t) => t === value);
 
 // localStorage throws when storage is blocked (some private modes): then the system theme, not kept.
 export const readTheme = (): Theme => {
