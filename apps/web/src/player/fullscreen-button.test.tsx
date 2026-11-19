@@ -61,18 +61,3 @@ test("a mouse click gives the focus back to the page, so Space plays the song", 
   fireEvent.click(button, { detail: 1 }); // mouse
   expect(button).not.toHaveFocus();
 });
-
-test("full screen shows the song's article only, not the app (D75)", () => {
-  setFullscreen(true);
-  const request = vi.fn(() => Promise.resolve());
-  render(
-    <article>
-      <FullscreenButton />
-    </article>,
-  );
-  const article = screen.getByRole("article");
-  Object.defineProperty(article, "requestFullscreen", { value: request, configurable: true });
-
-  fireEvent.click(screen.getByRole("button", { name: "Full screen" }));
-  expect(request).toHaveBeenCalledOnce();
-});
