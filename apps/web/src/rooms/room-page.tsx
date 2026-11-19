@@ -174,10 +174,9 @@ export const RoomPage = ({ roomId }: { roomId: string }) => {
             "mx-auto max-w-2xl"
       }
     >
-      {/* The key starts a new player for each song; it plays by itself (D58). */}
+      {/* A new song plays by itself (D58). No key: full screen stays from song to song (D75). */}
       {playing && (
         <PlayerPage
-          key={current.id}
           songId={current.song.id}
           withHeader={false}
           onEnded={() => remove.mutate(current.id)}

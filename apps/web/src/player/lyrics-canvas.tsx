@@ -118,7 +118,7 @@ export const LyricsCanvas = ({
       aria-label={t("player.lyrics")}
       // D52: lines fade out towards the bottom edge. forced-color-adjust-none: in forced colours (Windows high
       // contrast) `color` would read the system colour, and the tokens are read through it (D54).
-      className="h-[var(--lyrics-height,60svh)] min-h-80 w-full cursor-pointer forced-color-adjust-none [mask-image:linear-gradient(black_65%,transparent)]"
+      className="h-[var(--lyrics-height,60svh)] min-h-80 w-full fullscreen:min-h-0 fullscreen:flex-1 cursor-pointer forced-color-adjust-none [mask-image:linear-gradient(black_65%,transparent)]"
     >
       {/* Screen readers read this text instead of the pixels. */}
       {lyrics.lines.map((line, i) => (

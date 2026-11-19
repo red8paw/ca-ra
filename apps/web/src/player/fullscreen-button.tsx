@@ -15,11 +15,13 @@ export const FullscreenButton = () => {
   }, []);
 
   if (!document.fullscreenEnabled) return null;
-  const toggle = () =>
+  // D75: the song's article only, not the app; the admin's review player has none.
+  const toggle = (button: HTMLElement) =>
     // A refused request (no user gesture, a policy) leaves the page as it is.
-    (fullscreen ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(
-      () => {},
-    );
+    (fullscreen
+      ? document.exitFullscreen()
+      : (button.closest("article") ?? document.documentElement).requestFullscreen()
+    ).catch(() => {});
 
   return (
     <button
@@ -28,7 +30,7 @@ export const FullscreenButton = () => {
       aria-pressed={fullscreen}
       onClick={(event) => {
         blurAfterMouseClick(event);
-        void toggle();
+        void toggle(event.currentTarget);
       }}
       className={iconButton}
     >

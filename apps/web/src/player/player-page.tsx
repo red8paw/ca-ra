@@ -40,7 +40,7 @@ export const PlayerPage = ({
 }: {
   songId: string;
   onEnded?: () => void;
-  // A room shows the song in its own panel.
+  // A room shows the song in its own panel; in full screen the header shows anyway (D75).
   withHeader?: boolean;
 }) => {
   const { t } = useTranslation();
@@ -73,6 +73,8 @@ export const PlayerPage = ({
   const player =
     sources.data && lyrics.data ? (
       <Player
+        // A new song starts a new player; the article stays, so full screen does too (D75).
+        key={songId}
         sources={sources.data}
         lyrics={lyrics.data}
         media={
@@ -87,27 +89,22 @@ export const PlayerPage = ({
     ) : (
       <PlayerSkeleton />
     );
-  const background = shapeColors && <SongBackground songId={songId} colors={shapeColors} />;
-
-  if (!withHeader) {
-    return (
-      <article>
-        {background}
-        {player}
-      </article>
-    );
-  }
 
   return (
     // D70: the player follows the theme, on the Memphis paper.
     // The cover column (280 px) starts at the header logo; the lyrics take the rest.
-    <article className="grid gap-6 md:grid-cols-[17.5rem_minmax(0,1fr)] md:items-center md:gap-12">
-      {background}
+    // D75: full screen shows the song only, the cover on top. The browser drops a max-width there: pad to the app's.
+    <article
+      className={`grid gap-6 fullscreen:flex fullscreen:flex-col fullscreen:px-[max(1.5rem,calc(50%-36rem))] fullscreen:py-6 ${withHeader ? "wide:grid-cols-[17.5rem_minmax(0,1fr)] wide:items-center wide:gap-12" : ""}`}
+    >
+      {shapeColors && <SongBackground songId={songId} colors={shapeColors} />}
       {/* min-w-0: a grid item is at least as wide as its content, and the truncated title doesn't wrap. */}
-      <header className="flex min-w-0 items-center gap-4 md:flex-col md:gap-5">
+      <header
+        className={`${withHeader ? "flex" : "hidden fullscreen:flex"} min-w-0 items-center gap-4 wide:flex-col wide:gap-5`}
+      >
         {/* D52: a square crop of the 16:9 thumbnail, which fills the square's height. */}
         <div
-          className={`relative aspect-square w-20 shrink-0 overflow-hidden border-2 border-ink shadow-hard-sm md:w-full md:shadow-hard-lg ${song.data ? "" : "bg-ink/10 motion-safe:animate-pulse"}`}
+          className={`relative aspect-square w-20 shrink-0 overflow-hidden border-2 border-ink shadow-hard-sm wide:w-full wide:shadow-hard-lg ${song.data ? "" : "bg-ink/10 motion-safe:animate-pulse"}`}
         >
           {song.data && (
             <Thumbnail
@@ -118,15 +115,15 @@ export const PlayerPage = ({
             />
           )}
         </div>
-        <div className="flex min-w-0 flex-1 items-center justify-between gap-2 md:w-full md:flex-col md:gap-3">
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-2 wide:w-full wide:flex-col wide:gap-3">
           {song.data ? (
-            <div className="min-w-0 md:w-full md:text-center">
-              <h1 className="truncate text-xl font-bold md:text-2xl">{song.data.title}</h1>
+            <div className="min-w-0 wide:w-full wide:text-center">
+              <h1 className="truncate text-xl font-bold wide:text-2xl">{song.data.title}</h1>
               <p className="truncate text-ink-muted">{song.data.artist}</p>
             </div>
           ) : (
             // The title and artist's height, so nothing moves when they arrive.
-            <div className="grid h-13 w-full content-center gap-2 md:justify-items-center">
+            <div className="grid h-13 w-full content-center gap-2 wide:justify-items-center">
               <div className={`h-6 w-40 ${placeholder}`} />
               <div className={`h-4 w-24 ${placeholder}`} />
             </div>

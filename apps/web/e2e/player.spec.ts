@@ -356,3 +356,15 @@ test.describe("with reduced motion", () => {
     expect(await drifts(page)).toBe(0);
   });
 });
+
+test("full screen shows the song only: the cover, the lyrics and the time (D75)", async ({
+  page,
+}) => {
+  await openPaused(page);
+  await page.getByRole("button", { name: "Full screen" }).click();
+
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement?.tagName)).toBe("ARTICLE");
+  await expect(page.getByRole("heading", { name: "Ngã Tư Không Đèn" })).toBeInViewport();
+  await expect(page.getByRole("slider", { name: "Position" })).toBeInViewport();
+  await expect(page.getByRole("button", { name: "Original" })).toBeHidden();
+});

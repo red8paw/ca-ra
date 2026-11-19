@@ -52,7 +52,8 @@ export const Player = ({
   };
 
   return (
-    <div className="space-y-4">
+    // D75: in full screen the lyrics take the height the cover and the time leave.
+    <div className="space-y-4 fullscreen:flex fullscreen:min-h-0 fullscreen:flex-1 fullscreen:flex-col">
       <LyricsCanvas lyrics={lyrics} audioRef={audioRef} delayRef={delayRef} />
       {/* `src` is only the first source: switchSource changes it later, outside React (D42).
           crossOrigin: Web Audio gets silence from another origin's file without CORS (D57). */}
@@ -65,7 +66,8 @@ export const Player = ({
         onEnded={onEnded}
       />
       <PlaybackControls audioRef={audioRef} lines={lyrics.lines} />
-      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+      {/* D75: full screen is for singing: no sound, key or settings; Escape leaves it. */}
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3 fullscreen:hidden">
         <fieldset className={segmentGroup}>
           <legend className="sr-only">{t("player.sound")}</legend>
           {sounds.map((s) => (

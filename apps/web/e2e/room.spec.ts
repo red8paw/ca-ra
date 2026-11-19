@@ -17,6 +17,7 @@ test("a room plays its queue in order, one song after another", async ({ page })
   const singingNow = page.getByRole("region", { name: "Singing now" });
   await expect(singingNow).toContainText("Ngã Tư Không Đèn");
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await page.getByRole("button", { name: "Full screen" }).click();
   await page.locator("audio").evaluate(async (a: HTMLAudioElement) => {
     a.muted = true;
     if (a.readyState < 1) {
@@ -27,5 +28,7 @@ test("a room plays its queue in order, one song after another", async ({ page })
 
   await expect(singingNow).toContainText("Perfect");
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  // D75: the next song keeps the room in full screen.
+  expect(await page.evaluate(() => document.fullscreenElement?.tagName)).toBe("ARTICLE");
   await expect(page.getByRole("list", { name: "Up next" }).getByRole("listitem")).toHaveCount(0);
 });

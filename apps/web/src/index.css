@@ -71,6 +71,17 @@
   }
 }
 
+/* D75: the song in full screen, and everything in it. */
+@custom-variant fullscreen (&:is(:fullscreen, :fullscreen *));
+/* D75: the song page's cover column (md and up), only outside full screen, which puts the cover on top. */
+@custom-variant wide {
+  @media (width >= 48rem) {
+    &:not(:fullscreen, :fullscreen *) {
+      @slot;
+    }
+  }
+}
+
 @layer base {
   /* D54: the system theme, unless the user picked one (theme.ts). The player follows it too (D70). */
   html {
@@ -83,8 +94,9 @@
     color-scheme: dark;
   }
 
-  /* D66: Memphis confetti dots on the paper. */
-  body {
+  /* D66: Memphis confetti dots on the paper. D75: the song in full screen sits on it too. */
+  body,
+  :fullscreen {
     @apply bg-bg text-ink antialiased;
     background-image: radial-gradient(
       color-mix(in oklch, var(--color-periwinkle) 45%, transparent) 1.5px,
