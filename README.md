@@ -9,15 +9,17 @@ Scope and priorities: [`docs/product.md`](docs/product.md). Every technical choi
 
 ## Features
 
-- **Player:** instrumental + synced lyrics on a canvas, switch to the original sound, click a line to jump to
-  it, keyboard shortcuts, lock-screen controls (Media Session), full screen, lyrics settings (size, font,
-  colour, motion).
+- **Player:** instrumental + synced lyrics on a canvas, switch to the original sound, **change the key** (−6 to +6
+  semitones, WASM in an AudioWorklet, D57), click a line to jump to it, keyboard shortcuts, lock-screen controls
+  (Media Session), full screen for a TV, lyrics settings (font, size, alignment, colour, background motion).
 - **Search:** typo-tolerant, Vietnamese without accents (`đ → d`), the query in the URL, an ARIA combobox,
   "no results → request this song".
+- **Rooms:** start a room, share the link; friends add songs from their phones to one queue, and the host's screen
+  plays them (D62).
 - **Auth:** Google sign-in; user and admin roles, enforced by Postgres RLS.
 - **Admin:** approve requests, follow each song through the pipeline, retry or stop a job, fix title / artist /
   lyrics, re-tap one line's word timings, publish.
-- English and Vietnamese UI; light, dark and system theme; favourites.
+- English and Vietnamese UI; light, dark and system theme in a Memphis look (D54, D66); favourites.
 
 ## Architecture
 
@@ -67,9 +69,10 @@ Cloudflare Pages (D56).
 ## Security
 
 - **RLS on every table (D36).** Default grants revoked; each rule has a contract test.
-- **Audio in a private bucket (D10),** played through short-lived signed URLs, for signed-in users only.
-- **Strict CSP (D24)** in `apps/web/public/_headers`: scripts only from our origin, connections only to our
-  Supabase project; an E2E test checks it.
+- **Audio in a private bucket (D10, D65),** played through signed URLs for published songs only. A URL lasts 24 h
+  and is reused, so the browser can cache the song.
+- **Strict CSP (D24)** in `apps/web/public/_headers`: scripts only from our origin (plus `'wasm-unsafe-eval'` for
+  the key change, D57), connections only to our Supabase project and YouTube oEmbed; an E2E test checks it.
 - **No `innerHTML`.** Search highlighting builds React elements.
 - **zod at every boundary (D21):** env vars, Supabase rows, lyrics files, URL params.
 - **Session in localStorage (D45),** the supabase-js default for an SPA; XSS is handled by the points above.
@@ -79,6 +82,11 @@ Cloudflare Pages (D56).
 
 Audio starts in < 3 s on 4G · lyrics in sync within ±100 ms · 60 fps on budget phones (6× CPU throttling) ·
 CLS < 0.1. See [`docs/product.md`](docs/product.md).
+
+Measured (production build, 6× CPU slowdown, `/?songs=5000`, D60): the home list is virtualized, so it went from
+55,184 to 358 elements in the page; a key press in the search box from 250–650 ms to 24–56 ms; the first song shows
+in 2.0 s instead of 11.6 s. A song's lyrics stay in sync after a key change: the canvas subtracts the measured
+120 ms delay (D57), and an E2E test checks the pitch at the speakers (440 Hz → ~494 Hz at +2).
 
 ## Run it
 
