@@ -23,10 +23,10 @@ test("the admin approves a request: the song starts at the audio step", async ({
   await page.getByRole("button", { name: "Create song" }).click();
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("[e2e] Approved");
-  // The artist under the title, the stage in its badge.
+  // The artist under the title; the stage and its job's status in the badge (D77).
   const header = page.getByRole("article").locator("header");
   await expect(header.getByText("E2E", { exact: true })).toBeVisible();
-  await expect(header.getByText("Audio", { exact: true })).toBeVisible();
+  await expect(header.getByText(/^Audio · /)).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: /^Audio · / })).toHaveCount(1);
 });
 
