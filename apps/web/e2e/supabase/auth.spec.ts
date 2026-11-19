@@ -5,8 +5,8 @@ import { userState } from "./states";
 // D45: the real sign-in state, the real RLS, under the real CSP (vite preview sends public/_headers).
 
 const signInButton = (page: Page) => page.getByRole("button", { name: "Sign in with Google" });
-// A string name matches part of the text: the link also holds the artist.
-const songLink = (page: Page, title: string) => page.getByRole("link", { name: title });
+// A string name matches part of the text: the option also holds the artist.
+const songOption = (page: Page, title: string) => page.getByRole("option", { name: title });
 
 test("signed out: every page asks to sign in, even a song's", async ({ page }) => {
   await page.goto(`/songs/${e2eSongs.published.id}`);
@@ -29,9 +29,12 @@ test.describe("user", () => {
     });
 
     await page.goto("/");
+    // D60: the list renders only the rows on screen, and the project holds many real songs, so
+    // search instead. Both e2e titles match "e2e": the RLS check below still means something.
+    await page.getByRole("combobox", { name: "Search songs" }).fill("e2e");
 
-    await expect(songLink(page, e2eSongs.published.title)).toBeVisible();
-    await expect(songLink(page, e2eSongs.review.title)).toHaveCount(0);
+    await expect(songOption(page, e2eSongs.published.title)).toBeVisible();
+    await expect(songOption(page, e2eSongs.review.title)).toHaveCount(0);
     expect(await page.evaluate(() => Reflect.get(window, "violations"))).toEqual([]);
   });
 
