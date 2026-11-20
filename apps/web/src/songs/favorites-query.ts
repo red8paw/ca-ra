@@ -5,4 +5,6 @@ import { api } from "../api/api";
 export const favoritesQuery = queryOptions({
   queryKey: ["favorites"],
   queryFn: () => api.listFavoriteSongIds(),
+  // D80: only this user changes them, and the star updates the cache itself.
+  staleTime: 5 * 60_000,
 });

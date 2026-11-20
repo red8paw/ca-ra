@@ -16,6 +16,23 @@ The big choices, one per row. Hosting and deploy below the table.
 | D22 | react-i18next. Catalogs are TS files: `en.ts` is the source, `vi.ts` is typed `typeof en` (a missing Vietnamese text is a type error); both bundled. Language: the saved choice, then the browser's, then English (`pickLanguage`, no detector library). | The most used option; typed keys (`interface CustomTypeOptions`, declaration merging).                                                 | FormatJS.                                            |
 | D25 | `services/song-worker` has a `package.json` whose scripts call `conda run …`; Python packages stay in conda.                                                                                                                                             | Every part of the repo starts with pnpm. Worker script names must not make JS CI need conda.                                           | Python-only README commands.                         |
 
+## D80 · How long each query's data stays fresh (`staleTime`)
+
+- Code: `apps/web/src/songs/songs-query.ts`, `favorites-query.ts`, `player/player-page.tsx`, `player/use-playback.ts`.
+- Each query's freshness follows how its data changes; no global default.
+  - **5 minutes:** the published songs, one song, the favourites. They change rarely (an admin publishes) or only
+    from this tab (the star updates the cache). The default (0) fetched them again on every return to Home and
+    every tab focus.
+  - **`Infinity`:** data that never changes: signed audio URLs (a refetch would restart the song), a lyrics file
+    (D29), a room, a YouTube title.
+  - **0 (the default), on purpose:** the profile (a refetch on focus is how a tab learns it was signed out
+    elsewhere) and the admin pages (the worker changes them; they also poll while a job runs, D49).
+- A mutation still refreshes at once: `invalidateQueries` ignores `staleTime`. Publishing invalidates `["songs"]`
+  in the admin's tab; other users see the song within 5 minutes, or on reload.
+- **Rejected:** a longer time (users would see new songs even later); a server push (Supabase Realtime) to refresh
+  other users at once: new scope for a rare event.
+- Claude's recommendation, accepted.
+
 ## D24 · Hosting on Cloudflare Pages
 
 - The static build is on Cloudflare Pages. `apps/web/public/_headers` sets the real CSP (a `<meta>` CSP can't set

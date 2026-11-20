@@ -44,7 +44,11 @@ export const PlayerPage = ({
   withHeader?: boolean;
 }) => {
   const { t } = useTranslation();
-  const song = useQuery({ queryKey: ["songs", songId], queryFn: () => api.getSong(songId) });
+  const song = useQuery({
+    queryKey: ["songs", songId],
+    queryFn: () => api.getSong(songId),
+    staleTime: 5 * 60_000, // D80
+  });
   const { sources, lyrics } = usePlayback(songId);
   const shapeColors = useShapeColors(song.data?.thumbnail.src);
   useDocumentTitle(song.data?.title);
