@@ -11,6 +11,7 @@ test("every page gets the CSP and the other security headers", async ({ request 
   expect(headers["x-content-type-options"]).toBe("nosniff");
 });
 
+// INTERVIEW: only a real browser on the prod build can see a CSP violation; jsdom has no CSP at all.
 test("the app breaks no CSP rule: search, player, lyrics and audio", async ({ page }) => {
   await page.addInitScript(() => {
     const violations: string[] = [];
@@ -33,6 +34,7 @@ test("the app breaks no CSP rule: search, player, lyrics and audio", async ({ pa
   expect(await page.evaluate(() => Reflect.get(window, "violations"))).toEqual([]);
 });
 
+// INTERVIEW: proof the CSP works: even if XSS gets a <script> into the page, the browser refuses to run it.
 test("an injected inline script does not run", async ({ page }) => {
   await page.goto("/");
 

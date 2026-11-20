@@ -11,6 +11,7 @@ import type {
   SongRequest,
 } from "./domain";
 
+// INTERVIEW: the app never sees Supabase: one type, two implementations (fake for tests/dev/demo). Only this package may import @supabase/* (lint, D06b).
 // The app depends on this type only. Two implementations: Supabase, and an in-memory fake.
 // Reads map to tables and views; admin actions map to SQL functions (one transaction each).
 

@@ -134,6 +134,7 @@ export const createFakeApi = ({
 
   // ---- SQL function rules ----
 
+  // INTERVIEW: a safe generic: T comes from the schema, which PROVES it at runtime. <T>(value: unknown): T alone would be a hidden cast.
   const parseOrThrow = <T>(schema: z.ZodType<T>, value: unknown): T => {
     const parsed = schema.safeParse(value);
     if (!parsed.success) throw new ApiError("invalid_input", z.prettifyError(parsed.error));
@@ -192,6 +193,7 @@ export const createFakeApi = ({
     listSongs: () =>
       run(() => {
         requireUser();
+        // INTERVIEW: the fake goes through the same zod schema and mapper as the real Api, so mapping is never faked.
         return db.songs
           .filter((s) => s.published_at !== null)
           .map((s) => toSong(publishedSongRowSchema.parse(s)));

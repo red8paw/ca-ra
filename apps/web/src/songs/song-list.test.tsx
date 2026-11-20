@@ -9,6 +9,7 @@ import { api } from "../api/api";
 import { renderWithProviders } from "../test/render";
 import { SongList } from "./song-list";
 
+// INTERVIEW: vi.mock swaps the whole module for the fake (real rules + seed), not vi.fn() stubs that return only what I type. import() = type-checked path.
 vi.mock(import("../api/api"), () => ({ api: createFakeApi({ signedInAs: "user" }) }));
 // Spies keep the real code. SongList calls useQuery once per render, so the calls count renders.
 vi.mock(import("@tanstack/react-query"), { spy: true });
@@ -23,10 +24,12 @@ test("lists the published songs, each linking to its player", async () => {
 
   const link = await screen.findByRole("link", { name: /Ngã Tư Không Đèn/ });
   expect(link).toHaveAttribute("href", expect.stringMatching(/^\/songs\/.+/));
+  // INTERVIEW: the fake hides unpublished songs, same rule as RLS (proven by contract.test.ts). A stub could never test this.
   expect(screen.queryByText("Chuyện Dở Dang")).not.toBeInTheDocument();
 });
 
 test("shows an error when the songs fail to load", async () => {
+  // INTERVIEW: spyOn breaks one method in one test; the rest stays the real fake. restoreMocks (vite.config.ts) undoes it.
   vi.spyOn(api, "listSongs").mockRejectedValue(new ApiError("forbidden"));
   renderWithProviders(<SongList view="grid" />);
 
@@ -35,6 +38,7 @@ test("shows an error when the songs fail to load", async () => {
 
 test("Try again loads the songs after a failure", async () => {
   const user = userEvent.setup();
+  // INTERVIEW: fails once, then the real fake answers: that's how Try again is tested.
   vi.spyOn(api, "listSongs").mockRejectedValueOnce(new ApiError("forbidden"));
   renderWithProviders(<SongList view="grid" />);
 

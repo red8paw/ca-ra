@@ -18,6 +18,7 @@ const sizeGlyphs = { s: "text-xs", m: "text-sm", l: "text-base", xl: "text-lg" }
 const swatches = { white: "bg-ink", teal: "bg-lyrics-teal", accent: "bg-accent" } as const;
 
 /** One row of choices for one setting, as pressed buttons (like the sound switch). */
+// INTERVIEW: generic links values, current and choose: pass an as const array, V is inferred ("s" | "m" | …), so choose gets the narrow type. extends string: needed for key={value}.
 const Choices = <V extends string>({
   title,
   values,

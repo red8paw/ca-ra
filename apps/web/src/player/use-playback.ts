@@ -7,6 +7,7 @@ export const usePlayback = (songId: string) => {
   const sources = useQuery({
     queryKey: ["playback-sources", songId],
     queryFn: () => api.getPlaybackSources(songId),
+    // INTERVIEW: Infinity: a new signed URL = a new audio src = the song restarts mid-song. Here a refetch is a BUG, not just waste.
     // A refetch could return new signed URLs and restart the audio mid-song.
     staleTime: Infinity,
   });

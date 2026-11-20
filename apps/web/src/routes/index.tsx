@@ -16,6 +16,7 @@ import { useDocumentTitle } from "../ui/use-document-title";
 
 // D21: the URL is user input. A bad `q` becomes no query, not an error page.
 // The router reads values as JSON, so a typed `?q=3107` (a song title) arrives as a number.
+// INTERVIEW: shareable state lives in the URL (?q=…&lang=…): reload, back and a shared link keep the search. zod + .catch: a bad URL never crashes.
 const homeSearchSchema = z.object({
   q: z
     .union([z.string(), z.number().transform(String)])

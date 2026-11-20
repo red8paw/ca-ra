@@ -65,6 +65,7 @@ const data = async <T>(request: PromiseLike<PostgrestSingleResponse<T>>): Promis
   return response.data;
 };
 
+// INTERVIEW: T appears in input and output: the generic links them. Callers never write <Song>; TS infers it.
 const found = <T>(row: T | null, what: string): T => {
   if (row === null) throw new ApiError("not_found", `${what} not found`);
   return row;
@@ -112,8 +113,10 @@ export const createSupabaseApi = (client: SupabaseClient, storage?: UrlStorage):
         .from("songs")
         .select(columns(publishedSongRowSchema))
         .not("published_at", "is", null)
+        // INTERVIEW: the fake doesn't sort and no contract test checks order: an example of drift the tests don't cover.
         .order("published_at"),
     );
+    // INTERVIEW: READS are parsed: a bad row throws here (a ZodError, not an ApiError) → the query fails → the UI shows its error state. No log service yet.
     return z.array(publishedSongRowSchema).parse(rows).map(toSong);
   },
 

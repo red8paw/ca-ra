@@ -4,6 +4,7 @@ export const songViews = ["grid", "list"] as const;
 export type SongView = (typeof songViews)[number];
 
 const storageKey = "ca-ra.songView";
+// INTERVIEW: localStorage = small preferences only (theme, grid/list, language), parsed with zod. Never server data.
 // D21: localStorage is outside data; anything unknown is the grid.
 const songViewSchema = z.enum(songViews).catch("grid");
 

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useIsAdmin, useProfile } from "../auth/use-profile";
 import { menuItem } from "../components/controls";
 
+// INTERVIEW: UX, not security: anyone can edit JS in DevTools. The real check is in Postgres: private.require_admin() + RLS (initial_schema.sql), proven by contract.test.ts rule 7.
 /** Admin pages show only to admins. RLS is the real guard; this is the UI, like AuthGate. */
 export const AdminGate = ({ children }: { children: ReactNode }) => {
   const { t } = useTranslation();

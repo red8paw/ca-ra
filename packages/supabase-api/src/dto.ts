@@ -29,6 +29,7 @@ export const userMetadataSchema = z.object({
     .catch(undefined),
 });
 
+// INTERVIEW: DTO = the row exactly as PostgREST returns it (snake_case, storage paths). zod checks it at runtime: TS types vanish after build.
 export const songRowSchema = z.object({
   id: z.uuid(),
   youtube_video_id: youtubeVideoId,
@@ -94,6 +95,7 @@ export const jobRowSchema = z.object({
 
 // ---- Read models: one schema per query or view, only what the screen needs. ----
 
+// INTERVIEW: a read model: a published song MUST have duration + published_at, so non-null here. A bad row fails here, not in the UI.
 /** `songs` where `published_at is not null`: the check constraint makes every field present. */
 export const publishedSongRowSchema = songRowSchema
   .pick({ id: true, youtube_video_id: true, title: true, artist: true, language: true })

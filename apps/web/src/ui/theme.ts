@@ -1,3 +1,4 @@
+// INTERVIEW: no enum (erasableSyntaxOnly: TS = types only, Node can strip them). as const array = runtime values AND the union type, from one line.
 export const themes = ["system", "light", "dark"] as const;
 export type Theme = (typeof themes)[number];
 

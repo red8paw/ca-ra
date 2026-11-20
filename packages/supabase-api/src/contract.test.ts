@@ -70,6 +70,7 @@ const supabaseBackend = (env: TestEnv): Backend => ({
   clear: async () => (await connect(env)).clear(),
 });
 
+// INTERVIEW: one suite, two backends. Real Supabase proves RLS; the fake run proves the fake matches it. No secrets (fork PR) → fake only.
 const backends = [fakeBackend(), ...(testEnv ? [supabaseBackend(testEnv)] : [])];
 
 const info = { title: "[test] Hey Saigon", artist: "Thành Luke", language: "vi" } as const;
@@ -140,6 +141,7 @@ describe.each(backends)("$name", (backend) => {
       expect(await api.user.listFavoriteSongIds()).toEqual([]);
     });
 
+    // INTERVIEW: toContain only: order is NOT part of the contract (real sorts by published_at, the fake keeps seed order).
     test("lists only published songs (rule 4)", async () => {
       const ids = (await api.user.listSongs()).map((s) => s.id);
 
@@ -168,6 +170,7 @@ describe.each(backends)("$name", (backend) => {
       expect(await api.user.listJobs(songIds.published)).toEqual([]);
     });
 
+    // INTERVIEW: every admin action as a normal user → forbidden. This is the security proof: no backend of our own, RLS is the guard.
     test.each(adminActions)("%s is forbidden (rule 7)", async (_, call) => {
       await expect(call(api.user)).rejects.toMatchObject({ code: "forbidden" });
     });

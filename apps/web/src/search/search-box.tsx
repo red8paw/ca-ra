@@ -51,13 +51,16 @@ export const SearchBox = ({ initialQuery = "", onQueryChange, onChoose }: Search
   const { t } = useTranslation();
   const navigate = useNavigate();
   const id = useId();
+  // INTERVIEW: derived from server data → derive it in Query's select, not useMemo. No dependency list to get wrong.
   // `select` builds the index once per song list: Query keeps the result until the data changes.
   const { data: search } = useQuery({ ...songsQuery, select: createSongSearch });
 
   // The input updates on every key; the results follow when React has time (D23).
   const [query, setQuery] = useState(initialQuery);
+  // INTERVIEW: the input is urgent (every key shows at once); the search results are not, so React may delay them.
   const deferredQuery = useDeferredValue(query);
   // useMemo: the urgent render on each key keeps the old deferred query, so it must not search again.
+  // INTERVIEW: the one useMemo kept: the urgent render has the OLD deferredQuery, so without memo it would search again for nothing.
   const matches = useMemo(
     () => search?.(deferredQuery).slice(0, maxOptions) ?? [],
     [search, deferredQuery],

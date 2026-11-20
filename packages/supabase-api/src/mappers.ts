@@ -45,6 +45,7 @@ export const toProfile = (row: ProfileRow, user: UserMetadata): Profile => ({
   avatarUrl: user.avatar_url ?? null,
 });
 
+// INTERVIEW: mapper = DTO → domain: camelCase, Date, a thumbnail instead of a raw id; storage paths never reach the UI.
 export const toSong = (row: PublishedSongRow): Song => ({
   id: row.id,
   youtubeVideoId: row.youtube_video_id,

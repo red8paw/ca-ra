@@ -11,6 +11,7 @@ export const PublishButton = ({ song }: { song: AdminSong }) => {
   const published = song.stage === "published";
   const change = useMutation({
     mutationFn: () => (published ? api.unpublishSong(song.id) : api.publishSong(song.id)),
+    // INTERVIEW: invalidateQueries ignores staleTime: the admin's tab updates at once. Other users' tabs: reload, or the next focus / Home visit after 5 min (demo gotcha).
     // Users' song list changes too.
     onSuccess: () =>
       Promise.all([
