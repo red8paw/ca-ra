@@ -28,7 +28,8 @@ The big choices, one per row. Hosting and deploy below the table.
   - **0 (the default), on purpose:** the profile (a refetch on focus is how a tab learns it was signed out
     elsewhere) and the admin pages (the worker changes them; they also poll while a job runs, D49).
 - A mutation still refreshes at once: `invalidateQueries` ignores `staleTime`. Publishing invalidates `["songs"]`
-  in the admin's tab; other users see the song within 5 minutes, or on reload.
+  in the admin's tab. Other users see the song on reload, or on the next refetch trigger (back to Home, tab focus)
+  once the list is 5 minutes old: stale data is not refetched by itself.
 - **Rejected:** a longer time (users would see new songs even later); a server push (Supabase Realtime) to refresh
   other users at once: new scope for a rare event.
 - Claude's recommendation, accepted.
