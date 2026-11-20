@@ -10,8 +10,8 @@ import { NotFound } from "../components/not-found";
 import { useDocumentTitle } from "../ui/use-document-title";
 import { Player } from "./player";
 import { SongActions } from "./song-actions";
-import { SongBackground } from "./song-background";
-import { useShapeColors } from "./song-colors";
+import { SongBackground } from "./background/song-background";
+import { useShapeColors } from "./background/song-colors";
 import { usePlayback } from "./use-playback";
 
 const placeholder = "bg-ink/10 motion-safe:animate-pulse";

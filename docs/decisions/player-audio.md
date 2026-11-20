@@ -4,7 +4,8 @@ How the player plays and changes the sound. The look is in [`player-look.md`](pl
 
 ## D42, D71 · One `<audio>` element; two sounds; switching the source
 
-- Code: `apps/web/src/player/switch-source.ts`, `player.tsx`, `playback-controls.tsx`, `PlaybackSources`.
+- Code: `apps/web/src/player/` (`audio/switch-source.ts`, `player.tsx`, `controls/playback-controls.tsx`),
+  `PlaybackSources`.
 - **Two sounds:** Instrumental (default) and Original. The vocals file still exists (alignment reads it, D35), but
   the app never signs a URL for it (no "Vocals only", Sam: singers don't need it).
 - **One `<audio>` element plays one source.** A switch: remember `currentTime`, set the new `src`, `play()` at once
@@ -22,8 +23,8 @@ How the player plays and changes the sound. The look is in [`player-look.md`](pl
 
 ## D57, D71 · Key change with Signalsmith Stretch (WASM in an AudioWorklet)
 
-- Code: `apps/web/src/player/pitch-shift.ts`, `key-controls.tsx`, `signalsmith-stretch.d.ts`, `lyrics-canvas.tsx`,
-  `apps/web/public/_headers`, `apps/web/e2e/player.spec.ts`.
+- Code: `apps/web/src/player/` (`audio/pitch-shift.ts`, `audio/key-controls.tsx`, `audio/signalsmith-stretch.d.ts`,
+  `lyrics/lyrics-canvas.tsx`), `apps/web/public/_headers`, `apps/web/e2e/player.spec.ts`.
 - Sam: the most important feature, what a YouTube karaoke video can't do.
 - **Library:** `signalsmith-stretch` (MIT): C++ as WASM, in an AudioWorklet.
 - **Graph:** `<audio>` → `MediaElementAudioSourceNode` → the Stretch node → speakers. One node after the source, so

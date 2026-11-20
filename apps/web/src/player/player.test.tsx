@@ -4,7 +4,7 @@ import { expect, test, vi } from "vitest";
 import { Player } from "./player";
 
 // jsdom has no canvas: the lyrics are tested in E2E (player.spec.ts).
-vi.mock(import("./lyrics-canvas"), () => ({ LyricsCanvas: () => <canvas /> }));
+vi.mock(import("./lyrics/lyrics-canvas"), () => ({ LyricsCanvas: () => <canvas /> }));
 
 const sources = {
   instrumentalUrl: "https://cdn/i.m4a",

@@ -25,8 +25,8 @@ What the player shows. The sound is in [`player-audio.md`](player-audio.md).
 
 ## D52, D69, D70 · Layout, controls and lyrics
 
-- Code: `apps/web/src/player/` (`player-page.tsx`, `player.tsx`, `playback-controls.tsx`, `lyrics-canvas.tsx`,
-  `song-actions.tsx`, `fullscreen-button.tsx`, `shortcuts-button.tsx`, `use-media-session.ts`),
+- Code: `apps/web/src/player/` (`player-page.tsx`, `player.tsx`, `song-actions.tsx`, `lyrics/lyrics-canvas.tsx`,
+  `controls/`: `playback-controls.tsx`, `fullscreen-button.tsx`, `shortcuts-button.tsx`, `use-media-session.ts`),
   `apps/web/src/components/controls.ts`, `apps/web/src/index.css`, `packages/lyrics-core/src/renderer.ts`, `layout.ts`.
 - **One look with the app** (Sam): the player follows the theme (light, dark, system) and sits on the Memphis paper
   with its dots (D66), with the site header, at the site's `max-w-6xl` width.
@@ -60,7 +60,8 @@ What the player shows. The sound is in [`player-audio.md`](player-audio.md).
 
 ## D55 · Lyrics settings on this device; fonts self-hosted
 
-- Code: `apps/web/src/player/karaoke-settings.ts`, `karaoke-settings-button.tsx`, `lyrics-fonts.ts`,
+- Code: `apps/web/src/player/` (`settings/karaoke-settings.ts`, `settings/karaoke-settings-button.tsx`,
+  `lyrics/lyrics-fonts.ts`),
   `apps/web/src/components/popover-button.tsx`.
 - **Settings:** font; size S / M / L / XL (×0.8, ×1, ×1.25, ×1.5 of the size the canvas gives, D76); left or centred;
   sung colour: White (stored `white`, draws ink), Teal (`--color-lyrics-teal`), or the accent (pink); background
@@ -79,7 +80,7 @@ What the player shows. The sound is in [`player-audio.md`](player-audio.md).
 
 ## D72 · The background: Memphis shapes in the cover's colours, drifting
 
-- Code: `apps/web/src/player/` (`song-background.tsx`, `song-colors.ts`, `confetti.ts`), `apps/web/src/components/`
+- Code: `apps/web/src/player/background/` (`song-background.tsx`, `song-colors.ts`, `confetti.ts`), `apps/web/src/components/`
   (`memphis-shapes.tsx`, `confetti-shapes.ts`), `apps/web/src/index.css` (`drift`). Sam, from screenshots.
 - **Shapes:** a big circle, triangle, stripes and zigzag at the edges, and 4–7 small shapes (diamond, star, moon, sun,
   plus, ring, lightning, pencil; 30–50 px) in 10 fixed free spots, never behind text or controls. On a phone only the
@@ -97,7 +98,7 @@ What the player shows. The sound is in [`player-audio.md`](player-audio.md).
 
 ## D75 · Full screen shows the song only
 
-- Code: `apps/web/src/player/fullscreen-button.tsx`, `player-page.tsx`, `apps/web/src/index.css` (`fullscreen`, `wide`
+- Code: `apps/web/src/player/` (`controls/fullscreen-button.tsx`, `player-page.tsx`), `apps/web/src/index.css` (`fullscreen`, `wide`
   variants), `apps/web/src/rooms/room-page.tsx`.
 - Full screen is the song's `<article>`, not the page: the cover row (thumbnail, title, star, link) on top, the
   lyrics in the height left, and the time with play / pause. No header, sound, Key, settings or room panel. Width stays

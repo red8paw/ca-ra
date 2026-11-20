@@ -20,7 +20,7 @@ The admin turns requests into published songs ([`song-pipeline.md`](song-pipelin
 
 ## D49 · Song list: filters in the URL; Retry and Stop
 
-- Code: `apps/web/src/admin/song-filters.ts`, `job-buttons.tsx`, `admin-song-list.tsx`,
+- Code: `apps/web/src/admin/songs/` (`song-filters.ts`, `job-buttons.tsx`, `admin-song-list.tsx`),
   `supabase/migrations/20261114180000_stop_job.sql`. Claude's recommendation, accepted.
 - **Filters:** All, Failed (the current job failed), In progress (queued or running), Review, Published, each with
   its count. In the URL (`/admin/songs?filter=failed`), checked with zod: an unknown value shows every song. Filtered
@@ -34,7 +34,7 @@ The admin turns requests into published songs ([`song-pipeline.md`](song-pipelin
 
 ## D51 · Fix word timings by re-tapping one line
 
-- Code: `packages/lyrics-core/src/retime.ts`, `apps/web/src/admin/timing-editor.tsx`,
+- Code: `packages/lyrics-core/src/retime.ts`, `apps/web/src/admin/song-page/timing-editor.tsx`,
   `supabase/migrations/20261114190000_save_synced_lyrics.sql`, `Api.saveSyncedLyrics`. Claude's recommendation,
   accepted (Sam likes tapping Space).
 - **One line, not the song.** The line plays from 2 s before it at 0.75× (the pitch stays); the admin presses Space
@@ -53,7 +53,8 @@ The admin turns requests into published songs ([`song-pipeline.md`](song-pipelin
 
 ## D59 · Video titles and a song guess from YouTube oEmbed, in the admin's browser
 
-- Code: `apps/web/src/admin/youtube-video.ts`, `guess-song-info.ts`, `request-list.tsx`, `apps/web/public/_headers`.
+- Code: `apps/web/src/admin/` (`song-info/youtube-video.ts`, `song-info/guess-song-info.ts`,
+  `requests/request-list.tsx`), `apps/web/public/_headers`.
 - The request list asks `https://www.youtube.com/oembed` for each video (no key, CORS allowed). A row shows the title
   and channel. One call per video per visit (`staleTime: Infinity`, no retry). CSP `connect-src` allows
   `https://www.youtube.com`. The answer is parsed with zod and shown as text only.
@@ -70,7 +71,7 @@ The admin turns requests into published songs ([`song-pipeline.md`](song-pipelin
 
 ## D64 · The admin adds a song from a YouTube link
 
-- Code: `apps/web/src/admin/add-song.tsx`, `apps/web/src/routes/admin/add.tsx`.
+- Code: `apps/web/src/admin/add-song/add-song.tsx`, `apps/web/src/routes/admin/add.tsx`.
 - An **Add song** tab: paste a link (the same parser as a user's request), the form fills from oEmbed (D59), the
   admin clicks Approve, and the song page opens at the audio step.
 - No database change: the browser calls `requestSong` (a conflict is fine), then `approveRequest`. "Admin X wants
@@ -82,7 +83,7 @@ The admin turns requests into published songs ([`song-pipeline.md`](song-pipelin
 
 ## D77 · The song page: actions in the header; the review player plays only on a click
 
-- Code: `apps/web/src/admin/admin-song-page.tsx`, `publish-button.tsx`, `review-player.tsx`,
+- Code: `apps/web/src/admin/song-page/` (`admin-song-page.tsx`, `publish-button.tsx`, `review-player.tsx`),
   `apps/web/src/player/player.tsx` (`review`).
 - **Header:** thumbnail, title, artist, stage and job status, and the actions (Publish or Unpublish, Retry, Stop) on
   the right; under the title on a phone.

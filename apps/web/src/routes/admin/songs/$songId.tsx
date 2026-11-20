@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AdminSongPage } from "../../../admin/admin-song-page";
-import { songFilterSearchSchema } from "../../../admin/song-filters";
+import { AdminSongPage } from "../../../admin/song-page/admin-song-page";
+import { songFilterSearchSchema } from "../../../admin/songs/song-filters";
 
 // oxlint-disable-next-line react/only-export-components -- a route file exports `Route` with its component (D38)
 const AdminSongRoute = () => (
