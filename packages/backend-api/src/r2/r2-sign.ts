@@ -1,0 +1,29 @@
+import { AwsClient } from "aws4fetch";
+
+export type R2Config = {
+  accountId: string;
+  bucket: string;
+  accessKeyId: string;
+  secretAccessKey: string;
+};
+
+/** A link that lets anyone holding it read (GET) or write (PUT) one file, for `seconds`. */
+export type SignR2 = (method: "GET" | "PUT", key: string, seconds: number) => Promise<string>;
+
+// R2 speaks the S3 API: a presigned URL is SigV4 with the signature in the query string.
+export const createR2Signer = (config: R2Config): SignR2 => {
+  const aws = new AwsClient({
+    accessKeyId: config.accessKeyId,
+    secretAccessKey: config.secretAccessKey,
+    service: "s3",
+    region: "auto",
+  });
+  return async (method, key, seconds) => {
+    const url = new URL(
+      `https://${config.accountId}.r2.cloudflarestorage.com/${config.bucket}/${key}`,
+    );
+    url.searchParams.set("X-Amz-Expires", String(seconds));
+    const signed = await aws.sign(new Request(url, { method }), { aws: { signQuery: true } });
+    return signed.url;
+  };
+};
