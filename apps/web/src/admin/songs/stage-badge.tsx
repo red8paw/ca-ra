@@ -1,4 +1,4 @@
-import type { AdminSong } from "@ca-ra/supabase-api";
+import type { AdminSong } from "@ca-ra/backend-api";
 import { useTranslation } from "react-i18next";
 
 /** Colour for the eye; the text next to it says the same in words. */

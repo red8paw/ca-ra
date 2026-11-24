@@ -1,4 +1,4 @@
-import { parseTestEnv } from "@ca-ra/supabase-api/e2e";
+import { parseTestEnv } from "@ca-ra/backend-api/e2e";
 import { defineConfig, devices } from "@playwright/test";
 
 const isCI = !!process.env.CI;

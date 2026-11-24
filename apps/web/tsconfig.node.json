@@ -6,7 +6,7 @@
     "lib": ["ES2024", "DOM"],
     "types": ["node"],
     // Like the rest of the repo (base: bundler): Vite and Playwright load these files with their
-    // own loaders, and e2e imports @ca-ra/supabase-api, written for bundler resolution.
+    // own loaders, and e2e imports @ca-ra/backend-api, written for bundler resolution.
     "allowImportingTsExtensions": true,
     "moduleDetection": "force"
   },

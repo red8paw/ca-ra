@@ -1,4 +1,4 @@
-import type { AdminSong } from "@ca-ra/supabase-api";
+import type { AdminSong } from "@ca-ra/backend-api";
 import { retimeLine } from "@ca-ra/lyrics-core/retime";
 import type { SyncedLyrics } from "@ca-ra/lyrics-core/synced-lyrics";
 import { useMutation, useQueryClient } from "@tanstack/react-query";

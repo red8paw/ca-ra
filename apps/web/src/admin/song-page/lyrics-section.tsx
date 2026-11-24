@@ -1,4 +1,4 @@
-import { ApiError, type AdminSong } from "@ca-ra/supabase-api";
+import { ApiError, type AdminSong } from "@ca-ra/backend-api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";

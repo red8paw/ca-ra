@@ -5,7 +5,7 @@ import { renderRoute } from "../test/render";
 
 // Two users of one fake database: the admin hosts, the app is signed in as a guest.
 const fake = await vi.hoisted(async () => {
-  const { createFakeApi, createFakeDb } = await import("@ca-ra/supabase-api/fake");
+  const { createFakeApi, createFakeDb } = await import("@ca-ra/backend-api/fake");
   const db = createFakeDb();
   return {
     host: createFakeApi({ signedInAs: "admin", db }),

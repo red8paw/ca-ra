@@ -1,4 +1,4 @@
-import type { Song } from "@ca-ra/supabase-api";
+import type { Song } from "@ca-ra/backend-api";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import {

@@ -4,7 +4,7 @@ From a YouTube link to a published song. Alignment quality: [`../alignment.md`](
 
 ## D35 · Requests, songs, jobs: store facts, derive state
 
-- Code: `packages/supabase-api/src/dto.ts`, `domain.ts`, `fake/views.ts`, `supabase/migrations`.
+- Code: `packages/backend-api/src/dto.ts`, `domain.ts`, `fake/views.ts`, `supabase/migrations`.
 
 ```
 profiles       id (= auth user), role ('user' | 'admin')

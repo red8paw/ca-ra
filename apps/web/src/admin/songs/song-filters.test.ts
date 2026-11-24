@@ -1,4 +1,4 @@
-import type { AdminSong, JobStatus, SongStage } from "@ca-ra/supabase-api";
+import type { AdminSong, JobStatus, SongStage } from "@ca-ra/backend-api";
 import { expect, test } from "vitest";
 import { matchesFilter, songFilters, type SongFilter } from "./song-filters";
 

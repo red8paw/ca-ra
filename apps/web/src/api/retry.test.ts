@@ -1,4 +1,4 @@
-import { ApiError } from "@ca-ra/supabase-api";
+import { ApiError } from "@ca-ra/backend-api";
 import { expect, test } from "vitest";
 import { retry } from "./retry";
 

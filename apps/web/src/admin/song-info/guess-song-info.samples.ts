@@ -1,4 +1,4 @@
-import type { Language } from "@ca-ra/supabase-api";
+import type { Language } from "@ca-ra/backend-api";
 
 /**
  * 200 real YouTube music videos (100 Vietnamese, 100 English; found with yt-dlp searches on 2026-11-16) and the

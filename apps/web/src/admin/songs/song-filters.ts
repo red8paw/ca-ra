@@ -1,4 +1,4 @@
-import type { AdminSong } from "@ca-ra/supabase-api";
+import type { AdminSong } from "@ca-ra/backend-api";
 import { z } from "zod";
 
 export const songFilters = ["all", "failed", "active", "review", "published"] as const;

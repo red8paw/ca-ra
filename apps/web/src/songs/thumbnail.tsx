@@ -1,4 +1,4 @@
-import type { Thumbnail as ThumbnailImage } from "@ca-ra/supabase-api";
+import type { Thumbnail as ThumbnailImage } from "@ca-ra/backend-api";
 import { useState } from "react";
 
 type ThumbnailProps = {

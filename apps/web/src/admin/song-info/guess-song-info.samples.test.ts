@@ -1,4 +1,4 @@
-import { languages } from "@ca-ra/supabase-api";
+import { languages } from "@ca-ra/backend-api";
 import { expect, test } from "vitest";
 import { guessSongInfo } from "./guess-song-info";
 import { samples } from "./guess-song-info.samples";

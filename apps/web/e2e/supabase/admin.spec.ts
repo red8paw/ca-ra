@@ -1,4 +1,4 @@
-import { e2eRequestedVideoId } from "@ca-ra/supabase-api/e2e";
+import { e2eRequestedVideoId } from "@ca-ra/backend-api/e2e";
 import { expect, test } from "@playwright/test";
 import { adminState } from "./states";
 

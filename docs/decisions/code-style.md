@@ -41,7 +41,7 @@ The rules themselves are in [`AGENTS.md`](../../AGENTS.md). This file keeps only
 - **No `any`:** `no-explicit-any` and the type-aware `no-unsafe-*` rules. A library or `JSON.parse` can hand back
   `any`, which then flows into typed code unchecked; the rules force it through zod (or `unknown`) first. Tests are
   exempt from `no-unsafe-*`: they poke at mocks and `page.evaluate` results on purpose.
-- **`components/` is visual only:** files there can't import `api/`, React Query or `@ca-ra/supabase-api`. Props in,
+- **`components/` is visual only:** files there can't import `api/`, React Query or `@ca-ra/backend-api`. Props in,
   markup out; data and domain rules stay in the feature folders.
 - Both were conventions in AGENTS.md; now lint checks them, for people and AI agents alike. Claude's
   recommendation, accepted.

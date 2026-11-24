@@ -1,4 +1,4 @@
-import { ApiError, isPipelineStep, type AdminSong, type PipelineStep } from "@ca-ra/supabase-api";
+import { ApiError, isPipelineStep, type AdminSong, type PipelineStep } from "@ca-ra/backend-api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "../../api/api";

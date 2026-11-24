@@ -59,7 +59,7 @@ The Memphis look, the themes, the header and images. How to apply it in code: [`
 
 ## D50 · Song thumbnails from YouTube, as a responsive, lazy image
 
-- Code: `packages/supabase-api/src/mappers.ts` (`toThumbnail`), `apps/web/src/songs/thumbnail.tsx`,
+- Code: `packages/backend-api/src/mappers.ts` (`toThumbnail`), `apps/web/src/songs/thumbnail.tsx`,
   `apps/web/public/_headers`, `apps/web/index.html`, `apps/web/e2e/thumbnails.spec.ts`.
 - **Source:** `https://i.ytimg.com/vi/<id>/…`, built in the mapper; nothing stored. The app gets a `Thumbnail`
   (`src`, `srcSet`, `fallbackSrcSet`, `width`, `height`).

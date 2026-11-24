@@ -44,7 +44,7 @@ CI (`.github/workflows/ci.yml`) runs lint, format check, typecheck, unit and E2E
 ```
 apps/web               React + Vite SPA
 packages/lyrics-core   pure lyrics timeline logic + canvas renderer
-packages/supabase-api  the only package that talks to Supabase
+packages/backend-api   the only package that talks to Supabase
 services/song-worker   Python worker: download, vocal separation, lyrics, alignment (D48)
 supabase/              schema, RLS policies, SQL functions
 ```
@@ -73,7 +73,7 @@ supabase/              schema, RLS policies, SQL functions
   named export when there is one. Exception: tool configs (`*.config.ts`) that the tool reads by default export.
 - **No `index.ts` that re-exports.** Import from the file that defines the thing: `from "./mappers"`, never
   `from "."`.
-- **Exception:** a package's entry point in `package.json` `"exports"` (`packages/supabase-api/src/index.ts`).
+- **Exception:** a package's entry point in `package.json` `"exports"` (`packages/backend-api/src/index.ts`).
 
 ## Formatting and lint
 
@@ -85,14 +85,14 @@ supabase/              schema, RLS policies, SQL functions
 
 ## Architecture
 
-- Only `packages/supabase-api` may import `@supabase/*` (lint-enforced).
-- `supabase-api` has three layers:
+- Only `packages/backend-api` may import `@supabase/*` (lint-enforced).
+- `backend-api` has three layers:
   - `dto.ts`: zod schemas for rows exactly as PostgREST returns them: one per table, plus one per read model
     (query or view), built with `.pick()` / `.extend()`.
   - `domain.ts`: what the app uses. camelCase, `Date`s, no storage paths. The domain owns the allowed
     values; DTOs reuse them (the domain never imports from DTOs).
   - `mappers.ts`: DTO → domain.
-- The app depends on the `Api` type only. Implementations: Supabase (real) and `@ca-ra/supabase-api/fake`
+- The app depends on the `Api` type only. Implementations: Supabase (real) and `@ca-ra/backend-api/fake`
   (in-memory, mirrors the RLS rules). Errors are `ApiError` with a `code`; the UI checks `code`, never the
   message.
 - Joins happen in the query (embedded select, view or SQL function), not in JavaScript.
@@ -109,7 +109,7 @@ A change that shows UI is done when it works **and** looks finished. Design targ
   `field`, `fieldLabel`, `segment`, …) and the colour tokens in `apps/web/src/index.css`. No one-off borders, paddings
   or colours. A new shared look goes into `controls.ts` (or a token), then into the code.
 - Shared, visual-only components (logo, shapes, `Alert`, …) live in `apps/web/src/components/`. They can't import
-  the api, React Query or `@ca-ra/supabase-api` (lint-enforced, D79).
+  the api, React Query or `@ca-ra/backend-api` (lint-enforced, D79).
 - One accent (primary) action per view. Every `role="alert"` uses `text-danger`; a success message `text-success`.
 - Every state has a look: loading, empty, error, and the long text (a long Vietnamese title).
 - Before you say "done":

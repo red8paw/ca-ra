@@ -1,5 +1,5 @@
-import { ApiError } from "@ca-ra/supabase-api";
-import { createFakeApi } from "@ca-ra/supabase-api/fake";
+import { ApiError } from "@ca-ra/backend-api";
+import { createFakeApi } from "@ca-ra/backend-api/fake";
 import { focusManager } from "@tanstack/react-query";
 import { act, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";

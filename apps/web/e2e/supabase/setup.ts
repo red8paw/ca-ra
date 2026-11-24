@@ -1,4 +1,4 @@
-import { parseTestEnv, setUpE2e } from "@ca-ra/supabase-api/e2e";
+import { parseTestEnv, setUpE2e } from "@ca-ra/backend-api/e2e";
 import { test as setup } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";

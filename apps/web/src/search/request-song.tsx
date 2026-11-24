@@ -1,4 +1,4 @@
-import { ApiError } from "@ca-ra/supabase-api";
+import { ApiError } from "@ca-ra/backend-api";
 import { useMutation } from "@tanstack/react-query";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";

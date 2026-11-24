@@ -1,4 +1,4 @@
-import { e2eSongs } from "@ca-ra/supabase-api/e2e";
+import { e2eSongs } from "@ca-ra/backend-api/e2e";
 import { expect, test, type Page } from "@playwright/test";
 import { userState } from "./states";
 

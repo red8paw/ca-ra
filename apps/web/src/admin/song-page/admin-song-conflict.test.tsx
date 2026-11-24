@@ -1,5 +1,5 @@
-import { ApiError, type PipelineStep } from "@ca-ra/supabase-api";
-import { createFakeApi } from "@ca-ra/supabase-api/fake";
+import { ApiError, type PipelineStep } from "@ca-ra/backend-api";
+import { createFakeApi } from "@ca-ra/backend-api/fake";
 import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";

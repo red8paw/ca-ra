@@ -38,7 +38,7 @@
           },
           {
             "group": ["@supabase/*"],
-            "message": "Import from @ca-ra/supabase-api instead (D06b)."
+            "message": "Import from @ca-ra/backend-api instead (D06b)."
           }
         ]
       }
@@ -47,8 +47,8 @@
   "overrides": [
     {
       // INTERVIEW: guardrail: a rule that matters becomes a lint error, so neither a human nor an AI agent can forget it. CI runs it on every push.
-      // D06b: packages/supabase-api is the only place that talks to Supabase.
-      "files": ["packages/supabase-api/**"],
+      // D06b: packages/backend-api is the only place that talks to Supabase.
+      "files": ["packages/backend-api/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -77,7 +77,7 @@
             "paths": [
               { "name": ".", "message": "Import from the file directly (D37)." },
               { "name": "..", "message": "Import from the file directly (D37)." },
-              { "name": "@ca-ra/supabase-api", "message": "components/ is visual only (D79)." },
+              { "name": "@ca-ra/backend-api", "message": "components/ is visual only (D79)." },
               { "name": "@tanstack/react-query", "message": "components/ is visual only (D79)." }
             ],
             "patterns": [
@@ -87,7 +87,7 @@
               },
               {
                 "group": ["@supabase/*"],
-                "message": "Import from @ca-ra/supabase-api instead (D06b)."
+                "message": "Import from @ca-ra/backend-api instead (D06b)."
               },
               { "group": ["**/api/*"], "message": "components/ is visual only (D79)." }
             ]
@@ -107,7 +107,7 @@
     },
     {
       // D37: the package entry point (package.json "exports") is the one allowed re-export file.
-      "files": ["packages/supabase-api/src/index.ts"],
+      "files": ["packages/backend-api/src/index.ts"],
       "rules": { "oxc/no-barrel-file": "off" }
     },
     {

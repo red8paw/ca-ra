@@ -1,4 +1,4 @@
-import { languages, type SongInfo } from "@ca-ra/supabase-api";
+import { languages, type SongInfo } from "@ca-ra/backend-api";
 import { useTranslation } from "react-i18next";
 import { field, fieldLabel, primaryButton } from "../../components/controls";
 import { RequiredMark } from "../../components/required-mark";

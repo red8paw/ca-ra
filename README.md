@@ -26,14 +26,14 @@ Scope and priorities: [`docs/product.md`](docs/product.md). Every technical choi
 ```
 apps/web               React + Vite SPA (TanStack Router + Query, Tailwind)
 packages/lyrics-core   pure lyrics logic: format (zod), timeline, layout, canvas renderer
-packages/supabase-api  the only package that talks to Supabase: one Api type, two implementations
+packages/backend-api   the only package that talks to Supabase: one Api type, two implementations
 services/song-worker   Python worker: download → vocal separation → lyrics → alignment
 supabase/              SQL migrations: schema, RLS policies, functions
 ```
 
 ```mermaid
 flowchart LR
-  web[apps/web] --> api[supabase-api: Api type]
+  web[apps/web] --> api[backend-api: Api type]
   api --> real[Supabase Api] --> sb[(Supabase: Postgres + Auth + Storage)]
   api --> fake[fake Api, in memory]
   web --> core[lyrics-core]
@@ -43,7 +43,7 @@ flowchart LR
 - **No backend server (D06b).** Supabase is the backend. The browser only reads (plus inserting its own song
   requests); admin writes go through SQL functions that check the role first.
 - **One `Api` type (D28, D39).** The app imports `api` from `apps/web/src/api/api.ts` and never sees Supabase.
-  The build picks the real or the fake implementation. Inside `supabase-api`: `dto.ts` (zod schemas for raw
+  The build picks the real or the fake implementation. Inside `backend-api`: `dto.ts` (zod schemas for raw
   rows) → `mappers.ts` → `domain.ts` (what the app uses).
 - **The player renders outside React** (a lesson from v1, in `docs/product.md`). Playback time lives in the
   audio element, not in React state; the canvas draws in its own `requestAnimationFrame` loop and resizes with
@@ -57,7 +57,7 @@ flowchart LR
 | --------- | --------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------- |
 | Unit      | Vitest, mostly `test.each` tables | pure rules: lyrics timeline, search normalisation, mappers, filters                   | next to the code, `*.test.ts`       |
 | Component | Vitest + Testing Library, jsdom   | a page as the user sees it, by role and name; `api` mocked with the fake (D32, D39)   | next to the code, `*.test.tsx`      |
-| Contract  | Vitest, hosted Supabase           | one suite runs on the fake **and** the real project: RLS rules hold, the fake matches | `packages/supabase-api` (D46)       |
+| Contract  | Vitest, hosted Supabase           | one suite runs on the fake **and** the real project: RLS rules hold, the fake matches | `packages/backend-api` (D46)        |
 | E2E       | Playwright, production build      | critical paths and real-browser behaviour: canvas, audio, CSP headers                 | `apps/web/e2e` (D33)                |
 | E2E, auth | Playwright, hosted Supabase       | signed-out, user and admin flows on the real project                                  | `apps/web/e2e/supabase` (D45, D47)  |
 | Worker    | pytest                            | the loop, steps and lyrics conversion, without the models                             | `services/song-worker`, `*_test.py` |

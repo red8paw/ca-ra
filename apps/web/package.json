@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@ca-ra/lyrics-core": "workspace:*",
-    "@ca-ra/supabase-api": "workspace:*",
+    "@ca-ra/backend-api": "workspace:*",
     "@fontsource-variable/dancing-script": "^5.3.0",
     "@fontsource-variable/league-spartan": "^5.3.0",
     "@fontsource-variable/lexend": "^5.3.0",

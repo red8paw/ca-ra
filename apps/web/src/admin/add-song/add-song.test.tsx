@@ -1,4 +1,4 @@
-import { createFakeApi } from "@ca-ra/supabase-api/fake";
+import { createFakeApi } from "@ca-ra/backend-api/fake";
 import { screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";

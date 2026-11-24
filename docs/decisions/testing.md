@@ -39,7 +39,7 @@ How to write the tests is in [`AGENTS.md`](../../AGENTS.md#tests). This file kee
 
 ## D30 · The fake uses CDN URLs for its samples
 
-- Code: `packages/supabase-api/src/fake`.
+- Code: `packages/backend-api/src/fake`.
 - The fake returns fixed URLs in the public Supabase bucket `samples`:
   `samples/<youtubeVideoId>/{original,instrumental,vocals}.mp3` and `karaoke.json`, for 2 songs. The bucket holds only
   these 8 files (`audio/mpeg`, `application/json`, 20 MB limit). Checked: CORS `*`, Range requests, right Content-Type.
@@ -49,7 +49,7 @@ How to write the tests is in [`AGENTS.md`](../../AGENTS.md#tests). This file kee
 
 ## D44 · Generated songs to test search at scale
 
-- Code: `packages/supabase-api/src/fake/generate-songs.ts`, `apps/web/src/api/api.ts`.
+- Code: `packages/backend-api/src/fake/generate-songs.ts`, `apps/web/src/api/api.ts`.
 - `generateSongs(count, seed)`: published songs from a seeded random function (mulberry32) and word lists
   (Vietnamese with accents and `đ`, English), ~1.8 KB of lyrics each, playing the sample (D30). No library.
 - `/?songs=n` (0–5000, zod; bad → 0) is read once at startup; only the fake has it. Unit tests use small inline lists.
@@ -69,7 +69,7 @@ How to write the tests is in [`AGENTS.md`](../../AGENTS.md#tests). This file kee
 
 ## D46 · Contract tests on the hosted project
 
-- Code: `packages/supabase-api/src/contract.test.ts`, `src/supabase/test-project.ts`, `.github/workflows/ci.yml`.
+- Code: `packages/backend-api/src/contract.test.ts`, `src/supabase/test-project.ts`, `.github/workflows/ci.yml`.
 - **One suite, two backends:** the same tests run on the fake and on the real Supabase `Api`. A second block, real
   only, tests what the `Api` never does: direct table writes, other users' rows, files.
 - **The rules** (tests cite the numbers):

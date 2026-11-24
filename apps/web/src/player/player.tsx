@@ -1,5 +1,5 @@
 import type { SyncedLyrics } from "@ca-ra/lyrics-core/synced-lyrics";
-import type { PlaybackSources } from "@ca-ra/supabase-api";
+import type { PlaybackSources } from "@ca-ra/backend-api";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { blurAfterMouseClick, segment, segmentGroup } from "../components/controls";

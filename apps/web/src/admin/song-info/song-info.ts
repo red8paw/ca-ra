@@ -1,4 +1,4 @@
-import { ApiError, languages, type SongInfo } from "@ca-ra/supabase-api";
+import { ApiError, languages, type SongInfo } from "@ca-ra/backend-api";
 import { z } from "zod";
 
 const songInfoSchema = z.object({

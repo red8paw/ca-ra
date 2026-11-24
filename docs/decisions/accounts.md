@@ -12,7 +12,7 @@ Admin access is in [`admin.md`](admin.md) (D47); sessions and RLS in
 
 ## D78 · The user's Google name and photo
 
-- Code: `packages/supabase-api/src/dto.ts` (`userMetadataSchema`), `mappers.ts` (`toProfile`),
+- Code: `packages/backend-api/src/dto.ts` (`userMetadataSchema`), `mappers.ts` (`toProfile`),
   `apps/web/src/components/avatar.tsx`, `apps/web/src/songs/greeting.tsx`, `apps/web/src/ui/account-menu.tsx`,
   `apps/web/public/_headers`.
 - **Source:** the session's `user_metadata` (`full_name`, `avatar_url`), parsed with zod into `Profile.name` and

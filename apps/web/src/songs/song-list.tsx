@@ -1,4 +1,4 @@
-import type { Language, Song } from "@ca-ra/supabase-api";
+import type { Language, Song } from "@ca-ra/backend-api";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";

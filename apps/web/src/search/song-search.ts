@@ -1,4 +1,4 @@
-import type { Song } from "@ca-ra/supabase-api";
+import type { Song } from "@ca-ra/backend-api";
 import MiniSearch from "minisearch";
 import { normalise } from "./normalise";
 

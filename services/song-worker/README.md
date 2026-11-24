@@ -70,4 +70,4 @@ If downloads fail with a YouTube error, update yt-dlp (`yt-dlp -U`, or how you i
 pnpm --filter @ca-ra/song-worker py:test     # pytest, no model needed (also in CI)
 ```
 
-The SQL functions have contract tests in `packages/supabase-api` (D46, rules 17 and 18).
+The SQL functions have contract tests in `packages/backend-api` (D46, rules 17 and 18).

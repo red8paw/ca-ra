@@ -6,12 +6,12 @@ What the player shows. The sound is in [`player-audio.md`](player-audio.md).
 
 - Code: `packages/lyrics-core/src/synced-lyrics.ts`.
 - `lyrics-core` owns the `karaoke.json` format (v2.0, `docs/custom-lyrics-json.md` in `ca-ra-legacy`): the zod schema,
-  its types, the timeline logic and the canvas renderer. `supabase-api` only returns the URL.
+  its types, the timeline logic and the canvas renderer. `backend-api` only returns the URL.
 - The schema parses only what the player uses (`version`, `words`, `lines`) and keeps other top-level fields (D51).
   It checks what the timeline relies on: each line's word range exists, lines are sorted by start. Add a field when a
   feature needs it (`breaks`, `type` for duets).
 - **Why:** the format and its reader change together; `lyrics-core` stays pure TypeScript, easy to test.
-- **Rejected:** the schema in `supabase-api` (the pure package would depend on the backend one).
+- **Rejected:** the schema in `backend-api` (the pure package would depend on the backend one).
 
 ## D41 · The word highlight follows the timestamps exactly
 

@@ -17,8 +17,8 @@ Supabase is the whole backend. The data model of songs is in [`song-pipeline.md`
 
 ## D06b · Supabase is the whole backend; one package talks to it
 
-- Code: `packages/supabase-api`, `.oxlintrc.json`.
-- Auth, Postgres with RLS, Storage and SQL functions. No other API service. Only `packages/supabase-api` may import
+- Code: `packages/backend-api`, `.oxlintrc.json`.
+- Auth, Postgres with RLS, Storage and SQL functions. No other API service. Only `packages/backend-api` may import
   `@supabase/*` (lint rule): all data access is typed, validated and in one place.
 - **Rejected:** a BFF service for httpOnly-cookie sessions. Add it only if tokens must not be readable by JavaScript.
 
@@ -28,11 +28,11 @@ Supabase is the whole backend. The data model of songs is in [`song-pipeline.md`
   One schema gives the runtime check and the type. No `as` casts on outside data.
 - **Rejected:** valibot.
 
-## D28 · supabase-api: DTOs, domain, mappers, one Api, a fake
+## D28 · backend-api: DTOs, domain, mappers, one Api, a fake
 
-- Code: `packages/supabase-api`.
+- Code: `packages/backend-api`.
 - `dto.ts` (rows as PostgREST returns them), `domain.ts` (what the app uses), `mappers.ts` (DTO → domain). The app
-  depends on the `Api` type only. Two implementations: Supabase, and an in-memory fake (`@ca-ra/supabase-api/fake`).
+  depends on the `Api` type only. Two implementations: Supabase, and an in-memory fake (`@ca-ra/backend-api/fake`).
   Errors are `ApiError` with a `code`.
 - The fake stores rows, parses its seed with the DTO schemas, maps with the same mappers, computes the views in
   `fake/views.ts`, and mirrors the RLS rules and SQL functions. Contract tests (D46) prove it.
@@ -75,7 +75,7 @@ Supabase is the whole backend. The data model of songs is in [`song-pipeline.md`
 
 ## D10, D65 · Audio: private bucket, signed URLs, reused for 24 h
 
-- Code: `packages/supabase-api/src/supabase/signed-urls.ts`, `supabase-api.ts` (`getPlaybackSources`), `.gitignore`.
+- Code: `packages/backend-api/src/supabase/signed-urls.ts`, `supabase-api.ts` (`getPlaybackSources`), `.gitignore`.
 - No audio in git. Song files are in the **private** bucket `songs`, at `songs/<song id>/<file>`. A user can sign
   URLs only for files of a published song; the admin also for songs in review.
 - Signed URLs last 24 h. `getPlaybackSources` saves each URL in localStorage (`ca-ra.signedUrls`, by path) and reuses

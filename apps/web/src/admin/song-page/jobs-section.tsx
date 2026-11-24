@@ -1,4 +1,4 @@
-import type { AdminSong } from "@ca-ra/supabase-api";
+import type { AdminSong } from "@ca-ra/backend-api";
 import { useQuery } from "@tanstack/react-query";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";

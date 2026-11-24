@@ -1,5 +1,5 @@
-import type { Song } from "@ca-ra/supabase-api";
-import { createFakeApi } from "@ca-ra/supabase-api/fake";
+import type { Song } from "@ca-ra/backend-api";
+import { createFakeApi } from "@ca-ra/backend-api/fake";
 import { describe, expect, test } from "vitest";
 import { createSongSearch } from "./song-search";
 

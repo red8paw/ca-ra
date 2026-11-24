@@ -1,4 +1,4 @@
-import type { SongInfo } from "@ca-ra/supabase-api";
+import type { SongInfo } from "@ca-ra/backend-api";
 import { normalise } from "../../search/normalise";
 import type { YoutubeVideo } from "./youtube-video";
 

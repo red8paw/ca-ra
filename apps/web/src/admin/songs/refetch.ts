@@ -1,4 +1,4 @@
-import type { JobStatus } from "@ca-ra/supabase-api";
+import type { JobStatus } from "@ca-ra/backend-api";
 
 const pollMs = 5000;
 

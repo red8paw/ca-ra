@@ -1,4 +1,4 @@
-import { ApiError } from "@ca-ra/supabase-api";
+import { ApiError } from "@ca-ra/backend-api";
 
 /**
  * TanStack Query's `retry`. An ApiError is the server's answer (signed out, forbidden, not found):

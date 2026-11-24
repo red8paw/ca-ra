@@ -1,5 +1,5 @@
 {
-  "name": "@ca-ra/supabase-api",
+  "name": "@ca-ra/backend-api",
   "version": "0.0.0",
   "private": true,
   "type": "module",

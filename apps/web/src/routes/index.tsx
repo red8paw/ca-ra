@@ -1,4 +1,4 @@
-import { languages } from "@ca-ra/supabase-api";
+import { languages } from "@ca-ra/backend-api";
 import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
