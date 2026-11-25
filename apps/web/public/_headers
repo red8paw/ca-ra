@@ -5,6 +5,6 @@
 # 'wasm-unsafe-eval': the pitch shift compiles its WASM; it allows no JavaScript eval (D57).
 # INTERVIEW: CSP = the XSS safety net. script-src 'self': no inline/foreign script runs. connect-src: a stolen token can only go to OUR Supabase. frame-ancestors 'none': no clickjacking.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' https://i.ytimg.com https://lh3.googleusercontent.com; font-src 'self'; connect-src 'self' https://mplwdhfrjjnurtzhckdx.supabase.co https://www.youtube.com; media-src https://mplwdhfrjjnurtzhckdx.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' https://i.ytimg.com https://lh3.googleusercontent.com; font-src 'self'; connect-src 'self' https://mplwdhfrjjnurtzhckdx.supabase.co https://pub-900307d60af847c4832d38077e6eb3b1.r2.dev https://www.youtube.com; media-src https://mplwdhfrjjnurtzhckdx.supabase.co https://pub-900307d60af847c4832d38077e6eb3b1.r2.dev; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

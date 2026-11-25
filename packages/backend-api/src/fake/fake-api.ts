@@ -34,8 +34,8 @@ import { generateSongs } from "./generate-songs";
 import { createSeed } from "./seed";
 import { stageOf, toAdminSongRow, toOpenRequestRows } from "./views";
 
-// D30: a public bucket for the samples only; real songs use a private bucket (D10).
-const CDN_BASE_URL = "https://mplwdhfrjjnurtzhckdx.supabase.co/storage/v1/object/public";
+// D30: a public R2 bucket for the samples only; real songs use a private bucket (D81).
+const CDN_BASE_URL = "https://pub-900307d60af847c4832d38077e6eb3b1.r2.dev";
 
 /**
  * The fake's tables. Fakes that share one are different users of one database, like the real

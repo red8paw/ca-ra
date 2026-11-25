@@ -40,12 +40,16 @@ How to write the tests is in [`AGENTS.md`](../../AGENTS.md#tests). This file kee
 ## D30 · The fake uses CDN URLs for its samples
 
 - Code: `packages/backend-api/src/fake`.
-- The fake returns fixed URLs in the public Supabase bucket `samples`:
+- The fake returns fixed URLs in the public R2 bucket `ca-ra-samples`, through its `r2.dev` link:
   `samples/<youtubeVideoId>/{original,instrumental,vocals}.mp3` and `karaoke.json`, for 2 songs. The bucket holds only
-  these 8 files (`audio/mpeg`, `application/json`, 20 MB limit). Checked: CORS `*`, Range requests, right Content-Type.
-- **Why:** the same shape as the real signed URLs, and nothing in git.
+  these 8 files (from `ca-ra-legacy/songs-pipeline/samples`). Checked: CORS `*`, Range requests, right Content-Type.
+- **Why:** the same shape as the real signed URLs, and nothing in git. R2 charges no egress; the first home, a public
+  Supabase bucket, stopped when Supabase restricted the old project (D81). Sam's decision, 2026-11-25.
+- **Known limits:** Cloudflare rate-limits `r2.dev` links and calls them "for development": fine for a demo and CI,
+  not for real traffic (that needs our own domain on the bucket).
 - The player E2E in CI plays these files: deleting the bucket breaks it. Anyone with the URL can download the 2 songs.
-- **Rejected:** committing samples; a script that copies them from v1.
+- **Rejected:** committing samples; a script that copies them from v1; a public bucket on the new Supabase project
+  (the same egress limit).
 
 ## D44 · Generated songs to test search at scale
 
