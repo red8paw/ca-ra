@@ -59,7 +59,7 @@ const toStorageApiError = (error: { message: string; statusCode?: string }): Err
   return code ? new ApiError(code, error.message) : new Error(error.message, { cause: error });
 };
 
-const data = async <T>(request: PromiseLike<PostgrestSingleResponse<T>>): Promise<T> => {
+export const data = async <T>(request: PromiseLike<PostgrestSingleResponse<T>>): Promise<T> => {
   const response = await request;
   if (response.error) throw toApiError(response.error, response.status);
   return response.data;

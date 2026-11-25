@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { z } from "zod";
 import type { Api } from "./api";
+import type { SongAccess } from "./r2/files-handler";
 import { createFakeApi, createFakeDb } from "./fake/fake-api";
 import { songIds } from "./fake/seed";
 import {
@@ -10,6 +11,7 @@ import {
   type TestProject,
 } from "./supabase/test-project";
 import type { TestEnv } from "./supabase/test-users";
+import { supabaseSongAccess } from "./supabase/song-access";
 
 // D45: the same tests on the fake and on the real Supabase project, so the RLS rules are proven
 // through the real API and the fake can't drift from them. Rule numbers: D46.
@@ -437,6 +439,53 @@ describe.each(backends)("$name", (backend) => {
 
       await expect(api.admin.publishSong(unknown)).rejects.toMatchObject({ code: "not_found" });
     });
+  });
+});
+
+// The files handler's port (D81), on the real RLS: only the user's token decides.
+describe.runIf(testEnv)("supabase: song access for the files handler", () => {
+  let accessAs: (who: "user" | "admin") => Promise<SongAccess>;
+
+  // The tests only read, so one reset is enough.
+  beforeAll(async () => {
+    if (!testEnv) return;
+    const p = await connect(testEnv);
+    await p.reset();
+    const accessFor = supabaseSongAccess(
+      testEnv.VITE_SUPABASE_URL,
+      testEnv.VITE_SUPABASE_PUBLISHABLE_KEY,
+    );
+    accessAs = async (who) => {
+      const { data } = await p.clients[who].auth.getSession();
+      return accessFor(data.session?.access_token ?? "");
+    };
+  });
+  afterAll(async () => (await project)?.clear());
+
+  const ids = [songIds.published, songIds.review, "00000000-0000-4000-8000-000000000000"];
+
+  test("a user sees published songs only; an admin sees every song", async () => {
+    const user = await (await accessAs("user")).visibleSongIds(ids);
+    const admin = await (await accessAs("admin")).visibleSongIds(ids);
+
+    expect(user).toEqual([songIds.published]);
+    expect(admin.toSorted()).toEqual([songIds.published, songIds.review].toSorted());
+  });
+
+  test("isAdmin reads the user's own role", async () => {
+    expect(await (await accessAs("user")).isAdmin()).toBe(false);
+    expect(await (await accessAs("admin")).isAdmin()).toBe(true);
+  });
+
+  test("a bad token is unauthenticated", async () => {
+    if (!testEnv) return;
+    const access = supabaseSongAccess(
+      testEnv.VITE_SUPABASE_URL,
+      testEnv.VITE_SUPABASE_PUBLISHABLE_KEY,
+    )("not-a-jwt");
+
+    await expect(access.visibleSongIds(ids)).rejects.toMatchObject({ code: "unauthenticated" });
+    await expect(access.isAdmin()).rejects.toMatchObject({ code: "unauthenticated" });
   });
 });
 
