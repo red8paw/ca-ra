@@ -10,7 +10,8 @@ try {
   // No .env: only the fake project runs.
 }
 // D45: the auth specs run on the real project, only when the keys are there (not in a fork's PR).
-const withSupabase = parseTestEnv(process.env) !== undefined;
+const supabaseEnv = parseTestEnv(process.env);
+const withSupabase = supabaseEnv !== undefined;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -54,13 +55,20 @@ export default defineConfig({
       // Never reuse a server we didn't start: it could be another build (D45).
       reuseExistingServer: false,
     },
-    ...(withSupabase
+    ...(supabaseEnv
       ? [
           {
-            // Its own folder: the two builds run at the same time.
+            // Its own folder: the two builds run at the same time. Served like the live site (D81): the
+            // Pages Functions sign the song links, and public/_headers sets the CSP.
             command:
-              "vite build --outDir dist-supabase --emptyOutDir && vite preview --outDir dist-supabase --port 4175 --strictPort",
-            env: { VITE_API: "supabase" },
+              "vite build --outDir dist-supabase --emptyOutDir && wrangler pages dev dist-supabase --port 4175",
+            env: {
+              VITE_API: "supabase",
+              // The Functions read their variables from this process: these two, and R2_* as they are.
+              CLOUDFLARE_INCLUDE_PROCESS_ENV: "true",
+              SUPABASE_URL: supabaseEnv.VITE_SUPABASE_URL,
+              SUPABASE_PUBLISHABLE_KEY: supabaseEnv.VITE_SUPABASE_PUBLISHABLE_KEY,
+            },
             url: "http://localhost:4175",
             reuseExistingServer: false,
           },

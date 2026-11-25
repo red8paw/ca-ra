@@ -34,14 +34,17 @@ supabase/              SQL migrations: schema, RLS policies, functions
 ```mermaid
 flowchart LR
   web[apps/web] --> api[backend-api: Api type]
-  api --> real[Supabase Api] --> sb[(Supabase: Postgres + Auth + Storage)]
+  api --> real[Supabase Api] --> sb[(Supabase: Postgres + Auth)]
+  real -- signs links --> fn[Pages Functions /api/files] --> r2[(R2: song files)]
   api --> fake[fake Api, in memory]
   web --> core[lyrics-core]
-  worker[song-worker on a GPU PC] -- polls jobs, uploads files --> sb
+  worker[song-worker on a GPU PC] -- polls jobs --> sb
+  worker -- uploads files --> r2
 ```
 
 - **No backend server (D06b).** Supabase is the backend. The browser only reads (plus inserting its own song
-  requests); admin writes go through SQL functions that check the role first.
+  requests); admin writes go through SQL functions that check the role first. Two small Pages Functions sign the
+  song files' links (D81).
 - **One `Api` type (D28, D39).** The app imports `api` from `apps/web/src/api/api.ts` and never sees Supabase.
   The build picks the real or the fake implementation. Inside `backend-api`: `dto.ts` (zod schemas for raw
   rows) → `mappers.ts` → `domain.ts` (what the app uses).
@@ -69,10 +72,11 @@ Cloudflare Pages (D56).
 ## Security
 
 - **RLS on every table (D36).** Default grants revoked; each rule has a contract test.
-- **Audio in a private bucket (D10, D65),** played through signed URLs for published songs only. A URL lasts 24 h
-  and is reused, so the browser can cache the song.
+- **Audio in a private R2 bucket (D10, D65, D81),** played through signed URLs for published songs only: a Pages
+  Function checks RLS with the user's own token, then signs. A URL lasts 24 h and is reused, so the browser can
+  cache the song.
 - **Strict CSP (D24)** in `apps/web/public/_headers`: scripts only from our origin (plus `'wasm-unsafe-eval'` for
-  the key change, D57), connections only to our Supabase project and YouTube oEmbed; an E2E test checks it.
+  the key change, D57), connections only to our Supabase project, our R2 bucket and YouTube oEmbed; an E2E test checks it.
 - **No `innerHTML`.** Search highlighting builds React elements.
 - **zod at every boundary (D21):** env vars, Supabase rows, lyrics files, URL params.
 - **Session in localStorage (D45),** the supabase-js default for an SPA; XSS is handled by the points above.

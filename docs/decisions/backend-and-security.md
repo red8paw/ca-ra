@@ -6,7 +6,8 @@ Supabase is the whole backend. The data model of songs is in [`song-pipeline.md`
 ## D05, D17 · Hosted Supabase; schema as SQL files
 
 - Code: `supabase/`.
-- One hosted project (`mplwdhfrjjnurtzhckdx`), new for v2: no data from v1. Schema, RLS policies and SQL functions
+- One hosted project (`umlxcrhqrrvvdmbnblhg`, since 2026-11-25: the first one was restricted for egress, D81), new
+  for v2: no data from v1. Schema, RLS policies and SQL functions
   are migration files in `supabase/migrations`, written from scratch, so the backend can be re-created with one
   command and the policies can be read in the repo.
 - Supabase CLI from Homebrew. Keys in `.env` (git-ignored); the secret key has no `VITE_` prefix.
@@ -15,10 +16,11 @@ Supabase is the whole backend. The data model of songs is in [`song-pipeline.md`
 - Free projects pause when idle: open the project the day before a demo.
 - **Rejected:** local Supabase (better isolation, more setup); v1's data or schema; schema set up in the dashboard.
 
-## D06b · Supabase is the whole backend; one package talks to it
+## D06b · Supabase is the backend; one package talks to it
 
 - Code: `packages/backend-api`, `.oxlintrc.json`.
-- Auth, Postgres with RLS, Storage and SQL functions. No other API service. Only `packages/backend-api` may import
+- Auth, Postgres with RLS and SQL functions. Song files are in R2, behind two small Pages Functions (D81); their
+  logic is in `backend-api` too (`./r2`). No other API service. Only `packages/backend-api` may import
   `@supabase/*` (lint rule): all data access is typed, validated and in one place.
 - **Rejected:** a BFF service for httpOnly-cookie sessions. Add it only if tokens must not be readable by JavaScript.
 
@@ -75,18 +77,19 @@ Supabase is the whole backend. The data model of songs is in [`song-pipeline.md`
 
 ## D10, D65 · Audio: private bucket, signed URLs, reused for 24 h
 
-- Code: `packages/backend-api/src/supabase/signed-urls.ts`, `supabase-api.ts` (`getPlaybackSources`), `.gitignore`.
-- No audio in git. Song files are in the **private** bucket `songs`, at `songs/<song id>/<file>`. A user can sign
-  URLs only for files of a published song; the admin also for songs in review.
+- Code: `packages/backend-api/src/supabase/signed-urls.ts`, `supabase-api.ts` (`getPlaybackSources`),
+  `src/r2/files-handler.ts`, `.gitignore`.
+- No audio in git. Song files are in the **private** R2 bucket `ca-ra-songs`, at `<song id>/<file>` (D81). A user
+  gets signed URLs only for files of a published song; the admin also for songs in review.
 - Signed URLs last 24 h. `getPlaybackSources` saves each URL in localStorage (`ca-ra.signedUrls`, by path) and reuses
   it while more than 1 h is left. The RLS row query still runs first, every time.
-- **Why:** Supabase bills every download as egress (5 GB a month free; we used 8.85 GB in November 2026). A new URL
-  each time defeated the browser cache. With one URL, Storage's `Expires` and `ETag` let the browser reuse its copy
-  or get a 304. 1 h left still covers a whole song with seeking.
+- **Why:** a new URL each time defeated the browser cache, so every replay downloaded the whole song again. With one
+  URL, the `ETag` lets the browser reuse its copy or get a 304, and a replay costs no Function request. 1 h left
+  still covers a whole song with seeking. (First written for Supabase's egress: 8.85 GB in November 2026, over the
+  free 5 GB; R2 has no egress fee.)
 - **Known limits:** only replays on the same device are saved. An unpublished song's file can be downloaded with a
   saved URL for up to 24 h (the app itself no longer shows it). Unchecked: Safari's cache of partial audio responses.
-- **Rejected:** a public bucket; audio in git; Supabase Pro ($25/month: the choice if real users come); Cloudflare R2
-  (against D06b); a lower bitrate (only ~20%).
+- **Rejected:** a public bucket; audio in git; a lower bitrate (only ~20%).
 
 ## D81 · Song files in a private Cloudflare R2 bucket
 

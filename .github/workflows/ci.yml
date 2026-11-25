@@ -72,6 +72,11 @@ jobs:
           VITE_SUPABASE_URL: https://umlxcrhqrrvvdmbnblhg.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          # D81: the Pages Functions in wrangler pages dev sign the song links with these.
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
@@ -99,8 +104,9 @@ jobs:
           VITE_API: supabase
           VITE_SUPABASE_URL: https://umlxcrhqrrvvdmbnblhg.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-      # An exact version, at least two weeks old: a new release can't change the deploy by surprise.
-      - run: pnpm dlx wrangler@4.156.1 pages deploy apps/web/dist --project-name=cara --branch=main
+      # wrangler is pinned in apps/web (an exact version, at least two weeks old). From apps/web, so the
+      # Pages Functions in functions/ go up with the site (D81).
+      - run: pnpm --filter @ca-ra/web exec wrangler pages deploy dist --project-name=cara --branch=main
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
