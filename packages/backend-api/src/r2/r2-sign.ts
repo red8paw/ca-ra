@@ -1,11 +1,22 @@
 import { AwsClient } from "aws4fetch";
+import { z } from "zod";
 
-export type R2Config = {
-  accountId: string;
-  bucket: string;
-  accessKeyId: string;
-  secretAccessKey: string;
-};
+/** The R2_* variables: in .env, in the Pages settings (the Function) and in CI. */
+export const r2ConfigSchema = z
+  .object({
+    R2_ACCOUNT_ID: z.string().min(1),
+    R2_BUCKET: z.string().min(1),
+    R2_ACCESS_KEY_ID: z.string().min(1),
+    R2_SECRET_ACCESS_KEY: z.string().min(1),
+  })
+  .transform((env) => ({
+    accountId: env.R2_ACCOUNT_ID,
+    bucket: env.R2_BUCKET,
+    accessKeyId: env.R2_ACCESS_KEY_ID,
+    secretAccessKey: env.R2_SECRET_ACCESS_KEY,
+  }));
+
+export type R2Config = z.infer<typeof r2ConfigSchema>;
 
 /** A link that lets anyone holding it read (GET) or write (PUT) one file, for `seconds`. */
 export type SignR2 = (method: "GET" | "PUT", key: string, seconds: number) => Promise<string>;
