@@ -28,7 +28,7 @@ jobs:
         env:
           # INTERVIEW: a fork's PR gets no secrets → fake only. The push to main has them, and deploy needs this job.
           # Without the secrets (a fork's PR), the Supabase contract tests are skipped.
-          VITE_SUPABASE_URL: https://mplwdhfrjjnurtzhckdx.supabase.co
+          VITE_SUPABASE_URL: https://umlxcrhqrrvvdmbnblhg.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
 
@@ -64,7 +64,7 @@ jobs:
       - run: pnpm e2e
         env:
           # Without the secrets (a fork's PR), the Supabase project is left out.
-          VITE_SUPABASE_URL: https://mplwdhfrjjnurtzhckdx.supabase.co
+          VITE_SUPABASE_URL: https://umlxcrhqrrvvdmbnblhg.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
       - uses: actions/upload-artifact@v7
@@ -92,7 +92,7 @@ jobs:
       - run: pnpm --filter @ca-ra/web build
         env:
           VITE_API: supabase
-          VITE_SUPABASE_URL: https://mplwdhfrjjnurtzhckdx.supabase.co
+          VITE_SUPABASE_URL: https://umlxcrhqrrvvdmbnblhg.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
       # An exact version, at least two weeks old: a new release can't change the deploy by surprise.
       - run: pnpm dlx wrangler@4.156.1 pages deploy apps/web/dist --project-name=cara --branch=main
