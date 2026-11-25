@@ -6,16 +6,16 @@ export type UrlStorage = Pick<Storage, "getItem" | "setItem">;
 /** Signs the given paths for `seconds`; returns each path's URL. */
 export type Sign = (paths: string[], seconds: number) => Promise<Record<string, string>>;
 
-// D65: Supabase bills every download as egress, even a CDN cache hit (free plan: 5 GB a month).
-// Each signing makes a new token, so a new URL, and the browser caches a file by its full URL: with
-// a new URL on every page load, every replay downloaded the whole song again. Reusing the URL lets
-// the browser serve a replay from its own cache (Storage sends an ETag; a recheck is a 304).
+// D65: the browser caches a file by its full URL, and each signing makes a new URL: with a new URL on
+// every page load, every replay downloaded the whole song again. Reusing the URL lets the browser serve
+// a replay from its own cache (R2 sends an ETag; a recheck is a 304).
 export const signedUrlSeconds = 24 * 60 * 60;
 
 // Reuse a URL only while it still works for a whole song and some seeking.
 const minLifeLeftMs = 60 * 60 * 1000;
 
-const storageKey = "ca-ra.signedUrls";
+// ".r2": links saved before D81 point at the old Supabase project; a new key never reads them.
+const storageKey = "ca-ra.signedUrls.r2";
 const savedSchema = z.record(z.string(), z.object({ url: z.url(), expiresAt: z.number() }));
 type Saved = z.infer<typeof savedSchema>;
 

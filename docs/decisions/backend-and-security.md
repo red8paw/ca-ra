@@ -81,7 +81,7 @@ Supabase is the whole backend. The data model of songs is in [`song-pipeline.md`
   `src/r2/files-handler.ts`, `.gitignore`.
 - No audio in git. Song files are in the **private** R2 bucket `ca-ra-songs`, at `<song id>/<file>` (D81). A user
   gets signed URLs only for files of a published song; the admin also for songs in review.
-- Signed URLs last 24 h. `getPlaybackSources` saves each URL in localStorage (`ca-ra.signedUrls`, by path) and reuses
+- Signed URLs last 24 h. `getPlaybackSources` saves each URL in localStorage (`ca-ra.signedUrls.r2`, by path) and reuses
   it while more than 1 h is left. The RLS row query still runs first, every time.
 - **Why:** a new URL each time defeated the browser cache, so every replay downloaded the whole song again. With one
   URL, the `ETag` lets the browser reuse its copy or get a 304, and a replay costs no Function request. 1 h left

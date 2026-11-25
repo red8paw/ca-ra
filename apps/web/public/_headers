@@ -1,6 +1,8 @@
-# Cloudflare Pages sends these headers (D24). vite.config.ts sends the same in `vite preview`, so E2E
-# runs under them. Keep one `/*` block; the preview reads only indented lines.
-# Supabase serves the API, auth, the audio and the lyrics files. Only VITE_SUPABASE_URL's project.
+# Cloudflare Pages sends these headers (D24), and so does `wrangler pages dev` (Supabase E2E). vite.config.ts
+# sends the same in `vite preview` (fake E2E), so E2E runs under them. Keep one `/*` block; the preview
+# reads only indented lines.
+# Supabase serves the API and auth (only VITE_SUPABASE_URL's project); R2 serves the song files (D81) and the
+# fake's samples (r2.dev, D30).
 # YouTube serves the song thumbnails (D50).
 # 'wasm-unsafe-eval': the pitch shift compiles its WASM; it allows no JavaScript eval (D57).
 # INTERVIEW: CSP = the XSS safety net. script-src 'self': no inline/foreign script runs. connect-src: a stolen token can only go to OUR Supabase. frame-ancestors 'none': no clickjacking.
