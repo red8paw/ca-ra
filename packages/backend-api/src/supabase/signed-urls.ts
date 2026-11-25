@@ -39,7 +39,7 @@ const write = (storage: UrlStorage | undefined, saved: Saved) => {
 
 /**
  * Returns a signed URL for each path: the saved one while it has more than an hour left, else a new
- * one. Call it only after RLS has let the user read the song: a saved URL skips the storage policy.
+ * one. Call it only after RLS has let the user read the song: a saved URL skips the files Function.
  */
 export const signWithReuse = async (
   paths: string[],

@@ -5,7 +5,7 @@ import {
   type SupabaseClient,
 } from "@supabase/supabase-js";
 import { z } from "zod";
-import { ApiError, type Api, type ApiErrorCode } from "../api";
+import { ApiError, apiErrorCodes, type Api, type ApiErrorCode } from "../api";
 import {
   adminSongRowSchema,
   jobRowSchema,
@@ -53,12 +53,6 @@ export const toApiError = (error: PostgrestError, status: number): Error => {
   return new Error(error.message, { cause: error });
 };
 
-// Storage answers an RLS refusal with HTTP 400; its body's statusCode has the real status.
-const toStorageApiError = (error: { message: string; statusCode?: string }): Error => {
-  const code = codeByStatus[Number(error.statusCode)];
-  return code ? new ApiError(code, error.message) : new Error(error.message, { cause: error });
-};
-
 export const data = async <T>(request: PromiseLike<PostgrestSingleResponse<T>>): Promise<T> => {
   const response = await request;
   if (response.error) throw toApiError(response.error, response.status);
@@ -74,8 +68,48 @@ const found = <T>(row: T | null, what: string): T => {
 /** Select exactly the columns a DTO schema reads. */
 const columns = (schema: z.ZodObject) => Object.keys(schema.shape).join(",");
 
+/** Calls the files Function (D81): the browser's fetch; in tests, the handler itself. */
+export type FilesFetch = (
+  path: "/api/files/sign" | "/api/files/upload",
+  init: RequestInit,
+) => Promise<Response>;
+
+const signResponseSchema = z.object({ urls: z.record(z.string(), z.url()) });
+const uploadResponseSchema = z.object({ path: z.string(), url: z.url() });
+// The Function answers an error with its code only (files-handler.ts).
+const errorResponseSchema = z.object({ code: z.enum(apiErrorCodes) });
+
+/** POSTs `body` with the user's token, so the Function checks RLS as this user. */
+const postFiles = async (
+  client: SupabaseClient,
+  filesFetch: FilesFetch,
+  path: Parameters<FilesFetch>[0],
+  body: object,
+): Promise<unknown> => {
+  const { data: auth } = await client.auth.getSession();
+  const token = auth.session?.access_token;
+  const response = await filesFetch(path, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+  const json: unknown = await response.json().catch(() => null);
+  if (response.ok) return json;
+  const error = errorResponseSchema.safeParse(json);
+  throw error.success
+    ? new ApiError(error.data.code)
+    : new Error(`${path}: HTTP ${response.status}`);
+};
+
 /** `storage` keeps signed URLs for reuse (D65): the browser's localStorage; none in Node tests. */
-export const createSupabaseApi = (client: SupabaseClient, storage?: UrlStorage): Api => ({
+export const createSupabaseApi = (
+  client: SupabaseClient,
+  filesFetch: FilesFetch,
+  storage?: UrlStorage,
+): Api => ({
   getCurrentProfile: async () => {
     const { data: auth } = await client.auth.getSession();
     if (!auth.session) return null;
@@ -132,25 +166,17 @@ export const createSupabaseApi = (client: SupabaseClient, storage?: UrlStorage):
     return toSong(publishedSongRowSchema.parse(found(row, `Song ${id}`)));
   },
 
-  // RLS returns no row for a song the user can't see; the storage policy follows the same rule.
+  // RLS returns no row for a song the user can't see; the files Function follows the same rule.
   getPlaybackSources: async (songId) => {
     const row = await data(
       client.from("songs").select(columns(playbackFilesRowSchema)).eq("id", songId).maybeSingle(),
     );
     const files = playbackFilesRowSchema.safeParse(found(row, `Song ${songId}`));
     if (!files.success) throw new ApiError("conflict", "Song files are not ready");
-    const sign: Sign = async (paths, seconds) => {
-      const signed = await client.storage.from("songs").createSignedUrls(paths, seconds);
-      if (signed.error) throw signed.error;
-      return Object.fromEntries(
-        signed.data.map((entry) => {
-          if (!entry.path || !entry.signedUrl) {
-            throw new Error(`No signed URL for ${entry.path}: ${entry.error}`);
-          }
-          return [entry.path, entry.signedUrl];
-        }),
-      );
-    };
+    const sign: Sign = async (paths, seconds) =>
+      signResponseSchema.parse(
+        await postFiles(client, filesFetch, "/api/files/sign", { paths, seconds }),
+      ).urls;
     // D65: the same URL as last time when we have one, so the browser plays the song from its cache.
     const url = await signWithReuse(Object.values(files.data), sign, storage);
     return {
@@ -273,13 +299,20 @@ export const createSupabaseApi = (client: SupabaseClient, storage?: UrlStorage):
   },
 
   saveSyncedLyrics: async ({ songId, syncedLyrics }) => {
-    // D29, D51: a new file per edit, so a signed URL's content never changes. Insert only (no upsert):
-    // the admin storage rule allows adding a file, never replacing one.
-    const path = `${songId}/karaoke-${Date.now()}.json`;
-    const file = new Blob([JSON.stringify(syncedLyrics)], { type: "application/json" });
-    const upload = await client.storage.from("songs").upload(path, file);
-    if (upload.error) throw toStorageApiError(upload.error);
-    await data(client.rpc("save_synced_lyrics", { song_id: songId, synced_lyrics_path: path }));
+    // D29, D51: the Function names a new file per edit, so a signed URL's content never changes.
+    const upload = uploadResponseSchema.parse(
+      await postFiles(client, filesFetch, "/api/files/upload", { songId }),
+    );
+    // The file goes first, so the song never points to a missing file.
+    const put = await fetch(upload.url, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(syncedLyrics),
+    });
+    if (!put.ok) throw new Error(`Upload failed: HTTP ${put.status}`);
+    await data(
+      client.rpc("save_synced_lyrics", { song_id: songId, synced_lyrics_path: upload.path }),
+    );
   },
 
   retryStep: async ({ songId, step }) => {
@@ -314,5 +347,7 @@ export const connectSupabase = (url: string, publishableKey: string): Api =>
     // PKCE: Google sends back a one-time code, not the tokens, so no token lands in the URL or history.
     // oxlint-disable-next-line typescript/no-unsafe-argument -- no generated DB types, so the client is `any`-typed; zod parses every row (dto.ts)
     createClient(url, publishableKey, { auth: { flowType: "pkce" } }),
+    // A wrapper: fetch called as a method of another object throws "Illegal invocation".
+    (path, init) => fetch(path, init),
     browserStorage(),
   );

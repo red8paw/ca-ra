@@ -71,7 +71,8 @@ How to write the tests is in [`AGENTS.md`](../../AGENTS.md#tests). This file kee
 
 - Code: `packages/backend-api/src/contract.test.ts`, `src/supabase/test-project.ts`, `.github/workflows/ci.yml`.
 - **One suite, two backends:** the same tests run on the fake and on the real Supabase `Api`. A second block, real
-  only, tests what the `Api` never does: direct table writes, other users' rows, files.
+  only, tests what the `Api` never does: direct table writes, other users' rows, the files Function's RLS check.
+  The real `Api` calls the files handlers in-process (D81), with the real RLS and the R2 bucket.
 - **The rules** (tests cite the numbers):
   1. Signed out: no table.
   2. Signed out: no admin action, no file.
@@ -95,8 +96,9 @@ How to write the tests is in [`AGENTS.md`](../../AGENTS.md#tests). This file kee
   18. The worker: a claimed job runs; `complete_job` saves the step's outputs and queues the next missing step
       (audio → lyrics → alignment → review); a missing output → `PT422`; a job that isn't running → `PT409`; a job
       running for over 2 hours is failed by `fail_stale_jobs`, a newer one is not.
-  19. Synced lyrics (D51): only for a song in review; a new file each time; an admin may only add `karaoke-*.json` in
-      a song's folder (no overwrite, no audio); the song never points to a missing file.
+  19. Synced lyrics (D51): only for a song in review; a new file each time; the song points only to a
+      `karaoke-<time>.json` in its own folder. (Only admins get an upload link, and the server names the file:
+      `files-handler.test.ts`.)
   20. Favourites (D53): a user reads and removes only their own; stars only a song they can see (else `forbidden`);
       starring or unstarring twice changes nothing.
   21. Rooms (D62): the host is a member; joining twice changes nothing, an unknown room → `not_found`; a non-member
@@ -104,8 +106,9 @@ How to write the tests is in [`AGENTS.md`](../../AGENTS.md#tests). This file kee
       set the order; a song once (D74, `conflict`); only the host removes a song; an unpublished song drops out.
 - **Same project as the app.** The tests own their rows: three users (`contract-*@ca-ra.test`, kept), the fake's seed
   songs with `[test]` titles and made-up ids (`t-…`), their jobs, requests and dummy files. Each run inserts them
-  again and deletes them at the end (only these ids). A crashed run's rows are deleted by the next run.
-- Runs locally when `.env` has the keys, and in CI with two secrets, one run at a time. `service_role` gets table
+  again and deletes them, and every file it wrote to R2, at the end (only these ids). A crashed run's rows are
+  deleted by the next run.
+- Runs locally when `.env` has the keys, and in CI with the Supabase and R2 secrets, one run at a time. `service_role` gets table
   grants: this project gives new tables none.
 - **Why:** RLS is only proven through the real API, and the fake is only trusted if the same tests pass on both.
 - **Known limits:** during a run (~45 s) users can see a `[test]` song: don't push during the demo. A local and a CI

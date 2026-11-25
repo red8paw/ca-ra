@@ -1,7 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { AwsClient } from "aws4fetch";
 import type { Api } from "../api";
 import { adminId, createSeed, otherUserId, songIds, userId } from "../fake/seed";
-import { createSupabaseApi } from "./supabase-api";
+import { handleSign, handleUpload, type FilesDeps } from "../r2/files-handler";
+import { createR2Signer, r2ConfigSchema, type R2Config } from "../r2/r2-sign";
+import { supabaseSongAccess } from "./song-access";
+import { createSupabaseApi, type FilesFetch } from "./supabase-api";
 import {
   ensureUser,
   must,
@@ -14,8 +18,12 @@ import {
 // D46: contract tests run on the hosted project. They own the rows below (fixed song ids, made-up
 // video ids, three test users) and never touch other rows.
 
+const supabaseEnv = parseTestEnv(import.meta.env);
+const r2Config = r2ConfigSchema.safeParse(import.meta.env).data;
+
 /** undefined without the keys (a fork's CI, or no .env): the Supabase tests are skipped. */
-export const testEnv = parseTestEnv(import.meta.env);
+export const testEnv = supabaseEnv && r2Config && { ...supabaseEnv, r2: r2Config };
+export type ContractEnv = TestEnv & { r2: R2Config };
 
 /** Made-up video ids: a test song never clashes with a real one, and the worker can't download it. */
 export const testVideoId = (seedVideoId: string) => `t-${seedVideoId.slice(2)}`;
@@ -26,7 +34,7 @@ const emails = {
   [adminId]: "contract-admin@ca-ra.test",
 };
 
-/** The fake's seed songs, as test rows: "[test]" titles and files in the private bucket. */
+/** The fake's seed songs, as test rows: "[test]" titles and files in the R2 bucket. */
 const testRows = (realUserId: (seedUserId: string) => string) => {
   const seed = createSeed();
   const ids: string[] = Object.values(songIds);
@@ -75,14 +83,13 @@ export type TestProject = {
     service: SupabaseClient;
   };
   userIds: { user: string; other: string; admin: string };
-  files: string[];
   /** Deletes the test rows and inserts them again. */
   reset: () => Promise<void>;
   /** Deletes the test rows and files. The test users stay, for the next run. */
   clear: () => Promise<void>;
 };
 
-export const connectTestProject = async (env: TestEnv): Promise<TestProject> => {
+export const connectTestProject = async (env: ContractEnv): Promise<TestProject> => {
   const service = newClient(env, env.SUPABASE_SECRET_KEY);
 
   const realIds: Record<string, string> = {
@@ -107,19 +114,29 @@ export const connectTestProject = async (env: TestEnv): Promise<TestProject> => 
   const videoIds = [
     ...new Set([...rows.songs, ...rows.requests].map((row) => row.youtube_video_id)),
   ];
-  const songs = service.storage.from("songs");
-  const uploads = await Promise.all(
-    rows.files.map((path) =>
-      // The bucket allows only these types (initial migration, D63); a Blob sends its own type.
-      songs.upload(
-        path,
-        new Blob(["test"], { type: path.endsWith(".json") ? "application/json" : "audio/mpeg" }),
-        { upsert: true },
-      ),
-    ),
+  const r2Sign = createR2Signer(env.r2);
+  // Every file a test wrote (D51: each timings edit adds one), so clear() can delete them.
+  const written = new Set(rows.files);
+  const deps: FilesDeps = {
+    accessFor: supabaseSongAccess(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_PUBLISHABLE_KEY),
+    sign: async (method, key, seconds) => {
+      if (method === "PUT") written.add(key);
+      return r2Sign(method, key, seconds);
+    },
+  };
+  // The Pages Function's handlers, called in-process with the real RLS and R2 (D81).
+  const filesFetch: FilesFetch = (path, init) => {
+    const request = new Request(`http://localhost${path}`, init);
+    return path === "/api/files/sign" ? handleSign(request, deps) : handleUpload(request, deps);
+  };
+  await Promise.all(
+    rows.files.map(async (path) => {
+      const put = await fetch(await r2Sign("PUT", path, 60), { method: "PUT", body: "test" });
+      if (!put.ok) throw new Error(`Upload ${path}: HTTP ${put.status}`);
+    }),
   );
-  const failed = uploads.find((upload) => upload.error);
-  if (failed?.error) throw failed.error;
+  const aws = new AwsClient({ ...env.r2, service: "s3", region: "auto" });
+  const bucketUrl = `https://${env.r2.accountId}.r2.cloudflarestorage.com/${env.r2.bucket}`;
 
   const deleteRows = async () => {
     await must(service.from("song_requests").delete().in("requested_by", Object.values(realIds)));
@@ -130,16 +147,15 @@ export const connectTestProject = async (env: TestEnv): Promise<TestProject> => 
   };
 
   return {
-    user: createSupabaseApi(clients.user),
-    admin: createSupabaseApi(clients.admin),
-    signedOut: createSupabaseApi(clients.signedOut),
+    user: createSupabaseApi(clients.user, filesFetch),
+    admin: createSupabaseApi(clients.admin, filesFetch),
+    signedOut: createSupabaseApi(clients.signedOut, filesFetch),
     clients: { ...clients, service },
     userIds: {
       user: realUserId(userId),
       other: realUserId(otherUserId),
       admin: realUserId(adminId),
     },
-    files: rows.files,
     reset: async () => {
       await deleteRows();
       await must(service.from("songs").insert(rows.songs));
@@ -148,15 +164,13 @@ export const connectTestProject = async (env: TestEnv): Promise<TestProject> => 
     },
     clear: async () => {
       await deleteRows();
-      // Also the timing files the admin tests saved (D51): karaoke-<time>.json in each song's folder.
-      const folders = [...new Set(rows.files.map((path) => path.split("/")[0]))];
-      const saved = await Promise.all(folders.map((folder) => songs.list(folder)));
-      const timings = saved.flatMap(({ data }, i) =>
-        (data ?? [])
-          .filter((file) => file.name.startsWith("karaoke-"))
-          .map((file) => `${folders[i]}/${file.name}`),
+      await Promise.all(
+        [...written].map(async (key) => {
+          const deleted = await aws.fetch(`${bucketUrl}/${key}`, { method: "DELETE" });
+          if (deleted.status !== 204) throw new Error(`Delete ${key}: HTTP ${deleted.status}`);
+        }),
       );
-      await must(songs.remove([...rows.files, ...timings]));
+      written.clear();
     },
   };
 };

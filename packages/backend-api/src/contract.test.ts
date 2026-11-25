@@ -8,9 +8,9 @@ import {
   connectTestProject,
   testEnv,
   testVideoId,
+  type ContractEnv,
   type TestProject,
 } from "./supabase/test-project";
-import type { TestEnv } from "./supabase/test-users";
 import { supabaseSongAccess } from "./supabase/song-access";
 
 // D45: the same tests on the fake and on the real Supabase project, so the RLS rules are proven
@@ -62,9 +62,9 @@ const fakeBackend = (): Backend => {
 
 // One connection for the whole file: signing in three users takes a few requests.
 let project: Promise<TestProject> | undefined;
-const connect = (env: TestEnv) => (project ??= connectTestProject(env));
+const connect = (env: ContractEnv) => (project ??= connectTestProject(env));
 
-const supabaseBackend = (env: TestEnv): Backend => ({
+const supabaseBackend = (env: ContractEnv): Backend => ({
   name: "supabase",
   video: testVideoId,
   connect: () => connect(env),
@@ -508,15 +508,6 @@ describe.runIf(testEnv)("supabase: direct access", () => {
     },
   );
 
-  test("signed out: no file, even of a published song (rule 2)", async () => {
-    const path = p.files.find((f) => f.startsWith(songIds.published));
-    const { error } = await p.clients.signedOut.storage
-      .from("songs")
-      .createSignedUrl(`${path}`, 60);
-
-    expect(error).not.toBeNull();
-  });
-
   test("a user reads only their own profile, and can't make themselves admin (rule 3)", async () => {
     const { data } = await p.clients.user.from("profiles").select("id");
     const update = await p.clients.user
@@ -566,13 +557,6 @@ describe.runIf(testEnv)("supabase: direct access", () => {
     expect([update.status, remove.status]).toEqual([403, 403]);
   });
 
-  test("a user can't get a file of an unpublished song (rule 9)", async () => {
-    const path = p.files.find((f) => f.startsWith(songIds.review));
-    const { error } = await p.clients.user.storage.from("songs").createSignedUrl(`${path}`, 60);
-
-    expect(error).not.toBeNull();
-  });
-
   test("a published song has every file and the lyrics (rule 15)", async () => {
     const { error } = await p.clients.service.from("songs").insert({
       youtube_video_id: testVideoId("xxIncomplet"),
@@ -585,31 +569,15 @@ describe.runIf(testEnv)("supabase: direct access", () => {
     expect(error).toMatchObject({ code: "23514" });
   });
 
+  // D81: Postgres can't see R2, so it checks the name the files Function gives (karaoke-<time>.json).
   test.each([
-    ["overwrite the audio", songIds.review, "instrumental.mp3", "audio/mpeg"],
-    ["overwrite the AAC audio (D63)", songIds.review, "instrumental.m4a", "audio/mp4"],
-    ["add another kind of file", songIds.review, "notes.json", "application/json"],
-    ["write outside a song's folder", "not-a-song", "karaoke-1.json", "application/json"],
-  ])("an admin can't %s (rule 19)", async (_, folder, name, type) => {
-    const { error } = await p.clients.admin.storage
-      .from("songs")
-      .upload(`${folder}/${name}`, new Blob(["{}"], { type }), { upsert: true });
-
-    expect(error).not.toBeNull();
-  });
-
-  test("a user can't add a synced lyrics file (rule 19)", async () => {
-    const { error } = await p.clients.user.storage
-      .from("songs")
-      .upload(`${songIds.review}/karaoke-1.json`, new Blob(["{}"], { type: "application/json" }));
-
-    expect(error).not.toBeNull();
-  });
-
-  test("a song can't point to a file that isn't there (rule 19)", async () => {
+    ["another song's timings", `${songIds.published}/karaoke-1.json`],
+    ["the audio", `${songIds.review}/instrumental.mp3`],
+    ["a name the Function never gives", `${songIds.review}/karaoke-missing.json`],
+  ])("a song can't point to %s (rule 19)", async (_, path) => {
     const { status } = await p.clients.admin.rpc("save_synced_lyrics", {
       song_id: songIds.review,
-      synced_lyrics_path: `${songIds.review}/karaoke-missing.json`,
+      synced_lyrics_path: path,
     });
 
     expect(status).toBe(422);

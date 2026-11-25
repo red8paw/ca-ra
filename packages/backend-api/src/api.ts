@@ -70,8 +70,14 @@ export type Api = {
   unpublishSong: (songId: string) => Promise<void>;
 };
 
-export type ApiErrorCode =
-  "unauthenticated" | "forbidden" | "not_found" | "conflict" | "invalid_input";
+export const apiErrorCodes = [
+  "unauthenticated",
+  "forbidden",
+  "not_found",
+  "conflict",
+  "invalid_input",
+] as const;
+export type ApiErrorCode = (typeof apiErrorCodes)[number];
 
 export class ApiError extends Error {
   override readonly name = "ApiError";
