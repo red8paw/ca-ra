@@ -3,8 +3,8 @@ import { z } from "zod";
 /** The part of localStorage this needs. Absent (Node, blocked site data): every call signs again. */
 export type UrlStorage = Pick<Storage, "getItem" | "setItem">;
 
-/** Signs the given paths for `seconds`; returns each path's URL. */
-export type Sign = (paths: string[], seconds: number) => Promise<Record<string, string>>;
+/** Signs the given paths for `signedUrlSeconds`; returns each path's URL. */
+export type Sign = (paths: string[]) => Promise<Record<string, string>>;
 
 // D65: the browser caches a file by its full URL, and each signing makes a new URL: with a new URL on
 // every page load, every replay downloaded the whole song again. Reusing the URL lets the browser serve
@@ -55,7 +55,7 @@ export const signWithReuse = async (
   if (missing.length > 0) {
     // `now` is before the signing, so the real expiry is a little later than this.
     const expiresAt = now + signedUrlSeconds * 1000;
-    const signed = await sign(missing, signedUrlSeconds);
+    const signed = await sign(missing);
     for (const [path, url] of Object.entries(signed)) saved[path] = { url, expiresAt };
     write(storage, saved);
   }

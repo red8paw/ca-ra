@@ -37,8 +37,7 @@ const post = (token: string | null, body: unknown) =>
   });
 
 describe("handleSign", () => {
-  const sign = (token: string | null, paths: unknown, seconds: unknown = 3600) =>
-    handleSign(post(token, { paths, seconds }), deps);
+  const sign = (token: string | null, paths: unknown) => handleSign(post(token, { paths }), deps);
 
   test("signs a read link for each file of a song the user can see", async () => {
     const response = await sign("user", [
@@ -49,8 +48,8 @@ describe("handleSign", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
       urls: {
-        [`${published}/instrumental.m4a`]: `https://r2.test/${published}/instrumental.m4a?GET&3600`,
-        [`${published}/karaoke.json`]: `https://r2.test/${published}/karaoke.json?GET&3600`,
+        [`${published}/instrumental.m4a`]: `https://r2.test/${published}/instrumental.m4a?GET&86400`,
+        [`${published}/karaoke.json`]: `https://r2.test/${published}/karaoke.json?GET&86400`,
       },
     });
   });
@@ -83,14 +82,6 @@ describe("handleSign", () => {
     expect(await response.json()).toEqual({ code });
   });
 
-  test.each([
-    ["longer than a day", 24 * 60 * 60 + 1],
-    ["zero", 0],
-    ["not a whole second", 1.5],
-  ])("refuses a link time %s", async (_, seconds) => {
-    expect((await sign("user", [`${published}/a.m4a`], seconds)).status).toBe(400);
-  });
-
   test("refuses a body that isn't JSON", async () => {
     expect((await handleSign(post("user", "not json"), deps)).status).toBe(400);
   });
@@ -99,7 +90,7 @@ describe("handleSign", () => {
     const broken: FilesDeps = { ...deps, sign: () => Promise.reject(new Error("R2 down")) };
 
     await expect(
-      handleSign(post("user", { paths: [`${published}/a.m4a`], seconds: 60 }), broken),
+      handleSign(post("user", { paths: [`${published}/a.m4a`] }), broken),
     ).rejects.toThrow("R2 down");
   });
 });

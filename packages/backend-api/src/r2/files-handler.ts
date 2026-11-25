@@ -32,7 +32,6 @@ const songIdOf = (path: string) => path.slice(0, path.indexOf("/"));
 
 const signBodySchema = z.object({
   paths: z.array(filePathSchema).min(1).max(10),
-  seconds: z.number().int().positive().max(signedUrlSeconds),
 });
 
 const uploadBodySchema = z.object({ songId: z.uuid() });
@@ -67,17 +66,17 @@ const parseBody = async <T>(request: Request, schema: z.ZodType<T>): Promise<T> 
   return body.data;
 };
 
-/** POST { paths, seconds } → { urls: { [path]: url } }: read links for files of songs the user can see. */
+/** POST { paths } → { urls: { [path]: url } }: 24-hour read links for files of songs the user can see (D65). */
 export const handleSign = (request: Request, deps: FilesDeps) =>
   respond(async () => {
     const token = requireToken(request);
-    const { paths, seconds } = await parseBody(request, signBodySchema);
+    const { paths } = await parseBody(request, signBodySchema);
     const songIds = [...new Set(paths.map(songIdOf))];
     const visible = new Set(await deps.accessFor(token).visibleSongIds(songIds));
     // RLS hides a song the user may not see, so "hidden" and "no such song" look the same.
     if (!songIds.every((songId) => visible.has(songId))) throw new ApiError("not_found");
     const urls = await Promise.all(
-      paths.map(async (path) => [path, await deps.sign("GET", path, seconds)] as const),
+      paths.map(async (path) => [path, await deps.sign("GET", path, signedUrlSeconds)] as const),
     );
     return Response.json({ urls: Object.fromEntries(urls) });
   });

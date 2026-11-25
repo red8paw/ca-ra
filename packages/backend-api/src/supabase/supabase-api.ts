@@ -173,10 +173,9 @@ export const createSupabaseApi = (
     );
     const files = playbackFilesRowSchema.safeParse(found(row, `Song ${songId}`));
     if (!files.success) throw new ApiError("conflict", "Song files are not ready");
-    const sign: Sign = async (paths, seconds) =>
-      signResponseSchema.parse(
-        await postFiles(client, filesFetch, "/api/files/sign", { paths, seconds }),
-      ).urls;
+    const sign: Sign = async (paths) =>
+      signResponseSchema.parse(await postFiles(client, filesFetch, "/api/files/sign", { paths }))
+        .urls;
     // D65: the same URL as last time when we have one, so the browser plays the song from its cache.
     const url = await signWithReuse(Object.values(files.data), sign, storage);
     return {

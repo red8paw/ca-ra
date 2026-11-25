@@ -32,7 +32,7 @@ describe("signWithReuse", () => {
 
     expect(second("a.m4a")).toBe(first("a.m4a"));
     expect(sign).toHaveBeenCalledOnce();
-    expect(sign).toHaveBeenCalledWith(["a.m4a", "b.m4a"], signedUrlSeconds);
+    expect(sign).toHaveBeenCalledWith(["a.m4a", "b.m4a"]);
   });
 
   test("signs only the paths it has no URL for (new timings are a new file, D29)", async () => {
@@ -42,7 +42,7 @@ describe("signWithReuse", () => {
     const first = await signWithReuse(["a.m4a", "old.json"], sign, storage, 0);
     const second = await signWithReuse(["a.m4a", "new.json"], sign, storage, 0);
 
-    expect(sign).toHaveBeenLastCalledWith(["new.json"], signedUrlSeconds);
+    expect(sign).toHaveBeenLastCalledWith(["new.json"]);
     expect(second("a.m4a")).toBe(first("a.m4a"));
   });
 
