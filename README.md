@@ -102,7 +102,9 @@ pnpm dev               # http://localhost:5173, on the fake Api (signed in as ad
 ```
 
 `/?songs=1000` adds generated songs to test search at scale (D44). To use the real project, copy `.env.example`
-to `.env`, set `VITE_API=supabase` and fill in the keys.
+to `.env`, set `VITE_API=supabase` and fill in the keys. `pnpm dev` doesn't run the Pages Functions, so songs don't
+play there: build, put the Functions' 6 variables (D81) in `apps/web/.dev.vars`, then
+`pnpm --filter @ca-ra/web exec wrangler pages dev dist`.
 
 ```sh
 pnpm lint              # oxlint, type-aware

@@ -102,7 +102,8 @@ Supabase is the whole backend. The data model of songs is in [`song-pipeline.md`
   for a new `karaoke-<time>.json` that the server names (D51).
 - **Why:** Supabase's free plan counts every download as egress (5 GB a month) and restricted the whole organization
   in November 2026. R2 charges no egress. Sam's decision, 2026-11-24.
-- **Known limits:** a signed upload link can't limit the file's size or type (admins only, 5 minutes).
+- **Known limits:** a signed upload link can't limit the file's size or type, and it works more than once: for its 5
+  minutes it can replace the file it made, even after the song points to it (admins only).
 - **Rejected:** Supabase Pro ($25/month); a public bucket; the Function sending each file itself through the R2
   binding (every seek would count toward 100,000 Function requests a day); one bucket shared with other projects
   (a key could reach their files).
