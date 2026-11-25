@@ -14,8 +14,8 @@
     "screenshot": "node scripts/screenshot.ts"
   },
   "dependencies": {
-    "@ca-ra/lyrics-core": "workspace:*",
     "@ca-ra/backend-api": "workspace:*",
+    "@ca-ra/lyrics-core": "workspace:*",
     "@fontsource-variable/dancing-script": "^5.3.0",
     "@fontsource-variable/league-spartan": "^5.3.0",
     "@fontsource-variable/lexend": "^5.3.0",
@@ -49,6 +49,7 @@
     "jsdom": "^31.0.0",
     "tailwindcss": "^4.3.5",
     "vite": "^8.3.6",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.0",
+    "wrangler": "4.156.1"
   }
 }

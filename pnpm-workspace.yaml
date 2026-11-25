@@ -2,3 +2,8 @@ packages:
   - apps/*
   - packages/*
   - services/*
+
+# wrangler's binaries come as optional packages: their install scripts aren't needed, so they never run.
+allowBuilds:
+  esbuild: false
+  workerd: false
