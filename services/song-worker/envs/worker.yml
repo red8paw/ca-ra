@@ -8,6 +8,7 @@ dependencies:
   - pip
   - pip:
       - supabase==2.34.1
+      - boto3==1.44.0
       - pydantic==2.14.3
       - httpx==0.28.1
       - pytest==9.2.0

@@ -87,3 +87,19 @@ Supabase is the whole backend. The data model of songs is in [`song-pipeline.md`
   saved URL for up to 24 h (the app itself no longer shows it). Unchecked: Safari's cache of partial audio responses.
 - **Rejected:** a public bucket; audio in git; Supabase Pro ($25/month: the choice if real users come); Cloudflare R2
   (against D06b); a lower bitrate (only ~20%).
+
+## D81 · Song files in a private Cloudflare R2 bucket
+
+- Code: `packages/backend-api/src/r2/`, `services/song-worker/api.py`.
+- Every song file (audio and word timings) is in the private R2 bucket `ca-ra-songs`, at `<song id>/<file>`. The
+  database keeps only the path (D10).
+- The worker uploads and downloads with `boto3` and an R2 key limited to this bucket.
+- The browser never holds an R2 key. A Pages Function signs links: `/api/files/sign` reads files of songs the user
+  can see (RLS, with the user's own token; at most 24 h, D65), and `/api/files/upload` gives an admin a 5-minute link
+  for a new `karaoke-<time>.json` that the server names (D51).
+- **Why:** Supabase's free plan counts every download as egress (5 GB a month) and restricted the whole organization
+  in November 2026. R2 charges no egress. Sam's decision, 2026-11-24.
+- **Known limits:** a signed upload link can't limit the file's size or type (admins only, 5 minutes).
+- **Rejected:** Supabase Pro ($25/month); a public bucket; the Function sending each file itself through the R2
+  binding (every seek would count toward 100,000 Function requests a day); one bucket shared with other projects
+  (a key could reach their files).

@@ -11,7 +11,7 @@ queued job in Supabase and runs its step. When the step succeeds, Supabase queue
 
 After each step, the worker (`run_once` in `worker.py`):
 
-1. uploads the step's files to the private bucket: `<song id>/original.m4a`, `instrumental.m4a`, `vocals.m4a`,
+1. uploads the step's files to the private R2 bucket (D81): `<song id>/original.m4a`, `instrumental.m4a`, `vocals.m4a`,
    `karaoke.json` (`api.upload`);
 2. saves the results in the database (`complete_job`): the song's new fields, the job `succeeded`, the next step
    queued. The log shows `Uploaded …` and `Saved to the database: …`.
@@ -25,7 +25,7 @@ page and can retry. The worker goes on with the next job.
 | ------------ | --------------------------------------------------------------------------- |
 | `worker.py`  | the loop: claim → step → upload files → save to the database (or fail)      |
 | `steps.py`   | the three steps, and `run()`: a child process with a time limit             |
-| `api.py`     | Supabase: the job functions and the bucket                                  |
+| `api.py`     | Supabase: the job functions; R2: the song files                             |
 | `lrclib.py`  | lyrics search                                                               |
 | `align.py`   | stable-ts; runs in the models env                                           |
 | `karaoke.py` | stable-ts output → `karaoke.json`, and the checks that fail a bad alignment |
@@ -45,7 +45,7 @@ Windows GPU PC, step by step with checks: [WINDOWS.md](WINDOWS.md). In short:
    pnpm --filter @ca-ra/song-worker envs
    ```
 
-3. Copy `.env.example` to `.env` in this folder and paste the secret key (Supabase → Project Settings → API Keys).
+3. Copy `.env.example` to `.env` in this folder and paste the Supabase secret key (Project Settings → API Keys) and the R2 keys (R2 → Manage API tokens).
    Never commit it, and keep it on this PC only.
    Optional (D63): `AUDIO_BITRATE_KBPS` (default 160) and `YT_COOKIES_FILE`, a YouTube Premium cookie file for
    better source audio. When the worker starts, its log shows both: `Audio: AAC 160 kbps, with YouTube cookies`.

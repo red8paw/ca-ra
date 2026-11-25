@@ -152,10 +152,14 @@ def test_each_job_gets_an_empty_folder_that_is_deleted_after():
     assert not any(folder.exists() for folder in folders)
 
 
+R2_LINES = ["R2_ACCOUNT_ID=a", "R2_BUCKET=b", "R2_ACCESS_KEY_ID=c", "R2_SECRET_ACCESS_KEY=d"]
+
+
 def test_env_file_values_and_variables(tmp_path, monkeypatch):
     env_file = tmp_path / ".env"
     env_file.write_text(
         "# comment\nSUPABASE_URL=https://x.supabase.co\nSUPABASE_SECRET_KEY=from-file\n"
+        + "\n".join(R2_LINES)
     )
     monkeypatch.setenv("SUPABASE_SECRET_KEY", "from-env")
 
@@ -174,13 +178,13 @@ def test_env_without_the_key_fails_clearly(tmp_path, monkeypatch):
 
 @pytest.fixture
 def worker_env(tmp_path, monkeypatch):
-    """A .env with the two required values; the test adds lines."""
+    """A .env with the required values; the test adds lines."""
     for key in ("SUPABASE_URL", "SUPABASE_SECRET_KEY", "AUDIO_BITRATE_KBPS", "YT_COOKIES_FILE"):
         monkeypatch.delenv(key, raising=False)
     env_file = tmp_path / ".env"
 
     def load(*lines: str):
-        required = ["SUPABASE_URL=https://x.supabase.co", "SUPABASE_SECRET_KEY=k"]
+        required = ["SUPABASE_URL=https://x.supabase.co", "SUPABASE_SECRET_KEY=k", *R2_LINES]
         env_file.write_text("\n".join(required + list(lines)))
         return load_env(env_file)
 

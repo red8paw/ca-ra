@@ -18,7 +18,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field, FilePath, HttpUrl
 
-from api import Api, Job
+from api import R2, Api, Job
 from steps import CONDA, AudioSettings, make_steps
 
 HERE = Path(__file__).parent
@@ -30,6 +30,10 @@ Step = Callable[[Job, Api, Path], dict[str, Any]]
 class Env(BaseModel):
     SUPABASE_URL: HttpUrl
     SUPABASE_SECRET_KEY: str = Field(min_length=1)
+    R2_ACCOUNT_ID: str = Field(min_length=1)
+    R2_BUCKET: str = Field(min_length=1)
+    R2_ACCESS_KEY_ID: str = Field(min_length=1)
+    R2_SECRET_ACCESS_KEY: str = Field(min_length=1)
     # D63: the AAC bitrate of the 3 audio files, and a Premium login for YouTube's best audio.
     AUDIO_BITRATE_KBPS: int = Field(default=160, ge=64, le=320)
     YT_COOKIES_FILE: FilePath | None = None
@@ -103,7 +107,13 @@ def main() -> None:
     if missing:
         sys.exit(f"Not found: {', '.join(missing)}. Install it and add it to PATH (README.md).")
 
-    api = Api(str(env.SUPABASE_URL).rstrip("/"), env.SUPABASE_SECRET_KEY)
+    r2 = R2(
+        account_id=env.R2_ACCOUNT_ID,
+        bucket=env.R2_BUCKET,
+        access_key_id=env.R2_ACCESS_KEY_ID,
+        secret_access_key=env.R2_SECRET_ACCESS_KEY,
+    )
+    api = Api(str(env.SUPABASE_URL).rstrip("/"), env.SUPABASE_SECRET_KEY, r2)
     steps = make_steps(AudioSettings(env.AUDIO_BITRATE_KBPS, env.YT_COOKIES_FILE))
     cookies = "with YouTube cookies" if env.YT_COOKIES_FILE else "without YouTube cookies"
     log(f"Audio: AAC {env.AUDIO_BITRATE_KBPS} kbps, {cookies}")
