@@ -10,5 +10,5 @@
     "allowImportingTsExtensions": true,
     "moduleDetection": "force"
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "e2e", "scripts"]
+  "include": ["vite.config.ts", "playwright.config.ts", "e2e", "scripts", "functions"]
 }

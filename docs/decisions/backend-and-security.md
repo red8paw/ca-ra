@@ -90,7 +90,7 @@ Supabase is the whole backend. The data model of songs is in [`song-pipeline.md`
 
 ## D81 · Song files in a private Cloudflare R2 bucket
 
-- Code: `packages/backend-api/src/r2/`, `services/song-worker/api.py`.
+- Code: `packages/backend-api/src/r2/` (export `./r2`), `apps/web/functions/api/files/`, `services/song-worker/api.py`.
 - Every song file (audio and word timings) is in the private R2 bucket `ca-ra-songs`, at `<song id>/<file>`. The
   database keeps only the path (D10).
 - The worker uploads and downloads with `boto3` and an R2 key limited to this bucket.

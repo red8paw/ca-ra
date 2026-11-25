@@ -22,4 +22,6 @@ apps/web/e2e/.auth/
 # Python (services/song-worker)
 __pycache__/
 .pytest_cache/
+# wrangler pages dev: its local state, and the Function's variables (secrets, like .env).
 .wrangler/
+.dev.vars
