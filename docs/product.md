@@ -32,7 +32,7 @@ Admin: approve song requests or add a song from a YouTube link, follow each song
 | Google OAuth                                | Google-only (D16).                                                                                  |
 | Mixpanel, AdSense                           | Cut. Error tracking later instead (D15).                                                            |
 | English + Vietnamese UI                     | Kept (D13).                                                                                         |
-| Cloudflare R2 storage                       | Replaced by Supabase Storage, a private bucket (D10, D65).                                          |
+| Cloudflare R2 storage                       | Kept: a private R2 bucket; a Pages Function signs the links (D81, D65).                             |
 | Lyrics as `.ass` files                      | Replaced by the custom JSON format (`docs/custom-lyrics-json.md` in `ca-ra-legacy`).                |
 | Data model                                  | Requests, songs, jobs (D35); no `spotifyId`, no `originalKey`; Supabase Auth + `profiles.role`.     |
 | Admin lyric sync                            | Admin song review, and re-tapping one line's timings (D51).                                         |
