@@ -1,3 +1,4 @@
+import re
 import uuid
 from pathlib import Path
 
@@ -36,6 +37,6 @@ def test_a_file_goes_to_r2_and_comes_back(tmp_path: Path) -> None:
     finally:
         api.files.delete_object(Bucket=r2.bucket, Key=path)
 
-    assert path == f"{folder}/karaoke.json"
+    assert re.fullmatch(rf"{folder}/karaoke-\d+\.json", path)
     assert received.read_text(encoding="utf-8") == '{"hello": "r2"}'
     assert head["ContentType"] == "application/json"

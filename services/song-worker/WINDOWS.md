@@ -78,11 +78,11 @@ Expected: `Waiting for jobs (Ctrl+C to stop)`. Give it a job: approve a request,
 
 ```
 audio: <artist> - <title> (job …)
-Uploaded <song id>/original.m4a   (and instrumental.m4a, vocals.m4a)
+Uploaded <song id>/original-<ms>.m4a   (and instrumental-<ms>.m4a, vocals-<ms>.m4a)
 Saved to the database: duration_seconds, original_audio_path, instrumental_path, vocals_path
 audio done
 lyrics: …   →   Saved to the database: lyrics   →   lyrics done
-alignment: … →  Uploaded <song id>/karaoke.json  →  Saved to the database: synced_lyrics_path  →  alignment done
+alignment: … →  Uploaded <song id>/karaoke-<ms>.json  →  Saved to the database: synced_lyrics_path  →  alignment done
 ```
 
 The first run downloads the models (demucs ~320 MB, Whisper large-v3 ~3 GB), so it is slow; then a 4-min song takes a

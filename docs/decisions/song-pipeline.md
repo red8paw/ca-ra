@@ -53,7 +53,8 @@ jobs           id, song_id, step ('audio' | 'lyrics' | 'alignment'),
 - The synced lyrics JSON (34–110 KB, read whole, never queried) is a file in Storage, at `songs.synced_lyrics_path`;
   the `Api` returns `syncedLyricsUrl`. The plain lyrics (median 1.8 KB) are `songs.lyrics`, for search (D61).
 - **Naming:** "synced lyrics" = with timestamps (as in LRC files); "lyrics" alone = plain text.
-- Timing edits upload a new file (D51), so signed URLs stay cacheable (D65).
+- A path's content never changes: timing edits (D51) and every worker upload (`karaoke-<ms>.json`, also the audio)
+  get a new file name, so a saved signed URL and the browser's cached copy are never stale (D65). Old files stay in R2.
 - **Rejected:** lyrics only in Storage; synced JSON in a `jsonb` column.
 
 ## D08, D48 · The worker: one loop on the GPU PC, models in child processes
@@ -96,8 +97,8 @@ LOCKED`) and: (1) runs the step in an empty temp folder; (2) uploads the files; 
 - Code: `services/song-worker/steps.py`, `worker.py` (`Env`), `envs/models.yml`,
   `supabase/migrations/20261117120000_songs_bucket_takes_aac.sql`.
 - Sam: AAC, 160 kbps default, bitrate and cookies in the env; the rest is Claude's recommendation.
-- **Files:** `<song id>/original.m4a`, `instrumental.m4a`, `vocals.m4a` and `karaoke.json`; AAC-LC with `+faststart`
-  (plays before the whole file is in). A retry replaces them.
+- **Files:** `<song id>/original-<ms>.m4a`, `instrumental-<ms>.m4a`, `vocals-<ms>.m4a` and `karaoke-<ms>.json`; AAC-LC
+  with `+faststart` (plays before the whole file is in). A retry uploads new files (D29).
 - **Chain:** yt-dlp keeps YouTube's best audio as it is → demucs (`htdemucs_ft --two-stems=vocals --shifts 4`) writes
   wav → ffmpeg encodes the 3 files. One lossy encode from the source.
 - **Env** (both optional): `AUDIO_BITRATE_KBPS` (64–320, default 160) and `YT_COOKIES_FILE` (a YouTube Premium cookie

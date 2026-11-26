@@ -11,8 +11,8 @@ queued job in Supabase and runs its step. When the step succeeds, Supabase queue
 
 After each step, the worker (`run_once` in `worker.py`):
 
-1. uploads the step's files to the private R2 bucket (D81): `<song id>/original.m4a`, `instrumental.m4a`, `vocals.m4a`,
-   `karaoke.json` (`api.upload`);
+1. uploads the step's files to the private R2 bucket (D81): `<song id>/original-<ms>.m4a`,
+   `instrumental-<ms>.m4a`, `vocals-<ms>.m4a`, `karaoke-<ms>.json` (`api.upload`, a new name each try, D29);
 2. saves the results in the database (`complete_job`): the song's new fields, the job `succeeded`, the next step
    queued. The log shows `Uploaded …` and `Saved to the database: …`.
 

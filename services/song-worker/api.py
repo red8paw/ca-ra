@@ -1,5 +1,6 @@
 """The worker's only link to the backend: the job functions in Supabase (D48), the files in R2 (D81)."""
 
+import time
 from pathlib import Path
 from typing import Any, Literal
 
@@ -62,8 +63,9 @@ class Api:
         self.client.rpc("fail_job", {"job_id": job_id, "error": error}).execute()
 
     def upload(self, song_id: str, file: Path) -> str:
-        """Uploads to <song id>/<file name>, replacing the file of an earlier try."""
-        path = f"{song_id}/{file.name}"
+        """Uploads to <song id>/<name>-<ms>.<ext>: a new path each try (D29)."""
+        # Never replace a file: the browser reuses a path's signed URL and its cached copy (D65).
+        path = f"{song_id}/{file.stem}-{time.time_ns() // 1_000_000}{file.suffix}"
         extra = {"ContentType": CONTENT_TYPES[file.suffix]}
         self.files.upload_file(str(file), self.bucket, path, ExtraArgs=extra)
         return path
