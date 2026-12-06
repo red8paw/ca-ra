@@ -45,6 +45,7 @@ CI (`.github/workflows/ci.yml`) runs lint, format check, typecheck, unit and E2E
 apps/web                   React + Vite SPA
 packages/lyrics-core       pure lyrics timeline logic + canvas renderer
 packages/backend-api       the only package that talks to Supabase
+services/song-library      the main song pipeline, from local .flac files (D83)
 services/song-worker       Python worker: download, vocal separation, lyrics, alignment (D48)
 services/separation-bench  compare vocal separation models by ear (D82)
 supabase/                  schema, RLS policies, SQL functions

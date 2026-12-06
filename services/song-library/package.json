@@ -1,0 +1,11 @@
+{
+  "name": "@ca-ra/song-library",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "songs": "conda run --no-capture-output -n ca-ra-separation python library.py songs",
+    "separate": "conda run --no-capture-output -n ca-ra-separation python library.py separate",
+    "lyrics": "conda run --no-capture-output -n ca-ra-separation python library.py lyrics",
+    "py:test": "conda run --no-capture-output -n ca-ra-separation python -m pytest"
+  }
+}

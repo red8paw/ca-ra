@@ -127,3 +127,21 @@ LOCKED`) and: (1) runs the step in an empty temp folder; (2) uploads the files; 
   instrumental. Scores don't say how a song sounds, so Sam listens before the worker changes.
 - **Rejected:** forking demucs (Meta archived it; the gains are in newer models); scoring with SDR (needs the
   separated stems as a reference, which we don't have).
+
+## D83 · The main pipeline: local `.flac` files (`song-library`)
+
+- Code: `services/song-library`.
+- Sam: the main pipeline, for real use, not the demo; local files only (another program gets them, so no YouTube
+  download); gabox v2 for separation; AAC 256 kbps; official lyrics only (the file's tag), missing ones added by hand;
+  alignment waits for an alignment bench; upload waits for Sam's own server. The name: Claude's recommendation,
+  accepted.
+- **Steps:** `songs` (the folder's `.flac` tags → `library/songs.json`), `separate`
+  (`mel_band_roformer_karaoke_gabox_v2`, overlap 16, D82 → wav → `original.m4a`, `vocals.m4a`,
+  `instrumental.m4a`), `lyrics` (the `LYRICS` tag → `lyrics.txt`). One command per step, run by hand; each skips what
+  is done.
+- **Audio:** AAC-LC 256 kbps with `+faststart`, one lossy encode from the lossless source or the model's wav.
+- **Lyrics:** the official lyrics in the file's tag. A song with none is listed; its `lyrics.txt` is added by hand and
+  never overwritten.
+- **Its own folder per song** (`library/<file name>/`), no database: quality first, the app comes with upload.
+- **Rejected:** extending `song-worker` (built around YouTube jobs in Supabase); BS-RoFormer for bolero songs (one
+  model for now, Sam's call); LRCLIB (official lyrics are better); overlap 50 (about 3 times slower, for little gain).
