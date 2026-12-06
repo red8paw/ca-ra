@@ -24,7 +24,7 @@ To find one: search this folder for a file path or an ID (code comments cite IDs
 | [code-style.md](code-style.md)                     | Why the code style rules (the rules are in AGENTS.md)                              | D27 D34 D37 D38 D79                                     |
 | [testing.md](testing.md)                           | Unit, component, E2E and contract tests; the fake's data                           | D30 D32 D33 D39 D44 D45 D46                             |
 | [backend-and-security.md](backend-and-security.md) | Supabase, backend-api layers, RLS, SQL practices, song files in R2 and signed URLs | D05 D06b D10 D17 D21 D28 D36 D45 D65 D81                |
-| [song-pipeline.md](song-pipeline.md)               | Requests, songs, jobs; the worker; audio format                                    | D08 D29 D35 D48 D63                                     |
+| [song-pipeline.md](song-pipeline.md)               | Requests, songs, jobs; the worker; audio format; comparing separation models       | D08 D29 D35 D48 D63 D82                                 |
 | [admin.md](admin.md)                               | Admin pages, filters, re-tap timings, oEmbed guess, add song, song page            | D47 D49 D51 D59 D64 D77                                 |
 | [player-audio.md](player-audio.md)                 | Sound switch, key change, autoplay                                                 | D42 D57 D58 D71                                         |
 | [player-look.md](player-look.md)                   | Lyrics format and highlight, layout, settings, background, full screen, size       | D40 D41 D52 D55 D69 D70 D72 D75 D76                     |

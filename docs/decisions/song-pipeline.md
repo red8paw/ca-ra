@@ -113,3 +113,17 @@ LOCKED`) and: (1) runs the step in an empty temp folder; (2) uploads the files; 
   `774` (Premium) or `251`.
 - **Rejected:** Opus (older iPhones fail); a format setting; mp3 320 → AAC (two lossy encodes; the fallback if wav
   breaks); keeping mp3 320 (twice the size, no quality).
+
+## D82 · Compare separation models by ear first (`separation-bench`)
+
+- Code: `services/separation-bench`.
+- Sam: the best audio quality possible; try models better than demucs. The tool is Claude's recommendation, accepted.
+- **How:** `pnpm --filter @ca-ra/separation-bench compare "<file>"` splits one song with every model in
+  `compare.py` at its best settings (demucs `htdemucs_ft` with 10 shifts; RoFormers through audio-separator with
+  overlap 16) and writes AAC 256 kbps files to listen to, plus the time each took.
+- **Own conda env** (`ca-ra-separation`): audio-separator pulls a CPU-only torch unless torch is pinned in the same
+  install, so it stays out of the worker's `ca-ra-models` until a model is chosen.
+- **Why:** RoFormer models score higher than demucs on vocals, and karaoke models keep the backing vocals in the
+  instrumental. Scores don't say how a song sounds, so Sam listens before the worker changes.
+- **Rejected:** forking demucs (Meta archived it; the gains are in newer models); scoring with SDR (needs the
+  separated stems as a reference, which we don't have).

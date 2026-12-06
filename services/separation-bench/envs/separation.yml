@@ -1,0 +1,16 @@
+# The separation models side by side (D82): audio-separator's RoFormers. Its own env, so the
+# worker's ca-ra-models stays as it is.
+name: ca-ra-separation
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      # Pinned with audio-separator in one install: alone, it pulls a newer CPU-only torch.
+      - --extra-index-url https://download.pytorch.org/whl/cu128
+      - torch==2.8.0
+      - audio-separator[gpu]==0.49.1
+      # audio-separator imports it but doesn't list it.
+      - audioread==3.1.0
+      - pytest==9.2.0

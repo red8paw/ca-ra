@@ -40,14 +40,15 @@ flowchart LR
 
 ## Where things are
 
-| Folder                 | What                                                 | Start reading at                                |
-| ---------------------- | ---------------------------------------------------- | ----------------------------------------------- |
-| `apps/web`             | React + Vite SPA (TanStack Router + Query, Tailwind) | [`README.md`](apps/web/README.md)               |
-| `apps/web/functions`   | Cloudflare Pages Functions: sign links to song files | `api/files/sign.ts`                             |
-| `packages/backend-api` | the only package that talks to Supabase              | `src/api.ts`, then `dto` → `mappers` → `domain` |
-| `packages/lyrics-core` | pure lyrics logic: format, timeline, canvas renderer | `src/timeline.ts`                               |
-| `services/song-worker` | Python pipeline: download → split → lyrics → align   | [`README.md`](services/song-worker/README.md)   |
-| `supabase/migrations`  | schema, RLS policies, SQL functions                  |                                                 |
+| Folder                      | What                                                 | Start reading at                                   |
+| --------------------------- | ---------------------------------------------------- | -------------------------------------------------- |
+| `apps/web`                  | React + Vite SPA (TanStack Router + Query, Tailwind) | [`README.md`](apps/web/README.md)                  |
+| `apps/web/functions`        | Cloudflare Pages Functions: sign links to song files | `api/files/sign.ts`                                |
+| `packages/backend-api`      | the only package that talks to Supabase              | `src/api.ts`, then `dto` → `mappers` → `domain`    |
+| `packages/lyrics-core`      | pure lyrics logic: format, timeline, canvas renderer | `src/timeline.ts`                                  |
+| `services/song-worker`      | Python pipeline: download → split → lyrics → align   | [`README.md`](services/song-worker/README.md)      |
+| `services/separation-bench` | Compare vocal separation models by ear               | [`README.md`](services/separation-bench/README.md) |
+| `supabase/migrations`       | schema, RLS policies, SQL functions                  |                                                    |
 
 ## Quality
 

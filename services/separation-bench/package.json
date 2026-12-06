@@ -1,0 +1,10 @@
+{
+  "name": "@ca-ra/separation-bench",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "envs": "conda env update -f envs/separation.yml --prune",
+    "compare": "conda run --no-capture-output -n ca-ra-separation python compare.py",
+    "py:test": "conda run --no-capture-output -n ca-ra-separation python -m pytest"
+  }
+}
