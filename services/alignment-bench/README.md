@@ -28,3 +28,8 @@ pnpm --filter @ca-ra/alignment-bench py:test
 ```
 
 A song filter is a regular expression on the song id. GPU and Claude runs: a few songs first.
+
+## Watch a result in mpv (a testing helper, not part of the bench)
+
+`python ass.py [song filter]` writes each song's result as a karaoke subtitle next to its stems:
+`instrumental.ass`, `original.ass` and `vocals.ass`. mpv loads the `.ass` with the same name as the audio.
