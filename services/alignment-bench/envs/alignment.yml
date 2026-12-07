@@ -1,0 +1,19 @@
+# Every aligner the bench compares, in one env (D84). Its own env, so the worker's ca-ra-models stays
+# as it is until a solution is chosen.
+name: ca-ra-alignment
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu128
+      - torch==2.8.0
+      - torchaudio==2.8.0
+      - soundfile==0.13.1
+      # The baseline: the worker's aligner (D48).
+      - stable-ts==2.19.1
+      - openai-whisper==20250625
+      # wav2vec2 CTC models.
+      - transformers==4.57.6
+      - pytest==9.2.0

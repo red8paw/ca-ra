@@ -19,7 +19,7 @@ playwright-report/
 # E2E sessions (D45): real tokens of the test user.
 apps/web/e2e/.auth/
 
-# Python (services/song-worker, services/separation-bench, services/song-library)
+# Python (services/song-worker, services/separation-bench, services/song-library, services/alignment-bench)
 __pycache__/
 .pytest_cache/
 # separation-bench (D82): the split songs and the model checkpoints (hundreds of MB each).
@@ -28,6 +28,10 @@ services/separation-bench/models/
 # song-library (D83): the separated songs and the model checkpoint.
 services/song-library/library/
 services/song-library/models/
+# alignment-bench (D84): every run's timings, and per song the reference and voice frames read once.
+services/alignment-bench/results/
+services/alignment-bench/cache/
+services/alignment-bench/*.log
 # wrangler pages dev: its local state, and the Function's variables (secrets, like .env).
 .wrangler/
 .dev.vars

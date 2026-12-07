@@ -145,3 +145,25 @@ LOCKED`) and: (1) runs the step in an empty temp folder; (2) uploads the files; 
 - **Its own folder per song** (`library/<file name>/`), no database: quality first, the app comes with upload.
 - **Rejected:** extending `song-worker` (built around YouTube jobs in Supabase); BS-RoFormer for bolero songs (one
   model for now, Sam's call); LRCLIB (official lyrics are better); overlap 50 (about 3 times slower, for little gain).
+
+## D84 · Choose the aligner by score (`alignment-bench`)
+
+- Code: `services/alignment-bench`. Results and how they were measured: its README.
+- Sam: lyrics timed word by word, right whenever the lyrics are right, with the least work by a person, for thousands
+  of songs; rethink, don't keep stable-ts by default; check the lyrics before the bench uses them. The choices below
+  are Claude's, under Sam's go-ahead to decide.
+- **Score first:** line starts against the `SYNCEDLYRICS` tag, each song after its own median offset (some tags were
+  made for another copy of the track). A line over 2 s off is lost. A song with no lost line is clean.
+- **Lyrics checked first:** the model writes down what it hears; each lyrics line is compared with what was heard
+  during its time. 4 of 48 songs had wrong lyrics, fixed in `song-library/library/`.
+- **Best: `ctc_finished`.** CTC forced alignment with `nguyenvulebinh/lyric-alignment` (wav2vec2, Vietnamese songs),
+  on the average of the vocals stem and the original mix, then untimed words filled and held words lit until the voice
+  stops. 98% of lines within 0.5 s, 1% lost, 84% clean songs, 2.6 s a song. stable-ts: 78%, 7%, 25%, 11 s.
+- **A person checks only the flagged lines:** lines the model is unsure of, and unsure edge words cut off from their
+  line (`check.lines_to_check`). On the bench every lost line is flagged, 2% of lines in all, and 56% of songs have
+  none.
+- **Licence:** the model is CC BY-NC 4.0, no commercial use.
+- **Own conda env** (`ca-ra-alignment`), so the worker's `ca-ra-models` stays as it is.
+- **Rejected:** stable-ts (loses lines at breaks and song ends); the vocals stem alone (it lacks lines a second voice
+  sings); the original mix alone (instruments look like words in breaks); an any-sound token for interjections and
+  the other tries in the README (no gain).
