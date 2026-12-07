@@ -71,3 +71,14 @@ def test_score_song_and_summary() -> None:
 def test_score_song_refuses_missing_words() -> None:
     with pytest.raises(AssertionError):
         score_song([], [["a", "b"]], [[(0.0, 1.0)]], np.ones(10, dtype=bool))
+
+
+def test_word_truth_is_scored_with_no_offset() -> None:
+    lines = [["a", "b"], ["c"]]
+    timings = [[(1.1, 1.5), (2.0, 2.5)], [None]]
+    truth = [(1.0, 1.5), (1.5, 2.0), (3.0, 3.5)]
+    song = score_song([], lines, timings, np.ones(200, dtype=bool), truth=truth)
+    assert song["word errors"][:2] == pytest.approx([0.1, 0.5])
+    row = summary([song])
+    assert row["AAE"] == pytest.approx((0.1 + 0.5 + 10.0) / 3)  # untimed: 10 s
+    assert row["PCO"] == pytest.approx(1 / 3)

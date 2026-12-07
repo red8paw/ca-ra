@@ -19,7 +19,7 @@ def test_compare_by_time_finds_unsung_lines_and_missing_lyrics() -> None:
     heard += [("anhđi", 5.0)]
     result = compare(lines, timings, heard)
     assert result["lines"] == pytest.approx([1.0, 0.0, 1.0])
-    assert result["extra"] == [(2.0, "la la la la")]
+    assert result["extra"] == [(2.0, 4.0, "la la la la")]
 
 
 def test_lines_to_check_flags_unsure_lines_and_cut_off_words() -> None:

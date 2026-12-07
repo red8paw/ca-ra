@@ -4,8 +4,8 @@ How well the song-worker's word timings (stable-ts) match the singing, and what 
 [`decisions/song-pipeline.md`](decisions/song-pipeline.md).
 
 **2026-12-07:** the alignment bench (D84, [`services/alignment-bench`](../services/alignment-bench/README.md))
-measured stable-ts against a CTC aligner on 44 songs with reference times: 7% of lines lost against 1%. The plan below
-is replaced by it.
+measured stable-ts against CTC aligners on 65 Vietnamese and 20 English songs: 6% of Vietnamese lines lost against
+under 1% with the bench's flow, 21% of English lines against 2%. The plan below is replaced by it.
 
 ## State (2026-11-19)
 
@@ -50,8 +50,9 @@ Sung, no lyric (D): Adam Levine – No One Else Like You (the ending, 2:57–3:2
 
 ## Next
 
-1. Add `ctc_finished` (D84) to `song-library` (D83) as its alignment step, with the lines to check listed per song.
-2. Measure English songs (the bench has Vietnamese ones only), then decide for the song-worker.
+1. Sam decides the flow (D84, `alignment-bench/flow.py`); then larger samples for the Claude and Whisper checks.
+2. A lyrics check that finds wrong words in English songs (open, see the bench's README).
+3. Add the flow to `song-library` (D83) as its alignment step, with the status and the lines to check per song.
 
 ## How it was measured
 

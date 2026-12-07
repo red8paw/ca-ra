@@ -5,6 +5,10 @@ line starts only, so the accuracy numbers are about the first word of each line.
 shifted for the whole song (made for another copy: 0.8 s late on 32 and 43, by the voice), so each
 song's errors are measured after its median offset; the offsets are reported on their own. The checks with no
 reference (pile-ups, words in silence, untimed words) work on any song, so production can use them.
+
+Word truth (the English JamendoLyrics songs): every word's start, timed by people on this very audio. Scored
+with no offset: AAE (mean absolute error of word starts) and PCO (share of starts within 0.3 s), the metrics
+of the lyrics alignment papers.
 """
 
 import re
@@ -105,8 +109,10 @@ def score_song(
     timings: list[list[Timing]],
     voiced: np.ndarray,
     sure: list[list[float | None]] | None = None,
+    truth: list[tuple[float, float]] | None = None,
 ) -> dict:
-    """sure: the solution's confidence per word, if it gives one (for the verification columns)."""
+    """sure: the solution's confidence per word, if it gives one (for the verification columns).
+    truth: every word's (start, end), if the song has word times."""
     flat = [timing for line in timings for timing in line]
     assert len(flat) == sum(len(line) for line in lines), "a solution must time every lyrics word"
     raw = [
@@ -124,6 +130,9 @@ def score_song(
         "silent": silent_words(flat, voiced),
         "lines": len(lines),
         "to check": None if sure is None else len(lines_to_check(timings, sure)),
+        "word errors": None
+        if truth is None
+        else [None if t is None else t[0] - start for t, (start, _) in zip(flat, truth, strict=True)],
     }
 
 
@@ -156,6 +165,19 @@ def summary(songs: list[dict]) -> dict:
         "pileup": sum(song["pileup"] for song in songs) / words,
         "silent": sum(song["silent"] for song in songs) / words,
         **verification(songs),
+        **word_metrics(songs),
+    }
+
+
+def word_metrics(songs: list[dict]) -> dict:
+    """AAE, PCO and p90 over the words of the songs with word truth; an untimed word counts as 10 s off."""
+    errors = [10.0 if e is None else abs(e) for s in songs if s["word errors"] for e in s["word errors"]]
+    if not errors:
+        return {"AAE": None, "PCO": None, "word p90": None}
+    return {
+        "AAE": sum(errors) / len(errors),
+        "PCO": sum(e <= 0.3 for e in errors) / len(errors),
+        "word p90": sorted(errors)[int(0.9 * (len(errors) - 1))],
     }
 
 

@@ -1,6 +1,6 @@
 """Baseline: the worker's aligner as it is (D48): stable-ts with Whisper large-v3 on the vocals."""
 
-from text import retime
+from text import language, retime
 
 
 def load():
@@ -13,7 +13,7 @@ def load():
         result = model.align(
             audio("vocals"),
             "\n".join(" ".join(line) for line in lines),
-            language="vi",
+            language=language(lines),
             vad=True,
             original_split=True,
             remove_instant_words=False,

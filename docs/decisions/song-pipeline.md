@@ -148,22 +148,28 @@ LOCKED`) and: (1) runs the step in an empty temp folder; (2) uploads the files; 
 
 ## D84 · Choose the aligner by score (`alignment-bench`)
 
-- Code: `services/alignment-bench`. Results and how they were measured: its README.
-- Sam: lyrics timed word by word, right whenever the lyrics are right, with the least work by a person, for thousands
-  of songs; rethink, don't keep stable-ts by default; check the lyrics before the bench uses them. The choices below
-  are Claude's, under Sam's go-ahead to decide.
-- **Score first:** line starts against the `SYNCEDLYRICS` tag, each song after its own median offset (some tags were
-  made for another copy of the track). A line over 2 s off is lost. A song with no lost line is clean.
-- **Lyrics checked first:** the model writes down what it hears; each lyrics line is compared with what was heard
-  during its time. 4 of 48 songs had wrong lyrics, fixed in `song-library/library/`.
-- **Best: `ctc_finished`.** CTC forced alignment with `nguyenvulebinh/lyric-alignment` (wav2vec2, Vietnamese songs),
-  on the average of the vocals stem and the original mix, then untimed words filled and held words lit until the voice
-  stops. 98% of lines within 0.5 s, 1% lost, 84% clean songs, 2.6 s a song. stable-ts: 78%, 7%, 25%, 11 s.
-- **A person checks only the flagged lines:** lines the model is unsure of, and unsure edge words cut off from their
-  line (`check.lines_to_check`). On the bench every lost line is flagged, 2% of lines in all, and 56% of songs have
-  none.
-- **Licence:** the model is CC BY-NC 4.0, no commercial use.
+- Code: `services/alignment-bench`; the flow is `flow.py`. Results and how they were measured: its README.
+- Sam: lyrics timed word by word, for Vietnamese and English songs, right whenever the lyrics are right, with the least
+  work by a person, for thousands of songs; wrong lyrics give a specific error (fixing them is a later bench); rethink,
+  don't keep stable-ts by default. The choices below are Claude's, under Sam's go-ahead to decide.
+- **Score first:** Vietnamese: line starts against the `SYNCEDLYRICS` tag, each song after its own median offset (some
+  tags were made for another copy of the track). English: the 20 English songs of JamendoLyrics MultiLang, every word
+  timed by people (AAE, PCO). A line over 2 s off is lost. A song with no lost line is clean.
+- **The flow:** the language from the lyrics text; the lyrics check; CTC forced alignment over the whole song with the
+  model of that language, on the average of the vocals stem and the original mix, every letter less likely (log −3)
+  where the vocals are silent; untimed words filled and held words lit until the voice stops; then status `lyrics`,
+  `check` (lines the aligner is unsure of) or `ok`.
+- **Models:** Vietnamese `nguyenvulebinh/lyric-alignment` (wav2vec2 trained on Vietnamese songs, CC BY-NC 4.0: no
+  commercial use); English torchaudio's `WAV2VEC2_ASR_LARGE_LV60K_960H`. Each wins on its own language. Vietnamese:
+  98% of lines within 0.5 s, 12 lost in 2,836, all but one flagged. English: AAE 0.20 s, 2% lost, all in flagged songs.
+- **Lyrics check:** the model writes down what it hears; by time, a line unlike what was heard is reported wrong, and
+  words heard in no line (or many more than a line has) are reported missing. Claude (`claude -p`, Sonnet, no tools,
+  cached) judges the wrong-line reports; missing reports stay. Vietnamese: no false alarm on the sample, all 8 real
+  bad-lyrics songs found. English finds big mistakes but not wrong words: open.
+- **Small samples** for anything that uses the GPU or Claude, until the flow is decided (Sam).
 - **Own conda env** (`ca-ra-alignment`), so the worker's `ca-ra-models` stays as it is.
-- **Rejected:** stable-ts (loses lines at breaks and song ends); the vocals stem alone (it lacks lines a second voice
-  sings); the original mix alone (instruments look like words in breaks); an any-sound token for interjections and
-  the other tries in the README (no gain).
+- **Rejected:** stable-ts (loses lines at breaks and song ends); speech to text first, then matching (Whisper, with the
+  lyrics as its prompt or not: far worse on both languages, a minute of GPU a song); line first, then words (no gain);
+  the multilingual MMS model (worse on both); Whisper as a second listener for the lyrics check (no clear gain); the
+  vocals stem alone (it lacks lines a second voice sings); the original mix alone (instruments look like words in
+  breaks); moving a stray word next to its line by rule (it moved right words too).

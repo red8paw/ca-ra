@@ -40,7 +40,7 @@ def heard_words(best: list[int], tokens: dict[int, str], blank: int, seconds_per
 
 def compare(lines: list[list[str]], timings: list[list], heard: list[tuple[str, float]]) -> dict:
     """Per lyrics line, how alike (0–1) its letters and the letters heard in its time are; and the
-    runs of heard words that fall in no line."""
+    runs of heard words that fall in no line, as (start, end, words)."""
     used: set[int] = set()
     likeness = []
     for line, line_timings in zip(lines, timings, strict=True):
@@ -59,7 +59,8 @@ def compare(lines: list[list[str]], timings: list[list], heard: list[tuple[str, 
             run.append(word)
             continue
         if len(run) >= EXTRA_WORDS:
-            extra.append((run[0][1], " ".join(w for w, _ in run)))
+            # The run ends about a word after its last word starts.
+            extra.append((run[0][1], run[-1][1] + 0.5, " ".join(w for w, _ in run)))
         run = []
     return {"lines": likeness, "extra": extra}
 

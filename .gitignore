@@ -31,6 +31,8 @@ services/song-library/models/
 # alignment-bench (D84): every run's timings, and per song the reference and voice frames read once.
 services/alignment-bench/results/
 services/alignment-bench/cache/
+# alignment-bench: the English test songs (JamendoLyrics, jamendo.py).
+services/alignment-bench/data/
 services/alignment-bench/*.log
 # wrangler pages dev: its local state, and the Function's variables (secrets, like .env).
 .wrangler/
