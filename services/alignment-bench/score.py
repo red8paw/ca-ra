@@ -1,4 +1,4 @@
-"""The evaluation (D84), the same for every solution.
+"""How the flow's word times are scored (docs/evaluation.md).
 
 Reference: the line start times in each .flac's SYNCEDLYRICS tag (LRC, made by people). They time
 line starts only, so the accuracy numbers are about the first word of each line. Some references are
@@ -17,20 +17,16 @@ from statistics import median
 
 import numpy as np
 
-from check import lines_to_check
+from align import FRAME_SECONDS, Timing
 from text import clean, key
-
-Timing = tuple[float, float] | None  # (start, end) in seconds; None: the solution couldn't time it
+from verify import lines_to_check
 
 LRC_LINE = re.compile(r"^\[(\d+):(\d+(?:\.\d+)?)\](.*)$")
 HITS = (0.3, 0.5, 1.0)
 # A line this far off (or untimed) is lost: the viewer sees the wrong line, not a late one.
 LOST_SECONDS = 2.0
-# 4+ words starting this close: the aligner lost the singer and squeezed the words (docs/alignment.md, B).
+# 4+ words starting this close: the aligner lost the singer and squeezed the words.
 PILEUP_WORDS, PILEUP_SECONDS = 4, 0.08
-FRAME_SECONDS = 0.02
-# Voiced: within this many dB of the song's loud level (its 95th percentile frame).
-VOICED_DB = 30
 # A word with less than this share of voiced frames sits in silence.
 SILENT_SHARE = 0.2
 
@@ -68,14 +64,6 @@ def reference_starts(
     ]
 
 
-def voiced_frames(audio: np.ndarray, rate: int = 16000) -> np.ndarray:
-    """One bool per 20 ms frame: is the voice loud enough to be singing?"""
-    size = int(rate * FRAME_SECONDS)
-    frames = audio[: len(audio) // size * size].reshape(-1, size)
-    db = 10 * np.log10(np.mean(frames**2, axis=1) + 1e-12)
-    return db >= np.percentile(db, 95) - VOICED_DB
-
-
 def pileup_words(flat: list[Timing]) -> int:
     """Words in runs of PILEUP_WORDS+ whose starts come under PILEUP_SECONDS apart. Starts, not
     durations: CTC gives a held word a short span, which is fine once its end is stretched."""
@@ -111,10 +99,10 @@ def score_song(
     sure: list[list[float | None]] | None = None,
     truth: list[tuple[float, float]] | None = None,
 ) -> dict:
-    """sure: the solution's confidence per word, if it gives one (for the verification columns).
-    truth: every word's (start, end), if the song has word times."""
+    """sure: the aligner's confidence per word (for the verification columns). truth: every word's
+    (start, end), if the song has word times."""
     flat = [timing for line in timings for timing in line]
-    assert len(flat) == sum(len(line) for line in lines), "a solution must time every lyrics word"
+    assert len(flat) == sum(len(line) for line in lines), "one timing per lyrics word"
     raw = [
         None if flat[index] is None else flat[index][0] - start
         for start, index in reference_starts(reference, lines)
@@ -182,7 +170,7 @@ def word_metrics(songs: list[dict]) -> dict:
 
 
 def verification(songs: list[dict]) -> dict:
-    """How far the solution's own confidence can be trusted (check.lines_to_check): songs with no line to
+    """How far the aligner's own confidence can be trusted (verify.lines_to_check): songs with no line to
     check would be published as they are, so a lost line in one of them is a false OK."""
     if not songs or any(song["to check"] is None for song in songs):
         return {"auto-OK": None, "false OK": None, "lines to check": None}

@@ -1,5 +1,4 @@
-# Every aligner the bench compares, in one env (D84). Its own env, so the worker's ca-ra-models stays
-# as it is until a solution is chosen.
+# The flow's env. Its own, so the worker's ca-ra-models stays as it is while the flow is a bench.
 name: ca-ra-alignment
 channels:
   - conda-forge
@@ -10,10 +9,6 @@ dependencies:
       - --extra-index-url https://download.pytorch.org/whl/cu128
       - torch==2.8.0
       - torchaudio==2.8.0
-      - soundfile==0.13.1
-      # The baseline: the worker's aligner (D48).
-      - stable-ts==2.19.1
-      - openai-whisper==20250625
-      # wav2vec2 CTC models.
+      # The Vietnamese model (wav2vec2 CTC) and its tokenizer; brings huggingface_hub.
       - transformers==4.57.6
       - pytest==9.2.0

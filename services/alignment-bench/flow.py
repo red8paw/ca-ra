@@ -1,50 +1,35 @@
-"""The whole alignment flow for one song, as the song pipeline would run it (D84):
+"""The alignment flow for one song: lyrics and stems in, word times or a lyrics error out.
 
-  1. language     from the lyrics text (Vietnamese marks or not)
-  2. lyrics check what is heard against the lyrics, then Claude (lyrics_eval.CHECKERS["ctc3_claude"]):
-                  specific errors → status "lyrics", no karaoke
-  3. alignment    CTC forced alignment over the whole song, on the vocals and the mix, letters less
-                  likely where the vocals are silent (solutions/ctc.py)
-  4. finish       untimed words filled, held words lit until the voice stops
-  5. verify       lines the aligner is unsure of → status "check"; none → status "ok"
+  1. language      from the lyrics text (text.language)
+  2. lyrics check  what is heard against the lyrics, then Claude (lyrics_check.py): errors → "lyrics"
+  3. alignment     CTC forced alignment, the language's model, both stems, silence (align.py)
+  4. finish        untimed words filled, held words lit until the voice stops (finish.py)
+  5. verify        lines the aligner is unsure of → "check"; none → "ok" (verify.py)
+
+Why each step, and its limits: docs/solution.md.
 """
 
-from check import lines_to_check
+import align
+import lyrics_check
 from finish import fill_untimed, stretch_ends
-from score import voiced_frames
-from solutions import ctc
 from text import language, regroup
-
-# The acoustic model per lyrics language (solutions/ctc.py MODELS), chosen on the bench.
-MODEL = {"vi": "vi", "en": "en"}
-# Log penalty on letters in silent frames: best on both languages (bench: 2, 3, 5 tried).
-SILENCE = 3
+from verify import lines_to_check
 
 
-def load(check_lyrics=None):
-    """check_lyrics(song, lines) → reports, or None to skip step 2 (lyrics_eval.CHECKERS)."""
-    aligners = {name: ctc.load(stems=("vocals", "original"), model=name, silence=SILENCE) for name in set(MODEL.values())}
+def load(check_lyrics: bool = True):
+    """run(audio, lines) → {"status": "lyrics", "errors"} or {"status": "ok" | "check", "lines": word
+    times by line, "sure": confidences, "check": line indices}. check_lyrics=False: steps 3 to 5 only
+    (the bench scores the alignment on right lyrics)."""
+    aligners = {name: align.load(name) for name in align.MODELS}
 
-    def run(song: dict, audio, lines: list[list[str]]) -> dict:
-        reports = check_lyrics(song, lines) if check_lyrics else []
-        if reports:
-            return {"status": "lyrics", "errors": reports}
-        timings, sure = aligners[MODEL[language(lines)]](audio, lines)
+    def run(audio, lines: list[list[str]]) -> dict:
+        lang = language(lines)
+        if check_lyrics and (errors := lyrics_check.check(audio, lines, lang)):
+            return {"status": "lyrics", "errors": errors}
+        timings, sure = aligners[lang](audio, lines)
         flat = fill_untimed([t for line in timings for t in line])
-        timings = regroup(stretch_ends(flat, voiced_frames(audio("vocals"))), lines)
+        timings = regroup(stretch_ends(flat, align.voiced_frames(audio("vocals"))), lines)
         check = lines_to_check(timings, sure)
         return {"status": "check" if check else "ok", "lines": timings, "sure": sure, "check": check}
 
     return run
-
-
-def as_solution():
-    """The flow as a bench solution (no lyrics check): its timings and confidences."""
-    run = load()
-
-    def align(audio, lines: list[list[str]]):
-        result = run({}, audio, lines)
-        return result["lines"], result["sure"]
-
-    return align
-

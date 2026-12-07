@@ -1,22 +1,16 @@
-"""The alignment bench (D84): run a solution on the test songs, then score every run the same way. The
-songs: the library's (Vietnamese, song-library, D83) and JamendoLyrics' English ones (jamendo.py).
+"""The alignment bench: runs the flow (flow.py) on the test songs and scores it (docs/evaluation.md). The
+songs: the library's (Vietnamese, song-library) and JamendoLyrics' English ones (jamendo.py).
 
-  lyrics [song filter]              checks the lyrics against what the model hears (check.py)
-  emissions <model> [song filter]   fills the model's emission cache for both stems (solutions/ctc.py)
-  run <solution> [song filter]      results/<solution>/<song>.json (skips songs done with these lyrics)
-  score [solution ...]              the results table, one row per solution; with names, only those
-                                    on the songs all of them ran
-  songs <solution>                  one row per song, worst first
-  lines <solution> <song filter>    line by line: the reference time against the solution's
+  lyrics [song filter]             the lyrics check (step 2) on each song: its reports
+  emissions <vi|en> [song filter]  fills the model's emission cache for both stems (align.py)
+  run [song filter]                steps 3 to 5 → results/<song>.json (skips songs done with these lyrics)
+  score                            the results table, one column per language
+  songs                            one row per song, worst first
+  lines <song filter>              line by line: the reference time against the flow's
 
 A song filter is a regular expression on the song id.
-
-A solution is solutions/<name>.py with load() → align(stems, lines) → one Timing per lyrics word, or
-(timings, confidences) with a 0–1 confidence per word; stems("vocals" | "original") gives that file as
-16 kHz mono.
 """
 
-import importlib
 import json
 import os
 import re
@@ -27,18 +21,18 @@ from pathlib import Path
 
 import numpy as np
 
-from check import compare, heard_words
+import align
+import flow
+import lyrics_check
 from jamendo import JAMENDO
-from score import is_lost, parse_lrc, reference_starts, score_song, summary, voiced_frames
-from solutions import ctc
-from text import lyric_lines, regroup
+from score import is_lost, parse_lrc, reference_starts, score_song, summary
+from text import lyric_lines
 
 HERE = Path(__file__).parent
 LIBRARY = HERE.parent / "song-library" / "library"
 RESULTS = HERE / "results"
 # Per song: the reference read from the .flac and the voiced frames, so a score needs no audio.
 CACHE = HERE / "cache"
-RATE = 16000
 # References made for another recording: their times drift against the singing, so no offset fits.
 # Checked against what the model hears (bench.py lyrics, heard words with times).
 BAD_REFERENCES = {
@@ -91,7 +85,7 @@ def audio(song: dict, stem: str = "vocals") -> np.ndarray:
     """16 kHz mono float32, what every model here takes."""
     raw = subprocess.run(
         ["ffmpeg", "-v", "error", "-i", str(song["dir"] / f"{stem}.m4a")]
-        + ["-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"],
+        + ["-ac", "1", "-ar", str(align.RATE), "-f", "f32le", "-"],
         check=True,
         capture_output=True,
     ).stdout
@@ -138,100 +132,68 @@ def voiced(song: dict) -> np.ndarray:
     cached = CACHE / f"{song['id']}.voiced.npy"
     if not cached.is_file():
         CACHE.mkdir(exist_ok=True)
-        np.save(cached, voiced_frames(audio(song), RATE))
+        np.save(cached, align.voiced_frames(audio(song)))
     return np.load(cached)
 
 
-def check_song(song: dict, model) -> dict:
-    """check.compare for one song: the model's transcript against its own placing of the lyrics."""
-    log_probs, tokens = model
-    emission = log_probs(audio(song))
-    names = {i: letter for letter, i in tokens.letters.items()} | {tokens.separator: "|"}
-    heard = heard_words(emission.argmax(-1).tolist(), names, tokens.blank, ctc.FRAME / RATE)
-    lines = lyrics(song)
-    timings = regroup(ctc.viterbi(emission, [w for line in lines for w in line], tokens)[0], lines)
-    return compare(lines, timings, heard) | {"timings": timings}
-
-
 def lyrics_command(match: str) -> None:
-    chosen = songs(match)
-    model = ctc.load_model()
-    if len(chosen) == 1:
-        result = check_song(chosen[0], model)
-        for line, alike, line_timings in zip(lyrics(chosen[0]), result["lines"], result["timings"]):
-            start = next((f"{t[0]:6.1f}" for t in line_timings if t), "     –")
-            print(f"{start}  {alike:4.0%}  {' '.join(line)}")
-        for start, _, words in result["extra"]:
-            print(f"heard at {start:.1f} s, in no lyrics line: {words}")
-        return
-    rows = []
-    for song in chosen:
-        result = check_song(song, model)
-        alike = result["lines"]
-        rows.append([song["id"][:40], sum(alike) / (len(alike) or 1), sum(a < 0.5 for a in alike)])
-        rows[-1].append(len(result["extra"]))
-    rows.sort(key=lambda row: row[1])
-    print(table(["song", "lines alike", "lines <50%", "extra runs"], rows))
+    for song in songs(match):
+        lines = lyrics(song)
+        reports = lyrics_check.check(lambda stem: audio(song, stem), lines, song["language"])
+        print(f"{song['id']}: {len(reports)} reports", flush=True)
+        for report in reports:
+            text = "" if report["line"] is None else f"  {' '.join(lines[report['line']])}"
+            print(f"  {report['start']:7.1f} s  {report['why']}{text}")
 
 
-def stale(name: str, song: dict) -> bool:
+def stale(song: dict) -> bool:
     """No result yet, or one made from other lyrics."""
-    file = RESULTS / name / f"{song['id']}.json"
+    file = RESULTS / f"{song['id']}.json"
     if not file.is_file():
         return True
     done = json.loads(file.read_text(encoding="utf-8"))["lines"]
     return [[w["word"] for w in line] for line in done] != lyrics(song)
 
 
-def run(name: str, match: str) -> None:
-    align = importlib.import_module(f"solutions.{name}").load()
-    todo = [song for song in songs(match) if stale(name, song)]
+def run(match: str) -> None:
+    run_flow = flow.load(check_lyrics=False)
+    todo = [song for song in songs(match) if stale(song)]
     for n, song in enumerate(todo, 1):
         print(f"== {n}/{len(todo)} {song['id']}", flush=True)
         lines = lyrics(song)
         start = time.monotonic()
-        timings = align(lambda stem: audio(song, stem), lines)
+        done = run_flow(lambda stem: audio(song, stem), lines)
         seconds = round(time.monotonic() - start, 1)
-        timings, sure = timings if isinstance(timings, tuple) else (timings, None)
         result: dict = {"seconds": seconds, "lines": []}
-        for n, (line, line_timings) in enumerate(zip(lines, timings, strict=True)):
+        for line, timings, sure in zip(lines, done["lines"], done["sure"], strict=True):
             result["lines"].append(
                 [
-                    {"word": word, "start": t and round(t[0], 3), "end": t and round(t[1], 3)}
-                    for word, t in zip(line, line_timings, strict=True)
+                    {"word": w, "start": round(t[0], 3), "end": round(t[1], 3), "sure": s and round(s, 3)}
+                    for w, t, s in zip(line, timings, sure, strict=True)
                 ]
             )
-            if sure:
-                for word, value in zip(result["lines"][-1], sure[n], strict=True):
-                    word["sure"] = value and round(value, 3)
-        out = RESULTS / name / f"{song['id']}.json"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(json.dumps(result, ensure_ascii=False) + "\n", encoding="utf-8")
+        RESULTS.mkdir(exist_ok=True)
+        (RESULTS / f"{song['id']}.json").write_text(json.dumps(result, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"   {seconds} s", flush=True)
 
 
-def load_result(name: str, song: dict) -> tuple[list[list[str]], list[list], float, list | None] | None:
-    """lines, timings, seconds, and the confidences if the solution gives them."""
-    file = RESULTS / name / f"{song['id']}.json"
-    if stale(name, song):
+def load_result(song: dict) -> tuple[list[list[str]], list[list], float, list] | None:
+    """lines, timings, seconds and confidences of the flow's last run on the song."""
+    if stale(song):
         return None
-    result = json.loads(file.read_text(encoding="utf-8"))
-    timings = [
-        [None if w["start"] is None else (w["start"], w["end"]) for w in line]
-        for line in result["lines"]
-    ]
-    has_sure = "sure" in result["lines"][0][0]
-    sure = [[w["sure"] for w in line] for line in result["lines"]] if has_sure else None
+    result = json.loads((RESULTS / f"{song['id']}.json").read_text(encoding="utf-8"))
+    timings = [[(w["start"], w["end"]) for w in line] for line in result["lines"]]
+    sure = [[w["sure"] for w in line] for line in result["lines"]]
     return lyrics(song), timings, result["seconds"], sure
 
 
-def scored(name: str) -> list[tuple[dict, dict]]:
-    """(song, score_song) for every song the solution has run on, but those with BAD_LYRICS."""
+def scored() -> list[tuple[dict, dict]]:
+    """(song, score_song) for every song the flow has run on, but those with BAD_LYRICS."""
     rows = []
     for song in songs():
         if song["id"] in BAD_LYRICS:
             continue
-        if loaded := load_result(name, song):
+        if loaded := load_result(song):
             lines, timings, seconds, sure = loaded
             score = score_song(reference(song), lines, timings, voiced(song), sure, truth(song))
             rows.append((song, score | {"seconds": seconds}))
@@ -257,34 +219,23 @@ def table(header: list[str], rows: list[list[object]]) -> str:
     )
 
 
-def score_command(chosen: list[str]) -> None:
-    """One table per language; English adds the word metrics. chosen: only these solutions, on only the
-    songs all of them ran (a slow solution runs on part of the songs)."""
-    names = sorted(p.name for p in RESULTS.iterdir() if p.is_dir()) if RESULTS.is_dir() else []
-    names = [name for name in names if name in chosen] if chosen else names
-    columns = ["songs", "lines", "hit@0.3", "hit@0.5", "hit@1.0", "lost", "clean songs", "last line"]
-    columns += ["median", "p90", "offset", "big offsets", "untimed", "pileup", "silent"]
-    columns += ["auto-OK", "false OK", "lines to check"]
-    by_name = {name: scored(name) for name in names}
-    if chosen:
-        common = set.intersection(*({song["id"] for song, _ in rows} for rows in by_name.values()))
-        by_name = {name: [(song, sc) for song, sc in rows if song["id"] in common] for name, rows in by_name.items()}
-    for language, extra in [("vi", []), ("en", ["AAE", "PCO", "word p90"])]:
-        rows = []
-        for name in names:
-            scores = [score for song, score in by_name[name] if song["language"] == language]
-            if scores:
-                row = summary(scores)
-                seconds = sum(score["seconds"] for score in scores) / len(scores)
-                rows.append([name, *[row[c] for c in extra + columns], seconds])
-        if rows:
-            print(f"\n{language}\n")
-            print(table(["solution", *extra, *columns, "s/song"], rows))
+def score_command() -> None:
+    """One column per language; the word columns need word truth (English)."""
+    measures = ["songs", "lines", "hit@0.3", "hit@0.5", "hit@1.0", "lost", "clean songs", "last line"]
+    measures += ["median", "p90", "offset", "big offsets", "untimed", "pileup", "silent"]
+    measures += ["auto-OK", "false OK", "lines to check", "AAE", "PCO", "word p90", "s/song"]
+    columns = {}
+    for language in ("vi", "en"):
+        scores = [score for song, score in scored() if song["language"] == language]
+        if scores:
+            columns[language] = summary(scores) | {"s/song": sum(s["seconds"] for s in scores) / len(scores)}
+    rows = [[m, *[fmt(m, column[m]) for column in columns.values()]] for m in measures]
+    print(table(["", *columns], rows))
 
 
-def songs_command(name: str) -> None:
+def songs_command() -> None:
     rows = []
-    for song, score in scored(name):
+    for song, score in scored():
         errors = score["errors"]
         hits = sum(e is not None and abs(e) <= 0.5 for e in errors)
         lost = sum(is_lost(e) for e in errors)
@@ -295,13 +246,11 @@ def songs_command(name: str) -> None:
     print(table(["song", "lines", "hit@0.5", "lost", "last line", "untimed", "pileup", "silent"], rows))
 
 
-def lines_command(name: str, match: str) -> None:
+def lines_command(match: str) -> None:
     song = songs(match)[0]
-    lines, timings, _, _ = load_result(name, song)
+    lines, timings, _, _ = load_result(song)
     if truth(song):
         print("word truth: AAE and PCO in the score table")
-    flat = [t for line in timings for t in line]
-    words = [w for line in lines for w in line]
     starts = dict((index, start) for start, index in reference_starts(reference(song), lines))
     # As the score does: each song's errors after its median offset.
     offset = score_song(reference(song), lines, timings, voiced(song))["offset"]
@@ -309,14 +258,11 @@ def lines_command(name: str, match: str) -> None:
     index = 0
     for line, line_timings in zip(lines, timings):
         first = line_timings[0]
-        got = "  –  " if first is None else f"{first[0]:6.2f}"
         ref = starts.get(index)
-        error = "" if ref is None or first is None else f"{first[0] - ref - offset:+6.2f}"
+        error = "" if ref is None else f"{first[0] - ref - offset:+6.2f}"
         ref_text = "" if ref is None else f"{ref:6.2f}"
-        untimed = sum(t is None for t in line_timings)
-        print(f"{ref_text:>7} {got:>7} {error:>7}  {' '.join(line)[:60]}{f'  [{untimed} untimed]' if untimed else ''}")
+        print(f"{ref_text:>7} {first[0]:7.2f} {error:>7}  {' '.join(line)[:60]}")
         index += len(line)
-    assert index == len(flat) == len(words)
 
 
 if __name__ == "__main__":
@@ -326,18 +272,18 @@ if __name__ == "__main__":
         case ["lyrics", *rest]:
             lyrics_command(rest[0] if rest else "")
         case ["emissions", model, *rest]:
-            log_probs, _ = ctc.load_model(model)
+            log_probs, _ = align.load_model(model)
             for song in songs(rest[0] if rest else ""):
-                for stem in ("vocals", "original"):
+                for stem in align.STEMS:
                     log_probs(audio(song, stem))
                 print(song["id"], flush=True)
-        case ["run", name, *rest]:
-            run(name, rest[0] if rest else "")
-        case ["score", *chosen]:
-            score_command(chosen)
-        case ["songs", name]:
-            songs_command(name)
-        case ["lines", name, song_match]:
-            lines_command(name, song_match)
+        case ["run", *rest]:
+            run(rest[0] if rest else "")
+        case ["score"]:
+            score_command()
+        case ["songs"]:
+            songs_command()
+        case ["lines", song_match]:
+            lines_command(song_match)
         case _:
             sys.exit(__doc__)

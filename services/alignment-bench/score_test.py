@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+from align import voiced_frames
 from score import (
     parse_lrc,
     pileup_words,
@@ -8,7 +9,6 @@ from score import (
     score_song,
     silent_words,
     summary,
-    voiced_frames,
 )
 from text import lyric_lines
 

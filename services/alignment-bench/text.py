@@ -1,8 +1,7 @@
-"""Lyrics text: the words a solution must time, and the key that matches a word across texts."""
+"""Lyrics text: the words to time, the key that matches a word across texts, and step 1 (language)."""
 
 import re
 import unicodedata
-from difflib import SequenceMatcher
 
 # Lyrics sites hide look-alike letters from other alphabets in their text ("mâу" with a Cyrillic у).
 LOOKALIKES = str.maketrans({"у": "y", "Ϲ": "C", "Ѕ": "S", "Ð": "Đ", "с": "c", "о": "o", "а": "a", "е": "e"})
@@ -50,31 +49,6 @@ def language(lines: list[list[str]]) -> str:
     words = [word for line in lines for word in line]
     marked = sum(any(ch in VIETNAMESE_MARKS for ch in word.lower()) for word in words)
     return "vi" if marked >= 0.2 * len(words) else "en"
-
-
-def retime(
-    timed: list[tuple[str, float, float]], lines: list[list[str]]
-) -> list[list[tuple[float, float] | None]]:
-    """A solution's own words (split its own way) → one timing per lyrics word, matched letter by
-    letter. A lyrics word with no matched letter, or no duration, is untimed (None)."""
-    letters, owners = [], []
-    for index, (word, _, _) in enumerate(timed):
-        letters += key(word)
-        owners += [index] * len(key(word))
-    lyric_letters, lyric_owners = [], []
-    for index, word in enumerate(word for line in lines for word in line):
-        lyric_letters += key(word)
-        lyric_owners += [index] * len(key(word))
-    found: dict[int, list[int]] = {}
-    for block in SequenceMatcher(None, lyric_letters, letters, autojunk=False).get_matching_blocks():
-        for k in range(block.size):
-            found.setdefault(lyric_owners[block.a + k], []).append(owners[block.b + k])
-    flat = []
-    for index in range(sum(len(line) for line in lines)):
-        sources = [timed[i] for i in found.get(index, [])]
-        start, end = (min(s[1] for s in sources), max(s[2] for s in sources)) if sources else (0, 0)
-        flat.append((start, end) if end > start else None)
-    return regroup(flat, lines)
 
 
 def regroup(flat: list, lines: list[list[str]]) -> list[list]:

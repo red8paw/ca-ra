@@ -1,11 +1,11 @@
-"""Makes an aligner's word times ready for the karaoke: every word timed, and a held word lit until the
-voice stops."""
+"""Step 4: the aligner's word times made ready for the karaoke: every word timed, and a held word lit
+until the voice stops."""
 
 import numpy as np
 
-from score import FRAME_SECONDS, Timing
+from align import FRAME_SECONDS, Timing
 
-# A word is lit at most this long: longer is a pause, not a held note ("Đường" 3.8 s, docs/alignment.md).
+# A word is lit at most this long: longer is a pause, not a held note ("Đường" held 3.8 s).
 MAX_WORD_SECONDS = 4.0
 # An untimed word with no timed neighbour on one side gets this long.
 GUESS_SECONDS = 0.3
