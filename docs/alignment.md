@@ -1,11 +1,7 @@
 # Alignment quality
 
-How well the song-worker's word timings (stable-ts) match the singing, and what is fixed. The pipeline itself is in
-[`decisions/song-pipeline.md`](decisions/song-pipeline.md).
-
-**2026-12-07:** the alignment bench (D84, [`services/alignment-bench`](../services/alignment-bench/README.md))
-measured stable-ts against CTC aligners on 65 Vietnamese and 20 English songs: 6% of Vietnamese lines lost against
-under 1% with the bench's flow, 21% of English lines against 2%. The plan below is replaced by it.
+How well the word timings match the singing, what is fixed, and the plan to make it better. The pipeline itself is
+in [`decisions/song-pipeline.md`](decisions/song-pipeline.md).
 
 ## State (2026-11-19)
 
@@ -48,11 +44,26 @@ Pile-ups (B), worst first, % of lines (2026-11-19):
 Sung, no lyric (D): Adam Levine – No One Else Like You (the ending, 2:57–3:21, dropped); Lope Dope – Fuu Và Biển
 (3:42–4:18) and Vũ Thanh Vân – Em Không (40 s after 4:52): LRCLIB's text likely misses a part.
 
-## Next
+## Plan
 
-1. Sam decides the flow (D84, `alignment-bench/flow.py`); then larger samples for the Claude and Whisper checks.
-2. A lyrics check that finds wrong words in English songs (open, see the bench's README).
-3. Add the flow to `song-library` (D83) as its alignment step, with the status and the lines to check per song.
+Sam, 2026-11-16: the app comes first; this is next after it.
+
+1. **Sample set:** the 32 songs we have (Vietnamese and English; ballads with held notes, fast parts, long intros,
+   backing vocals). Add rap, a duet and a count-in if missing.
+2. **Reference timings:** re-tap (D51) every line of about 5 songs by ear. Without them we can only find anomalies,
+   not measure accuracy.
+3. **Evaluation script**, the same for every run, written before any tuning, in the repo:
+   - anomalies on every song: split lines (gap > 3 s inside a line), pile-ups (4+ words in a row under 80 ms), words
+     over 2.5 s, lines over 12 s, dropped words, overlaps;
+   - accuracy on the reference songs: median and 90th percentile error of word starts (goal: ±100 ms);
+   - one row per run in a results table: settings → numbers.
+4. **Tuning loop on the GPU PC** until the numbers stop improving. Reuse the separated vocals (~30 s per song to
+   align); only a demucs change needs the audio step again. Try stable-ts settings (VAD, silence suppression,
+   `max_word_dur`, `token_step`, the model, or whisperx) and post-processing in `karaoke.py` separately. First target:
+   pile-ups at backing vocals.
+5. **Re-align every song** (queue an `alignment` job per song), check the songs that changed most, and re-publish.
+
+Then: add the chosen settings to `song-pipeline.md` (D48), and revisit D41 ("revisit with real data").
 
 ## How it was measured
 

@@ -1,0 +1,6 @@
+# Each run's timings, and the caches (model outputs, references, Claude's answers).
+results/
+cache/
+# The English test songs (JamendoLyrics, jamendo.py).
+data/
+*.log
