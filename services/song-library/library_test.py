@@ -169,17 +169,23 @@ def test_summary_lists_the_songs_that_need_a_person(library_dir: Path) -> None:
     ]
 
 
-ENV = {"S3_ENDPOINT": "https://s3.example.com", "S3_BUCKET": "songs", "S3_PROFILE": "nas"}
+ENV = {
+    "AWS_ENDPOINT_URL": "https://s3.example.com",
+    "AWS_DEFAULT_REGION": "garage",
+    "AWS_ACCESS_KEY_ID": "id",
+    "AWS_SECRET_ACCESS_KEY": "secret",
+    "S3_BUCKET": "songs",
+}
 
 
 def test_load_env_reads_the_file_and_the_environment_wins(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     file = tmp_path / ".env"
-    file.write_text("# a comment\nS3_BUCKET = songs\nS3_PROFILE=nas\n", encoding="utf-8")
-    monkeypatch.setenv("S3_PROFILE", "other")
+    file.write_text("# a comment\nS3_BUCKET = songs\nAWS_DEFAULT_REGION=garage\n", encoding="utf-8")
+    monkeypatch.setenv("AWS_DEFAULT_REGION", "other")
     env = load_env(file)
-    assert (env["S3_BUCKET"], env["S3_PROFILE"]) == ("songs", "other")
+    assert (env["S3_BUCKET"], env["AWS_DEFAULT_REGION"]) == ("songs", "other")
 
 
 def test_cover_command_fits_600_px() -> None:
@@ -189,10 +195,8 @@ def test_cover_command_fits_600_px() -> None:
 
 
 def test_sync_command_sends_the_song_files_only() -> None:
-    command = sync_command(Path("library/X1"), "X1", ENV)
+    command = sync_command(Path("library/X1"), "X1", "songs")
     assert command[:5] == ["aws", "s3", "sync", str(Path("library/X1")), "s3://songs/X1/"]
-    assert command[command.index("--endpoint-url") + 1] == "https://s3.example.com"
-    assert command[command.index("--profile") + 1] == "nas"
     # Everything is excluded, then each upload included: lyrics.txt, status.json and tmp/ stay here.
     assert command[command.index("--exclude") + 1] == "*"
     included = [command[i + 1] for i, arg in enumerate(command) if arg == "--include"]
@@ -214,8 +218,11 @@ def test_upload_step_sends_ok_songs_only_and_makes_their_cover(
         monkeypatch.setenv(name, value)
     calls = []
 
-    def run(command: list[str], check: bool) -> None:
+    def run(command: list[str], check: bool, env: dict[str, str] | None = None) -> None:
         calls.append(command[0])
+        # The keys reach the AWS CLI through its environment, never the command line.
+        assert command[0] != "aws" or (env and env["AWS_SECRET_ACCESS_KEY"] == "secret")
+        assert "secret" not in command
         if command[0] == "ffmpeg":
             Path(command[-1]).write_bytes(b"jpg")
 
@@ -235,5 +242,5 @@ def test_upload_step_needs_the_settings(
     monkeypatch.setattr(library, "ENV_FILE", tmp_path / "none")
     for name in ENV:
         monkeypatch.delenv(name, raising=False)
-    with pytest.raises(SystemExit, match="S3_ENDPOINT, S3_BUCKET, S3_PROFILE"):
+    with pytest.raises(SystemExit, match="AWS_ENDPOINT_URL, AWS_DEFAULT_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, S3_BUCKET"):
         library.upload_step()

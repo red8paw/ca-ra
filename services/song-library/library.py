@@ -29,8 +29,14 @@ STEMS = {"Vocals": "vocals", "Instrumental": "instrumental"}
 FILES = ["original", *STEMS.values()]
 BITRATE = "256k"
 ENV_FILE = HERE / ".env"
-# Any S3 API (D83: Sam's NAS); the keys come from the AWS CLI profile.
-S3_SETTINGS = ("S3_ENDPOINT", "S3_BUCKET", "S3_PROFILE")
+# Any S3 API (D83: Sam's NAS). The AWS_ names are the AWS CLI's own: it reads them from its environment.
+S3_SETTINGS = (
+    "AWS_ENDPOINT_URL",
+    "AWS_DEFAULT_REGION",
+    "AWS_ACCESS_KEY_ID",
+    "AWS_SECRET_ACCESS_KEY",
+    "S3_BUCKET",
+)
 # vocals.m4a too, though the app never plays it (D42): Sam's choice, a copy off this PC.
 UPLOADS = [*(f"{name}.m4a" for name in FILES), "karaoke.json", "cover.jpg"]
 # The app shows covers as thumbnails; the albums' are 3000 px, up to 4 MB.
@@ -283,11 +289,10 @@ def cover_command(source: Path, out: Path) -> list[str]:
     return ["ffmpeg", "-v", "error", "-y", "-i", str(source), "-vf", fit, "-q:v", "3", str(out)]
 
 
-def sync_command(folder: Path, song_id: str, env: dict[str, str]) -> list[str]:
+def sync_command(folder: Path, song_id: str, bucket: str) -> list[str]:
     # sync sends only new or changed files: a song aligned again sends its new karaoke.json.
     return (
-        ["aws", "s3", "sync", str(folder), f"s3://{env['S3_BUCKET']}/{song_id}/", "--no-progress"]
-        + ["--profile", env["S3_PROFILE"], "--endpoint-url", env["S3_ENDPOINT"], "--exclude", "*"]
+        ["aws", "s3", "sync", str(folder), f"s3://{bucket}/{song_id}/", "--no-progress", "--exclude", "*"]
         + [arg for name in UPLOADS for arg in ("--include", name)]
     )
 
@@ -312,7 +317,8 @@ def upload_step() -> None:
                 # Into a temporary name first, so a stopped run never leaves half a cover that looks done.
                 subprocess.run(cover_command(Path(song["cover"]), folder / "cover.tmp.jpg"), check=True)
                 (folder / "cover.tmp.jpg").replace(cover)
-            subprocess.run(sync_command(folder, song["id"], env), check=True)
+            # The endpoint and the keys reach the AWS CLI through its environment, never its arguments.
+            subprocess.run(sync_command(folder, song["id"], env["S3_BUCKET"]), check=True, env=env)
         except (subprocess.CalledProcessError, FileNotFoundError) as error:
             failed.append(f"{song['id']}: {error}")
     print(f"{len(songs) - len(failed)} ok songs in s3://{env['S3_BUCKET']}/")

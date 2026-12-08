@@ -35,8 +35,9 @@ ffmpeg on PATH. `align` uses alignment-bench's env, `ca-ra-alignment` (see [its 
 and the Claude CLI (the lyrics check asks Claude about the lines it reports; answers are cached). The first `separate` downloads the model (900 MB) into `models/` (not in git); to skip that, copy
 `mel_band_roformer_karaoke_gabox_v2.ckpt` from `../separation-bench/models/`.
 
-`upload` uses the AWS CLI. Copy `.env.example` to `.env` in this folder and set the NAS endpoint, the bucket and the
-AWS CLI profile that has the NAS keys (`aws configure --profile <name>`).
+`upload` uses the AWS CLI. Copy `.env.example` to `.env` in this folder and set the NAS endpoint, region, keys and
+bucket. The `AWS_` names are the AWS CLI's own; `upload` passes them to it through its environment, so no AWS CLI
+profile is needed.
 
 ## Run
 

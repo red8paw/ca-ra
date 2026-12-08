@@ -154,8 +154,9 @@ LOCKED`) and: (1) runs the step in an empty temp folder; (2) uploads the files; 
 - **Upload to Sam's NAS** (Sam, 2026-12-08; it replaces R2, D81 changes when the app reads from it): an S3 API (Garage),
   at `<ISRC>/<file>` as in D81. `aws s3 sync` of `original.m4a`, `instrumental.m4a`, `vocals.m4a` (not played, D42;
   Sam's choice, a copy off the PC), `karaoke.json` and `cover.jpg` (the album's, fit in 600 × 600 px by ffmpeg: the
-  albums' are 3000 px, up to 4 MB; the app shows thumbnails). Endpoint, bucket and AWS CLI profile in
-  `services/song-library/.env`, so another S3 is one edit. The AWS CLI and ffmpeg are already here: no new
+  albums' are 3000 px, up to 4 MB; the app shows thumbnails). Endpoint, region, keys and bucket
+  in `services/song-library/.env` (Sam: one place, easy to switch), under the AWS CLI's own names; the keys reach it
+  through its environment, never its command line. The AWS CLI and ffmpeg are already here: no new
   dependency. Never deletes: the NAS rejects the AWS CLI's DELETE today (2026-12-08).
 - **Rejected:** extending `song-worker` (built around YouTube jobs in Supabase); BS-RoFormer for bolero songs (one
   model for now, Sam's call); LRCLIB (official lyrics are better); overlap 50 (about 3 times slower, for little gain).
