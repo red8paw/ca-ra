@@ -89,7 +89,7 @@ describe.each(backends)("$name", (backend) => {
       ["a published song", (a) => a.getSong(songIds.published)],
       ["its files", (a) => a.getPlaybackSources(songIds.published)],
       ["a new room", (a) => a.createRoom()],
-      ["a queue", (a) => a.listQueue(songIds.published)],
+      ["a queue", (a) => a.listQueue("00000000-0000-4000-8000-000000000000")],
     ])("can't read or call %s", async (_, call) => {
       await expect(call(api.signedOut)).rejects.toMatchObject({ code: "unauthenticated" });
     });

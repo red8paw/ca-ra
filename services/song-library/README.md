@@ -52,7 +52,7 @@ pnpm --filter @ca-ra/song-library separate     # about 6 to 7 min per song on an
 pnpm --filter @ca-ra/song-library lyrics
 pnpm --filter @ca-ra/song-library align        # about 2 s per song once the models' output is cached
 pnpm --filter @ca-ra/song-library upload
-pnpm --filter @ca-ra/song-library publish
+pnpm --filter @ca-ra/song-library publish-songs
 ```
 
 Run `separate` and `align` in your own terminal: 73 songs take about 8 hours to separate.
