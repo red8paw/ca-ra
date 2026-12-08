@@ -1,10 +1,13 @@
 from pathlib import Path
 
+import json
+
 import pytest
 
-from library import encode_command, separate_command, to_song
+import library
+from library import encode_command, separate_command, summary, to_karaoke, to_song, to_status
 
-FILE = Path("F:/musics/04 - Em Gái Mưa.flac")
+FILE = Path("F:/cara-library/Mr. Siro, Hương Tràm/2017 - Em Gái Mưa/Mr. Siro, Hương Tràm - Em Gái Mưa.flac")
 
 
 @pytest.mark.parametrize(
@@ -16,24 +19,54 @@ FILE = Path("F:/musics/04 - Em Gái Mưa.flac")
     ],
 )
 def test_to_song_year(tags: dict, year: str | None) -> None:
-    assert to_song(FILE, {"duration": 1.0, "tags": tags})["year"] == year
+    assert to_song(FILE, {"duration": 1.0, "tags": tags | {"isrc": "X1"}})["year"] == year
 
 
 def test_to_song() -> None:
     probed = {
         "duration": 306.41,
-        "tags": {"title": "Em Gái Mưa", "artist": "Mr. Siro;Hương Tràm", "isrc": "X1"},
+        "tags": {"title": "Em Gái Mưa", "artist": "Mr. Siro;Hương Tràm", "isrc": " vna0m1715063 "},
     }
     assert to_song(FILE, probed) == {
-        "id": "04 - Em Gái Mưa",
+        "id": "VNA0M1715063",
         "file": str(FILE),
         "title": "Em Gái Mưa",
         "artist": "Mr. Siro;Hương Tràm",
         "album": None,
         "year": None,
         "duration_seconds": 306,
-        "isrc": "X1",
+        "cover": None,
     }
+
+
+def test_to_song_finds_the_album_cover(tmp_path: Path) -> None:
+    (tmp_path / "cover.jpg").write_bytes(b"")
+    song = to_song(tmp_path / "a.flac", {"duration": 1.0, "tags": {"isrc": "X1"}})
+    assert song["cover"] == str(tmp_path / "cover.jpg")
+
+
+@pytest.fixture
+def library_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.setattr(library, "LIBRARY", tmp_path / "library")
+    monkeypatch.setattr(library, "SONGS_JSON", tmp_path / "library" / "songs.json")
+    return tmp_path / "library"
+
+
+def test_songs_step_keys_by_isrc_and_skips_the_rest(
+    tmp_path: Path, library_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    isrcs = {"one": "X1", "copy": "x1", "none": ""}
+    for name in isrcs:
+        (tmp_path / "music" / "Artist" / name).mkdir(parents=True)
+        (tmp_path / "music" / "Artist" / name / f"{name}.flac").write_bytes(b"")
+    tags = {"title": "T", "artist": "A"}
+    monkeypatch.setattr(
+        library, "probe", lambda file: {"duration": 1.0, "tags": tags | {"isrc": isrcs[file.stem]}}
+    )
+    library.songs_step(tmp_path / "music")
+    songs = json.loads((library_dir / "songs.json").read_text(encoding="utf-8"))
+    # "copy" sorts before "one": the first file of an ISRC wins.
+    assert [(song["id"], Path(song["file"]).stem) for song in songs] == [("X1", "copy")]
 
 
 def test_separate_command_names_the_stems() -> None:
@@ -52,3 +85,75 @@ def test_encode_command_is_aac_256() -> None:
     assert command[command.index("-c:a") + 1] == "aac"
     assert command[command.index("-b:a") + 1] == "256k"
     assert command[-1] == "vocals.m4a"
+
+
+def test_to_karaoke() -> None:
+    lines = [["Em", "là"], ["mưa"]]
+    timings = [[(1.0, 1.5), (1.5, 2.0004)], [(3.0, 4.0)]]
+    assert to_karaoke(lines, timings) == {
+        "version": "2.0",
+        "words": [
+            {"text": "Em", "start": 1.0, "end": 1.5, "lineIndex": 0, "wordIndex": 0},
+            {"text": "là", "start": 1.5, "end": 2.0, "lineIndex": 0, "wordIndex": 1},
+            {"text": "mưa", "start": 3.0, "end": 4.0, "lineIndex": 1, "wordIndex": 0},
+        ],
+        "lines": [
+            {"text": "Em là", "start": 1.0, "end": 2.0, "wordStartIndex": 0, "wordEndIndex": 1},
+            {"text": "mưa", "start": 3.0, "end": 4.0, "wordStartIndex": 2, "wordEndIndex": 2},
+        ],
+    }
+
+
+def test_to_karaoke_rejects_lines_out_of_order() -> None:
+    with pytest.raises(ValueError, match="sorted"):
+        to_karaoke([["a"], ["b"]], [[(5.0, 6.0)], [(1.0, 2.0)]])
+
+
+LINES = [["Em", "là"], ["mưa"]]
+
+
+@pytest.mark.parametrize(
+    ("done", "status"),
+    [
+        ({"status": "ok", "check": []}, {"status": "ok", "check": []}),
+        (
+            {"status": "check", "check": [1]},
+            {"status": "check", "check": [{"line": 2, "text": "mưa"}]},
+        ),
+        (
+            {
+                "status": "lyrics",
+                "errors": [
+                    {"line": 0, "start": 12.34, "end": 13.0, "why": "wrong line"},
+                    {"line": None, "start": 40.0, "end": 44.0, "why": "missing words"},
+                ],
+            },
+            {
+                "status": "lyrics",
+                "errors": [
+                    {"start": 12.3, "why": "wrong line", "line": "Em là"},
+                    {"start": 40.0, "why": "missing words", "line": None},
+                ],
+            },
+        ),
+    ],
+)
+def test_to_status(done: dict, status: dict) -> None:
+    assert to_status(done, LINES) == status
+
+
+def test_summary_lists_the_songs_that_need_a_person(library_dir: Path) -> None:
+    statuses = {
+        "X1": {"status": "ok", "check": []},
+        "X2": {"status": "check", "check": [{"line": 2, "text": "mưa"}]},
+        "X3": {"status": "lyrics", "errors": [{"start": 40.0, "why": "missing words", "line": None}]},
+    }
+    for song_id, status in statuses.items():
+        (library_dir / song_id).mkdir(parents=True)
+        (library_dir / song_id / "status.json").write_text(json.dumps(status), encoding="utf-8")
+    songs = [{"id": i, "artist": "A", "title": "T"} for i in [*statuses, "X4"]]
+    assert summary(songs).splitlines() == [
+        "check   X2 A - T: line 2, mưa",
+        "lyrics  X3 A - T: 40.0 s, missing words",
+        "ok: 1, check: 1, lyrics: 1, not aligned: 1",
+    ]

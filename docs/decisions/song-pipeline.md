@@ -131,17 +131,24 @@ LOCKED`) and: (1) runs the step in an empty temp folder; (2) uploads the files; 
 ## D83 · The main pipeline: local `.flac` files (`song-library`)
 
 - Code: `services/song-library`.
-- Sam: the main pipeline, for real use, not the demo; local files only (another program gets them, so no YouTube
-  download); gabox v2 for separation; AAC 256 kbps; official lyrics only (the file's tag), missing ones added by hand;
-  alignment waits for an alignment bench; upload waits for Sam's own server. The name: Claude's recommendation,
-  accepted.
-- **Steps:** `songs` (the folder's `.flac` tags → `library/songs.json`), `separate`
-  (`mel_band_roformer_karaoke_gabox_v2`, overlap 16, D82 → wav → `original.m4a`, `vocals.m4a`,
-  `instrumental.m4a`), `lyrics` (the `LYRICS` tag → `lyrics.txt`). One command per step, run by hand; each skips what
+- Sam: the main pipeline, for real use, not the demo; local files only (Antra gets them into Sam's music library,
+  `{Artist}/{Year - Album}/` with a `cover.jpg`, so no YouTube download); gabox v2 for separation; AAC 256 kbps;
+  official lyrics only (the file's tag), missing ones added by hand; alignment-bench's flow for the word times; upload
+  and the database come later. The name: Claude's recommendation, accepted.
+- **A song is its ISRC** (Sam, 2026-12-08): every store release has one, and it names the recording, so the same
+  song on two albums is one song. File names repeat across albums. A file with no ISRC, or the same ISRC as another
+  file, is listed and skipped; other ids wait until such a song turns up.
+- **Steps:** `songs` (every `.flac` under the folder: its tags and its album's `cover.jpg` → `library/songs.json`),
+  `separate` (`mel_band_roformer_karaoke_gabox_v2`, overlap 16, D82 → wav → `original.m4a`, `vocals.m4a`,
+  `instrumental.m4a`), `lyrics` (the `LYRICS` tag → `lyrics.txt`), `align` (alignment-bench's `flow.py`, in its
+  `ca-ra-alignment` env → `karaoke.json` v2.0 and `status.json`). One command per step, run by hand; each skips what
   is done.
+- **Quality:** `status.json` says `ok`, `check` (lines the aligner is unsure of) or `lyrics` (the lyrics don't match
+  the singing: no `karaoke.json`). `check` and `lyrics` are the warnings: `align` lists them, and a person fixes
+  `lyrics.txt` (a newer `lyrics.txt` is aligned again). Which statuses upload is decided with the upload step.
 - **Audio:** AAC-LC 256 kbps with `+faststart`, one lossy encode from the lossless source or the model's wav.
 - **Lyrics:** the official lyrics in the file's tag. A song with none is listed; its `lyrics.txt` is added by hand and
   never overwritten.
-- **Its own folder per song** (`library/<file name>/`), no database: quality first, the app comes with upload.
+- **Its own folder per song** (`library/<ISRC>/`), no database: quality first, the app comes with upload.
 - **Rejected:** extending `song-worker` (built around YouTube jobs in Supabase); BS-RoFormer for bolero songs (one
   model for now, Sam's call); LRCLIB (official lyrics are better); overlap 50 (about 3 times slower, for little gain).

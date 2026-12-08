@@ -1,9 +1,10 @@
-"""The main song pipeline (D83): turns a folder of .flac files into the karaoke library, one step at a
-time. Each step skips what is already done, so a stopped run goes on where it was.
+"""The main song pipeline (D83): turns a music library of .flac files into the karaoke library, one step
+at a time. Each step skips what is already done, so a stopped run goes on where it was. <song> is its ISRC.
 
-  songs <folder>  library/songs.json: one entry per .flac, from its tags
+  songs <folder>  library/songs.json: one entry per .flac in the folder and its subfolders, from its tags
   separate        library/<song>/original.m4a, vocals.m4a, instrumental.m4a (gabox v2, AAC 256 kbps)
   lyrics          library/<song>/lyrics.txt, from the file's LYRICS tag; none → add it by hand
+  align           library/<song>/status.json (ok, check or lyrics) and karaoke.json (alignment-bench's flow)
 """
 
 import json
@@ -16,6 +17,8 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 LIBRARY = HERE / "library"
+# The alignment flow lives in the bench, where it is measured; align imports it from there.
+BENCH = HERE.parent / "alignment-bench"
 SONGS_JSON = LIBRARY / "songs.json"
 MODELS_DIR = HERE / "models"
 # D82: the karaoke model, so the backing vocals stay in the instrumental. Overlap 16 as in the bench.
@@ -44,16 +47,17 @@ def probe(file: Path) -> dict:
 
 def to_song(file: Path, probed: dict) -> dict:
     tags = probed["tags"]
+    cover = file.parent / "cover.jpg"
     return {
-        # The file name is unique in the folder; two songs can share a title (two singers).
-        "id": file.stem,
+        # D83: the ISRC names the recording; file names repeat across albums.
+        "id": tags["isrc"].strip().upper(),
         "file": str(file),
         "title": tags.get("title"),
         "artist": tags.get("artist"),
         "album": tags.get("album"),
         "year": tags.get("year") or tags.get("date", "")[:4] or None,
         "duration_seconds": round(probed["duration"]),
-        "isrc": tags.get("isrc"),
+        "cover": str(cover) if cover.is_file() else None,
     }
 
 
@@ -80,13 +84,26 @@ def load_songs() -> list[dict]:
 
 
 def songs_step(folder: Path) -> None:
-    files = sorted(folder.glob("*.flac"))
+    files = sorted(folder.rglob("*.flac"))
     if not files:
         sys.exit(f"No .flac files in {folder}")
-    songs = [to_song(file, probe(file)) for file in files]
-    for song in songs:
+    by_id: dict[str, dict] = {}
+    for file in files:
+        probed = probe(file)
+        # shortcut: a file with no ISRC is skipped; give it another id when one turns up.
+        if not probed["tags"].get("isrc", "").strip():
+            print(f"No ISRC tag, skipped: {file}")
+            continue
+        song = to_song(file, probed)
+        if song["id"] in by_id:
+            print(f"Same ISRC as {by_id[song['id']]['file']}, skipped: {file}")
+            continue
         if not song["title"] or not song["artist"]:
-            print(f"No title or artist tag: {song['id']}")
+            print(f"No title or artist tag: {file}")
+        if not song["cover"]:
+            print(f"No cover.jpg: {file}")
+        by_id[song["id"]] = song
+    songs = list(by_id.values())
     LIBRARY.mkdir(exist_ok=True)
     SONGS_JSON.write_text(json.dumps(songs, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{len(songs)} songs in {SONGS_JSON}")
@@ -138,6 +155,110 @@ def lyrics_step() -> None:
     print("\n".join(["No LYRICS tag (add lyrics.txt by hand):", *missing]) if missing else "Lyrics done.")
 
 
+def to_karaoke(lines: list[list[str]], timings: list[list[tuple[float, float]]]) -> dict:
+    """The flow's word times → karaoke.json v2.0, what the player reads (syncedLyricsSchema in lyrics-core)."""
+    words: list[dict] = []
+    out_lines: list[dict] = []
+    for line, line_timings in zip(lines, timings, strict=True):
+        first = len(words)
+        for index, (word, (start, end)) in enumerate(zip(line, line_timings, strict=True)):
+            words.append(
+                {
+                    "text": word,
+                    "start": round(float(start), 3),
+                    "end": round(float(end), 3),
+                    "lineIndex": len(out_lines),
+                    "wordIndex": index,
+                }
+            )
+        out_lines.append(
+            {
+                "text": " ".join(line),
+                "start": words[first]["start"],
+                "end": words[-1]["end"],
+                "wordStartIndex": first,
+                "wordEndIndex": len(words) - 1,
+            }
+        )
+    starts = [line["start"] for line in out_lines]
+    # The player finds the current line by binary search, so it rejects lines out of order.
+    if starts != sorted(starts):
+        raise ValueError("Lines are not sorted by start")
+    return {"version": "2.0", "words": words, "lines": out_lines}
+
+
+def to_status(done: dict, lines: list[list[str]]) -> dict:
+    """The flow's result → status.json: check and lyrics are the warnings, a person looks at those songs."""
+    if done["status"] == "lyrics":
+        errors = [
+            {
+                "start": round(float(error["start"]), 1),
+                "why": error["why"],
+                "line": None if error["line"] is None else " ".join(lines[error["line"]]),
+            }
+            for error in done["errors"]
+        ]
+        return {"status": "lyrics", "errors": errors}
+    check = [{"line": index + 1, "text": " ".join(lines[index])} for index in done["check"]]
+    return {"status": done["status"], "check": check}
+
+
+def summary(songs: list[dict]) -> str:
+    """Each song that needs a person, then the count per status."""
+    rows: list[str] = []
+    counts: dict[str, int] = {}
+    for song in songs:
+        file = LIBRARY / song["id"] / "status.json"
+        status = json.loads(file.read_text(encoding="utf-8")) if file.is_file() else {"status": "not aligned"}
+        counts[status["status"]] = counts.get(status["status"], 0) + 1
+        name = f"{song['id']} {song['artist']} - {song['title']}"
+        for line in status.get("check", []):
+            rows.append(f"check   {name}: line {line['line']}, {line['text']}")
+        for error in status.get("errors", []):
+            rows.append(f"lyrics  {name}: {error['start']} s, {error['why']}  {error['line'] or ''}".rstrip())
+    return "\n".join([*rows, ", ".join(f"{name}: {count}" for name, count in counts.items())])
+
+
+def align_step() -> None:
+    # Needs the bench's conda env (ca-ra-alignment): torch, the models, the Claude CLI for the lyrics check.
+    sys.path.insert(0, str(BENCH))
+    import bench
+    import flow
+
+    run_flow = flow.load()
+    songs = load_songs()
+    failed = []
+    for n, song in enumerate(songs, 1):
+        folder = LIBRARY / song["id"]
+        lyrics, status = folder / "lyrics.txt", folder / "status.json"
+        if not lyrics.is_file() or not all((folder / f"{s}.m4a").is_file() for s in ("vocals", "original")):
+            continue
+        # A lyrics.txt fixed by hand is newer than its status: align it again.
+        if status.is_file() and status.stat().st_mtime >= lyrics.stat().st_mtime:
+            continue
+        print(f"== {n}/{len(songs)} {song['id']} {song['title']}", flush=True)
+        entry = {"dir": folder}
+        lines = bench.lyrics(entry)
+        try:
+            done = run_flow(lambda stem: bench.audio(entry, stem), lines)
+            karaoke = None if done["status"] == "lyrics" else to_karaoke(lines, done["lines"])
+        # One bad song shouldn't stop a long run (ffmpeg, the GPU, the Claude CLI, a broken result).
+        except Exception as error:
+            failed.append(f"{song['id']}: {error!r}")
+            continue
+        if karaoke is None:
+            (folder / "karaoke.json").unlink(missing_ok=True)
+        else:
+            text = json.dumps(karaoke, ensure_ascii=False) + "\n"
+            (folder / "karaoke.json").write_text(text, encoding="utf-8")
+        text = json.dumps(to_status(done, lines), ensure_ascii=False, indent=2) + "\n"
+        status.write_text(text, encoding="utf-8")
+        print(f"   {done['status']}", flush=True)
+    print(summary(songs))
+    if failed:
+        print("\n".join(["Failed:", *failed]))
+
+
 if __name__ == "__main__":
     # UTF-8 for Vietnamese file names on Windows, here and in audio-separator (as in the bench).
     os.environ["PYTHONUTF8"] = "1"
@@ -149,5 +270,7 @@ if __name__ == "__main__":
             separate_step()
         case ["lyrics"]:
             lyrics_step()
+        case ["align"]:
+            align_step()
         case _:
-            sys.exit('Usage: python library.py songs "<folder of .flac>" | separate | lyrics')
+            sys.exit(__doc__)
