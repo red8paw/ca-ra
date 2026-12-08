@@ -1,12 +1,11 @@
 # Cloudflare Pages sends these headers (D24), and so does `wrangler pages dev` (Supabase E2E). vite.config.ts
 # sends the same in `vite preview` (fake E2E), so E2E runs under them. Keep one `/*` block; the preview
 # reads only indented lines.
-# Supabase serves the API and auth (only VITE_SUPABASE_URL's project); R2 serves the song files (D81) and the
-# fake's samples (r2.dev, D30).
-# YouTube serves the song thumbnails (D50).
+# Supabase serves the API and auth (only VITE_SUPABASE_URL's project); Sam's NAS serves the song files and covers
+# (D81), and r2.dev the fake's samples (D30). data: images are the fake's drawn covers.
 # 'wasm-unsafe-eval': the pitch shift compiles its WASM; it allows no JavaScript eval (D57).
 # INTERVIEW: CSP = the XSS safety net. script-src 'self': no inline/foreign script runs. connect-src: a stolen token can only go to OUR Supabase. frame-ancestors 'none': no clickjacking.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' https://i.ytimg.com https://lh3.googleusercontent.com; font-src 'self'; connect-src 'self' https://umlxcrhqrrvvdmbnblhg.supabase.co https://32fedb5c216201c1cc42df7fa7a1a319.r2.cloudflarestorage.com https://pub-900307d60af847c4832d38077e6eb3b1.r2.dev https://www.youtube.com; media-src https://32fedb5c216201c1cc42df7fa7a1a319.r2.cloudflarestorage.com https://pub-900307d60af847c4832d38077e6eb3b1.r2.dev; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: https://s3.hiennhacohoa.dpdns.org https://lh3.googleusercontent.com; font-src 'self'; connect-src 'self' https://umlxcrhqrrvvdmbnblhg.supabase.co https://s3.hiennhacohoa.dpdns.org https://pub-900307d60af847c4832d38077e6eb3b1.r2.dev; media-src https://s3.hiennhacohoa.dpdns.org https://pub-900307d60af847c4832d38077e6eb3b1.r2.dev; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

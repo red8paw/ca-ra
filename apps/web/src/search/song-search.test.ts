@@ -5,12 +5,11 @@ import { createSongSearch } from "./song-search";
 
 const song = (title: string, artist: string): Song => ({
   id: title,
-  youtubeVideoId: "aaaaaaaaaaa",
   title,
   artist,
   language: "vi",
   durationSeconds: 200,
-  thumbnail: { src: "", srcSet: "", fallbackSrcSet: "", width: 320, height: 180 },
+  coverUrl: "",
   publishedAt: new Date("2026-11-01"),
 });
 

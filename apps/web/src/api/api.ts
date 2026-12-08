@@ -2,7 +2,7 @@ import { roles, type Api } from "@ca-ra/backend-api";
 import { z } from "zod";
 
 const envSchema = z.discriminatedUnion("VITE_API", [
-  // D47: the fake signs in as admin, who sees the user and the admin pages.
+  // D47: the fake signs in as admin by default (VITE_FAKE_ROLE=user to be a user).
   z.object({ VITE_API: z.literal("fake"), VITE_FAKE_ROLE: z.enum(roles).default("admin") }),
   z.object({
     VITE_API: z.literal("supabase"),

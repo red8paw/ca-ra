@@ -83,37 +83,4 @@ Có cái khóa cửa nhà, ý là anh có cái khóa gọi là, nhưng mà khôn
 Đùa với tôi ở trong tâm trí nàng
 Chuyện gì mà dở dang?
 Chuyện gì mà dở...`,
-  tenTrom: `Dưới góc phố có ngôi nhà im lìm trong màu nắng
-Khoảng sân bé nơi em ngồi tôi bỏ quên yên bình
-Trở lại bên em những tối thứ Hai một mùa mưa ngâu rơi mãi
-Đoạn đường lấp ló trốn trong những đêm khuya dài
-Từ con dốc lao vào đêm tối chiếc xe cũ kĩ
-Tôi không chắc đây là đường đúng để quay trở về
-Nụ cười nhạt nhoà bám víu lấy tôi tựa hồ em đang hờn dỗi
-Bỏ mặc yêu thương đêm nay như cơn mưa trôi
-Đâu có sai nhưng tôi không ôm yêu thương vào lòng
-Em miên man đứng dưới đèn đường như hoa tàn khẽ trong đêm
-Vẫn biết sai nhưng ta luôn ôm khư khư vào lòng
-Như khi ta đứng dưới bụi mờ trên con đường rẽ hai nơi
-Hãy ngồi đây để em nghe loa phát thanh
-Nói về tên trộm đã bỏ đi biệt tăm
-Hãy ngồi đây để em nghe loa phát thanh
-Nói về tên trộm đã bỏ đi biệt tăm
-Dưới góc phố có ngôi nhà không còn ai ở đó
-Khoảng sân bé nay đang mọc lên những bông hoa dại
-Chỉ là cơn mơ những tháng cuối năm
-Ngọt nhạt pha thêm cay đắng
-Đổ mật lên trên giấc mơ những nơi em nằm
-Đâu có sai nhưng tôi không ôm yêu thương vào lòng
-Em miên man đứng dưới đèn đường như hoa tàn khẽ trong đêm
-Vẫn biết sai nhưng ta luôn ôm khư khư vào lòng
-Như khi ta đứng dưới bụi mờ trên con đường rẽ hai nơi
-Hãy ngồi đây để em nghe loa phát thanh
-Nói về tên trộm đã bỏ đi biệt tăm
-Hãy ngồi đây để em nghe loa phát thanh
-Nói về tên trộm đã bỏ đi biệt tăm
-Đâu có sai nhưng tôi không ôm yêu thương vào lòng
-Em miên man đứng dưới đèn đường như hoa tàn khẽ trong đêm
-Vẫn biết sai nhưng ta luôn ôm khư khư vào lòng
-Như khi ta đứng dưới bụi mờ trên con đường rẽ hai nơi`,
 };

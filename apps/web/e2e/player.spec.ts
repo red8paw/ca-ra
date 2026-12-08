@@ -299,12 +299,9 @@ test("the background drifts in the cover's colours, and Still stops it (D72)", a
 test.describe("with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("nothing moves, and a thumbnail that can't load gives the default colours (D72)", async ({
-    page,
-  }) => {
-    await page.route("https://i.ytimg.com/**", (route) => route.abort());
+  test("nothing moves (D72)", async ({ page }) => {
     await openPaused(page);
-    await expect.poll(() => circleColor(page)).toBe(defaultYellow);
+    await expect.poll(() => circleColor(page)).not.toBe(defaultYellow);
     expect(await drifts(page)).toBe(0);
   });
 });

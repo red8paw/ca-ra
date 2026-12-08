@@ -15,9 +15,8 @@ pnpm screenshot /  # light + dark, desktop + phone, in test-results/screenshots/
 | `routes/`     | one file per URL (TanStack Router, file-based, each route its own chunk, D38)         |
 | `player/`     | the song page: audio, key change, lyrics canvas, settings, background                 |
 | `search/`     | search box, Vietnamese normalisation, match highlight, "request this song"            |
-| `songs/`      | home page: song list (virtualized), favourites, thumbnails                            |
+| `songs/`      | home page: song list (virtualized), favourites, covers                                |
 | `rooms/`      | the shared queue (D62, D73)                                                           |
-| `admin/`      | requests, song list, song page, add a song, re-tap timings                            |
 | `auth/`       | Google sign-in, the profile                                                           |
 | `i18n/`       | English and Vietnamese catalogs                                                       |
 | `ui/`         | app-wide pieces that use the api or state: account menu, theme button                 |
@@ -71,7 +70,7 @@ pnpm screenshot /  # light + dark, desktop + phone, in test-results/screenshots/
 | What                                          | Where                                                                    |
 | --------------------------------------------- | ------------------------------------------------------------------------ |
 | Server data                                   | TanStack Query on top of `api`; each query has its own `staleTime` (D80) |
-| Search query, filters                         | the URL, checked with zod (D18, D49)                                     |
+| Search query, filters                         | the URL, checked with zod (D18)                                          |
 | Playback time                                 | the `<audio>` element; read by the canvas loop, never React state        |
 | Theme, language, lyrics settings, grid / list | `localStorage` (`ca-ra.*`), parsed; "on this device" (D54, D55, D60)     |
 

@@ -32,7 +32,7 @@ What the player shows. The sound is in [`player-audio.md`](player-audio.md).
   with its dots (D66), with the site header, at the site's `max-w-6xl` width.
 - **Layout:** from 768 px, a fixed first column (the cover, 280 px, aligned with the header logo; title, artist, star,
   copy link) and the lyrics with the controls in the rest. One column on phones.
-- **Cover:** the middle square of the 16:9 YouTube thumbnail (D50), in an ink frame with a hard shadow.
+- **Cover:** the album's square cover (D50), in an ink frame with a hard shadow.
 - **Controls are Memphis:** a round pink Play that presses like the other buttons, a pink time slider, the sound
   switch and Key as segment groups, square `iconButton`s, popovers with an ink frame and a hard shadow, errors as
   `Alert`s with a next step. They read the audio's `timeupdate` (~4 per second), so React re-renders only them.
@@ -85,10 +85,10 @@ What the player shows. The sound is in [`player-audio.md`](player-audio.md).
 - **Shapes:** a big circle, triangle, stripes and zigzag at the edges, and 4–7 small shapes (diamond, star, moon, sun,
   plus, ring, lightning, pencil; 30–50 px) in 10 fixed free spots, never behind text or controls. On a phone only the
   circle (no other free space). Below 1280 px the side spots hide.
-- **Colours from the cover:** the 32 × 18 px thumbnail's pixels go into coarse bins; the four biggest give the big
+- **Colours from the cover:** the 24 × 24 px cover's pixels go into coarse bins; the four biggest give the big
   shapes (greys skipped, hues under 30° apart count once), each with Memphis brightness:
   `oklch(from rgb(…) 0.78 max(c, 0.14) h)`. Fewer hues → the main one turned by 90°, 180°, 270°. Small shapes take one
-  of the four. Defaults (yellow, aqua, coral, ink stripes) only when the thumbnail fails or has no colour.
+  of the four. Defaults (yellow, aqua, coral, ink stripes) only when the cover fails or has no colour (the NAS sends CORS headers, so the canvas can read it, D81).
 - **Stable:** small-shape picks are seeded by the song id.
 - **Motion:** they drift all song long (CSS `translate` / `rotate`, no frame loop). The Background setting (Moving /
   Still) is the pause control (WCAG 2.2.2); nothing moves with reduced motion.
@@ -100,7 +100,7 @@ What the player shows. The sound is in [`player-audio.md`](player-audio.md).
 
 - Code: `apps/web/src/player/` (`controls/fullscreen-button.tsx`, `player-page.tsx`), `apps/web/src/index.css` (`fullscreen`, `wide`
   variants), `apps/web/src/rooms/room-page.tsx`.
-- Full screen is the song's `<article>`, not the page: the cover row (thumbnail, title, star, link) on top, the
+- Full screen is the song's `<article>`, not the page: the cover row (cover, title, star, link) on top, the
   lyrics in the height left, and the time with play / pause. No header, sound, Key, settings or room panel. Width stays
   `max-w-6xl`.
 - Escape leaves it (no exit button). A room stays in full screen from song to song: only the player inside restarts.

@@ -6,7 +6,7 @@ How the player plays and changes the sound. The look is in [`player-look.md`](pl
 
 - Code: `apps/web/src/player/` (`audio/switch-source.ts`, `player.tsx`, `controls/playback-controls.tsx`),
   `PlaybackSources`.
-- **Two sounds:** Instrumental (default) and Original. The vocals file still exists (alignment reads it, D35), but
+- **Two sounds:** Instrumental (default) and Original. The vocals file still exists (alignment reads it, D83), but
   the app never signs a URL for it (no "Vocals only", Sam: singers don't need it).
 - **One `<audio>` element plays one source.** A switch: remember `currentTime`, set the new `src`, `play()` at once
   if it was playing (D58), set `currentTime` back on `loadedmetadata`.

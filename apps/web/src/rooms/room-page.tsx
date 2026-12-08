@@ -6,7 +6,7 @@ import { api } from "../api/api";
 import { useProfile } from "../auth/use-profile";
 import { PlayerPage } from "../player/player-page";
 import { SearchBox } from "../search/search-box";
-import { Thumbnail } from "../songs/thumbnail";
+import { Cover } from "../songs/cover";
 import { iconButton } from "../components/controls";
 import { SectionHeading } from "../components/section-heading";
 import { NotFound } from "../components/not-found";
@@ -87,7 +87,7 @@ export const RoomPage = ({ roomId }: { roomId: string }) => {
   // One look for the song singing now and the songs coming up.
   const songRow = (item: QueueItem, label: string) => (
     <>
-      <Thumbnail thumbnail={item.song.thumbnail} sizes="7rem" className="w-28" />
+      <Cover src={item.song.coverUrl} className="w-16" />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-bold">{item.song.title}</span>
         <span className="block truncate text-sm text-ink-muted">{item.song.artist}</span>

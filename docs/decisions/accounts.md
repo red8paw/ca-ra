@@ -1,13 +1,13 @@
 # Accounts: sign-in, profile, favourites
 
-Admin access is in [`admin.md`](admin.md) (D47); sessions and RLS in
+The admin role is in [`admin.md`](admin.md) (D47); sessions and RLS in
 [`backend-and-security.md`](backend-and-security.md) (D45).
 
 ## D16 · Google-only sign-in
 
 - Sign-in is required for everything. The UI offers Google only (the email provider is on for tests, D45). E2E signs
   in without Google: Google blocks automated logins, and tests shouldn't test a third party's page.
-- The service-role key lives only in CI secrets and the worker's `.env`, never in the app.
+- The secret key lives only in CI secrets, the root `.env` (tests) and `services/song-library/.env`, never in the app.
 - **Rejected:** email + password in the UI; a public catalogue for signed-out users.
 
 ## D78 · The user's Google name and photo

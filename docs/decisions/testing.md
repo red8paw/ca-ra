@@ -41,15 +41,15 @@ How to write the tests is in [`AGENTS.md`](../../AGENTS.md#tests). This file kee
 
 - Code: `packages/backend-api/src/fake`.
 - The fake returns fixed URLs in the public R2 bucket `ca-ra-samples`, through its `r2.dev` link:
-  `samples/<youtubeVideoId>/{original,instrumental,vocals}.mp3` and `karaoke.json`, for 2 songs. The bucket holds only
+  `samples/<folder>/{original,instrumental,vocals}.mp3` and `karaoke.json`, for 2 songs. The bucket holds only
   these 8 files (from `ca-ra-legacy/songs-pipeline/samples`). Checked: CORS `*`, Range requests, right Content-Type.
-- **Why:** the same shape as the real signed URLs, and nothing in git. R2 charges no egress; the first home, a public
-  Supabase bucket, stopped when Supabase restricted the old project (D81). Sam's decision, 2026-11-25.
+  Its covers are drawn (`data:` SVGs, `fakeCoverUrl`), one colour per song.
+- **Why:** the same shape as the real signed URLs, and nothing in git. Sam's decision, 2026-11-25; the real songs
+  moved to the NAS (D81), the samples stayed.
 - **Known limits:** Cloudflare rate-limits `r2.dev` links and calls them "for development": fine for a demo and CI,
-  not for real traffic (that needs our own domain on the bucket).
+  not for real traffic.
 - The player E2E in CI plays these files: deleting the bucket breaks it. Anyone with the URL can download the 2 songs.
-- **Rejected:** committing samples; a script that copies them from v1; a public bucket on the new Supabase project
-  (the same egress limit).
+- **Rejected:** committing samples; a script that copies them from v1.
 
 ## D44 · Generated songs to test search at scale
 
@@ -66,54 +66,41 @@ How to write the tests is in [`AGENTS.md`](../../AGENTS.md#tests). This file kee
 
 - E2E signs in without Google (D16): the test asks the admin API for a magic-link token (`generateLink`) and
   exchanges it with `verifyOtp`. No email is sent, no passwords exist.
-- Most E2E runs on the fake (`VITE_FAKE_ROLE=user`, D47). Only the auth/RLS specs use the real project: their own
-  users (`e2e-user@ca-ra.test`, `e2e-admin@ca-ra.test`), songs and request, on a second build (`VITE_API=supabase`,
-  port 4175) with the real headers. Teardown deletes by YouTube video id.
+- Most E2E runs on the fake (`VITE_FAKE_ROLE=user`, D47). Only the auth, RLS and files specs use the real project:
+  their own users (`e2e-user@ca-ra.test`, `e2e-admin@ca-ra.test`) and songs (`XXE2E…`, files on the NAS), on a second
+  build (`VITE_API=supabase`, port 4175) served by `wrangler pages dev` with the real headers and Function. Teardown
+  deletes the songs by id and the users' rooms.
 - **Rejected:** test users with passwords; all E2E against the real project (slow, needs the network).
 
 ## D46 · Contract tests on the hosted project
 
-- Code: `packages/backend-api/src/contract.test.ts`, `src/supabase/test-project.ts`, `.github/workflows/ci.yml`.
+- Code: `packages/backend-api/src/contract.test.ts`, `src/supabase/test-project.ts`, `test-files.ts`,
+  `.github/workflows/ci.yml`.
 - **One suite, two backends:** the same tests run on the fake and on the real Supabase `Api`. A second block, real
   only, tests what the `Api` never does: direct table writes, other users' rows, the files Function's RLS check.
-  The real `Api` calls the files handlers in-process (D81), with the real RLS and the R2 bucket.
+  The real `Api` calls the files handler in-process (D81), with the real RLS and the NAS.
 - **The rules** (tests cite the numbers):
   1. Signed out: no table.
-  2. Signed out: no admin action, no file.
+  2. Signed out: no song, no file, no room.
   3. A user reads only their own profile and can't change their role.
   4. A user sees only published songs.
-  5. A user sees only their own requests and requests only as themselves; the same video twice → `conflict`.
-  6. A user gets empty admin lists (songs, open requests, jobs), not an error.
-  7. Every admin action → `forbidden` for a user.
-  8. A user can't update or delete tables directly.
-  9. A user reads only the files of published songs.
-  10. The admin sees every song, request and job.
-  11. Approve: a song + an audio job; no request → `not_found`; already a song → `conflict`.
-  12. Save lyrics: published → `conflict`; empty → `invalid_input`; clears the synced lyrics, queues alignment; a job
-      already active → `conflict`, nothing saved.
-  13. Retry only the current step; one queued or running job per song. Stop fails the active job; none → `conflict`
-      (D49).
-  14. Publish only from review; unpublish only a published song.
-  15. A published song has every file and the lyrics.
-  16. A new user gets the role `user`.
-  17. Only the secret key calls the worker's functions (D48): signed out, a user and an admin get `42501`.
-  18. The worker: a claimed job runs; `complete_job` saves the step's outputs and queues the next missing step
-      (audio → lyrics → alignment → review); a missing output → `PT422`; a job that isn't running → `PT409`; a job
-      running for over 2 hours is failed by `fail_stale_jobs`, a newer one is not.
-  19. Synced lyrics (D51): only for a song in review; a new file each time; the song points only to a
-      `karaoke-<time>.json` in its own folder. (Only admins get an upload link, and the server names the file:
-      `files-handler.test.ts`.)
-  20. Favourites (D53): a user reads and removes only their own; stars only a song they can see (else `forbidden`);
+  5. A user can't write songs, profiles, rooms or members directly.
+  6. A user reads only the files of published songs.
+  7. An admin also reads hidden songs and their files.
+  8. A song has a valid ISRC (upper case) and every file and the lyrics.
+  9. A new user gets the role `user`.
+  10. Favourites (D53): a user reads and removes only their own; stars only a song they can see (else `forbidden`);
       starring or unstarring twice changes nothing.
-  21. Rooms (D62): the host is a member; joining twice changes nothing, an unknown room → `not_found`; a non-member
+  11. Rooms (D62): the host is a member; joining twice changes nothing, an unknown room → `not_found`; a non-member
       reads an empty queue and can't add (`forbidden`); members add published songs only, oldest first, and can't
-      set the order; a song once (D74, `conflict`); only the host removes a song; an unpublished song drops out.
-- **Same project as the app.** The tests own their rows: three users (`contract-*@ca-ra.test`, kept), the fake's seed
-  songs with `[test]` titles and made-up ids (`t-…`), their jobs, requests and dummy files. Each run inserts them
-  again and deletes them, and every file it wrote to R2, at the end (only these ids). A crashed run's rows are
-  deleted by the next run.
-- Runs locally when `.env` has the keys, and in CI with the Supabase and R2 secrets, one run at a time. `service_role` gets table
-  grants: this project gives new tables none.
+      set the order; a song once (D74, `conflict`); only the host removes a song.
+- **Same project as the app.** The tests own their rows: three users (`contract-*@ca-ra.test`, kept) and the fake's
+  two seed songs with `[test]` titles and made-up ISRCs (`XXTST…`: "XX" is no country). Each run inserts them again
+  and deletes them at the end (only these ids). A crashed run's rows are deleted by the next run.
+- **Read-only files:** the test songs' files were uploaded to the NAS once (`test-files.ts`) and the tests only read
+  them, with a key that can only read: the NAS can't delete today.
+- Runs locally when the root `.env` has the keys, and in CI with the Supabase and S3 secrets, one run at a time.
+  `service_role` gets table grants: this project gives new tables none.
 - **Why:** RLS is only proven through the real API, and the fake is only trusted if the same tests pass on both.
 - **Known limits:** during a run (~45 s) users can see a `[test]` song: don't push during the demo. A local and a CI
   run at once can collide. With real users, move the tests to their own project or branch.

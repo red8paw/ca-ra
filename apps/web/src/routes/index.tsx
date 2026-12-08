@@ -72,7 +72,7 @@ const HomePage = () => {
       <FavoriteSongs />
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <SectionHeading marker="pink">{t("songs.all")}</SectionHeading>
-        {/* The language filter lives in the URL, like the admin filters (D49). */}
+        {/* The language filter lives in the URL (D18). */}
         <div className="flex flex-wrap items-center gap-3">
           <nav aria-label={t("songs.language")} className={segmentGroup}>
             {([undefined, ...languages] as const).map((language) => (

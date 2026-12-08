@@ -1,6 +1,5 @@
 import { useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { AdminLink } from "../admin/admin-gate";
 import { SignOutButton } from "../auth/auth-gate";
 import { useProfile } from "../auth/use-profile";
 import { Avatar } from "../components/avatar";
@@ -8,7 +7,7 @@ import { blurAfterMouseClick, iconButton } from "../components/controls";
 import { Tooltip } from "../components/tooltip";
 
 /**
- * Signed in: Admin (for admins) and Sign out behind one header button. A native popover: Escape and a click outside
+ * Signed in: who it is and Sign out behind one header button. A native popover: Escape and a click outside
  * close it. (Browsers without popovers also lack `light-dark()`, D54: not served.)
  */
 export const AccountMenu = () => {
@@ -68,7 +67,6 @@ export const AccountMenu = () => {
             {profile.data.name ?? t("account.title")}
           </h2>
         </div>
-        <AdminLink />
         <SignOutButton />
       </div>
     </>

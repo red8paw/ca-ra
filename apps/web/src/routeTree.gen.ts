@@ -10,39 +10,13 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as AdminIndexRouteImport } from './routes/admin/index'
-import { Route as AdminAddRouteImport } from './routes/admin/add'
-import { Route as AdminRequestsRouteImport } from './routes/admin/requests'
 import { Route as RoomsRoomIdRouteImport } from './routes/rooms/$roomId'
 import { Route as SongsSongIdRouteImport } from './routes/songs/$songId'
-import { Route as AdminSongsIndexRouteImport } from './routes/admin/songs/index'
-import { Route as AdminSongsSongIdRouteImport } from './routes/admin/songs/$songId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminIndexRoute = AdminIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminAddRoute = AdminAddRouteImport.update({
-  id: '/add',
-  path: '/add',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminRequestsRoute = AdminRequestsRouteImport.update({
-  id: '/requests',
-  path: '/requests',
-  getParentRoute: () => AdminRoute,
 } as any)
 const RoomsRoomIdRoute = RoomsRoomIdRouteImport.update({
   id: '/rooms/$roomId',
@@ -54,88 +28,33 @@ const SongsSongIdRoute = SongsSongIdRouteImport.update({
   path: '/songs/$songId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminSongsIndexRoute = AdminSongsIndexRouteImport.update({
-  id: '/songs/',
-  path: '/songs/',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminSongsSongIdRoute = AdminSongsSongIdRouteImport.update({
-  id: '/songs/$songId',
-  path: '/songs/$songId',
-  getParentRoute: () => AdminRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRouteWithChildren
-  '/admin/add': typeof AdminAddRoute
-  '/admin/requests': typeof AdminRequestsRoute
   '/rooms/$roomId': typeof RoomsRoomIdRoute
   '/songs/$songId': typeof SongsSongIdRoute
-  '/admin/': typeof AdminIndexRoute
-  '/admin/songs/$songId': typeof AdminSongsSongIdRoute
-  '/admin/songs/': typeof AdminSongsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin/add': typeof AdminAddRoute
-  '/admin/requests': typeof AdminRequestsRoute
   '/rooms/$roomId': typeof RoomsRoomIdRoute
   '/songs/$songId': typeof SongsSongIdRoute
-  '/admin': typeof AdminIndexRoute
-  '/admin/songs/$songId': typeof AdminSongsSongIdRoute
-  '/admin/songs': typeof AdminSongsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/admin': typeof AdminRouteWithChildren
-  '/admin/add': typeof AdminAddRoute
-  '/admin/requests': typeof AdminRequestsRoute
   '/rooms/$roomId': typeof RoomsRoomIdRoute
   '/songs/$songId': typeof SongsSongIdRoute
-  '/admin/': typeof AdminIndexRoute
-  '/admin/songs/$songId': typeof AdminSongsSongIdRoute
-  '/admin/songs/': typeof AdminSongsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/'
-    | '/admin'
-    | '/admin/add'
-    | '/admin/requests'
-    | '/rooms/$roomId'
-    | '/songs/$songId'
-    | '/admin/'
-    | '/admin/songs/$songId'
-    | '/admin/songs/'
+  fullPaths: '/' | '/rooms/$roomId' | '/songs/$songId'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/admin/add'
-    | '/admin/requests'
-    | '/rooms/$roomId'
-    | '/songs/$songId'
-    | '/admin'
-    | '/admin/songs/$songId'
-    | '/admin/songs'
-  id:
-    | '__root__'
-    | '/'
-    | '/admin'
-    | '/admin/add'
-    | '/admin/requests'
-    | '/rooms/$roomId'
-    | '/songs/$songId'
-    | '/admin/'
-    | '/admin/songs/$songId'
-    | '/admin/songs/'
+  to: '/' | '/rooms/$roomId' | '/songs/$songId'
+  id: '__root__' | '/' | '/rooms/$roomId' | '/songs/$songId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AdminRoute: typeof AdminRouteWithChildren
   RoomsRoomIdRoute: typeof RoomsRoomIdRoute
   SongsSongIdRoute: typeof SongsSongIdRoute
 }
@@ -148,34 +67,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/': {
-      id: '/admin/'
-      path: '/'
-      fullPath: '/admin/'
-      preLoaderRoute: typeof AdminIndexRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/add': {
-      id: '/admin/add'
-      path: '/add'
-      fullPath: '/admin/add'
-      preLoaderRoute: typeof AdminAddRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/requests': {
-      id: '/admin/requests'
-      path: '/requests'
-      fullPath: '/admin/requests'
-      preLoaderRoute: typeof AdminRequestsRouteImport
-      parentRoute: typeof AdminRoute
     }
     '/rooms/$roomId': {
       id: '/rooms/$roomId'
@@ -191,44 +82,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SongsSongIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/songs/': {
-      id: '/admin/songs/'
-      path: '/songs'
-      fullPath: '/admin/songs/'
-      preLoaderRoute: typeof AdminSongsIndexRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/songs/$songId': {
-      id: '/admin/songs/$songId'
-      path: '/songs/$songId'
-      fullPath: '/admin/songs/$songId'
-      preLoaderRoute: typeof AdminSongsSongIdRouteImport
-      parentRoute: typeof AdminRoute
-    }
   }
 }
 
-interface AdminRouteChildren {
-  AdminAddRoute: typeof AdminAddRoute
-  AdminRequestsRoute: typeof AdminRequestsRoute
-  AdminIndexRoute: typeof AdminIndexRoute
-  AdminSongsSongIdRoute: typeof AdminSongsSongIdRoute
-  AdminSongsIndexRoute: typeof AdminSongsIndexRoute
-}
-
-const AdminRouteChildren: AdminRouteChildren = {
-  AdminAddRoute: AdminAddRoute,
-  AdminRequestsRoute: AdminRequestsRoute,
-  AdminIndexRoute: AdminIndexRoute,
-  AdminSongsSongIdRoute: AdminSongsSongIdRoute,
-  AdminSongsIndexRoute: AdminSongsIndexRoute,
-}
-
-const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AdminRoute: AdminRouteWithChildren,
   RoomsRoomIdRoute: RoomsRoomIdRoute,
   SongsSongIdRoute: SongsSongIdRoute,
 }

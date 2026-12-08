@@ -22,7 +22,7 @@ The Memphis look, the themes, the header and images. How to apply it in code: [`
   control (WCAG 2.2.2).
 - **Errors say what to do next:** `Alert` has a title, a hint and an optional action button.
 - **Shared looks** live in `components/controls.ts` and `components/`: `field`, `segmentGroup` / `segment` (the current
-  choice filled with ink), `iconButton` (square), `chip` (admin only), `SectionHeading` (a coloured diamond before an
+  choice filled with ink), `iconButton` (square), `SectionHeading` (a coloured diamond before an
   uppercase title). Song cards: the picture in an ink frame that lifts and tilts on hover; search matches on a yellow
   marker.
 - `index.html`'s `theme-color` follows the system theme only.
@@ -49,35 +49,28 @@ The Memphis look, the themes, the header and images. How to apply it in code: [`
 - **Header, left to right:** logo, language switch, theme button, Account menu (signed in only).
 - **Language:** `EN | VI`, the current one filled (a `fieldset` of two pressed buttons). Names: "VI Tiếng Việt".
 - **Theme:** one button cycles System → Light → Dark; the icon shows the current one.
-- **Account menu** (a popover): the user's photo and name (D78), "Admin dashboard" (admins only), Sign out.
+- **Account menu** (a popover): the user's photo and name (D78), Sign out.
 - **Tooltips** on icon controls: on hover after 300 ms and on keyboard focus; Escape hides them (WCAG 1.4.13). The
   accessible name says the same. None on touch screens.
 - **One row on every phone:** below 360 px the logo shows only the chicken.
-- **Tab titles:** "Cà Ra", "Cà Ra - Songs", "Cà Ra - Admin", "Cà Ra - [song]".
+- **Tab titles:** "Cà Ra", "Cà Ra - Songs", "Cà Ra - [song]".
 - **Rejected:** flags (a flag is a country); one language toggle (current or next?); a light ⇄ dark toggle (drops
   System); three theme icons (too wide); the native `title` tooltip (no keyboard focus).
 
-## D50 · Song thumbnails from YouTube, as a responsive, lazy image
+## D50 · Song covers: the album's, square, lazy
 
-- Code: `packages/backend-api/src/mappers.ts` (`toThumbnail`), `apps/web/src/songs/thumbnail.tsx`,
-  `apps/web/public/_headers`, `apps/web/index.html`, `apps/web/e2e/thumbnails.spec.ts`.
-- **Source:** `https://i.ytimg.com/vi/<id>/…`, built in the mapper; nothing stored. The app gets a `Thumbnail`
-  (`src`, `srcSet`, `fallbackSrcSet`, `width`, `height`).
-- **Files:** `mqdefault.jpg` (320×180), `hqdefault.jpg` (480×360) and `sddefault.jpg` (640×480) in `srcset`,
-  `sizes` per place (the real drawn width). The player's cover on a Retina screen needs about 1000 px: `hqdefault`
-  was blurry; `sddefault` is enough (about 31 KB). The 4:3 files' black bars are cropped by
-  `object-fit: cover` in a 16:9 box.
-- **Missing sizes:** `sddefault` doesn't exist for some low-resolution videos. YouTube answers a
-  missing file with 404 and a 120×90 grey image, which the browser loads, so an image drawn at less than half its
-  box's width (`naturalWidth` is in CSS pixels with `srcset`) counts as failed. A failed image tries again with only `mqdefault` and `hqdefault` in `srcset` (they exist for almost every
-  video; when they don't either, the image ends as the empty box).
-- **Loading:** `lazy` + `fetchpriority="auto"`, except the first images (first 3 rows, the player's cover): `eager` +
-  `high`. `decoding="async"`. `preconnect` to `i.ytimg.com`.
-- **No layout shift:** an `aspect-video` box with `width` / `height` (CLS < 0.1, tested in E2E).
+- Code: `apps/web/src/songs/cover.tsx`, `packages/backend-api/src/mappers.ts` (`toSong`), `supabase-api.ts`,
+  `apps/web/public/_headers`, `apps/web/index.html`, `apps/web/e2e/covers.spec.ts`.
+- **Source:** the album's `cover.jpg`, fit in 600 × 600 px by `song-library` (D83), on the NAS at `<ISRC>/cover.jpg`.
+  The app gets `Song.coverUrl`, a signed link (D81) reused for 24 h (D65), so the list shows the same URLs each time
+  and the browser keeps the images. The fake draws its covers (`data:` SVGs, D30).
+- **One file, every place:** 600 px is enough for the player's 280 px cover on a Retina screen; the list's cards are
+  smaller. One URL per song keeps the browser's cache simple.
+- **Loading:** `lazy` + `fetchpriority="auto"`, except the first images (the first row, the player's cover): `eager` +
+  `high`. `decoding="async"`. `preconnect` to the NAS.
+- **No layout shift:** an `aspect-square` box with `width` / `height` (CLS < 0.1, tested in E2E).
 - **Fade in** when loaded (not with reduced motion). A failed image leaves the tinted box.
-- **Privacy and CSP:** `referrerpolicy="no-referrer"`; `img-src 'self' https://i.ytimg.com`; `alt=""` (the title is
-  next to it).
-- **Why:** YouTube's CDN serves every size, cached, free. Our private bucket would need a signed URL per image.
-- **Rejected:** `maxresdefault` (1280×720: about 65 KB, slower to load, and missing for more videos); Storage
-  (signed URLs, no cache); WebP (10–13% smaller, sometimes bigger); a blurred placeholder (one
-  more request).
+- **CSP:** `img-src` lists the NAS and `data:` (the fake); `alt=""` (the title is next to it).
+- **Why:** Sam's library has every album's cover; square is how covers are made, so nothing is cropped.
+- **Rejected:** several sizes in `srcset` (a 600 px JPEG is ~60 KB; more files for little gain); YouTube thumbnails
+  (no video any more); a public bucket for covers (the same rule as the audio: published songs only).

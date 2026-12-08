@@ -33,7 +33,6 @@ pnpm typecheck          # tsc in every package
 pnpm test               # Vitest in every package
 pnpm e2e                # Playwright against the production build of apps/web
 pnpm screenshot /path   # light + dark, desktop + phone screenshots of a page (needs pnpm dev)
-pnpm worker             # the song worker (needs conda; services/song-worker/README.md)
 pnpm dev                # Vite dev server for apps/web (http://localhost:5173)
 ```
 
@@ -46,7 +45,6 @@ apps/web                   React + Vite SPA
 packages/lyrics-core       pure lyrics timeline logic + canvas renderer
 packages/backend-api       the only package that talks to Supabase
 services/song-library      the main song pipeline, from local .flac files (D83)
-services/song-worker       Python worker: download, vocal separation, lyrics, alignment (D48)
 services/separation-bench  compare vocal separation models by ear (D82)
 supabase/                  schema, RLS policies, SQL functions
 ```
@@ -130,7 +128,7 @@ A change that shows UI is done when it works **and** looks finished. Design targ
   `vi.mock(import("../api/api"), () => ({ api: createFakeApi({ signedInAs: "user" }) }));`
   Always `import(…)`, never a string path (a wrong string fails silently). Another user → another file. To force
   an error, `vi.spyOn(api, "method")` in the same file. Tests in one file share the fake: don't depend on order.
-- Python (song worker): pytest, next to the code as `*_test.py`; `pnpm --filter @ca-ra/song-worker py:test`.
+- Python (services): pytest, next to the code as `*_test.py`; `pnpm --filter @ca-ra/song-library py:test`.
 - E2E: Playwright in `apps/web/e2e`, against the production build. For critical paths and real-browser
   behaviour (canvas, audio).
 - No audio files in git.

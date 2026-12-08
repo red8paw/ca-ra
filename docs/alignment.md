@@ -63,7 +63,7 @@ Sam, 2026-11-16: the app comes first; this is next after it.
    pile-ups at backing vocals.
 5. **Re-align every song** (queue an `alignment` job per song), check the songs that changed most, and re-publish.
 
-Then: add the chosen settings to `song-pipeline.md` (D48), and revisit D41 ("revisit with real data").
+Then: add the chosen settings to `song-pipeline.md` (D83), and revisit D41 ("revisit with real data").
 
 ## How it was measured
 

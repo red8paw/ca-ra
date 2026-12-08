@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 /** CSS colours for the player's shapes (D72). */
 export type ShapeColors = { circle: string; triangle: string; zigzag: string; stripes: string };
 
-/** The sign-in page's colours, for a thumbnail that can't be loaded or read, or has no colour (black and white). */
+/** The sign-in page's colours, for a cover that can't be loaded or read, or has no colour (black and white). */
 export const defaultShapeColors: ShapeColors = {
   circle: "var(--color-yellow)",
   triangle: "var(--color-aqua)",
@@ -36,7 +36,7 @@ const hueDistance = (a: number, b: number) => {
 };
 
 /**
- * The thumbnail's four main hues, as bright as the Memphis colours (D72). Pixels (RGBA) fall into coarse colour
+ * The cover's four main hues, as bright as the Memphis colours (D72). Pixels (RGBA) fall into coarse colour
  * bins (4 steps per channel); colourful pixels count more, so a dark background doesn't always win. Grey bins are
  * skipped, and so is a bin whose hue is close to one already picked. A shape takes its bin's average colour, with
  * the lightness and colourfulness of the Memphis palette (CSS relative colour, so the hue stays the cover's).
@@ -77,25 +77,24 @@ export const pickShapeColors = (pixels: Uint8ClampedArray): ShapeColors => {
   return { circle: bright(main.rgb), triangle, zigzag, stripes };
 };
 
-/** The shapes' colours from the song's thumbnail; undefined while it loads, the defaults if it can't be read. */
+/** The shapes' colours from the song's cover; undefined while it loads, the defaults if it can't be read. */
 export const useShapeColors = (src: string | undefined) => {
   const [colors, setColors] = useState<{ src: string; colors: ShapeColors }>();
   useEffect(() => {
     if (!src) return;
     const image = new Image();
-    // i.ytimg.com allows CORS, so the canvas can read the pixels (an untainted canvas).
+    // The NAS bucket allows CORS for the site (D81), so the canvas can read the pixels (an untainted canvas).
     image.crossOrigin = "anonymous";
-    image.referrerPolicy = "no-referrer";
     const onLoad = () => {
       let picked = defaultShapeColors;
       try {
         const ctx = document.createElement("canvas").getContext("2d");
         if (ctx) {
-          // 32 × 18 pixels are enough for the main colours.
-          ctx.canvas.width = 32;
-          ctx.canvas.height = 18;
-          ctx.drawImage(image, 0, 0, 32, 18);
-          picked = pickShapeColors(ctx.getImageData(0, 0, 32, 18).data);
+          // 24 × 24 pixels are enough for the main colours.
+          ctx.canvas.width = 24;
+          ctx.canvas.height = 24;
+          ctx.drawImage(image, 0, 0, 24, 24);
+          picked = pickShapeColors(ctx.getImageData(0, 0, 24, 24).data);
         }
       } catch {
         // A tainted canvas (no CORS header) can't be read: the defaults.

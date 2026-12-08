@@ -26,7 +26,7 @@ export const secondaryButton = `${pressable} px-5 py-2 text-sm font-bold bg-surf
 /** An action repeated on every row of a long list (Re-tap a line). */
 export const smallButton = `${pressable} px-3 py-1 text-sm font-bold bg-surface text-ink`;
 
-/** A box of related content on the paper: a form, a section of the admin song page. */
+/** A box of related content on the paper: a form, a section of a page. */
 export const card = "border-2 border-ink bg-surface p-5 shadow-hard";
 
 const headerBase = `${pressable} inline-flex h-10 items-center justify-center gap-2 bg-surface text-sm font-bold text-ink`;

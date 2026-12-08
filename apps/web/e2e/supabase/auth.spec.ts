@@ -34,7 +34,7 @@ test.describe("user", () => {
     await page.getByRole("combobox", { name: "Search songs" }).fill("e2e");
 
     await expect(songOption(page, e2eSongs.published.title)).toBeVisible();
-    await expect(songOption(page, e2eSongs.review.title)).toHaveCount(0);
+    await expect(songOption(page, e2eSongs.unpublished.title)).toHaveCount(0);
     expect(await page.evaluate(() => Reflect.get(window, "violations"))).toEqual([]);
   });
 

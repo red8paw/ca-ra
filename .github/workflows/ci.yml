@@ -31,27 +31,12 @@ jobs:
           VITE_SUPABASE_URL: https://umlxcrhqrrvvdmbnblhg.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-          # D81: the contract tests read and write the test songs' files in R2.
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          R2_BUCKET: ${{ secrets.R2_BUCKET }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-
-  # D48: the song worker's pure parts and loop. No models, so its env installs in a minute.
-  worker:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        shell: bash -el {0}
-        working-directory: services/song-worker
-    steps:
-      - uses: actions/checkout@v7
-      - uses: conda-incubator/setup-miniconda@v4
-        with:
-          miniforge-version: latest
-          environment-file: services/song-worker/envs/worker.yml
-          activate-environment: ca-ra-worker
-      - run: python -m pytest
+          # D81: the contract tests read the test songs' files on the NAS, with a read-only key.
+          S3_ENDPOINT: https://s3.hiennhacohoa.dpdns.org
+          S3_REGION: garage
+          S3_BUCKET: ca-ra-dev
+          S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+          S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
 
   e2e:
     runs-on: ubuntu-latest
@@ -73,10 +58,11 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           # D81: the Pages Functions in wrangler pages dev sign the song links with these.
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          R2_BUCKET: ${{ secrets.R2_BUCKET }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          S3_ENDPOINT: https://s3.hiennhacohoa.dpdns.org
+          S3_REGION: garage
+          S3_BUCKET: ca-ra-dev
+          S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+          S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
@@ -84,10 +70,10 @@ jobs:
           path: apps/web/test-results/
 
   # D56: only a push to main whose checks all pass reaches the live site.
-  # INTERVIEW: needs [check, worker, e2e]: broken RLS is caught after the merge but never deployed.
+  # INTERVIEW: needs [check, e2e]: broken RLS is caught after the merge but never deployed.
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [check, worker, e2e]
+    needs: [check, e2e]
     runs-on: ubuntu-latest
     # Two pushes in a row: deploy both, in order, never at the same time.
     concurrency: deploy

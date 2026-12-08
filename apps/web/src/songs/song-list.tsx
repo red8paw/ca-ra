@@ -10,7 +10,7 @@ import { secondaryButton } from "../components/controls";
 import { formatTime } from "../ui/format-time";
 import { favoritesQuery } from "./favorites-query";
 import type { SongView } from "./song-view";
-import { Thumbnail } from "./thumbnail";
+import { Cover } from "./cover";
 
 const cardLayouts = {
   // The shelf clips what is outside it: the focus ring goes inside the card.
@@ -21,10 +21,8 @@ const cardLayouts = {
 // reduced motion).
 const frames = {
   card: "w-full shadow-hard-sm group-hover:shadow-hard group-focus-visible:shadow-hard motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:-rotate-1",
-  row: "w-28",
+  row: "w-16",
 } as const;
-// About 16rem wide in the grid's 3–4 columns, half the screen in a phone's 2; 7rem as a row.
-const thumbnailSizes = { card: "(min-width: 40rem) 16rem, 50vw", row: "7rem" } as const;
 
 /** A song as a card or a row, linking to its player. The length is the last text: the link's name ends with it. */
 export const SongCard = ({
@@ -40,12 +38,7 @@ export const SongCard = ({
     <span
       className={`relative shrink-0 overflow-hidden border-2 border-ink bg-line motion-safe:transition-[translate,rotate,box-shadow] motion-safe:duration-200 ${frames[layout]}`}
     >
-      <Thumbnail
-        thumbnail={song.thumbnail}
-        sizes={thumbnailSizes[layout]}
-        priority={priority}
-        className="w-full"
-      />
+      <Cover src={song.coverUrl} priority={priority} className="w-full" />
       {/* A play badge on hover / keyboard focus: the card opens the player. */}
       <span className="absolute inset-0 m-auto hidden size-12 scale-75 place-items-center motion-reduce:scale-100 rounded-full border-2 border-ink bg-pink text-on-pop opacity-0 transition-[opacity,scale] group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100 sm:grid">
         <svg viewBox="0 0 24 24" className="ml-0.5 size-5" fill="currentColor" aria-hidden>
@@ -104,8 +97,8 @@ const VirtualSongs = ({ songs, view }: { songs: Song[]; view: SongView }) => {
   // oxlint-disable-next-line react/incompatible-library -- no React Compiler in the build; the virtualizer re-renders this component on scroll
   const virtualizer = useWindowVirtualizer({
     count: Math.ceil(songs.length / columns),
-    // Until a row is measured: a 16:9 picture and two lines of text, or a list row.
-    estimateSize: () => (view === "grid" ? (cardWidth * 9) / 16 + 52 : 88),
+    // Until a row is measured: a square cover and two lines of text, or a list row.
+    estimateSize: () => (view === "grid" ? cardWidth + 52 : 88),
     // A new view or width gets new keys, so no row keeps a height measured for the old layout.
     getItemKey: (row) => `${view}-${columns}-${row}`,
     gap: view === "grid" ? 32 : 0,
@@ -155,7 +148,7 @@ const SongsLoading = () => {
       <span className="sr-only">{t("songs.loading")}</span>
       {Array.from({ length: 8 }, (_, i) => (
         <span key={i} aria-hidden className="grid gap-3 motion-safe:animate-pulse">
-          <span className="aspect-video border-2 border-ink/15 bg-ink/5" />
+          <span className="aspect-square border-2 border-ink/15 bg-ink/5" />
           <span className="h-4 w-3/4 bg-ink/10" />
           <span className="h-3 w-1/2 bg-ink/10" />
         </span>

@@ -19,7 +19,7 @@ playwright-report/
 # E2E sessions (D45): real tokens of the test user.
 apps/web/e2e/.auth/
 
-# Python (services/song-worker, services/separation-bench, services/song-library)
+# Python (services/separation-bench, services/song-library, services/alignment-bench)
 __pycache__/
 .pytest_cache/
 # separation-bench (D82): the split songs and the model checkpoints (hundreds of MB each).

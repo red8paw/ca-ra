@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
-import { profileRowSchema, songRowSchema } from "../dto";
-import type { SongAccess } from "../r2/files-handler";
+import { songRowSchema } from "../dto";
+import type { SongAccess } from "../files/files-handler";
 import { data } from "./supabase-api";
 
 /** The files handler's `accessFor`: RLS decides, so each query runs as the user whose token it is. */
@@ -16,11 +16,6 @@ export const supabaseSongAccess =
           .array()
           .parse(rows)
           .map((row) => row.id);
-      },
-      isAdmin: async () => {
-        // RLS returns only the user's own profile.
-        const row = await data(client.from("profiles").select("role").maybeSingle());
-        return profileRowSchema.pick({ role: true }).nullable().parse(row)?.role === "admin";
       },
     };
   };

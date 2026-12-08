@@ -11,8 +11,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "e2e": "pnpm --filter @ca-ra/web e2e",
-    "screenshot": "pnpm --filter @ca-ra/web screenshot",
-    "worker": "pnpm --filter @ca-ra/song-worker start"
+    "screenshot": "pnpm --filter @ca-ra/web screenshot"
   },
   "devDependencies": {
     "oxlint": "^1.93.0",

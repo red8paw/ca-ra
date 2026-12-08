@@ -7,8 +7,7 @@
   `useDeferredValue`. Measure before moving it to a Web Worker (`search` is a pure module: a one-file change).
 - Vietnamese is folded with a tested `normalise()` (`đ → d`, no accents) as `processTerm`. Prefix search; typo
   tolerance by word length (none under 4 letters, 1 under 8, else 2); title boosted ×2; every word must match (`AND`).
-- **"No results → request this song":** a YouTube link or id, read in the browser (`search/youtube-video-id.ts`); the
-  database checks the format again.
+- **No results:** the box says so. Requesting a song comes back with the admin pages (admin.md).
 - **Why:** ~50 KB of index for 1,000 songs; a query takes well under 1 ms, with no round trip.
 - **Rejected:** Fuse.js; Postgres full-text search per keystroke; one index with lyrics (titles would wait for every
   lyric).
@@ -24,8 +23,8 @@
 ## D60 · Long lists: load every song, virtualize the DOM, no paging
 
 - Code: `apps/web/src/songs/song-list.tsx`, `song-view.ts`, `song-view-toggle.tsx`, `apps/web/src/main.tsx`
-  (`scrollRestoration`), `apps/web/e2e/song-list.spec.ts`, `supabase-api.ts` (`listSongs`, `listAdminSongs`).
-- **Data: every song, no paging,** on the home page and in the admin list. One `listSongs` query (key `["songs"]`)
+  (`scrollRestoration`), `apps/web/e2e/song-list.spec.ts`, `supabase-api.ts` (`listSongs`).
+- **Data: every song, no paging,** on the home page. One `listSongs` query (key `["songs"]`)
   serves the list, the search and the favourites row. `gcTime: Infinity`, so Back from the player never finds a short
   "Loading" page.
 - **DOM: virtualized** home list (`@tanstack/react-virtual`): only rows on screen are in the DOM. Rows placed by hand
@@ -52,8 +51,6 @@
 
   What is left (~1 s at 6×) is the fake making 9 MB of made-up lyrics; production never pays it.
 
-- **The admin list is not virtualized yet** (at 5,009 songs: 45,208 elements, first render 8.9 s). Later improvement
-  (Sam): virtualize it like the home list. Not now: ~30 real songs, and only the admin sees it.
 - **Revisit** past ~10,000 songs or a `listSongs` answer over ~500 KB: search in Postgres, keyset pagination,
   `useInfiniteQuery`, and a "Load more" button for keyboard users.
 - **Rejected:** server paging (needs server search first: ~two days, worse results); paging the list but searching

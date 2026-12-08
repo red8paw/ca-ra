@@ -1,11 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { AwsClient } from "aws4fetch";
 import type { Api } from "../api";
 import { adminId, createSeed, otherUserId, songIds, userId } from "../fake/seed";
-import { handleSign, handleUpload, type FilesDeps } from "../r2/files-handler";
-import { createR2Signer, r2ConfigSchema, type R2Config } from "../r2/r2-sign";
+import { handleSign, type FilesDeps } from "../files/files-handler";
+import { createS3Signer, s3ConfigSchema, type S3Config } from "../files/s3-sign";
 import { supabaseSongAccess } from "./song-access";
 import { createSupabaseApi, type FilesFetch } from "./supabase-api";
+import { songFiles } from "./test-files";
 import {
   ensureUser,
   must,
@@ -15,18 +15,15 @@ import {
   type TestEnv,
 } from "./test-users";
 
-// D46: contract tests run on the hosted project. They own the rows below (fixed song ids, made-up
-// video ids, three test users) and never touch other rows.
+// D46: contract tests run on the hosted project. They own the rows below (the seed's made-up ISRCs,
+// three test users) and never touch other rows. Their files are on the NAS (test-files.ts).
 
 const supabaseEnv = parseTestEnv(import.meta.env);
-const r2Config = r2ConfigSchema.safeParse(import.meta.env).data;
+const s3Config = s3ConfigSchema.safeParse(import.meta.env).data;
 
 /** undefined without the keys (a fork's CI, or no .env): the Supabase tests are skipped. */
-export const testEnv = supabaseEnv && r2Config && { ...supabaseEnv, r2: r2Config };
-export type ContractEnv = TestEnv & { r2: R2Config };
-
-/** Made-up video ids: a test song never clashes with a real one, and the worker can't download it. */
-export const testVideoId = (seedVideoId: string) => `t-${seedVideoId.slice(2)}`;
+export const testEnv = supabaseEnv && s3Config && { ...supabaseEnv, s3: s3Config };
+export type ContractEnv = TestEnv & { s3: S3Config };
 
 const emails = {
   [userId]: "contract-user@ca-ra.test",
@@ -34,41 +31,12 @@ const emails = {
   [adminId]: "contract-admin@ca-ra.test",
 };
 
-/** The fake's seed songs, as test rows: "[test]" titles and files in the R2 bucket. */
-const testRows = (realUserId: (seedUserId: string) => string) => {
-  const seed = createSeed();
+/** The fake's seed songs, as test rows: "[test]" titles and their files on the NAS. */
+const testSongs = () => {
   const ids: string[] = Object.values(songIds);
-  const songs = seed.songs
-    .filter((song) => ids.includes(song.id))
-    .map((song) => {
-      const inBucket = (path: string | null) => path?.replace(/^samples\/[^/]+/, song.id) ?? null;
-      return {
-        ...song,
-        youtube_video_id: testVideoId(song.youtube_video_id),
-        title: `[test] ${song.title}`,
-        original_audio_path: inBucket(song.original_audio_path),
-        instrumental_path: inBucket(song.instrumental_path),
-        vocals_path: inBucket(song.vocals_path),
-        synced_lyrics_path: inBucket(song.synced_lyrics_path),
-      };
-    });
-  return {
-    songs,
-    jobs: seed.jobs.filter((job) => ids.includes(job.song_id)),
-    requests: seed.songRequests.map((request) => ({
-      ...request,
-      youtube_video_id: testVideoId(request.youtube_video_id),
-      requested_by: realUserId(request.requested_by),
-    })),
-    files: songs.flatMap((song) =>
-      [
-        song.original_audio_path,
-        song.instrumental_path,
-        song.vocals_path,
-        song.synced_lyrics_path,
-      ].filter((path) => path !== null),
-    ),
-  };
+  return createSeed()
+    .songs.filter((song) => ids.includes(song.id))
+    .map((song) => ({ ...song, ...songFiles(song.id), title: `[test] ${song.title}` }));
 };
 
 export type TestProject = {
@@ -85,7 +53,7 @@ export type TestProject = {
   userIds: { user: string; other: string; admin: string };
   /** Deletes the test rows and inserts them again. */
   reset: () => Promise<void>;
-  /** Deletes the test rows and files. The test users stay, for the next run. */
+  /** Deletes the test rows. The test users stay, for the next run. */
   clear: () => Promise<void>;
 };
 
@@ -110,40 +78,27 @@ export const connectTestProject = async (env: ContractEnv): Promise<TestProject>
     signedOut: newClient(env, env.VITE_SUPABASE_PUBLISHABLE_KEY),
   };
 
-  const rows = testRows(realUserId);
-  const videoIds = [
-    ...new Set([...rows.songs, ...rows.requests].map((row) => row.youtube_video_id)),
-  ];
-  const r2Sign = createR2Signer(env.r2);
-  // Every file a test wrote (D51: each timings edit adds one), so clear() can delete them.
-  const written = new Set(rows.files);
   const deps: FilesDeps = {
     accessFor: supabaseSongAccess(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_PUBLISHABLE_KEY),
-    sign: async (method, key, seconds) => {
-      if (method === "PUT") written.add(key);
-      return r2Sign(method, key, seconds);
-    },
+    sign: createS3Signer(env.s3),
   };
-  // The Pages Function's handlers, called in-process with the real RLS and R2 (D81).
-  const filesFetch: FilesFetch = (path, init) => {
-    const request = new Request(`http://localhost${path}`, init);
-    return path === "/api/files/sign" ? handleSign(request, deps) : handleUpload(request, deps);
-  };
-  await Promise.all(
-    rows.files.map(async (path) => {
-      const put = await fetch(await r2Sign("PUT", path, 60), { method: "PUT", body: "test" });
-      if (!put.ok) throw new Error(`Upload ${path}: HTTP ${put.status}`);
-    }),
-  );
-  const aws = new AwsClient({ ...env.r2, service: "s3", region: "auto" });
-  const bucketUrl = `https://${env.r2.accountId}.r2.cloudflarestorage.com/${env.r2.bucket}`;
+  // The Pages Function's handler, called in-process with the real RLS and NAS (D81).
+  const filesFetch: FilesFetch = (path, init) =>
+    handleSign(new Request(`http://localhost${path}`, init), deps);
 
+  const songs = testSongs();
   const deleteRows = async () => {
-    await must(service.from("song_requests").delete().in("requested_by", Object.values(realIds)));
-    // Members and queue items go with their room (on delete cascade).
+    // Members and queue items go with their room, favourites with their song (on delete cascade).
     await must(service.from("rooms").delete().in("host_id", Object.values(realIds)));
-    // Also removes songs the tests approved; jobs go with their song (on delete cascade).
-    await must(service.from("songs").delete().in("youtube_video_id", videoIds));
+    await must(
+      service
+        .from("songs")
+        .delete()
+        .in(
+          "id",
+          songs.map((song) => song.id),
+        ),
+    );
   };
 
   return {
@@ -158,19 +113,8 @@ export const connectTestProject = async (env: ContractEnv): Promise<TestProject>
     },
     reset: async () => {
       await deleteRows();
-      await must(service.from("songs").insert(rows.songs));
-      await must(service.from("jobs").insert(rows.jobs));
-      await must(service.from("song_requests").insert(rows.requests));
+      await must(service.from("songs").insert(songs));
     },
-    clear: async () => {
-      await deleteRows();
-      await Promise.all(
-        [...written].map(async (key) => {
-          const deleted = await aws.fetch(`${bucketUrl}/${key}`, { method: "DELETE" });
-          if (deleted.status !== 204) throw new Error(`Delete ${key}: HTTP ${deleted.status}`);
-        }),
-      );
-      written.clear();
-    },
+    clear: deleteRows,
   };
 };

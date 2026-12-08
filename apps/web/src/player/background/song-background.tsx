@@ -20,7 +20,7 @@ const confettiSpots = [
 ];
 
 /**
- * D72: big Memphis shapes in the thumbnail's own colours behind the page, at the edges, away from the lyrics. They drift
+ * D72: big Memphis shapes in the cover's own colours behind the page, at the edges, away from the lyrics. They drift
  * (CSS only, no frame loop) unless the Background setting is Still or the system asks for reduced motion.
  * They stay clear of text (the lyrics canvas, the artist, the times): the circle sits under the song's buttons,
  * the triangle in the right margin (wide screens only), the stripes behind the cover. A phone's page is taller

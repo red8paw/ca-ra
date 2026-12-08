@@ -13,10 +13,9 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { songsQuery } from "../songs/songs-query";
-import { Thumbnail } from "../songs/thumbnail";
+import { Cover } from "../songs/cover";
 import { isTyping } from "../components/controls";
 import { highlight } from "./highlight";
-import { RequestSong } from "./request-song";
 import { createSongSearch } from "./song-search";
 
 // Enough to choose from, and the DOM stays small with 1000 songs.
@@ -221,10 +220,9 @@ export const SearchBox = ({ initialQuery = "", onQueryChange, onChoose }: Search
               // The active song is filled with ink (the arrows and Enter act on it); hover is a light tint.
               className="group flex cursor-pointer items-center gap-3 px-3 py-2 hover:bg-ink/5 aria-selected:bg-ink aria-selected:text-bg"
             >
-              <Thumbnail
-                thumbnail={match.song.thumbnail}
-                sizes="64px"
-                className="w-16 border-2 border-ink group-aria-selected:border-bg"
+              <Cover
+                src={match.song.coverUrl}
+                className="w-12 border-2 border-ink group-aria-selected:border-bg"
               />
               <span className="min-w-0">
                 <span className="block truncate font-bold">
@@ -260,8 +258,6 @@ export const SearchBox = ({ initialQuery = "", onQueryChange, onChoose }: Search
           </>
         ) : null}
       </output>
-      {/* Not in a room: there the search fills the queue, and the form would push the queue away. */}
-      {noResults && !onChoose && <RequestSong />}
     </div>
   );
 };

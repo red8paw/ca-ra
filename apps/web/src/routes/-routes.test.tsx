@@ -32,13 +32,10 @@ test("the player names the browser tab after the song", async () => {
   await vi.waitFor(() => expect(document.title).toBe(`Cà Ra - ${song.title}`));
 });
 
-test.each([
-  ["/", "Cà Ra - Songs"],
-  ["/admin/requests", "Cà Ra - Admin"],
-])("the browser tab at %s says %s", async (path, title) => {
-  renderRoute(path);
+test("the browser tab at / says Cà Ra - Songs", async () => {
+  renderRoute("/");
 
-  await vi.waitFor(() => expect(document.title).toBe(title));
+  await vi.waitFor(() => expect(document.title).toBe("Cà Ra - Songs"));
 });
 
 test.each([

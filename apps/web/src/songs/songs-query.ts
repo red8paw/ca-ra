@@ -7,7 +7,7 @@ export const songsQuery = queryOptions({
   queryKey: ["songs"],
   queryFn: () => api.listSongs(),
   // INTERVIEW: staleTime = how long data counts as fresh (no refetch on Home / tab focus). Picked per query from how the data changes: 5 min / Infinity / 0.
-  // D80: songs change only when an admin publishes; the admin's tab refreshes at once.
+  // D80: songs change only when song-library publishes them.
   staleTime: 5 * 60_000,
   // The player doesn't read the songs, so after 5 minutes of singing they would be dropped. Back would then find
   // a short "Loading" page and lose its scroll position (D60).

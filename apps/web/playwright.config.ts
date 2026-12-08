@@ -64,7 +64,7 @@ export default defineConfig({
               "vite build --outDir dist-supabase --emptyOutDir && wrangler pages dev dist-supabase --port 4175",
             env: {
               VITE_API: "supabase",
-              // The Functions read their variables from this process: these two, and R2_* as they are.
+              // The Functions read their variables from this process: these two, and S3_* as they are.
               CLOUDFLARE_INCLUDE_PROCESS_ENV: "true",
               SUPABASE_URL: supabaseEnv.VITE_SUPABASE_URL,
               SUPABASE_PUBLISHABLE_KEY: supabaseEnv.VITE_SUPABASE_PUBLISHABLE_KEY,

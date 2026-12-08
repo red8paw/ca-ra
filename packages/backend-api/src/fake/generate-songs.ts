@@ -40,9 +40,6 @@ export const generateSongs = (count: number, seed = 1) => {
   const pick = (items: readonly string[]) => items[Math.floor(random() * items.length)] ?? "";
   const words = (items: readonly string[], min: number, max: number) =>
     Array.from({ length: between(min, max) }, () => pick(items));
-  const chars = (alphabet: string, length: number) =>
-    Array.from({ length }, () => alphabet.charAt(Math.floor(random() * alphabet.length))).join("");
-  const hex = (length: number) => chars("0123456789abcdef", length);
 
   const lyricsFrom = (vocabulary: readonly string[]) => {
     const lines: string[] = [];
@@ -59,14 +56,13 @@ export const generateSongs = (count: number, seed = 1) => {
     return lines.join("\n");
   };
 
-  return Array.from({ length: count }, () => {
+  return Array.from({ length: count }, (_, index) => {
     const language = random() < 0.7 ? "vi" : "en";
     const vocabulary = language === "vi" ? viWords : enWords;
     return {
       ...searchSong(
-        // A v4 UUID: version 4, variant 8.
-        `${hex(8)}-${hex(4)}-4${hex(3)}-8${hex(3)}-${hex(12)}`,
-        chars("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-", 11),
+        // A made-up ISRC, one per song (seed.ts).
+        `XXGEN${String(index).padStart(7, "0")}`,
         words(vocabulary, 1, 4).map(titleCase).join(" "),
         words(nameParts, 1, 2).join(" "),
         language,

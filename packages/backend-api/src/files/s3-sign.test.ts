@@ -1,85 +1,73 @@
-import { AwsClient } from "aws4fetch";
-import { afterAll, describe, expect, test } from "vitest";
-import { createR2Signer, r2ConfigSchema } from "./r2-sign";
+import { describe, expect, test } from "vitest";
+import { testFiles } from "../supabase/test-files";
+import { createS3Signer, s3ConfigSchema } from "./s3-sign";
 
-const sign = createR2Signer({
-  accountId: "account123",
-  bucket: "songs",
-  accessKeyId: "key123",
-  secretAccessKey: "secret",
-});
-
-// Only the shape here: whether R2 accepts the signature needs a real bucket.
-test.each(["GET", "PUT"] as const)(
-  "a %s link points at the file and carries a query signature",
-  async (method) => {
-    const url = new URL(await sign(method, "song-1/karaoke-1.json", 300));
-
-    expect(url.origin).toBe("https://account123.r2.cloudflarestorage.com");
-    expect(url.pathname).toBe("/songs/song-1/karaoke-1.json");
-    expect(url.searchParams.get("X-Amz-Expires")).toBe("300");
-    expect(url.searchParams.get("X-Amz-Credential")).toMatch(
-      /^key123\/\d{8}\/auto\/s3\/aws4_request$/,
-    );
-    expect(url.searchParams.get("X-Amz-Signature")).toMatch(/^[0-9a-f]{64}$/);
-    expect(url.searchParams.get("X-Amz-Signature")).not.toContain("secret");
-  },
+const sign = createS3Signer(
+  s3ConfigSchema.parse({
+    S3_ENDPOINT: "https://s3.example.com/",
+    S3_REGION: "garage",
+    S3_BUCKET: "songs",
+    S3_ACCESS_KEY_ID: "key123",
+    S3_SECRET_ACCESS_KEY: "secret",
+  }),
 );
 
-test("a GET and a PUT link for the same file differ, so a read link can't be used to write", async () => {
-  const read = new URL(await sign("GET", "song-1/a.m4a", 300));
-  const write = new URL(await sign("PUT", "song-1/a.m4a", 300));
+// Only the shape here: whether the server accepts the signature needs the real bucket.
+test("a link points at the file, path style, and carries a query signature", async () => {
+  const url = new URL(await sign("VNA0M1811249/karaoke.json", 300));
 
-  expect(read.searchParams.get("X-Amz-Signature")).not.toBe(
-    write.searchParams.get("X-Amz-Signature"),
+  expect(url.origin).toBe("https://s3.example.com");
+  expect(url.pathname).toBe("/songs/VNA0M1811249/karaoke.json");
+  expect(url.searchParams.get("X-Amz-Expires")).toBe("300");
+  expect(url.searchParams.get("X-Amz-Credential")).toMatch(
+    /^key123\/\d{8}\/garage\/s3\/aws4_request$/,
   );
+  expect(url.searchParams.get("X-Amz-Signature")).toMatch(/^[0-9a-f]{64}$/);
+  expect(url.searchParams.get("X-Amz-Signature")).not.toContain("secret");
 });
 
-const config = r2ConfigSchema.safeParse(import.meta.env).data;
+test("refuses a plain http endpoint: the keys' signatures would travel in clear", () => {
+  expect(
+    s3ConfigSchema.safeParse({
+      S3_ENDPOINT: "http://s3.example.com",
+      S3_REGION: "garage",
+      S3_BUCKET: "songs",
+      S3_ACCESS_KEY_ID: "key123",
+      S3_SECRET_ACCESS_KEY: "secret",
+    }).success,
+  ).toBe(false);
+});
 
-// The real bucket (keys in .env or CI; skipped without them): R2 accepts our signatures.
-describe.runIf(config)("R2, the real bucket", () => {
-  const key = `test/${crypto.randomUUID()}.json`;
+const config = s3ConfigSchema.safeParse(import.meta.env).data;
+
+// The real bucket (keys in .env or CI; skipped without them). It reads a test file uploaded once
+// (supabase/test-files.ts): the NAS can't delete, so the tests never write.
+describe.runIf(config)("the real bucket", () => {
   const real = () => {
-    if (!config) throw new Error("No R2 keys");
-    const aws = new AwsClient({ ...config, service: "s3", region: "auto" });
-    return { sign: createR2Signer(config), aws };
+    if (!config) throw new Error("No S3 keys");
+    return createS3Signer(config);
   };
+  const [path, content] = Object.entries(testFiles)[0] ?? [];
 
-  // A test file must not stay in the bucket.
-  afterAll(async () => {
-    const { sign, aws } = real();
-    const url = new URL(await sign("GET", key, 60));
-    const deleted = await aws.fetch(`${url.origin}${url.pathname}`, { method: "DELETE" });
-    expect(deleted.status).toBe(204);
-  });
+  test("a signed GET reads the file, with CORS for the site and byte ranges for seeking", async () => {
+    if (!path) throw new Error("No test file");
+    const url = await real()(path, 60);
+    const get = await fetch(url, { headers: { Origin: "https://cara-99y.pages.dev" } });
+    const range = await fetch(url, { headers: { Range: "bytes=0-1" } });
 
-  test("a signed PUT uploads, a signed GET reads it back with CORS for the site", async () => {
-    const { sign } = real();
-    const body = JSON.stringify({ hello: "r2" });
-
-    const put = await fetch(await sign("PUT", key, 60), {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body,
-    });
-    const get = await fetch(await sign("GET", key, 60), {
-      headers: { Origin: "https://cara-99y.pages.dev" },
-    });
-
-    expect(put.status).toBe(200);
     expect(get.status).toBe(200);
-    expect(await get.text()).toBe(body);
+    expect(await get.text()).toBe(content);
     expect(get.headers.get("Access-Control-Allow-Origin")).toBe("https://cara-99y.pages.dev");
+    expect(range.status).toBe(206);
   });
 
   test("a changed link or a link without a signature is refused", async () => {
-    const { sign } = real();
-    const url = new URL(await sign("GET", key, 60));
+    if (!path) throw new Error("No test file");
+    const url = new URL(await real()(path, 60));
     const changed = new URL(url);
     changed.searchParams.set("X-Amz-Expires", "604800");
 
     expect((await fetch(changed)).status).toBe(403);
-    expect((await fetch(`${url.origin}${url.pathname}`)).status).toBe(400);
+    expect((await fetch(`${url.origin}${url.pathname}`)).ok).toBe(false);
   });
 });

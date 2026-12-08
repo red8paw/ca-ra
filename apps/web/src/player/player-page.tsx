@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
-import { Thumbnail } from "../songs/thumbnail";
+import { Cover } from "../songs/cover";
 import { Alert } from "../components/alert";
 import { secondaryButton } from "../components/controls";
 import { NotFound } from "../components/not-found";
@@ -50,7 +50,7 @@ export const PlayerPage = ({
     staleTime: 5 * 60_000, // D80
   });
   const { sources, lyrics } = usePlayback(songId);
-  const shapeColors = useShapeColors(song.data?.thumbnail.src);
+  const shapeColors = useShapeColors(song.data?.coverUrl);
   useDocumentTitle(song.data?.title);
 
   // An unknown or unpublished song (RLS hides it): say it isn't there, not that loading failed.
@@ -85,7 +85,7 @@ export const PlayerPage = ({
           song.data && {
             title: song.data.title,
             artist: song.data.artist,
-            artworkUrl: song.data.thumbnail.src,
+            artworkUrl: song.data.coverUrl,
           }
         }
         onEnded={onEnded}
@@ -106,19 +106,17 @@ export const PlayerPage = ({
       <header
         className={`${withHeader ? "flex" : "hidden fullscreen:flex"} min-w-0 items-center gap-4 wide:flex-col wide:gap-5`}
       >
-        {/* D52: a square crop of the 16:9 thumbnail, which fills the square's height. */}
+        {/* D52: the album cover, square. */}
         <div
           className={`relative aspect-square w-20 shrink-0 overflow-hidden border-2 border-ink shadow-hard-sm wide:w-full wide:shadow-hard-lg ${song.data ? "" : "bg-ink/10 motion-safe:animate-pulse"}`}
         >
           {song.data && (
-            <Thumbnail
+            <Cover
               // A new song gets a new image: no load state left from the last one (the room keeps this page).
-              key={song.data.thumbnail.src}
-              thumbnail={song.data.thumbnail}
-              // The 16:9 image fills the square's height (17.5rem wide, 5rem on phones), so it's 16/9 as wide.
-              sizes="(min-width: 48rem) calc(17.5rem * 16 / 9), calc(5rem * 16 / 9)"
+              key={song.data.coverUrl}
+              src={song.data.coverUrl}
               priority
-              className="absolute top-0 left-1/2 h-full -translate-x-1/2"
+              className="size-full"
             />
           )}
         </div>

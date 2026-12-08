@@ -41,23 +41,13 @@ describe("typing", () => {
     expect(within(option).getByText(/Trôi/).tagName).not.toBe("MARK");
   });
 
-  test("no match: says so and offers a request", async () => {
+  test("no match: says so", async () => {
     const { input } = await renderSearchBox();
 
     await userEvent.type(input, "xyz");
 
     expect(await screen.findByText("No songs match “xyz”.")).toHaveRole("status");
-    expect(screen.getByRole("textbox", { name: "YouTube link" })).toBeInTheDocument();
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-  });
-
-  test("no match in a room: says so, without the request form", async () => {
-    renderWithProviders(<SearchBox onChoose={vi.fn()} />);
-
-    await userEvent.type(await screen.findByRole("combobox", { name: "Search songs" }), "xyz");
-
-    expect(await screen.findByText("No songs match “xyz”.")).toBeInTheDocument();
-    expect(screen.queryByRole("textbox", { name: "YouTube link" })).not.toBeInTheDocument();
   });
 });
 
@@ -117,7 +107,7 @@ describe("shortcuts", () => {
     expect(screen.queryByRole("button", { name: "Clear the search" })).not.toBeInTheDocument();
   });
 
-  test("/ focuses the search from the page, but types a / in another field", async () => {
+  test("/ focuses the search from the page, but types a / in the search itself", async () => {
     const { input } = await renderSearchBox();
 
     await userEvent.keyboard("/");
@@ -126,13 +116,5 @@ describe("shortcuts", () => {
 
     await userEvent.type(input, "a/");
     expect(input).toHaveValue("a/");
-
-    // No match: the request form shows; a YouTube link has slashes.
-    await userEvent.clear(input);
-    await userEvent.type(input, "xyz");
-    const link = await screen.findByRole("textbox", { name: "YouTube link" });
-    await userEvent.type(link, "a/");
-    expect(link).toHaveValue("a/");
-    expect(link).toHaveFocus();
   });
 });
