@@ -1,7 +1,9 @@
 # alignment-bench
 
 Time lyrics word by word, for Vietnamese and English songs: a song's `vocals.m4a`, `original.m4a` and `lyrics.txt`
-in; a time for each word, or a lyrics error that says where, out. Not used by the song worker or the pipeline yet.
+in; a time for each word, or a lyrics error that says where, out. song-library's `align` step runs this flow
+(`flow.py`) on the library. Library songs are named by ISRC; [docs/songs.md](docs/songs.md) maps the docs' song
+numbers to them.
 
 - [docs/solution.md](docs/solution.md): the current flow, why each step, and its limits.
 - [docs/tried.md](docs/tried.md): every solution tried, and why it was dropped.

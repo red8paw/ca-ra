@@ -2,8 +2,8 @@
 
 Accepted by Sam on 2026-12-07 as the direction, not as the final flow: "close to perfect alignment; the problem is
 mostly wrong lyrics, which a person fixes easily". Next: rethink each step below, and build a stronger harness
-around the model. This bench isn't used by the song worker or the song pipeline yet, so its decisions live here,
-not in the repo's `docs/decisions`.
+around the model. song-library's `align` step runs this flow (2026-12-08); its decisions still live here, not in
+the repo's `docs/decisions`.
 
 What was tried and dropped, with numbers: [tried.md](tried.md). How it is measured: [evaluation.md](evaluation.md).
 

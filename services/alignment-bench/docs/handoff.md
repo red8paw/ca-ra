@@ -8,10 +8,11 @@ For a new session. Read this, then [solution.md](solution.md) (each step, why, l
 - Sam accepted the direction: the alignment is close to perfect when the lyrics are right; most bad results come
   from wrong lyrics, which a person fixes easily. Next: rethink each step, and build a stronger harness around the
   model.
-- The bench is not used by the song worker or the pipeline yet. Its decisions live in `docs/` here, never in the
-  repo's `docs/decisions` (no D-IDs in bench code).
-- `song-library/library/` is git-ignored data. The lyrics of 01, 09, 40, 44 and 65 were fixed there on purpose:
-  don't revert them. Don't touch `F:\cara-library`.
+- song-library's `align` step runs this flow (2026-12-08): a change here changes the pipeline. Its decisions live in
+  `docs/` here, never in the repo's `docs/decisions` (no D-IDs in bench code).
+- `song-library/library/` is git-ignored data, one folder per ISRC ([songs.md](songs.md): the numbers used here).
+  The lyrics of 01, 09, 40, 44 and 65 were fixed there on purpose: don't revert them. `F:\cara-library` is Sam's
+  music library: read it, never write to it.
 - GPU and Claude runs: about 6 songs per language until the flow is decided; larger samples after.
 - To watch a result: `python ass.py` writes `.ass` karaoke subtitles next to each stem; open the audio in mpv.
 
@@ -47,7 +48,7 @@ Each with the number it should move. Measure before and after with `python bench
    with checked references) once the flow is set.
 7. **Licence:** the Vietnamese model is CC BY-NC 4.0 (no commercial use). Find or train another if needed.
 8. **Mixed-language songs:** one model per song today; the bench has no half-English, half-Vietnamese song.
-9. **Into the pipeline** (later, Sam decides): `karaoke.json` from the flow's result, run as a song-library step.
+9. **Into the pipeline:** done 2026-12-08, song-library's `align` step (`karaoke.json` and `status.json`).
 
 ## Deferred: the lyrics fix loop (ideas, 2026-12-08)
 
@@ -83,5 +84,6 @@ score; no other reason. They can be fixed: 11, 38, 74 by a plain rule; 19 with a
 second source (the heard text is too noisy to write verses). Keep their wrong text as test cases either way.
 4 of them (19, 38, 67, 74) pass step 5 as `ok`: the aligner is sure of wrong words, so step 2 must run first.
 
-**Blocked:** the lyrics test skips the tags of 01, 09, 40 and 44 because the `.flac` files moved. Reading them again
-needs `F:\cara-library`, which is off limits until Sam says.
+**Unblocked (2026-12-08):** the lyrics test reads the tags of 01, 09, 40 and 44 again (`songs.json` points to
+`F:\cara-library`). Since then the songs are in a new order (by artist folder), so `every n-th song` picks
+other songs than before.

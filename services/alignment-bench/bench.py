@@ -9,7 +9,7 @@ songs: the library's (Vietnamese, song-library) and JamendoLyrics' English ones 
   songs                            one row per song, worst first
   lines <song filter>              line by line: the reference time against the flow's
 
-A song filter is a regular expression on the song id.
+A song filter is a regular expression on the song's name: its id (the ISRC for the library) and title.
 """
 
 import json
@@ -38,21 +38,35 @@ CACHE = HERE / "cache"
 # References made for another recording: their times drift against the singing, so no offset fits.
 # Checked against what the model hears (bench.py report, heard words with times).
 BAD_REFERENCES = {
-    "11 - Hơn Cả Yêu": "no repeated intro: “Rằng anh yêu em” is heard at 33.8 s, the reference says 18.0",
-    "19 - Anh Ơi Ở Lại": "drifts from 2.4 s early to 5.8 s late: “Lau mi đi” is heard at 269.2 s, not 263.5",
+    # 11 - Hơn Cả Yêu
+    "HKK972213796": "no repeated intro: “Rằng anh yêu em” is heard at 33.8 s, the reference says 18.0",
+    # 19 - Anh Ơi Ở Lại
+    "FR59R1907567": "drifts from 2.4 s early to 5.8 s late: “Lau mi đi” is heard at 269.2 s, not 263.5",
 }
 
 # Songs whose lyrics.txt is wrong (bench.py report, the heard words with times): left out of the timing
 # scores, kept as real cases for the lyrics check (with the tags of the songs fixed by hand, README).
 BAD_LYRICS = {
-    "11 - Hơn Cả Yêu": "the intro “Em hay hỏi anh” is sung about 6 times (3 to 31 s), the lyrics have it once",
-    "19 - Anh Ơi Ở Lại": "another version's lyrics: “Em ơi em ở lại … với anh”, sung: “anh ơi anh ở lại … với em”",
-    "38 - Qua Cơn Mê": "the last 3 lines are sung twice (from 288 s), the lyrics have them once",
-    "54 - Tình Thôi Xót Xa": "from 2:10 the singer sings verses the lyrics lack; the lyrics repeat the first half",
-    "60 - Nếu Như Anh Đến": "another song's lyrics: “Ngày nắng vàng”, sung: “Làn tóc rối bờ môi khô”",
-    "74 - Lâu Đài Tình Ái": "lines sorted A to Z, repeats gone (as 01 and 40 were)",
-    "67 - Hoang Mang": "the sung intro (0:10–0:44, “em yêu em có biết rằng anh đã yêu em”) is missing",
+    # 11 - Hơn Cả Yêu
+    "HKK972213796": "the intro “Em hay hỏi anh” is sung about 6 times (3 to 31 s), the lyrics have it once",
+    # 19 - Anh Ơi Ở Lại
+    "FR59R1907567": "another version's lyrics: “Em ơi em ở lại … với anh”, sung: “anh ơi anh ở lại … với em”",
+    # 38 - Qua Cơn Mê
+    "USJ3V1129006": "the last 3 lines are sung twice (from 288 s), the lyrics have them once",
+    # 54 - Tình Thôi Xót Xa
+    "USJ3V1230176": "from 2:10 the singer sings verses the lyrics lack; the lyrics repeat the first half",
+    # 60 - Nếu Như Anh Đến
+    "VNR011038772": "another song's lyrics: “Ngày nắng vàng”, sung: “Làn tóc rối bờ môi khô”",
+    # 74 - Lâu Đài Tình Ái
+    "VNR011038646": "lines sorted A to Z, repeats gone (as 01 and 40 were)",
+    # 67 - Hoang Mang
+    "VNA2C2200211": "the sung intro (0:10–0:44, “em yêu em có biết rằng anh đã yêu em”) is missing",
 }
+
+
+def name(song: dict) -> str:
+    """The id and the title: a library song's id is its ISRC."""
+    return f"{song['id']} {song['title']}" if song.get("title") else song["id"]
 
 
 def songs(match: str = "") -> list[dict]:
@@ -64,7 +78,7 @@ def songs(match: str = "") -> list[dict]:
     return [
         song
         for song in every
-        if re.search(match, song["id"])
+        if re.search(match, name(song))
         and (song["dir"] / "vocals.m4a").is_file()
         and (song["dir"] / "lyrics.txt").is_file()
     ]
@@ -148,11 +162,11 @@ def report_command(match: str) -> None:
         loaded = load_result(song)
         to_check = None if loaded is None else lines_to_check(loaded[1], loaded[3])
         status = "lyrics" if reports else "no run" if to_check is None else "check" if to_check else "ok"
-        rows.append([song["id"][:40], status, len(reports), "–" if to_check is None else len(to_check)])
-        print(f"{song['id']}: {status}", flush=True)
+        rows.append([name(song)[:40], status, len(reports), "–" if to_check is None else len(to_check)])
+        print(f"{name(song)}: {status}", flush=True)
         for report in reports:
             text = "" if report["line"] is None else f"  {' '.join(lines[report['line']])}"
-            errors.append(f"{song['id'][:40]}  {report['start']:7.1f} s  {report['why']}{text}")
+            errors.append(f"{name(song)[:40]}  {report['start']:7.1f} s  {report['why']}{text}")
     print()
     print(table(["song", "status", "lyrics errors", "lines to check"], rows))
     print(", ".join(f"{s}: {sum(r[1] == s for r in rows)}" for s in ("ok", "check", "lyrics", "no run")))
@@ -253,7 +267,7 @@ def songs_command() -> None:
         hits = sum(e is not None and abs(e) <= 0.5 for e in errors)
         lost = sum(is_lost(e) for e in errors)
         last = "–" if not errors else ("ok" if not is_lost(errors[-1]) else "LOST")
-        rows.append([song["id"][:40], len(errors), hits / (len(errors) or 1), lost, last])
+        rows.append([name(song)[:40], len(errors), hits / (len(errors) or 1), lost, last])
         rows[-1] += [score["untimed"], score["pileup"], score["silent"]]
     rows.sort(key=lambda row: (-row[3], row[2]))
     print(table(["song", "lines", "hit@0.5", "lost", "last line", "untimed", "pileup", "silent"], rows))

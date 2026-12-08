@@ -21,11 +21,16 @@ from text import lyric_lines
 SLACK = 2.0
 # The songs fixed by hand (docs/evaluation.md): their tag still has the bad lyrics.
 FIXED = {
-    "01 - Viết Tình Ca": "lines sorted A to Z",
-    "40 - Hái Hoa Rừng Cho Em": "lines sorted A to Z",
-    "09 - Vầng Trăng Khóc": "the second round missing",
-    "44 - Chuyện Tình Không Dĩ Vãng": "the last line cut short",
-    "65 - Ước Gì": "3 lines nobody sings",
+    # 01 - Viết Tình Ca
+    "QZFYX1902160": "lines sorted A to Z",
+    # 40 - Hái Hoa Rừng Cho Em
+    "QMBZ91958587": "lines sorted A to Z",
+    # 09 - Vầng Trăng Khóc
+    "PL66V2213214": "the second round missing",
+    # 44 - Chuyện Tình Không Dĩ Vãng
+    "QMBZ91913873": "the last line cut short",
+    # 65 - Ước Gì
+    "FR2X42071945": "3 lines nobody sings",
 }
 _audio: dict = {}
 

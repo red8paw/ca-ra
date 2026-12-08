@@ -21,18 +21,25 @@ pytestmark = pytest.mark.skipif(
 
 # Right lyrics that the code check doesn't report today.
 CLEAN = [
-    "04 - Em Gái Mưa",
-    "06 - Mất Kết Nối",
-    "07 - Cắt Đôi Nỗi Sầu",
-    "08 - Duyên Phận",
-    "13 - Sau Tất Cả",
-    "16 - Hoa Nở Không Màu",
+    # 04 - Em Gái Mưa
+    "QMFME2228983",
+    # 06 - Mất Kết Nối
+    "VNA2F2403043",
+    # 07 - Cắt Đôi Nỗi Sầu
+    "QZYHM2362070",
+    # 08 - Duyên Phận
+    "QM48F1047301",
+    # 13 - Sau Tất Cả
+    "VNA0M1946064",
+    # 16 - Hoa Nở Không Màu
+    "VNA0M1907734",
     "Lower_Loveday_-_Is_It_Right_",
 ]
 # Lost lines step 5 doesn't flag today: (song, line). 65's is the stranded first word (handoff topic 5);
 # Color Out's are in a song with other flagged lines, so a person sees it anyway.
 UNFLAGGED = {
-    ("65 - Ước Gì", 41),
+    # 65 - Ước Gì
+    ("FR2X42071945", 41),
     ("Color_Out_-_Falling_Star", 6),
     ("Color_Out_-_Falling_Star", 15),
 }
