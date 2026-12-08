@@ -6,6 +6,7 @@ test("the image fades in once it loads", () => {
   const { container } = render(<Cover src="cover.jpg" />);
   const img = container.querySelector("img")!;
   expect(img).not.toHaveAttribute("data-loaded");
+  expect(img).toHaveAttribute("crossorigin", "anonymous");
 
   fireEvent.load(img);
   expect(img).toHaveAttribute("data-loaded", "true");

@@ -27,6 +27,9 @@ export const Cover = ({ src, priority = false, className = "" }: CoverProps) => 
           width={600}
           height={600}
           alt=""
+          // CORS, like the player's colour sampler (D72): one cached copy that both can use. Without it the
+          // browser caches the NAS's answer without the CORS header, and the sampler can't read the pixels.
+          crossOrigin="anonymous"
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : "auto"}
           decoding="async"
