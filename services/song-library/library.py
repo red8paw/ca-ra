@@ -5,6 +5,7 @@ at a time. Each step skips what is already done, so a stopped run goes on where 
   separate        library/<song>/original.m4a, vocals.m4a, instrumental.m4a (gabox v2, AAC 256 kbps)
   lyrics          library/<song>/lyrics.txt, from the file's LYRICS tag; none → add it by hand
   align           library/<song>/status.json (ok, check or lyrics) and karaoke.json (alignment-bench's flow)
+  upload          the ok songs' files and a 600 px cover.jpg → s3://<S3_BUCKET>/<song>/ (settings in .env)
 """
 
 import json
@@ -27,6 +28,13 @@ STEMS = {"Vocals": "vocals", "Instrumental": "instrumental"}
 # The app's files (D83): AAC 256 kbps, one lossy encode from the lossless source or the model's wav.
 FILES = ["original", *STEMS.values()]
 BITRATE = "256k"
+ENV_FILE = HERE / ".env"
+# Any S3 API (D83: Sam's NAS); the keys come from the AWS CLI profile.
+S3_SETTINGS = ("S3_ENDPOINT", "S3_BUCKET", "S3_PROFILE")
+# vocals.m4a too, though the app never plays it (D42): Sam's choice, a copy off this PC.
+UPLOADS = [*(f"{name}.m4a" for name in FILES), "karaoke.json", "cover.jpg"]
+# The app shows covers as thumbnails; the albums' are 3000 px, up to 4 MB.
+COVER_PIXELS = 600
 
 
 def probe(file: Path) -> dict:
@@ -259,6 +267,59 @@ def align_step() -> None:
         print("\n".join(["Failed:", *failed]))
 
 
+def load_env(file: Path) -> dict[str, str]:
+    """KEY=value lines from the .env file; variables already set win (as in the song worker)."""
+    values: dict[str, str] = {}
+    if file.is_file():
+        for line in file.read_text(encoding="utf-8").splitlines():
+            key, equals, value = line.partition("=")
+            if equals and not key.strip().startswith("#"):
+                values[key.strip()] = value.strip()
+    return {**values, **os.environ}
+
+
+def cover_command(source: Path, out: Path) -> list[str]:
+    fit = f"scale={COVER_PIXELS}:{COVER_PIXELS}:force_original_aspect_ratio=decrease"
+    return ["ffmpeg", "-v", "error", "-y", "-i", str(source), "-vf", fit, "-q:v", "3", str(out)]
+
+
+def sync_command(folder: Path, song_id: str, env: dict[str, str]) -> list[str]:
+    # sync sends only new or changed files: a song aligned again sends its new karaoke.json.
+    return (
+        ["aws", "s3", "sync", str(folder), f"s3://{env['S3_BUCKET']}/{song_id}/", "--no-progress"]
+        + ["--profile", env["S3_PROFILE"], "--endpoint-url", env["S3_ENDPOINT"], "--exclude", "*"]
+        + [arg for name in UPLOADS for arg in ("--include", name)]
+    )
+
+
+def is_ok(folder: Path) -> bool:
+    status = folder / "status.json"
+    return status.is_file() and json.loads(status.read_text(encoding="utf-8"))["status"] == "ok"
+
+
+def upload_step() -> None:
+    env = load_env(ENV_FILE)
+    if missing := [name for name in S3_SETTINGS if not env.get(name)]:
+        sys.exit(f"Set {', '.join(missing)} in {ENV_FILE} (see .env.example).")
+    songs = [song for song in load_songs() if is_ok(LIBRARY / song["id"])]
+    failed = []
+    for n, song in enumerate(songs, 1):
+        folder = LIBRARY / song["id"]
+        print(f"== {n}/{len(songs)} {song['id']} {song['title']}", flush=True)
+        cover = folder / "cover.jpg"
+        try:
+            if song["cover"] and not cover.is_file():
+                # Into a temporary name first, so a stopped run never leaves half a cover that looks done.
+                subprocess.run(cover_command(Path(song["cover"]), folder / "cover.tmp.jpg"), check=True)
+                (folder / "cover.tmp.jpg").replace(cover)
+            subprocess.run(sync_command(folder, song["id"], env), check=True)
+        except (subprocess.CalledProcessError, FileNotFoundError) as error:
+            failed.append(f"{song['id']}: {error}")
+    print(f"{len(songs) - len(failed)} ok songs in s3://{env['S3_BUCKET']}/")
+    if failed:
+        print("\n".join(["Failed:", *failed]))
+
+
 if __name__ == "__main__":
     # UTF-8 for Vietnamese file names on Windows, here and in audio-separator (as in the bench).
     os.environ["PYTHONUTF8"] = "1"
@@ -272,5 +333,7 @@ if __name__ == "__main__":
             lyrics_step()
         case ["align"]:
             align_step()
+        case ["upload"]:
+            upload_step()
         case _:
             sys.exit(__doc__)

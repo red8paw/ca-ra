@@ -1,11 +1,21 @@
-from pathlib import Path
-
 import json
+import subprocess
+from pathlib import Path
 
 import pytest
 
 import library
-from library import encode_command, separate_command, summary, to_karaoke, to_song, to_status
+from library import (
+    cover_command,
+    encode_command,
+    load_env,
+    separate_command,
+    summary,
+    sync_command,
+    to_karaoke,
+    to_song,
+    to_status,
+)
 
 FILE = Path("F:/cara-library/Mr. Siro, Hương Tràm/2017 - Em Gái Mưa/Mr. Siro, Hương Tràm - Em Gái Mưa.flac")
 
@@ -157,3 +167,73 @@ def test_summary_lists_the_songs_that_need_a_person(library_dir: Path) -> None:
         "lyrics  X3 A - T: 40.0 s, missing words",
         "ok: 1, check: 1, lyrics: 1, not aligned: 1",
     ]
+
+
+ENV = {"S3_ENDPOINT": "https://s3.example.com", "S3_BUCKET": "songs", "S3_PROFILE": "nas"}
+
+
+def test_load_env_reads_the_file_and_the_environment_wins(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    file = tmp_path / ".env"
+    file.write_text("# a comment\nS3_BUCKET = songs\nS3_PROFILE=nas\n", encoding="utf-8")
+    monkeypatch.setenv("S3_PROFILE", "other")
+    env = load_env(file)
+    assert (env["S3_BUCKET"], env["S3_PROFILE"]) == ("songs", "other")
+
+
+def test_cover_command_fits_600_px() -> None:
+    command = cover_command(Path("cover.jpg"), Path("out.jpg"))
+    assert "scale=600:600:force_original_aspect_ratio=decrease" in command
+    assert command[-1] == "out.jpg"
+
+
+def test_sync_command_sends_the_song_files_only() -> None:
+    command = sync_command(Path("library/X1"), "X1", ENV)
+    assert command[:5] == ["aws", "s3", "sync", str(Path("library/X1")), "s3://songs/X1/"]
+    assert command[command.index("--endpoint-url") + 1] == "https://s3.example.com"
+    assert command[command.index("--profile") + 1] == "nas"
+    # Everything is excluded, then each upload included: lyrics.txt, status.json and tmp/ stay here.
+    assert command[command.index("--exclude") + 1] == "*"
+    included = [command[i + 1] for i, arg in enumerate(command) if arg == "--include"]
+    assert included == ["original.m4a", "vocals.m4a", "instrumental.m4a", "karaoke.json", "cover.jpg"]
+
+
+def test_upload_step_sends_ok_songs_only_and_makes_their_cover(
+    tmp_path: Path, library_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    songs = []
+    for song_id, status in [("X1", "ok"), ("X2", "check"), ("X3", "lyrics"), ("X4", None)]:
+        (library_dir / song_id).mkdir(parents=True)
+        if status:
+            (library_dir / song_id / "status.json").write_text(json.dumps({"status": status}), encoding="utf-8")
+        songs.append({"id": song_id, "title": "T", "cover": str(tmp_path / "cover.jpg")})
+    (library_dir / "songs.json").write_text(json.dumps(songs), encoding="utf-8")
+    monkeypatch.setattr(library, "ENV_FILE", tmp_path / "none")
+    for name, value in ENV.items():
+        monkeypatch.setenv(name, value)
+    calls = []
+
+    def run(command: list[str], check: bool) -> None:
+        calls.append(command[0])
+        if command[0] == "ffmpeg":
+            Path(command[-1]).write_bytes(b"jpg")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    library.upload_step()
+    assert calls == ["ffmpeg", "aws"]
+    assert (library_dir / "X1" / "cover.jpg").read_bytes() == b"jpg"
+    # The cover is made once.
+    calls.clear()
+    library.upload_step()
+    assert calls == ["aws"]
+
+
+def test_upload_step_needs_the_settings(
+    tmp_path: Path, library_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(library, "ENV_FILE", tmp_path / "none")
+    for name in ENV:
+        monkeypatch.delenv(name, raising=False)
+    with pytest.raises(SystemExit, match="S3_ENDPOINT, S3_BUCKET, S3_PROFILE"):
+        library.upload_step()

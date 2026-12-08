@@ -7,6 +7,7 @@
     "separate": "conda run --no-capture-output -n ca-ra-separation python library.py separate",
     "lyrics": "conda run --no-capture-output -n ca-ra-separation python library.py lyrics",
     "align": "conda run --no-capture-output -n ca-ra-alignment python library.py align",
+    "upload": "conda run --no-capture-output -n ca-ra-separation python library.py upload",
     "py:test": "conda run --no-capture-output -n ca-ra-separation python -m pytest"
   }
 }
