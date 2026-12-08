@@ -14,7 +14,9 @@ from library import (
     sync_command,
     to_karaoke,
     to_song,
+    to_row,
     to_status,
+    upsert_request,
 )
 
 FILE = Path("F:/cara-library/Mr. Siro, Hương Tràm/2017 - Em Gái Mưa/Mr. Siro, Hương Tràm - Em Gái Mưa.flac")
@@ -244,3 +246,55 @@ def test_upload_step_needs_the_settings(
         monkeypatch.delenv(name, raising=False)
     with pytest.raises(SystemExit, match="AWS_ENDPOINT_URL, AWS_DEFAULT_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, S3_BUCKET"):
         library.upload_step()
+
+
+def test_to_row_points_at_the_uploaded_files_and_finds_the_language() -> None:
+    song = {"id": "VNA0M1811249", "title": "Em Gái Mưa", "artist": "Hương Tràm", "duration_seconds": 281}
+    row = to_row(song, "\nMưa trôi cả bầu trời nắng\nTrượt theo những nỗi buồn\n")
+    assert row["language"] == "vi"
+    assert row["lyrics"] == "Mưa trôi cả bầu trời nắng\nTrượt theo những nỗi buồn"
+    assert row["cover_path"] == "VNA0M1811249/cover.jpg"
+    assert row["synced_lyrics_path"] == "VNA0M1811249/karaoke.json"
+    assert to_row(song, "Hello from the other side")["language"] == "en"
+
+
+def test_upsert_request_merges_by_id_and_keeps_the_key_out_of_the_url() -> None:
+    request = upsert_request("https://p.supabase.co/", "sb_secret_x", [{"id": "X1"}])
+    assert request.full_url == "https://p.supabase.co/rest/v1/songs?on_conflict=id"
+    assert request.get_header("Apikey") == "sb_secret_x"
+    assert request.get_header("Prefer") == "resolution=merge-duplicates,return=minimal"
+    assert json.loads(request.data) == [{"id": "X1"}]
+
+
+def test_publish_step_sends_the_uploaded_ok_songs(
+    tmp_path: Path, library_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    songs = []
+    for song_id, status, cover in [("XX0000000001", "ok", True), ("XX0000000002", "ok", False), ("XX0000000003", "check", True)]:
+        folder = library_dir / song_id
+        folder.mkdir(parents=True)
+        (folder / "status.json").write_text(json.dumps({"status": status}), encoding="utf-8")
+        (folder / "lyrics.txt").write_text("Hello world", encoding="utf-8")
+        if cover:
+            (folder / "cover.jpg").write_bytes(b"jpg")
+        songs.append({"id": song_id, "title": "T", "artist": "A", "duration_seconds": 1})
+    (library_dir / "songs.json").write_text(json.dumps(songs), encoding="utf-8")
+    monkeypatch.setattr(library, "ENV_FILE", tmp_path / "none")
+    monkeypatch.setenv("SUPABASE_URL", "https://p.supabase.co")
+    monkeypatch.setenv("SUPABASE_SECRET_KEY", "sb_secret_x")
+    sent = []
+
+    class Response:
+        def __enter__(self) -> "Response":
+            return self
+
+        def __exit__(self, *_: object) -> None:
+            pass
+
+    def urlopen(request: library.urllib.request.Request) -> Response:
+        sent.extend(json.loads(request.data))
+        return Response()
+
+    monkeypatch.setattr(library.urllib.request, "urlopen", urlopen)
+    library.publish_step()
+    assert [row["id"] for row in sent] == ["XX0000000001"]

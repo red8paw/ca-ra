@@ -1,8 +1,8 @@
 # song-library
 
 The main song pipeline (D83): it turns a music library of `.flac` files (Antra's `{Artist}/{Year - Album}/`) into the
-karaoke library. Antra gets the files; this one never downloads, and never writes to the music library.
-`services/song-worker` stays as the YouTube demo.
+karaoke library and publishes it to the app. Antra gets the files; this one never downloads, and never writes to the
+music library.
 
 | Step       | Does                                                                                                | Writes                                                          |
 | ---------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
@@ -11,6 +11,7 @@ karaoke library. Antra gets the files; this one never downloads, and never write
 | `lyrics`   | the official lyrics in the file's `LYRICS` tag                                                      | `library/<song>/lyrics.txt`                                     |
 | `align`    | alignment-bench's flow: lyrics check, word times, lines to check                                    | `library/<song>/status.json`, `karaoke.json`                    |
 | `upload`   | the `ok` songs: the three `.m4a`, `karaoke.json` and a 600 px `cover.jpg`, to the NAS (S3 API)      | `library/<song>/cover.jpg`; `s3://<S3_BUCKET>/<song>/`          |
+| `publish`  | the uploaded songs, added or updated in Supabase's `songs` table (D35); new songs are published     | Supabase                                                        |
 
 `<song>` is the song's ISRC: the same recording on two albums is one song. `library/` is not in git.
 
@@ -27,6 +28,8 @@ karaoke library. Antra gets the files; this one never downloads, and never write
   `status.json` is aligned again. It keeps going when a song fails and lists the failed songs at the end.
 - `upload` sends only new or changed files (`aws s3 sync`): a song aligned again sends its new `karaoke.json`. It
   never deletes on the NAS. It keeps going when a song fails and lists the failed songs at the end.
+- `publish` sends every uploaded `ok` song in one request. A song an admin hid stays hidden. Run it after `upload`:
+  a row must never point to files that aren't there.
 
 ## Set up (once)
 
@@ -37,7 +40,7 @@ and the Claude CLI (the lyrics check asks Claude about the lines it reports; ans
 
 `upload` uses the AWS CLI. Copy `.env.example` to `.env` in this folder and set the NAS endpoint, region, keys and
 bucket. The `AWS_` names are the AWS CLI's own; `upload` passes them to it through its environment, so no AWS CLI
-profile is needed.
+profile is needed. `publish` reads `SUPABASE_URL` and `SUPABASE_SECRET_KEY` from the same file.
 
 ## Run
 
@@ -49,6 +52,7 @@ pnpm --filter @ca-ra/song-library separate     # about 6 to 7 min per song on an
 pnpm --filter @ca-ra/song-library lyrics
 pnpm --filter @ca-ra/song-library align        # about 2 s per song once the models' output is cached
 pnpm --filter @ca-ra/song-library upload
+pnpm --filter @ca-ra/song-library publish
 ```
 
 Run `separate` and `align` in your own terminal: 73 songs take about 8 hours to separate.

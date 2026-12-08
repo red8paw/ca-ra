@@ -6,6 +6,7 @@ at a time. Each step skips what is already done, so a stopped run goes on where 
   lyrics          library/<song>/lyrics.txt, from the file's LYRICS tag; none → add it by hand
   align           library/<song>/status.json (ok, check or lyrics) and karaoke.json (alignment-bench's flow)
   upload          the ok songs' files and a 600 px cover.jpg → s3://<S3_BUCKET>/<song>/ (settings in .env)
+  publish         the uploaded songs → Supabase's songs table, added or updated (settings in .env)
 """
 
 import json
@@ -14,7 +15,9 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.request
 from pathlib import Path
+from urllib.error import HTTPError
 
 HERE = Path(__file__).parent
 LIBRARY = HERE / "library"
@@ -37,9 +40,10 @@ S3_SETTINGS = (
     "AWS_SECRET_ACCESS_KEY",
     "S3_BUCKET",
 )
+SUPABASE_SETTINGS = ("SUPABASE_URL", "SUPABASE_SECRET_KEY")
 # vocals.m4a too, though the app never plays it (D42): Sam's choice, a copy off this PC.
 UPLOADS = [*(f"{name}.m4a" for name in FILES), "karaoke.json", "cover.jpg"]
-# The app shows covers as thumbnails; the albums' are 3000 px, up to 4 MB.
+# The app shows covers small; the albums' are 3000 px, up to 4 MB.
 COVER_PIXELS = 600
 
 
@@ -84,7 +88,7 @@ def separate_command(source: Path, out: Path) -> list[str]:
 
 
 def encode_command(source: Path, out: Path) -> list[str]:
-    # As the worker's encode (D63): AAC-LC, +faststart so it plays before the whole file is in.
+    # D63: AAC-LC, +faststart so it plays before the whole file is in.
     return (
         ["ffmpeg", "-v", "error", "-y", "-i", str(source), "-vn", "-c:a", "aac", "-b:a", BITRATE]
         + ["-movflags", "+faststart", str(out)]
@@ -274,7 +278,7 @@ def align_step() -> None:
 
 
 def load_env(file: Path) -> dict[str, str]:
-    """KEY=value lines from the .env file; variables already set win (as in the song worker)."""
+    """KEY=value lines from the .env file; variables already set win."""
     values: dict[str, str] = {}
     if file.is_file():
         for line in file.read_text(encoding="utf-8").splitlines():
@@ -326,6 +330,61 @@ def upload_step() -> None:
         print("\n".join(["Failed:", *failed]))
 
 
+def to_row(song: dict, lyrics: str) -> dict:
+    """The song's row in Supabase (supabase/migrations): its paths are the files upload sends to its folder."""
+    sys.path.insert(0, str(BENCH))
+    import text  # the bench's language rule; plain Python, no model
+
+    def path(name: str) -> str:
+        return f"{song['id']}/{name}"
+
+    return {
+        "id": song["id"],
+        "title": song["title"],
+        "artist": song["artist"],
+        "language": text.language(text.lyric_lines(lyrics)),
+        "duration_seconds": song["duration_seconds"],
+        "lyrics": lyrics.strip(),
+        "original_audio_path": path("original.m4a"),
+        "instrumental_path": path("instrumental.m4a"),
+        "vocals_path": path("vocals.m4a"),
+        "synced_lyrics_path": path("karaoke.json"),
+        "cover_path": path("cover.jpg"),
+    }
+
+
+def upsert_request(url: str, key: str, rows: list[dict]) -> urllib.request.Request:
+    # An existing song gets the new values; published_at isn't sent, so an unpublished song stays hidden.
+    # shortcut: lyrics an admin fixed in Supabase are overwritten by lyrics.txt; when the admin pages come back,
+    # send the lyrics only for new songs.
+    return urllib.request.Request(
+        f"{url.rstrip('/')}/rest/v1/songs?on_conflict=id",
+        data=json.dumps(rows, ensure_ascii=False).encode("utf-8"),
+        method="POST",
+        # The secret key skips RLS (the pipeline is trusted code, D46); a header, never the URL.
+        headers={
+            "apikey": key,
+            "Content-Type": "application/json",
+            "Prefer": "resolution=merge-duplicates,return=minimal",
+        },
+    )
+
+
+def publish_step() -> None:
+    env = load_env(ENV_FILE)
+    if missing := [name for name in SUPABASE_SETTINGS if not env.get(name)]:
+        sys.exit(f"Set {', '.join(missing)} in {ENV_FILE} (see .env.example).")
+    # Upload makes cover.jpg before it sends the song: a song with one went through upload.
+    songs = [s for s in load_songs() if is_ok(LIBRARY / s["id"]) and (LIBRARY / s["id"] / "cover.jpg").is_file()]
+    rows = [to_row(song, (LIBRARY / song["id"] / "lyrics.txt").read_text(encoding="utf-8")) for song in songs]
+    try:
+        with urllib.request.urlopen(upsert_request(env["SUPABASE_URL"], env["SUPABASE_SECRET_KEY"], rows)):
+            pass
+    except HTTPError as error:
+        sys.exit(f"Supabase: HTTP {error.code} {error.read().decode('utf-8', 'replace')}")
+    print(f"{len(rows)} songs in Supabase")
+
+
 if __name__ == "__main__":
     # UTF-8 for Vietnamese file names on Windows, here and in audio-separator (as in the bench).
     os.environ["PYTHONUTF8"] = "1"
@@ -341,5 +400,7 @@ if __name__ == "__main__":
             align_step()
         case ["upload"]:
             upload_step()
+        case ["publish"]:
+            publish_step()
         case _:
             sys.exit(__doc__)
