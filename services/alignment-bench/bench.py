@@ -1,7 +1,8 @@
 """The alignment bench: runs the flow (flow.py) on the test songs and scores it (docs/evaluation.md). The
 songs: the library's (Vietnamese, song-library) and JamendoLyrics' English ones (jamendo.py).
 
-  lyrics [song filter]             the lyrics check (step 2) on each song: its reports
+  report [song filter]             each song's status as the whole flow gives it: step 2 on its lyrics, step 5
+                                   on its last run (lyrics, check, ok), then the lyrics errors
   emissions <vi|en> [song filter]  fills the model's emission cache for both stems (align.py)
   run [song filter]                steps 3 to 5 → results/<song>.json (skips songs done with these lyrics)
   score                            the results table, one column per language
@@ -27,6 +28,7 @@ import lyrics_check
 from jamendo import JAMENDO
 from score import is_lost, parse_lrc, reference_starts, score_song, summary
 from text import lyric_lines
+from verify import lines_to_check
 
 HERE = Path(__file__).parent
 LIBRARY = HERE.parent / "song-library" / "library"
@@ -34,13 +36,13 @@ RESULTS = HERE / "results"
 # Per song: the reference read from the .flac and the voiced frames, so a score needs no audio.
 CACHE = HERE / "cache"
 # References made for another recording: their times drift against the singing, so no offset fits.
-# Checked against what the model hears (bench.py lyrics, heard words with times).
+# Checked against what the model hears (bench.py report, heard words with times).
 BAD_REFERENCES = {
     "11 - Hơn Cả Yêu": "no repeated intro: “Rằng anh yêu em” is heard at 33.8 s, the reference says 18.0",
     "19 - Anh Ơi Ở Lại": "drifts from 2.4 s early to 5.8 s late: “Lau mi đi” is heard at 269.2 s, not 263.5",
 }
 
-# Songs whose lyrics.txt is wrong (bench.py lyrics, the heard words with times): left out of the timing
+# Songs whose lyrics.txt is wrong (bench.py report, the heard words with times): left out of the timing
 # scores, kept as real cases for the lyrics check (with the tags of the songs fixed by hand, README).
 BAD_LYRICS = {
     "11 - Hơn Cả Yêu": "the intro “Em hay hỏi anh” is sung about 6 times (3 to 31 s), the lyrics have it once",
@@ -136,14 +138,25 @@ def voiced(song: dict) -> np.ndarray:
     return np.load(cached)
 
 
-def lyrics_command(match: str) -> None:
+def report_command(match: str) -> None:
+    """bench.py run skips step 2 (it scores the alignment on any lyrics), so its results alone can show a song
+    with wrong lyrics as ok: here the status the flow would give. Claude is asked only when no answer is cached."""
+    rows, errors = [], []
     for song in songs(match):
         lines = lyrics(song)
         reports = lyrics_check.check(lambda stem: audio(song, stem), lines, song["language"])
-        print(f"{song['id']}: {len(reports)} reports", flush=True)
+        loaded = load_result(song)
+        to_check = None if loaded is None else lines_to_check(loaded[1], loaded[3])
+        status = "lyrics" if reports else "no run" if to_check is None else "check" if to_check else "ok"
+        rows.append([song["id"][:40], status, len(reports), "–" if to_check is None else len(to_check)])
+        print(f"{song['id']}: {status}", flush=True)
         for report in reports:
             text = "" if report["line"] is None else f"  {' '.join(lines[report['line']])}"
-            print(f"  {report['start']:7.1f} s  {report['why']}{text}")
+            errors.append(f"{song['id'][:40]}  {report['start']:7.1f} s  {report['why']}{text}")
+    print()
+    print(table(["song", "status", "lyrics errors", "lines to check"], rows))
+    print(", ".join(f"{s}: {sum(r[1] == s for r in rows)}" for s in ("ok", "check", "lyrics", "no run")))
+    print("\n".join(["", *errors]))
 
 
 def stale(song: dict) -> bool:
@@ -269,8 +282,8 @@ if __name__ == "__main__":
     os.environ["PYTHONUTF8"] = "1"
     sys.stdout.reconfigure(encoding="utf-8")
     match sys.argv[1:]:
-        case ["lyrics", *rest]:
-            lyrics_command(rest[0] if rest else "")
+        case ["report", *rest]:
+            report_command(rest[0] if rest else "")
         case ["emissions", model, *rest]:
             log_probs, _ = align.load_model(model)
             for song in songs(rest[0] if rest else ""):

@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "envs": "conda env update -f envs/alignment.yml --prune",
-    "lyrics": "conda run --no-capture-output -n ca-ra-alignment python bench.py lyrics",
+    "report": "conda run --no-capture-output -n ca-ra-alignment python bench.py report",
     "align": "conda run --no-capture-output -n ca-ra-alignment python bench.py run",
     "score": "conda run --no-capture-output -n ca-ra-alignment python bench.py score",
     "py:test": "conda run --no-capture-output -n ca-ra-alignment python -m pytest"

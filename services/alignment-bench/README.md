@@ -22,9 +22,10 @@ The first run downloads each model (1 to 3 GB).
 ```sh
 python bench.py run [song filter]        # steps 3 to 5 on every song → results/ (pnpm: align)
 python bench.py score                    # the results table, one column per language
-python bench.py lyrics [song filter]     # the lyrics check's reports
+python bench.py report [song filter]     # each song's status (lyrics, check, ok) and lyrics errors
 python lyrics_eval.py code "" 3          # the lyrics test, no Claude (claude: with Claude)
 pnpm --filter @ca-ra/alignment-bench py:test
+python -m pytest cases_test.py           # fixed cases from the real songs, about 20 s (needs the caches)
 ```
 
 A song filter is a regular expression on the song id. GPU and Claude runs: a few songs first.
