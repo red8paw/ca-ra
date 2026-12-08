@@ -106,5 +106,10 @@ Supabase is the whole backend. The data model of songs is in [`song-pipeline.md`
 - **Why:** Sam's decision, 2026-12-08: self-hosted and free; the NAS replaces R2 (v1: tag `v1-youtube-r2`).
 - **Known limits:** the NAS must be on and reachable for anyone to sing. Its proxy rejects DELETE today, so nothing
   deletes (the tests only read, D46). A preview deployment works only from the CORS origins above.
+- **Open (Sam: later):** the NAS host is behind Cloudflare's proxy, which caches `.jpg` for 4 h and ignores
+  `Vary: Origin`. A cover first fetched without CORS is cached without `Access-Control-Allow-Origin`; for up to 4 h
+  the player can't read its colours (D72), or the image fails to load. The app always fetches covers with CORS
+  (`cover.tsx`), so this needs another client to fetch the URL first. The fix: a Cloudflare Cache Rule, "Bypass
+  cache" for `s3.hiennhacohoa.dpdns.org` (zone `hiennhacohoa.dpdns.org`), then purge that host.
 - **Rejected:** a public bucket; the Function sending each file itself (every seek would count toward 100,000
   Function requests a day); a separate cover service (the covers are song files, under the same rule).
