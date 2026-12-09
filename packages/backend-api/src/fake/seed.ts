@@ -71,10 +71,10 @@ const searchSongs = [
 export const createSeed = () => ({
   // auth.users: the fake has no photos (D78), so the UI shows the first letter.
   users: [
-    { id: userId, user_metadata: { full_name: "Sam Doan" } },
+    // A long Vietnamese name: the dev app signs in as this user, so it shows the long-text case.
+    { id: userId, user_metadata: { full_name: "Nguyễn Hoàng Bảo Ngọc Thanh" } },
     { id: otherUserId, user_metadata: { full_name: "Minh Trần" } },
-    // A long Vietnamese name: the long-text case.
-    { id: adminId, user_metadata: { full_name: "Nguyễn Hoàng Bảo Ngọc Thanh" } },
+    { id: adminId, user_metadata: { full_name: "Sam Doan" } },
   ],
   profiles: [
     { id: userId, role: "user" },

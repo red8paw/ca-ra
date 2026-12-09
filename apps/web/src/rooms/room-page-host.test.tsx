@@ -109,6 +109,31 @@ test("the host skips the song singing now and removes one coming up", async () =
   await vi.waitFor(async () => expect(await upNextTitles()).toEqual([]));
 });
 
+test("when adding a song fails, the room says so and the queue stays", async () => {
+  const user = userEvent.setup();
+  await renderRoom(["Perfect"]);
+  vi.spyOn(api, "addToQueue").mockRejectedValueOnce(new TypeError("Failed to fetch"));
+
+  await user.type(await screen.findByRole("combobox", { name: "Search songs" }), "lac");
+  await user.click(await screen.findByRole("option", { name: /Lạc Trôi/ }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("Could not add the song. Try again.");
+  expect(await upNextTitles()).toEqual([]);
+});
+
+test("when removing a song fails, the room says so and the song stays", async () => {
+  const user = userEvent.setup();
+  vi.spyOn(api, "removeFromQueue").mockRejectedValueOnce(new TypeError("Failed to fetch"));
+  await renderRoom(["Perfect", "Lạc Trôi"]);
+
+  await user.click(await screen.findByRole("button", { name: "Remove Lạc Trôi" }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Could not remove the song. Try again.",
+  );
+  expect(await upNextTitles()).toEqual(["Lạc Trôi"]);
+});
+
 test("Share copies the room link and says Copied on the button", async () => {
   // user-event stands in for the clipboard.
   const user = userEvent.setup();
