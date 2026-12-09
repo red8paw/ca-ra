@@ -43,7 +43,6 @@ export default defineConfig({
         ]
       : []),
   ],
-  // INTERVIEW: prod build = what users get: real CSP headers (dev needs inline/eval), minified code, dynamic imports and tree-shaking.
   // Test the production builds, not the dev server.
   webServer: [
     {

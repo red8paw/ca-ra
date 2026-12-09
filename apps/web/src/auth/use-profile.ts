@@ -5,5 +5,5 @@ export const profileKey = ["profile"];
 
 // `() => api.x()` looks the method up at call time, so a test can spy on it after the first render (D39).
 export const useProfile = () =>
-  // INTERVIEW: staleTime 0 on purpose (D80): a refetch on tab focus is how this tab learns it was signed out in another tab.
+  // D80: staleTime 0: a refetch on tab focus is how this tab learns it was signed out in another tab.
   useQuery({ queryKey: profileKey, queryFn: () => api.getCurrentProfile() });

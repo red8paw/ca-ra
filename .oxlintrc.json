@@ -46,7 +46,6 @@
   },
   "overrides": [
     {
-      // INTERVIEW: guardrail: a rule that matters becomes a lint error, so neither a human nor an AI agent can forget it. CI runs it on every push.
       // D06b: packages/backend-api is the only place that talks to Supabase.
       "files": ["packages/backend-api/**"],
       "rules": {

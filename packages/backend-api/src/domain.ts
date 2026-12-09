@@ -15,7 +15,6 @@ export type Profile = {
   avatarUrl: string | null;
 };
 
-// INTERVIEW: domain = what the app uses. It never imports from dto.ts: the domain owns the allowed values, DTOs reuse them.
 /** A published song: the only kind users see, so every field is present. `id` is its ISRC (D83). */
 export type Song = {
   id: string;

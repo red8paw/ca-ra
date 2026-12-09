@@ -36,7 +36,6 @@ export const LyricsCanvas = ({
   const theme = useSyncExternalStore(subscribeTheme, themeSnapshot);
   const fontFamily = useLyricsFontFamily(font, lyrics.lines.map((line) => line.text).join(" "));
 
-  // INTERVIEW: a correct useEffect: it syncs with systems outside React (canvas, rAF, ResizeObserver) and cleans them up.
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
@@ -64,7 +63,6 @@ export const LyricsCanvas = ({
       align,
     });
 
-    // INTERVIEW: layout (measure words, wrap lines) is expensive: only on resize. Per frame = only draw.
     // Re-layout only when the size changes, never per frame (v1 lesson).
     const observer = new ResizeObserver(([entry]) => {
       if (entry)
@@ -72,7 +70,6 @@ export const LyricsCanvas = ({
     });
     observer.observe(canvas);
 
-    // INTERVIEW: 60 frames/s: setState per frame = 60 React renders/s. Here React renders once; the loop reads audio.currentTime and draws the canvas directly.
     // The time comes from the audio clock, not React state, so React doesn't re-render per frame (v1 lesson).
     // While a new source loads (D42), `currentTime` reads 0: keep the last good time instead.
     let time = 0;

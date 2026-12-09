@@ -26,7 +26,6 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
         env:
-          # INTERVIEW: a fork's PR gets no secrets → fake only. The push to main has them, and deploy needs this job.
           # Without the secrets (a fork's PR), the Supabase contract tests are skipped.
           VITE_SUPABASE_URL: https://umlxcrhqrrvvdmbnblhg.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
@@ -70,7 +69,6 @@ jobs:
           path: apps/web/test-results/
 
   # D56: only a push to main whose checks all pass reaches the live site.
-  # INTERVIEW: needs [check, e2e]: broken RLS is caught after the merge but never deployed.
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [check, e2e]

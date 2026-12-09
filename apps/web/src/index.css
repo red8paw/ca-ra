@@ -7,7 +7,7 @@
 @theme static {
   --color-*: initial;
   /* D66: Memphis paper; dark is a deep navy "night" paper with the same bright shapes. */
-  /* INTERVIEW: one token, both themes: light-dark() picks by color-scheme. Components use tokens, never raw colours; the canvas reads the same tokens. */
+  /* One token for both themes: light-dark() picks by color-scheme; the canvas reads the same tokens. */
   --color-bg: light-dark(#fffef7, #16172b);
   --color-surface: light-dark(#ffffff, #23253f);
   --color-line: light-dark(#dcdae8, #3a3c5c);

@@ -27,7 +27,7 @@ declare module "@tanstack/react-router" {
   }
 }
 
-// INTERVIEW: the Query cache lives in MEMORY only (a map: queryKey → data). No persister: a reload empties it and the queries fetch again.
+// No persister: the Query cache is in memory only, so a reload fetches again.
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry } } });
 
 createRoot(document.getElementById("root")!).render(

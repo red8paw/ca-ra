@@ -18,7 +18,7 @@ const openPaused = async (page: Page) => {
 };
 
 // D30: the audio and lyrics come from the public sample bucket, so this test needs the network.
-// INTERVIEW: jsdom has no canvas drawing and no audio: only a real browser can test lyrics on canvas + sound switch.
+// jsdom draws no canvas and plays no audio: only a real browser tests this.
 test("a song shows its lyrics on the canvas and switches sound at the same position", async ({
   page,
 }) => {
@@ -109,7 +109,7 @@ test("a song shows its lyrics on the canvas and switches sound at the same posit
 test.describe("on a 320 px phone", () => {
   test.use({ viewport: { width: 320, height: 640 } });
 
-  // INTERVIEW: jsdom has no layout (every element is 0 px), so 'fits on a 320 px phone' needs a real browser.
+  // jsdom has no layout (every element is 0 px): only a real browser can check the fit.
   test("the player fits: no sideways scroll", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
@@ -227,7 +227,7 @@ const toneWav = (hz: number, seconds: number, rate = 44100) => {
   return wav;
 };
 
-// INTERVIEW: best example: WASM + AudioWorklet + CSP 'wasm-unsafe-eval'. Component tests can't run any of the three.
+// WASM, AudioWorklet and the CSP: none of them runs in jsdom.
 test("Key up twice plays the song two semitones higher, through the WASM worklet, under the CSP (D57)", async ({
   page,
 }) => {

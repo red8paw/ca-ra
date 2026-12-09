@@ -11,7 +11,6 @@ export const toProfile = (row: ProfileRow, user: UserMetadata): Profile => ({
 /** The cover's link for its path: signed for the real project (D81), a sample for the fake. */
 export type CoverUrl = (coverPath: string) => string;
 
-// INTERVIEW: mapper = DTO → domain: camelCase, Date, a cover link instead of a storage path; paths never reach the UI.
 export const toSong = (row: PublishedSongRow, coverUrl: CoverUrl): Song => ({
   id: row.id,
   title: row.title,

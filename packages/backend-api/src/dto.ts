@@ -28,7 +28,6 @@ export const userMetadataSchema = z.object({
     .catch(undefined),
 });
 
-// INTERVIEW: DTO = the row exactly as PostgREST returns it (snake_case, storage paths). zod checks it at runtime: TS types vanish after build.
 /** A song from the library pipeline (D83): every file is there before the row is. */
 export const songRowSchema = z.object({
   id: isrc,
@@ -77,7 +76,7 @@ export const queueItemRowSchema = z.object({
 
 // ---- Read models: one schema per query or view, only what the screen needs. ----
 
-// INTERVIEW: a read model: a published song MUST have published_at, so non-null here. A bad row fails here, not in the UI.
+// A published song must have published_at: a bad row fails here, not in the UI.
 /** `songs` where `published_at is not null`. */
 export const publishedSongRowSchema = songRowSchema
   .pick({

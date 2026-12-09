@@ -30,7 +30,6 @@ export default defineConfig({
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["./src/test/setup.ts"],
     // D39: tests spy on the mocked `api`; undo the spies after each test.
-    // INTERVIEW: every vi.spyOn is removed after each test, so tests share the fake without depending on order.
     restoreMocks: true,
   },
 });

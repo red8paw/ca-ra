@@ -24,13 +24,12 @@ const env = parseApiEnv(import.meta.env, import.meta.env.DEV);
 // (seed lyrics, generator) and the fake build never loads supabase-js.
 const createApi = async (): Promise<Api> => {
   if (env.VITE_API === "supabase") {
-    // INTERVIEW: dynamic import: each build downloads only its own Api. Prod never loads the fake; the fake build never loads supabase-js.
+    // Dynamic import: each build downloads only its own Api; production never loads the fake.
     const { connectSupabase } = await import("@ca-ra/backend-api/supabase");
     return connectSupabase(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_PUBLISHABLE_KEY);
   }
   // Only for the bundler, never runs: in a Supabase build Vite turns this into `if ("supabase" === "supabase")`,
   // so the bundler sees the fake below can't run and leaves it out of the build.
-  // INTERVIEW: env.VITE_API is a runtime value (zod), the bundler can't read it. import.meta.env is replaced with a literal at build time → "supabase" === "supabase" → always throws → the fake import below is dead code, removed.
   if (import.meta.env.VITE_API === "supabase") throw new Error("VITE_API is supabase");
   const { createFakeApi } = await import("@ca-ra/backend-api/fake");
   // D44: `/?songs=1000` adds made-up songs, to demo and measure search at scale. Read once at startup.

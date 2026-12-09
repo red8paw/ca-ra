@@ -67,7 +67,7 @@ const supabaseBackend = (env: ContractEnv): Backend => ({
   clear: async () => (await connect(env)).clear(),
 });
 
-// INTERVIEW: one suite, two backends. Real Supabase proves RLS; the fake run proves the fake matches it. No secrets (fork PR) → fake only.
+// One suite, two backends: real Supabase proves RLS; the fake run proves the fake matches it.
 const backends = [fakeBackend(), ...(testEnv ? [supabaseBackend(testEnv)] : [])];
 
 describe.each(backends)("$name", (backend) => {
@@ -118,7 +118,7 @@ describe.each(backends)("$name", (backend) => {
       expect(await api.user.listFavoriteSongIds()).toEqual([]);
     });
 
-    // INTERVIEW: toContain only: order is NOT part of the contract (real sorts by published_at, the fake keeps seed order).
+    // toContain: order is not part of the contract (Supabase sorts by published_at; the fake keeps seed order).
     test("lists only published songs (rule 4)", async () => {
       const ids = (await api.user.listSongs()).map((s) => s.id);
 

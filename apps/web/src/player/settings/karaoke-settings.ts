@@ -15,7 +15,6 @@ export const fontScales: Record<(typeof lyricsSizes)[number], number> = {
   xl: 1.5,
 };
 
-// INTERVIEW: localStorage is user-editable + old versions' data: parse like an API. .catch per field: one bad value keeps the rest. try/catch: storage can be blocked.
 // D21: localStorage is outside data. Each field falls back on its own, so one bad value keeps the rest.
 const settingsSchema = z.object({
   font: z.enum(lyricsFonts).catch("system"),
