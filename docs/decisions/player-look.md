@@ -22,8 +22,8 @@ What the player shows. The sound is in [`player-audio.md`](player-audio.md).
 - **Seeking ignores the lead** (Sam): a click on a line, or ↑ / ↓, plays from the line's `start`, so the first word
   is already one lead into its wipe. Intended, not a gap: the seek stays simple, and only the drawing knows the lead.
 - **Why:** the alignment puts each word where the voice starts it, and a singer reacts to the highlight ~200 ms
-  late, so an exact highlight felt too fast to sing. 400 ms also covers a Bluetooth speaker (150–250 ms more). Off
-  shows the alignment exactly. Zero-length words exist (bracketed backing vocals, a word after a break or before a
+  late, so an exact highlight felt too fast to sing. With a Bluetooth speaker (150–250 ms late), pick Off or 100:
+  the speaker already adds a lead. Off shows the alignment exactly. Zero-length words exist (bracketed backing vocals, a word after a break or before a
   held note); without a rule the progress divides by zero.
 - **Rejected:** a lead on each line's first word only (more code, and the first wipe is slower than the rest); 500 ms
   by default (in a fast song the highlight runs ~2 words ahead of the voice); a slider (the other settings are
