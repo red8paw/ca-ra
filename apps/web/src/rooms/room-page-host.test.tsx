@@ -27,7 +27,7 @@ const renderRoom = async (titles: string[] = []) => {
     if (!song) throw new Error(`No seed song ${title}`);
     await api.addToQueue({ roomId: room.id, songId: song.id });
   }
-  renderRoute(`/rooms/${room.id}`);
+  await renderRoute(`/rooms/${room.id}`);
 };
 
 const singingNow = () => screen.findByRole("region", { name: "Singing now" });
@@ -40,7 +40,7 @@ const upNextTitles = async () => {
 
 test("Start a room opens a new, empty room", async () => {
   const user = userEvent.setup();
-  renderRoute("/");
+  await renderRoute("/");
 
   await user.click(await screen.findByRole("button", { name: "Start a room" }));
 
@@ -52,7 +52,7 @@ test("Start a room opens a new, empty room", async () => {
 test("when a room can't be started, the home card says what to try", async () => {
   const user = userEvent.setup();
   vi.spyOn(api, "createRoom").mockRejectedValueOnce(new TypeError("Failed to fetch"));
-  renderRoute("/");
+  await renderRoute("/");
 
   await user.click(await screen.findByRole("button", { name: "Start a room" }));
 
@@ -60,6 +60,16 @@ test("when a room can't be started, the home card says what to try", async () =>
     "Couldn't start a roomCheck your internet connection, then try again.",
   );
   expect(screen.getByRole("heading", { name: "What do you want to sing?" })).toBeInTheDocument();
+});
+
+test.each([
+  ["joinRoom", "Could not open this room."],
+  ["listQueue", "Could not load the queue."],
+] as const)("when %s fails, the room says so", async (method, message) => {
+  vi.spyOn(api, method).mockRejectedValue(new TypeError("Failed to fetch"));
+  await renderRoom();
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(message);
 });
 
 test("a song chosen in the search joins the queue and plays", async () => {

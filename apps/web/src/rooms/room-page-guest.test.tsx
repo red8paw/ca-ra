@@ -19,7 +19,7 @@ const openHostsRoom = async () => {
   const room = await fake.host.createRoom();
   const perfect = (await fake.host.listSongs()).find((s) => s.title === "Perfect");
   await fake.host.addToQueue({ roomId: room.id, songId: perfect?.id ?? "" });
-  renderRoute(`/rooms/${room.id}`);
+  await renderRoute(`/rooms/${room.id}`);
   return screen.findByRole("region", { name: "Singing now" });
 };
 
@@ -56,7 +56,7 @@ test.each([
   ["an unknown room", "00000000-0000-4000-8000-000000000000"],
   ["a link that isn't a room id", "not-a-room"],
 ])("%s says so", async (_, roomId) => {
-  renderRoute(`/rooms/${roomId}`);
+  await renderRoute(`/rooms/${roomId}`);
 
   expect(
     await screen.findByRole("heading", { name: "This room does not exist." }),

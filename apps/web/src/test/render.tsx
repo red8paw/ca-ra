@@ -25,16 +25,19 @@ export const renderWithProviders = (ui: ReactNode) => {
 };
 
 /** Renders the whole app at `path` (the real route tree), as a user would land on it. */
-export const renderRoute = (path: string) =>
-  render(
+export const renderRoute = async (path: string) => {
+  const router = createRouter({
+    routeTree,
+    history: createMemoryHistory({ initialEntries: [path] }),
+  });
+  // Each route's page is its own chunk (D38). Load them all first: in a full parallel run, a file's first
+  // import of a page takes longer than findBy's 1 s, and the first test failed with an empty page.
+  for (const route of Object.values(router.routesById)) await router.loadRouteChunk(route);
+  return render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <RouterProvider
-        router={createRouter({
-          routeTree,
-          history: createMemoryHistory({ initialEntries: [path] }),
-        })}
-      />
+      <RouterProvider router={router} />
     </QueryClientProvider>,
   );
+};

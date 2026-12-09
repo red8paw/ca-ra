@@ -58,14 +58,9 @@ test("the logo clears the search, and Back brings it back", async ({ page }) => 
   await expect(search).toHaveValue("lac");
 });
 
-test("?songs=1000 adds made-up songs to search at scale (D44)", async ({ page }) => {
-  // The list renders only the songs on screen (D60): count them by the list's size.
-  const firstSong = page.locator("main li[aria-posinset='1']");
-
-  await page.goto("/?songs=1000");
-  await expect(firstSong).toHaveAttribute("aria-setsize", String(9 + 1000));
-
-  // A bad value is ignored.
+test("a bad ?songs= value adds no songs (D44)", async ({ page }) => {
+  // A good value: song-list.spec.ts. The list renders only the songs on screen (D60): count them by its size.
   await page.goto("/?songs=lots");
-  await expect(firstSong).toHaveAttribute("aria-setsize", "9");
+
+  await expect(page.locator("main li[aria-posinset='1']")).toHaveAttribute("aria-setsize", "9");
 });

@@ -1,10 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 
+// D30: the player starts once the lyrics are downloaded from the sample bucket (r2.dev, rate-limited). Under
+// parallel tests that can take most of the default 5 s.
+const downloadTimeout = { timeout: 15_000 };
+
 /** Opens the sample song and waits for it to start by itself, then mutes and pauses it: Space must play it again. */
 const openPaused = async (page: Page) => {
   await page.goto("/");
   await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
-  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible(downloadTimeout);
   const audio = page.locator("audio");
   await audio.evaluate((a: HTMLAudioElement) => {
     a.muted = true;
@@ -49,22 +53,32 @@ test("a song shows its lyrics on the canvas and switches sound at the same posit
   const at30 = await canvasPixels();
 
   // Two quick clicks: the second is ignored while the first file loads, so the song keeps its place.
+  // The file is held until both clicks are done: from the CDN's cache it can load between them.
+  let releaseOriginal = () => {};
+  const originalHeld = new Promise<void>((resolve) => (releaseOriginal = resolve));
+  await page.route("**/original.mp3", async (route) => {
+    await originalHeld;
+    await route.continue();
+  });
   await page.getByRole("button", { name: "Original" }).click();
   await page.getByRole("button", { name: "Instrumental" }).click();
 
   // While the new file loads, the canvas keeps showing 30 s, not the first line.
   expect(await canvasPixels()).toBe(at30);
+  releaseOriginal();
 
   await expect(page.getByRole("button", { name: "Original" })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
   await expect
-    .poll(() =>
-      audio.evaluate((a: HTMLAudioElement) => ({
-        original: a.src.endsWith("/original.mp3"),
-        samePosition: Math.abs(a.currentTime - 30) < 0.5,
-      })),
+    .poll(
+      () =>
+        audio.evaluate((a: HTMLAudioElement) => ({
+          original: a.src.endsWith("/original.mp3"),
+          samePosition: Math.abs(a.currentTime - 30) < 0.5,
+        })),
+      downloadTimeout,
     )
     .toEqual({ original: true, samePosition: true });
 
@@ -187,7 +201,7 @@ test("a failed audio load says so, and Try again reloads the player", async ({ p
 
   await page.unrouteAll();
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible(downloadTimeout);
   await expect(page.getByRole("alert")).toBeHidden();
 });
 
@@ -242,7 +256,7 @@ test("Key up twice plays the song two semitones higher, through the WASM worklet
   await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
 
   // It starts by itself: the click on the song's link allows it.
-  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible(downloadTimeout);
   await page.getByRole("button", { name: "Key up" }).click();
   await page.getByRole("button", { name: "Key up" }).click();
   await expect(page.getByRole("status").filter({ hasText: "+2" })).toBeVisible();

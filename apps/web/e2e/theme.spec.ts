@@ -43,7 +43,8 @@ test.describe("with a light system theme", () => {
     await page.getByRole("link", { name: /Ngã Tư Không Đèn/ }).click();
     await expect(page.getByRole("heading", { name: "Ngã Tư Không Đèn" })).toBeVisible();
     expect(await bodyColor(page)).toBe(light);
-    await expect.poll(() => lyricsInk(page)).toBe("dark");
+    // The lyrics come from the sample bucket (D30): more than the default 5 s under parallel tests.
+    await expect.poll(() => lyricsInk(page), { timeout: 15_000 }).toBe("dark");
 
     // System → Light → Dark, while the song is open.
     await page.getByRole("button", { name: "Theme: System" }).click();

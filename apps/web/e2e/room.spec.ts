@@ -6,6 +6,7 @@ const addSong = async (page: Page, query: string, title: RegExp) => {
 };
 
 // D62, D30: the host's screen plays the queue (sample audio from the CDN); when a song ends, the next one starts.
+// A song starts once its lyrics are downloaded: Pause gets more than the default 5 s (player.spec.ts).
 test("a room plays its queue in order, one song after another", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Start a room" }).click();
@@ -16,7 +17,7 @@ test("a room plays its queue in order, one song after another", async ({ page })
 
   const singingNow = page.getByRole("region", { name: "Singing now" });
   await expect(singingNow).toContainText("Ngã Tư Không Đèn");
-  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible({ timeout: 15_000 });
   await page.getByRole("button", { name: "Full screen" }).click();
   await page.locator("audio").evaluate(async (a: HTMLAudioElement) => {
     a.muted = true;
@@ -26,8 +27,9 @@ test("a room plays its queue in order, one song after another", async ({ page })
     a.currentTime = a.duration - 0.5;
   });
 
-  await expect(singingNow).toContainText("Perfect");
-  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  // The end of the file downloads first, then plays.
+  await expect(singingNow).toContainText("Perfect", { timeout: 15_000 });
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible({ timeout: 15_000 });
   // D75: the next song keeps the room in full screen.
   expect(await page.evaluate(() => document.fullscreenElement?.tagName)).toBe("ARTICLE");
   await expect(page.getByRole("list", { name: "Up next" }).getByRole("listitem")).toHaveCount(0);

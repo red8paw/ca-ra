@@ -35,14 +35,14 @@ describe("signWithReuse", () => {
     expect(sign).toHaveBeenCalledWith(["a.m4a", "b.m4a"]);
   });
 
-  test("signs only the paths it has no URL for (new timings are a new file, D29)", async () => {
+  test("signs only the paths it has no URL for, and reuses the others", async () => {
     const storage = memoryStorage();
     const sign = fakeSign();
 
-    const first = await signWithReuse(["a.m4a", "old.json"], sign, storage, 0);
-    const second = await signWithReuse(["a.m4a", "new.json"], sign, storage, 0);
+    const first = await signWithReuse(["a.m4a", "b.json"], sign, storage, 0);
+    const second = await signWithReuse(["a.m4a", "c.json"], sign, storage, 0);
 
-    expect(sign).toHaveBeenLastCalledWith(["new.json"]);
+    expect(sign).toHaveBeenLastCalledWith(["c.json"]);
     expect(second("a.m4a")).toBe(first("a.m4a"));
   });
 
