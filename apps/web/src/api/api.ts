@@ -24,7 +24,6 @@ const env = parseApiEnv(import.meta.env, import.meta.env.DEV);
 // (seed lyrics, generator) and the fake build never loads supabase-js.
 const createApi = async (): Promise<Api> => {
   if (env.VITE_API === "supabase") {
-    // Dynamic import: each build downloads only its own Api; production never loads the fake.
     const { connectSupabase } = await import("@ca-ra/backend-api/supabase");
     return connectSupabase(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_PUBLISHABLE_KEY);
   }
