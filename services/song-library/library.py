@@ -11,6 +11,7 @@ at a time. Each step skips what is already done, so a stopped run goes on where 
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -24,6 +25,8 @@ LIBRARY = HERE / "library"
 # The alignment flow lives in the bench, where it is measured; align imports it from there.
 BENCH = HERE.parent / "alignment-bench"
 SONGS_JSON = LIBRARY / "songs.json"
+# The same rule as the check on songs.id (supabase/migrations).
+ISRC = re.compile(r"[A-Z]{2}[A-Z0-9]{3}[0-9]{7}")
 MODELS_DIR = HERE / "models"
 # D82: the karaoke model, so the backing vocals stay in the instrumental. Overlap 16 as in the bench.
 MODEL = "mel_band_roformer_karaoke_gabox_v2.ckpt"
@@ -68,7 +71,8 @@ def to_song(file: Path, probed: dict) -> dict:
     cover = file.parent / "cover.jpg"
     return {
         # D83: the ISRC names the recording; file names repeat across albums.
-        "id": tags["isrc"].strip().upper(),
+        # Some tags write it with dashes (US-S1Z-99-00001).
+        "id": tags.get("isrc", "").strip().upper().replace("-", ""),
         "file": str(file),
         "title": tags.get("title"),
         "artist": tags.get("artist"),
@@ -108,16 +112,19 @@ def songs_step(folder: Path) -> None:
     by_id: dict[str, dict] = {}
     for file in files:
         probed = probe(file)
+        song = to_song(file, probed)
         # shortcut: a file with no ISRC is skipped; give it another id when one turns up.
-        if not probed["tags"].get("isrc", "").strip():
+        if not song["id"]:
             print(f"No ISRC tag, skipped: {file}")
             continue
-        song = to_song(file, probed)
+        if not ISRC.fullmatch(song["id"]):
+            print(f"Not an ISRC ({song['id']}), skipped: {file}")
+            continue
         if song["id"] in by_id:
             print(f"Same ISRC as {by_id[song['id']]['file']}, skipped: {file}")
             continue
         if not song["title"] or not song["artist"]:
-            print(f"No title or artist tag: {file}")
+            print(f"No title or artist tag, so it won't be published: {file}")
         if not song["cover"]:
             print(f"No cover.jpg: {file}")
         by_id[song["id"]] = song
@@ -376,6 +383,9 @@ def publish_step() -> None:
         sys.exit(f"Set {', '.join(missing)} in {ENV_FILE} (see .env.example).")
     # Upload makes cover.jpg before it sends the song: a song with one went through upload.
     songs = [s for s in load_songs() if is_ok(LIBRARY / s["id"]) and (LIBRARY / s["id"] / "cover.jpg").is_file()]
+    # One bad row fails the whole request: a song the database would refuse is listed, not sent.
+    untagged = [s for s in songs if not s["title"] or not s["artist"]]
+    songs = [s for s in songs if s not in untagged]
     rows = [to_row(song, (LIBRARY / song["id"] / "lyrics.txt").read_text(encoding="utf-8")) for song in songs]
     try:
         with urllib.request.urlopen(upsert_request(env["SUPABASE_URL"], env["SUPABASE_SECRET_KEY"], rows)):
@@ -383,6 +393,8 @@ def publish_step() -> None:
     except HTTPError as error:
         sys.exit(f"Supabase: HTTP {error.code} {error.read().decode('utf-8', 'replace')}")
     print(f"{len(rows)} songs in Supabase")
+    if untagged:
+        print("\n".join(["No title or artist tag, not published:", *(s["file"] for s in untagged)]))
 
 
 if __name__ == "__main__":

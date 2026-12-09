@@ -67,7 +67,7 @@ def library_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def test_songs_step_keys_by_isrc_and_skips_the_rest(
     tmp_path: Path, library_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    isrcs = {"one": "X1", "copy": "x1", "none": ""}
+    isrcs = {"one": "XX0000000001", "copy": "xx-000-00-00001", "none": "", "bad": "X1"}
     for name in isrcs:
         (tmp_path / "music" / "Artist" / name).mkdir(parents=True)
         (tmp_path / "music" / "Artist" / name / f"{name}.flac").write_bytes(b"")
@@ -77,8 +77,8 @@ def test_songs_step_keys_by_isrc_and_skips_the_rest(
     )
     library.songs_step(tmp_path / "music")
     songs = json.loads((library_dir / "songs.json").read_text(encoding="utf-8"))
-    # "copy" sorts before "one": the first file of an ISRC wins.
-    assert [(song["id"], Path(song["file"]).stem) for song in songs] == [("X1", "copy")]
+    # "copy" sorts before "one": the first file of an ISRC wins, dashes or not.
+    assert [(song["id"], Path(song["file"]).stem) for song in songs] == [("XX0000000001", "copy")]
 
 
 def test_separate_command_names_the_stems() -> None:
@@ -270,14 +270,19 @@ def test_publish_step_sends_the_uploaded_ok_songs(
     tmp_path: Path, library_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     songs = []
-    for song_id, status, cover in [("XX0000000001", "ok", True), ("XX0000000002", "ok", False), ("XX0000000003", "check", True)]:
+    for song_id, status, cover, title in [
+        ("XX0000000001", "ok", True, "T"),
+        ("XX0000000002", "ok", False, "T"),
+        ("XX0000000003", "check", True, "T"),
+        ("XX0000000004", "ok", True, None),
+    ]:
         folder = library_dir / song_id
         folder.mkdir(parents=True)
         (folder / "status.json").write_text(json.dumps({"status": status}), encoding="utf-8")
         (folder / "lyrics.txt").write_text("Hello world", encoding="utf-8")
         if cover:
             (folder / "cover.jpg").write_bytes(b"jpg")
-        songs.append({"id": song_id, "title": "T", "artist": "A", "duration_seconds": 1})
+        songs.append({"id": song_id, "file": f"{song_id}.flac", "title": title, "artist": "A", "duration_seconds": 1})
     (library_dir / "songs.json").write_text(json.dumps(songs), encoding="utf-8")
     monkeypatch.setattr(library, "ENV_FILE", tmp_path / "none")
     monkeypatch.setenv("SUPABASE_URL", "https://p.supabase.co")

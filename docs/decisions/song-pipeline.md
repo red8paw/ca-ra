@@ -71,8 +71,9 @@ songs      id (the ISRC, check ^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$), title, artist, la
   official lyrics only (the file's tag), missing ones added by hand; alignment-bench's flow for the word times
   ([its notes](../benches/alignment/solution.md)). The name: Claude's recommendation, accepted.
 - **A song is its ISRC** (Sam, 2026-12-08): every store release has one, and it names the recording, so the same
-  song on two albums is one song. File names repeat across albums. A file with no ISRC, or the same ISRC as another
-  file, is listed and skipped; other ids wait until such a song turns up.
+  song on two albums is one song. File names repeat across albums. Dashes in the tag are dropped. A file with no
+  ISRC, one the database refuses (`songs.id`'s check), or the same ISRC as another file, is listed and skipped; other
+  ids wait until such a song turns up.
 - **Steps:** `songs` (every `.flac` under the folder: its tags and its album's `cover.jpg` → `library/songs.json`),
   `separate` (`mel_band_roformer_karaoke_gabox_v2`, overlap 16, D82 → wav → `original.m4a`, `vocals.m4a`,
   `instrumental.m4a`), `lyrics` (the `LYRICS` tag → `lyrics.txt`), `align` (alignment-bench's `flow.py`, in its
@@ -94,6 +95,7 @@ songs      id (the ISRC, check ^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$), title, artist, la
   dependency. Never deletes: the NAS rejects the AWS CLI's DELETE today (2026-12-08).
 - **Publish to Supabase:** `publish` upserts the `ok` songs that have a `cover.jpg` (made by `upload`, so they went
   through it) into `songs` (D35), with the secret key from `.env` (`SUPABASE_URL`, `SUPABASE_SECRET_KEY`), through
-  PostgREST with Python's own `urllib`: no new dependency. The language is the bench's rule (`text.language`).
+  PostgREST with Python's own `urllib`: no new dependency. The language is the bench's rule (`text.language`). One
+  request for all songs, and one bad row fails it, so a song with no title or artist tag is listed and not sent.
 - **Rejected:** extending the YouTube worker (built around jobs in Supabase; removed with them); BS-RoFormer for bolero songs (one
   model for now, Sam's call); LRCLIB (official lyrics are better); overlap 50 (about 3 times slower, for little gain).

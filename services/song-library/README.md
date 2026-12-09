@@ -16,8 +16,9 @@ music library.
 `<song>` is the song's ISRC: the same recording on two albums is one song. `library/` is not in git.
 
 - **Each step skips what is done**, so stop it any time (Ctrl+C) and run it again. To redo a song, delete its files.
-- `songs` reads the folder again each time: new files join the list. It lists and skips a file with no ISRC, or with
-  the ISRC of a file before it, and lists songs with no title, artist or cover.
+- `songs` reads the folder again each time: new files join the list. It lists and skips a file with no ISRC, a bad
+  ISRC, or the ISRC of a file before it (dashes don't count), and lists songs with no title, artist or cover. A song
+  with no title or artist is never published: fix its tags, then run `songs` again.
 - `lyrics` lists the songs with no `LYRICS` tag: add their `lyrics.txt` by hand. It never overwrites `lyrics.txt`,
   so hand fixes stay.
 - `separate` keeps going when a song fails and lists the failed songs at the end. The model writes wav into
