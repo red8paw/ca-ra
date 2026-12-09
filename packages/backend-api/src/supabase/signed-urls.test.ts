@@ -46,6 +46,19 @@ describe("signWithReuse", () => {
     expect(second("a.m4a")).toBe(first("a.m4a"));
   });
 
+  test("two calls at once keep each other's URLs", async () => {
+    const storage = memoryStorage();
+    const sign = fakeSign();
+
+    await Promise.all([
+      signWithReuse(["cover.jpg"], sign, storage, 0),
+      signWithReuse(["a.m4a"], sign, storage, 0),
+    ]);
+    await signWithReuse(["cover.jpg", "a.m4a"], sign, storage, 0);
+
+    expect(sign).toHaveBeenCalledTimes(2);
+  });
+
   test.each([
     ["one hour or less left", signedUrlSeconds * 1000 - hour],
     ["expired", signedUrlSeconds * 1000 + 1],
