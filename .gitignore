@@ -6,7 +6,7 @@ dist-supabase/
 !.env.example
 .DS_Store
 
-# No audio in git (D10): songs live in a private Supabase Storage bucket.
+# No audio in git (D10): songs live in a private bucket on the NAS (D81).
 *.mp3
 *.wav
 *.flac

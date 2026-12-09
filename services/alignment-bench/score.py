@@ -1,4 +1,4 @@
-"""How the flow's word times are scored (docs/evaluation.md).
+"""How the flow's word times are scored (docs/benches/alignment/evaluation.md).
 
 Reference: the line start times in each .flac's SYNCEDLYRICS tag (LRC, made by people). They time
 line starts only, so the accuracy numbers are about the first word of each line. Some references are

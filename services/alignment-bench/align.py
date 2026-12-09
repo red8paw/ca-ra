@@ -1,6 +1,6 @@
 """Step 3: CTC forced alignment over the whole song with a wav2vec2 model per language (MODELS). One
 Viterbi path for the whole song, not 30 s windows: every word gets a time, in order, and a long silence is
-just blank frames. Why each choice: docs/solution.md."""
+just blank frames. Why each choice: docs/benches/alignment/solution.md."""
 
 import functools
 import hashlib

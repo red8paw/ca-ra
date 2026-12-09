@@ -1,4 +1,4 @@
-# The flow's env. Its own, so the worker's ca-ra-models stays as it is while the flow is a bench.
+# The alignment env: the bench's flow, and song-library's align step.
 name: ca-ra-alignment
 channels:
   - conda-forge

@@ -1,5 +1,5 @@
 """Step 5: the lines a person should check, from the aligner's own confidence. A song with none is
-published as it is. Why: docs/solution.md."""
+published as it is. Why: docs/benches/alignment/solution.md."""
 
 # A line (or a cut-off edge word) the aligner is less sure of than this goes to a person.
 SURE = 0.2

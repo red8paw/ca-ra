@@ -2,7 +2,7 @@
 vocals stem and on both stems), and also places the lyrics (forced alignment). Each lyrics line is
 compared, letter by letter, with what was heard during its time; by time, not text order, so three
 copies of a chorus can't be matched to the wrong copy. Then Claude judges the lines the code reports.
-Why each rule: docs/solution.md."""
+Why each rule: docs/benches/alignment/solution.md."""
 
 import hashlib
 import json

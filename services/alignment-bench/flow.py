@@ -6,7 +6,7 @@
   4. finish        untimed words filled, held words lit until the voice stops (finish.py)
   5. verify        lines the aligner is unsure of → "check"; none → "ok" (verify.py)
 
-Why each step, and its limits: docs/solution.md.
+Why each step, and its limits: docs/benches/alignment/solution.md.
 """
 
 import align

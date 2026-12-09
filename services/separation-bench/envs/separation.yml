@@ -1,5 +1,4 @@
-# The separation models side by side (D82): audio-separator's RoFormers. Its own env, so the
-# worker's ca-ra-models stays as it is.
+# The separation models side by side: audio-separator's RoFormers. song-library uses it too.
 name: ca-ra-separation
 channels:
   - conda-forge

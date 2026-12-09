@@ -1,4 +1,4 @@
-"""The alignment bench: runs the flow (flow.py) on the test songs and scores it (docs/evaluation.md). The
+"""The alignment bench: runs the flow (flow.py) on the test songs and scores it (docs/benches/alignment/evaluation.md). The
 songs: the library's (Vietnamese, song-library) and JamendoLyrics' English ones (jamendo.py).
 
   report [song filter]             each song's status as the whole flow gives it: step 2 on its lyrics, step 5
@@ -45,7 +45,7 @@ BAD_REFERENCES = {
 }
 
 # Songs whose lyrics.txt is wrong (bench.py report, the heard words with times): left out of the timing
-# scores, kept as real cases for the lyrics check (with the tags of the songs fixed by hand, README).
+# scores, kept as real cases for the lyrics check (with the tags of the songs fixed by hand, docs/benches/alignment/evaluation.md).
 BAD_LYRICS = {
     # 11 - Hơn Cả Yêu
     "HKK972213796": "the intro “Em hay hỏi anh” is sung about 6 times (3 to 31 s), the lyrics have it once",

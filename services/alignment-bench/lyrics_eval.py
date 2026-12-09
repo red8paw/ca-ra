@@ -1,4 +1,4 @@
-"""Does the lyrics check (step 2, lyrics_check.py) find bad lyrics, and where? (docs/evaluation.md)
+"""Does the lyrics check (step 2, lyrics_check.py) find bad lyrics, and where? (docs/benches/alignment/evaluation.md)
 
   python lyrics_eval.py <code|claude> [song filter] [every n-th song]
 
@@ -19,7 +19,7 @@ from corrupt import KINDS, corrupt
 from text import lyric_lines
 
 SLACK = 2.0
-# The songs fixed by hand (docs/evaluation.md): their tag still has the bad lyrics.
+# The songs fixed by hand (docs/benches/alignment/evaluation.md): their tag still has the bad lyrics.
 FIXED = {
     # 01 - Viết Tình Ca
     "QZFYX1902160": "lines sorted A to Z",

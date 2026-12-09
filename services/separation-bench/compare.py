@@ -1,5 +1,5 @@
 """Splits one song with each model below at its best settings, then AAC 256 kbps, so they can be
-compared by ear (D82): result/<song>/<model>-<settings>-<stem>.m4a, and times.txt."""
+compared by ear: result/<song>/<model>-<settings>-<stem>.m4a, and times.txt."""
 
 import os
 import shutil
@@ -12,7 +12,7 @@ HERE = Path(__file__).parent
 MODELS_DIR = HERE / "models"
 BITRATE = "256k"
 
-# The two models that won the listening test (D82); audio-separator, 16 overlapping windows each
+# The two models that won the listening test; audio-separator, 16 overlapping windows each
 # (their default is 8 or less).
 ROFORMERS = [
     # Takes all vocals out, backing vocals too: the cleanest beat, best for vocal-heavy songs (bolero).
@@ -49,7 +49,7 @@ def commands(source: Path, wavs: Path) -> list[tuple[str, str, list[str]]]:
 
 
 def encode(wav: Path, out: Path) -> None:
-    # The worker's encode (steps.encode_command), at 256 kbps.
+    # The library's encode (song-library encode_command, D63), at 256 kbps.
     subprocess.run(
         ["ffmpeg", "-v", "error", "-y", "-i", str(wav), "-vn", "-c:a", "aac", "-b:a", BITRATE]
         + ["-movflags", "+faststart", str(out)],
@@ -58,7 +58,7 @@ def encode(wav: Path, out: Path) -> None:
 
 
 def main(source: Path) -> None:
-    # UTF-8 for Vietnamese file names on Windows, here and in the models (as the worker's CHILD_ENV).
+    # UTF-8 for Vietnamese file names on Windows, here and in the models.
     os.environ["PYTHONUTF8"] = "1"
     sys.stdout.reconfigure(encoding="utf-8")
     if not source.is_file():
