@@ -3,7 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "playlist": "conda run --no-capture-output -n ca-ra-separation python playlist.py",
+    "en": "conda run --no-capture-output -n ca-ra-separation python playlist.py playlists/en-karaoke.txt 4776kovEXQAqGdwb5w9826",
+    "vi": "conda run --no-capture-output -n ca-ra-separation python playlist.py playlists/vi-karaoke.txt 5hgq8Mzn6YFqsHrWSmivM1",
     "py:test": "conda run --no-capture-output -n ca-ra-separation python -m pytest"
   }
 }

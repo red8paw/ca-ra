@@ -104,10 +104,12 @@ songs      id (the ISRC, check ^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$), title, artist, la
 
 - Code: `services/spotify-playlist`.
 - Sam: Antra downloads a public Spotify playlist into the music library (D83), and making a playlist of 100 songs by
-  hand is slow; a helper in the repo, not a song-library step; the song lists in git (2026-12-09).
-- **How:** `playlist <list.txt> "<name>"`: each `Artist - Title` line is a Spotify search, the first studio result
-  goes in (live versions only when nothing else comes back), and a new public playlist gets them all. The matches
-  are printed: a person checks them before Antra downloads.
-- **Sign-in:** the authorization code flow with PKCE, so only the app's Client ID (in `.env`), no secret. Python's
-  own modules, in song-library's conda env: no new dependency.
+  hand is slow; a helper in the repo, not a song-library step; the song lists in git; two playlists Sam made,
+  `Cà Ra [Eng]` and `Cà Ra [Vie]` (2026-12-09).
+- **How:** `en` and `vi` (the playlists' ids in `package.json`): each `Artist - Title` line of the list is a Spotify
+  search, and the first studio result goes in (live versions only when nothing else comes back). A track already in
+  the playlist is skipped, so a list grows and runs again. The matches are printed: a person checks them before
+  Antra downloads.
+- **Sign-in:** the authorization code flow with PKCE, so only the app's Client ID (in `.env`), no secret. Spotify
+  needs the app's owner to have Premium. Python's own modules, in song-library's conda env: no new dependency.
 - **Rejected:** a song-library step (the library starts at the `.flac` files, D83); making the playlist by hand.

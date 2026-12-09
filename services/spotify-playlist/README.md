@@ -1,12 +1,13 @@
 # spotify-playlist
 
-Make a public Spotify playlist from a song list (D85). Antra downloads the playlist into the music library, and
+Add a song list to a public Spotify playlist (D85). Antra downloads the playlist into the music library, and
 [song-library](../song-library/README.md) takes it from there. Not a song-library step: a helper to fill the library.
 
 ## Set up (once)
 
-1. At [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard), **Create app**: Redirect URI
-   `http://127.0.0.1:8888/callback` (exactly), API **Web API**.
+1. Log in to [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) with the **Premium**
+   account (the app's owner must have Premium) and **Create app**: Redirect URI `http://127.0.0.1:8888/callback`
+   (exactly), API **Web API**.
 2. Copy `.env.example` to `.env` and set `SPOTIFY_CLIENT_ID` (the app's Settings). No client secret.
 
 It runs in song-library's conda env (`ca-ra-separation`): only Python's own modules.
@@ -14,18 +15,22 @@ It runs in song-library's conda env (`ca-ra-separation`): only Python's own modu
 ## Run
 
 ```sh
-pnpm --filter @ca-ra/spotify-playlist playlist playlists/en-karaoke.txt "Cà Ra [Eng]"
+pnpm --filter @ca-ra/spotify-playlist en    # playlists/en-karaoke.txt → Cà Ra [Eng]
+pnpm --filter @ca-ra/spotify-playlist vi    # playlists/vi-karaoke.txt → Cà Ra [Vie]
 ```
 
-The browser opens to sign in. Each line prints its match (`ok  Artist - Title  →  what Spotify found`), then the
-playlist's link and the songs not found. Each song is the first studio result of a search, so check the matches
-before Antra downloads them: a cover or a re-recording can come first.
+The browser opens: sign in with the account that owns the playlists. Each line prints `add` (with what Spotify
+found), `have` (already in the playlist) or `missing`. Each song is the first studio result of a search, so check
+the `add` lines before Antra downloads them: a cover or a re-recording can come first. Running again adds only the
+new lines.
 
 ## Song lists
 
-`playlists/*.txt`: one `Artist - Title` per line, single singers (no duets, no rap parts).
+`playlists/*.txt`: one `Artist - Title` per line, single singers (no duets, no rap parts). The playlist each one
+goes to is its script's id in `package.json` (the last part of the playlist's link).
 
 - `en-karaoke.txt`: 100 popular English karaoke songs, from the classics to 2024.
+- `vi-karaoke.txt`: 100 popular Vietnamese karaoke songs: V-pop, the 90s and 2000s hits, bolero.
 
 ## Test
 

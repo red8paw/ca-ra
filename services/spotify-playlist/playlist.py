@@ -1,9 +1,10 @@
-"""Make a public Spotify playlist from a song list (D85), for Antra to download into the music library.
+"""Add a song list to a public Spotify playlist (D85), for Antra to download into the music library.
 
-  python playlist.py <list.txt> "<playlist name>"
+  python playlist.py <list.txt> <playlist id>
 
 The list has one "Artist - Title" per line. Each song is the first studio match of a Spotify search: check the
-printed matches before Antra downloads them. SPOTIFY_CLIENT_ID comes from .env (see README.md).
+printed matches before Antra downloads them. Songs already in the playlist are skipped, so a list can grow and run
+again. SPOTIFY_CLIENT_ID comes from .env (see README.md).
 """
 
 import base64
@@ -21,6 +22,7 @@ from pathlib import Path
 from urllib.error import HTTPError
 
 ENV_FILE = Path(__file__).parent / ".env"
+API = "https://api.spotify.com/v1"
 # Spotify accepts a loopback IP, not "localhost". The same URI is set in the app's dashboard.
 REDIRECT_URI = "http://127.0.0.1:8888/callback"
 SCOPES = "playlist-modify-public"
@@ -107,7 +109,7 @@ def sign_in(client_id: str) -> str:
 
 def call(token: str, method: str, path: str, body: dict | None = None) -> dict:
     request = urllib.request.Request(
-        f"https://api.spotify.com/v1{path}",
+        API + path,
         method=method,
         data=None if body is None else json.dumps(body).encode(),
         headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
@@ -127,14 +129,26 @@ def search(token: str, query: str) -> list[dict]:
     return call(token, "GET", f"/search?{params}")["tracks"]["items"]
 
 
-def make_playlist(list_file: Path, name: str) -> None:
+def playlist_uris(token: str, playlist_id: str) -> set[str]:
+    """The tracks already in the playlist, page by page."""
+    uris: set[str] = set()
+    path = f"/playlists/{playlist_id}/tracks?fields=next,items(track(uri))&limit={BATCH}"
+    while path:
+        page = call(token, "GET", path)
+        uris |= {item["track"]["uri"] for item in page["items"] if item["track"]}
+        path = (page["next"] or "").removeprefix(API)
+    return uris
+
+
+def add_songs(list_file: Path, playlist_id: str) -> None:
     songs = read_list(list_file.read_text(encoding="utf-8"))
     client_id = load_env(ENV_FILE).get("SPOTIFY_CLIENT_ID")
     if not client_id:
         sys.exit(f"Set SPOTIFY_CLIENT_ID in {ENV_FILE} (see README.md).")
     token = sign_in(client_id)
+    have = playlist_uris(token, playlist_id)
 
-    uris, missing = [], []
+    new, missing = [], []
     for artist, title in songs:
         # The field search misses some titles with punctuation; then a plain search.
         tracks = search(token, f'track:"{title}" artist:"{artist}"') or search(token, f"{artist} {title}")
@@ -142,16 +156,17 @@ def make_playlist(list_file: Path, name: str) -> None:
         if track is None:
             missing.append(f"{artist} - {title}")
             print(f"  missing  {artist} - {title}")
+        elif track["uri"] in have:
+            print(f"  have     {artist} - {title}")
         else:
-            uris.append(track["uri"])
-            print(f"  ok  {artist} - {title}  →  {track['artists'][0]['name']} - {track['name']}")
+            have.add(track["uri"])
+            new.append(track["uri"])
+            print(f"  add      {artist} - {title}  →  {track['artists'][0]['name']} - {track['name']}")
 
-    user = call(token, "GET", "/me")["id"]
-    playlist = call(token, "POST", f"/users/{user}/playlists", {"name": name, "public": True})
-    for start in range(0, len(uris), BATCH):
-        call(token, "POST", f"/playlists/{playlist['id']}/tracks", {"uris": uris[start : start + BATCH]})
+    for start in range(0, len(new), BATCH):
+        call(token, "POST", f"/playlists/{playlist_id}/tracks", {"uris": new[start : start + BATCH]})
 
-    print(f"\n{len(uris)} of {len(songs)} songs in {playlist['external_urls']['spotify']}")
+    print(f"\n{len(new)} added, {len(songs) - len(new) - len(missing)} already there, {len(missing)} not found.")
     if missing:
         print("Not found on Spotify:\n  " + "\n  ".join(missing))
 
@@ -159,7 +174,7 @@ def make_playlist(list_file: Path, name: str) -> None:
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     match sys.argv[1:]:
-        case [list_file, name]:
-            make_playlist(Path(list_file), name)
+        case [list_file, playlist_id]:
+            add_songs(Path(list_file), playlist_id)
         case _:
             sys.exit(__doc__)
