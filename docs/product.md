@@ -43,7 +43,8 @@ Admin: no pages yet (Sam, 2026-12-08). They come back later with a new UX, for e
 ## Priorities (high → low)
 
 The build order. All of it is built except the admin pages and error tracking. Songs now come from Sam's library
-(D83), timed by the alignment bench's flow. Next (2026-12-09): prune the code and the docs, then new features.
+(D83), timed by the alignment bench's flow. Next: the admin pages, with a new UX (Sam, 2026-12-09): edit a song's
+lyrics, then align it again with the local model; no re-tapping.
 
 1. **Player:** instrumental + synced lyrics on canvas; switch to the original sound; **pitch shift** (WASM +
    AudioWorklet, D57).

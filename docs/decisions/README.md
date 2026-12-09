@@ -37,4 +37,4 @@ Removed IDs: D14 (replaced by D54), D26 and D31 (replaced by D35, D36). Removed 
 pages). Removed 2026-12-09: D07 and D51 (re-tapping a line's timings) and D77 (the admin review player): the admin
 pages will come back with a new UX, for editing lyrics and aligning again, not re-tapping. D84 (choosing the aligner)
 moved to the alignment bench's notes ([`../benches/alignment/`](../benches/alignment/solution.md)). D01, D09 and D11
-were about the interview, not the app.
+were about the interview, not the app. D12 was never used.
