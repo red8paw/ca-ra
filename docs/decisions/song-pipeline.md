@@ -99,3 +99,15 @@ songs      id (the ISRC, check ^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$), title, artist, la
   request for all songs, and one bad row fails it, so a song with no title or artist tag is listed and not sent.
 - **Rejected:** extending the YouTube worker (built around jobs in Supabase; removed with them); BS-RoFormer for bolero songs (one
   model for now, Sam's call); LRCLIB (official lyrics are better); overlap 50 (about 3 times slower, for little gain).
+
+## D85 · Song lists to Spotify playlists, for Antra (`spotify-playlist`)
+
+- Code: `services/spotify-playlist`.
+- Sam: Antra downloads a public Spotify playlist into the music library (D83), and making a playlist of 100 songs by
+  hand is slow; a helper in the repo, not a song-library step; the song lists in git (2026-12-09).
+- **How:** `playlist <list.txt> "<name>"`: each `Artist - Title` line is a Spotify search, the first studio result
+  goes in (live versions only when nothing else comes back), and a new public playlist gets them all. The matches
+  are printed: a person checks them before Antra downloads.
+- **Sign-in:** the authorization code flow with PKCE, so only the app's Client ID (in `.env`), no secret. Python's
+  own modules, in song-library's conda env: no new dependency.
+- **Rejected:** a song-library step (the library starts at the `.flac` files, D83); making the playlist by hand.

@@ -49,6 +49,7 @@ flowchart LR
 | `services/song-library`     | Python pipeline: split → lyrics → align → upload     | [`README.md`](services/song-library/README.md)     |
 | `services/separation-bench` | Compare vocal separation models by ear               | [`README.md`](services/separation-bench/README.md) |
 | `services/alignment-bench`  | Time lyrics word by word; song-library's `align`     | [`README.md`](services/alignment-bench/README.md)  |
+| `services/spotify-playlist` | Song lists to Spotify playlists, for Antra           | [`README.md`](services/spotify-playlist/README.md) |
 | `supabase/migrations`       | schema, RLS policies, SQL functions                  |                                                    |
 | `docs`                      | product, decisions, bench notes, brand               | [`README.md`](docs/README.md)                      |
 

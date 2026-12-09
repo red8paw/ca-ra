@@ -1,0 +1,165 @@
+"""Make a public Spotify playlist from a song list (D85), for Antra to download into the music library.
+
+  python playlist.py <list.txt> "<playlist name>"
+
+The list has one "Artist - Title" per line. Each song is the first studio match of a Spotify search: check the
+printed matches before Antra downloads them. SPOTIFY_CLIENT_ID comes from .env (see README.md).
+"""
+
+import base64
+import hashlib
+import http.server
+import json
+import os
+import secrets
+import sys
+import time
+import urllib.parse
+import urllib.request
+import webbrowser
+from pathlib import Path
+from urllib.error import HTTPError
+
+ENV_FILE = Path(__file__).parent / ".env"
+# Spotify accepts a loopback IP, not "localhost". The same URI is set in the app's dashboard.
+REDIRECT_URI = "http://127.0.0.1:8888/callback"
+SCOPES = "playlist-modify-public"
+# The API takes at most 100 tracks per request.
+BATCH = 100
+
+
+def load_env(file: Path) -> dict[str, str]:
+    """KEY=value lines from the .env file; variables already set win."""
+    values: dict[str, str] = {}
+    if file.is_file():
+        for line in file.read_text(encoding="utf-8").splitlines():
+            key, equals, value = line.partition("=")
+            if equals and not key.strip().startswith("#"):
+                values[key.strip()] = value.strip()
+    return {**values, **os.environ}
+
+
+def read_list(text: str) -> list[tuple[str, str]]:
+    """(artist, title) per "Artist - Title" line; blank lines are skipped, a line without " - " fails."""
+    songs = []
+    for number, line in enumerate(text.splitlines(), 1):
+        if line.strip():
+            artist, dash, title = line.partition(" - ")
+            if not dash:
+                sys.exit(f'Line {number} is not "Artist - Title": {line}')
+            songs.append((artist.strip(), title.strip()))
+    return songs
+
+
+def is_live(name: str) -> bool:
+    return "- live" in name.lower() or "(live" in name.lower()
+
+
+def pick(tracks: list[dict]) -> dict | None:
+    """The first studio result (its timings match the lyrics); a live one only when nothing else came back."""
+    return next((t for t in tracks if not is_live(t["name"])), tracks[0] if tracks else None)
+
+
+def sign_in(client_id: str) -> str:
+    """An access token, by the authorization code flow with PKCE: no client secret to keep."""
+    verifier = secrets.token_urlsafe(64)
+    digest = hashlib.sha256(verifier.encode()).digest()
+    challenge = base64.urlsafe_b64encode(digest).rstrip(b"=").decode()
+    state = secrets.token_urlsafe(16)
+    query = urllib.parse.urlencode({
+        "client_id": client_id,
+        "response_type": "code",
+        "redirect_uri": REDIRECT_URI,
+        "code_challenge_method": "S256",
+        "code_challenge": challenge,
+        "scope": SCOPES,
+        "state": state,
+    })
+    answer: dict[str, str] = {}
+
+    class Callback(http.server.BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            answer.update(urllib.parse.parse_qsl(urllib.parse.urlparse(self.path).query))
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"Signed in. You can close this tab.")
+
+        def log_message(self, *args: object) -> None:
+            pass
+
+    print("Sign in to Spotify in the browser...")
+    webbrowser.open(f"https://accounts.spotify.com/authorize?{query}")
+    with http.server.HTTPServer(("127.0.0.1", 8888), Callback) as server:
+        while "code" not in answer and "error" not in answer:
+            server.handle_request()
+    if answer.get("state") != state or "code" not in answer:
+        sys.exit(f"Sign-in failed: {answer.get('error', 'wrong state')}")
+    form = urllib.parse.urlencode({
+        "grant_type": "authorization_code",
+        "code": answer["code"],
+        "redirect_uri": REDIRECT_URI,
+        "client_id": client_id,
+        "code_verifier": verifier,
+    }).encode()
+    with urllib.request.urlopen("https://accounts.spotify.com/api/token", form) as response:
+        return json.load(response)["access_token"]
+
+
+def call(token: str, method: str, path: str, body: dict | None = None) -> dict:
+    request = urllib.request.Request(
+        f"https://api.spotify.com/v1{path}",
+        method=method,
+        data=None if body is None else json.dumps(body).encode(),
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(request) as response:
+            return json.load(response)
+    except HTTPError as error:
+        if error.code == 429:  # too many requests: wait as long as Spotify asks, then again
+            time.sleep(int(error.headers.get("Retry-After", "1")) + 1)
+            return call(token, method, path, body)
+        sys.exit(f"{method} {path} → {error.code}: {error.read().decode()}")
+
+
+def search(token: str, query: str) -> list[dict]:
+    params = urllib.parse.urlencode({"q": query, "type": "track", "limit": 5})
+    return call(token, "GET", f"/search?{params}")["tracks"]["items"]
+
+
+def make_playlist(list_file: Path, name: str) -> None:
+    songs = read_list(list_file.read_text(encoding="utf-8"))
+    client_id = load_env(ENV_FILE).get("SPOTIFY_CLIENT_ID")
+    if not client_id:
+        sys.exit(f"Set SPOTIFY_CLIENT_ID in {ENV_FILE} (see README.md).")
+    token = sign_in(client_id)
+
+    uris, missing = [], []
+    for artist, title in songs:
+        # The field search misses some titles with punctuation; then a plain search.
+        tracks = search(token, f'track:"{title}" artist:"{artist}"') or search(token, f"{artist} {title}")
+        track = pick(tracks)
+        if track is None:
+            missing.append(f"{artist} - {title}")
+            print(f"  missing  {artist} - {title}")
+        else:
+            uris.append(track["uri"])
+            print(f"  ok  {artist} - {title}  →  {track['artists'][0]['name']} - {track['name']}")
+
+    user = call(token, "GET", "/me")["id"]
+    playlist = call(token, "POST", f"/users/{user}/playlists", {"name": name, "public": True})
+    for start in range(0, len(uris), BATCH):
+        call(token, "POST", f"/playlists/{playlist['id']}/tracks", {"uris": uris[start : start + BATCH]})
+
+    print(f"\n{len(uris)} of {len(songs)} songs in {playlist['external_urls']['spotify']}")
+    if missing:
+        print("Not found on Spotify:\n  " + "\n  ".join(missing))
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    match sys.argv[1:]:
+        case [list_file, name]:
+            make_playlist(Path(list_file), name)
+        case _:
+            sys.exit(__doc__)

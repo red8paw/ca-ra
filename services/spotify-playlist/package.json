@@ -1,0 +1,9 @@
+{
+  "name": "@ca-ra/spotify-playlist",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "playlist": "conda run --no-capture-output -n ca-ra-separation python playlist.py",
+    "py:test": "conda run --no-capture-output -n ca-ra-separation python -m pytest"
+  }
+}

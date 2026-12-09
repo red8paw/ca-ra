@@ -47,6 +47,7 @@ packages/backend-api       the only package that talks to Supabase
 services/song-library      the main song pipeline, from local .flac files (D83)
 services/separation-bench  compare vocal separation models by ear (D82)
 services/alignment-bench   time lyrics word by word; song-library's align step runs its flow
+services/spotify-playlist  song lists to public Spotify playlists, for Antra (D85)
 supabase/                  schema, RLS policies, SQL functions
 docs/                      product, decisions, bench notes, brand (map: docs/README.md)
 ```

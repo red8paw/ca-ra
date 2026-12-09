@@ -1,0 +1,34 @@
+import pytest
+
+from playlist import pick, read_list
+
+
+def test_read_list_splits_artist_and_title_and_skips_blank_lines():
+    text = "Queen - Bohemian Rhapsody\n\nMr. Big - To Be with You\n"
+    assert read_list(text) == [("Queen", "Bohemian Rhapsody"), ("Mr. Big", "To Be with You")]
+
+
+def test_read_list_keeps_a_dash_inside_the_title():
+    assert read_list("a-ha - Take On Me - 2017") == [("a-ha", "Take On Me - 2017")]
+
+
+def test_read_list_fails_on_a_line_without_artist():
+    with pytest.raises(SystemExit, match="Line 2"):
+        read_list("Queen - Bohemian Rhapsody\nBohemian Rhapsody")
+
+
+@pytest.mark.parametrize(
+    ("names", "picked"),
+    [
+        (["Creep - Live", "Creep"], "Creep"),
+        (["Hello (Live at the Royal Albert Hall)", "Hello"], "Hello"),
+        (["Live and Let Die"], "Live and Let Die"),
+        (["Wonderwall - Live"], "Wonderwall - Live"),
+    ],
+)
+def test_pick_prefers_a_studio_version(names, picked):
+    assert pick([{"name": name} for name in names]) == {"name": picked}
+
+
+def test_pick_returns_none_when_nothing_was_found():
+    assert pick([]) is None
