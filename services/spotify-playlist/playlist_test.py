@@ -1,6 +1,6 @@
 import pytest
 
-from playlist import pick, read_list
+from playlist import pick, read_list, song_key
 
 
 def test_read_list_splits_artist_and_title_and_skips_blank_lines():
@@ -32,3 +32,16 @@ def test_pick_prefers_a_studio_version(names, picked):
 
 def test_pick_returns_none_when_nothing_was_found():
     assert pick([]) is None
+
+
+@pytest.mark.parametrize(
+    ("track", "key"),
+    [
+        ({"uri": "spotify:track:single", "external_ids": {"isrc": "GBAHS1100197"}}, "GBAHS1100197"),
+        ({"uri": "spotify:track:album", "external_ids": {"isrc": "gb-ahs-11-00197"}}, "GBAHS1100197"),
+        ({"uri": "spotify:track:no-isrc", "external_ids": {}}, "spotify:track:no-isrc"),
+        ({"uri": "spotify:track:no-ids"}, "spotify:track:no-ids"),
+    ],
+)
+def test_song_key_is_the_isrc_else_the_uri(track, key):
+    assert song_key(track) == key

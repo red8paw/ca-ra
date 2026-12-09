@@ -20,9 +20,9 @@ pnpm --filter @ca-ra/spotify-playlist vi    # playlists/vi-karaoke.txt → Cà R
 ```
 
 The browser opens: sign in with the account that owns the playlists. Each line prints `add` (with what Spotify
-found), `have` (already in the playlist) or `missing`. Each song is the first studio result of a search, so check
-the `add` lines before Antra downloads them: a cover or a re-recording can come first. Running again adds only the
-new lines.
+found), `have` (the same recording, by ISRC, is already in the playlist) or `missing`. Each song is the first
+studio result of a search, so check the `add` lines before Antra downloads them: a cover or a re-recording can come
+first. Running again adds only the new lines.
 
 ## Song lists
 

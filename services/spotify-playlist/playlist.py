@@ -62,6 +62,12 @@ def pick(tracks: list[dict]) -> dict | None:
     return next((t for t in tracks if not is_live(t["name"])), tracks[0] if tracks else None)
 
 
+def song_key(track: dict) -> str:
+    """The recording's ISRC (D83: a song is its ISRC), the same on the single and the album; else its URI."""
+    isrc = (track.get("external_ids") or {}).get("isrc") or ""
+    return isrc.replace("-", "").upper() or track["uri"]
+
+
 def sign_in(client_id: str) -> str:
     """An access token, by the authorization code flow with PKCE: no client secret to keep."""
     verifier = secrets.token_urlsafe(64)
@@ -129,15 +135,16 @@ def search(token: str, query: str) -> list[dict]:
     return call(token, "GET", f"/search?{params}")["tracks"]["items"]
 
 
-def playlist_uris(token: str, playlist_id: str) -> set[str]:
-    """The tracks already in the playlist, page by page."""
-    uris: set[str] = set()
-    path = f"/playlists/{playlist_id}/tracks?fields=next,items(track(uri))&limit={BATCH}"
+def playlist_keys(token: str, playlist_id: str) -> set[str]:
+    """The song keys already in the playlist, page by page."""
+    keys: set[str] = set()
+    fields = "next,items(track(uri,external_ids(isrc)))"
+    path = f"/playlists/{playlist_id}/tracks?fields={fields}&limit={BATCH}"
     while path:
         page = call(token, "GET", path)
-        uris |= {item["track"]["uri"] for item in page["items"] if item["track"]}
+        keys |= {song_key(item["track"]) for item in page["items"] if item["track"]}
         path = (page["next"] or "").removeprefix(API)
-    return uris
+    return keys
 
 
 def add_songs(list_file: Path, playlist_id: str) -> None:
@@ -146,7 +153,7 @@ def add_songs(list_file: Path, playlist_id: str) -> None:
     if not client_id:
         sys.exit(f"Set SPOTIFY_CLIENT_ID in {ENV_FILE} (see README.md).")
     token = sign_in(client_id)
-    have = playlist_uris(token, playlist_id)
+    have = playlist_keys(token, playlist_id)
 
     new, missing = [], []
     for artist, title in songs:
@@ -156,10 +163,10 @@ def add_songs(list_file: Path, playlist_id: str) -> None:
         if track is None:
             missing.append(f"{artist} - {title}")
             print(f"  missing  {artist} - {title}")
-        elif track["uri"] in have:
+        elif song_key(track) in have:
             print(f"  have     {artist} - {title}")
         else:
-            have.add(track["uri"])
+            have.add(song_key(track))
             new.append(track["uri"])
             print(f"  add      {artist} - {title}  →  {track['artists'][0]['name']} - {track['name']}")
 
