@@ -1,6 +1,6 @@
 import pytest
 
-from playlist import pick, read_list, song_key
+from playlist import by_artist, pick, read_list, song_key
 
 
 def test_read_list_splits_artist_and_title_and_skips_blank_lines():
@@ -45,3 +45,21 @@ def test_pick_returns_none_when_nothing_was_found():
 )
 def test_song_key_is_the_isrc_else_the_uri(track, key):
     assert song_key(track) == key
+
+
+@pytest.mark.parametrize(
+    ("artist", "names", "matches"),
+    [
+        ("Erik", ["ERIK"], True),
+        ("Jack", ["Jack - J97"], True),
+        ("Lam Truong", ["Lam Trường"], True),
+        ("Đàm Vĩnh Hưng", ["Dam Vinh Hung"], True),
+        ("Mr. Big", ["Mr. Big"], True),
+        ("Hòa Minzy", ["Mr. Siro"], False),
+        ("SOOBIN", ["HA Live"], False),
+        ("Mỹ Linh", ["TRANG"], False),
+        ("Ed Sheeran", ["Taylor Swift", "Ed Sheeran"], True),
+    ],
+)
+def test_by_artist_ignores_accents_and_case_but_not_another_singer(artist, names, matches):
+    assert by_artist(artist, {"artists": [{"name": name} for name in names]}) == matches

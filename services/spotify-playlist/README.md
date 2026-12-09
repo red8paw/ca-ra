@@ -30,7 +30,7 @@ first. Running again adds only the new lines.
 goes to is its script's id in `package.json` (the last part of the playlist's link).
 
 - `en-karaoke.txt`: 100 popular English karaoke songs, from the classics to 2024.
-- `vi-karaoke.txt`: 100 popular Vietnamese karaoke songs: V-pop, the 90s and 2000s hits, bolero.
+- `vi-karaoke.txt`: 25 popular Vietnamese karaoke songs, added to the 75 Sam picked by hand in the playlist.
 
 ## Test
 

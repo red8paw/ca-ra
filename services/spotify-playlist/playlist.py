@@ -15,6 +15,7 @@ import os
 import secrets
 import sys
 import time
+import unicodedata
 import urllib.parse
 import urllib.request
 import webbrowser
@@ -56,6 +57,17 @@ def read_list(text: str) -> list[tuple[str, str]]:
 
 def is_live(name: str) -> bool:
     return "- live" in name.lower() or "(live" in name.lower()
+
+
+def fold(text: str) -> str:
+    """Lower case without accents, so "Lam Truong" is "Lam Trường" and "ERIK" is "Erik"."""
+    text = unicodedata.normalize("NFD", text.lower().replace("đ", "d"))
+    return "".join(c for c in text if not unicodedata.combining(c))
+
+
+def by_artist(artist: str, track: dict) -> bool:
+    """One of the track's artists is the list's artist: "Jack" matches "Jack - J97", not a cover by "HA Live"."""
+    return any(fold(artist) in fold(a["name"]) or fold(a["name"]) in fold(artist) for a in track["artists"])
 
 
 def pick(tracks: list[dict]) -> dict | None:
@@ -160,7 +172,8 @@ def add_songs(list_file: Path, playlist_id: str) -> None:
     for artist, title in songs:
         # The field search misses some titles with punctuation; then a plain search.
         tracks = search(token, f'track:"{title}" artist:"{artist}"') or search(token, f"{artist} {title}")
-        track = pick(tracks)
+        # The plain search returns covers and other songs too: missing beats a wrong song.
+        track = pick([t for t in tracks if by_artist(artist, t)])
         if track is None:
             missing.append(f"{artist} - {title}")
             print(f"  missing  {artist} - {title}")

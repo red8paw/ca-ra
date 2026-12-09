@@ -107,7 +107,8 @@ songs      id (the ISRC, check ^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$), title, artist, la
   hand is slow; a helper in the repo, not a song-library step; the song lists in git; two playlists Sam made,
   `Cà Ra [Eng]` and `Cà Ra [Vie]` (2026-12-09).
 - **How:** `en` and `vi` (the playlists' ids in `package.json`): each `Artist - Title` line of the list is a Spotify
-  search, and the first studio result goes in (live versions only when nothing else comes back). A song already in
+  search, and the first studio result by the line's artist goes in (accents and case ignored; live versions only
+  when nothing else comes back). A cover by another singer is `missing`, never added. A song already in
   the playlist (the same ISRC, D83, so the single and the album count once; the URI when Spotify has no ISRC) is
   skipped, so a list grows and runs again. The matches are printed: a person checks them before
   Antra downloads.
