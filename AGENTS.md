@@ -46,7 +46,9 @@ packages/lyrics-core       pure lyrics timeline logic + canvas renderer
 packages/backend-api       the only package that talks to Supabase
 services/song-library      the main song pipeline, from local .flac files (D83)
 services/separation-bench  compare vocal separation models by ear (D82)
+services/alignment-bench   time lyrics word by word; song-library's align step runs its flow
 supabase/                  schema, RLS policies, SQL functions
+docs/                      product, decisions, bench notes, brand (map: docs/README.md)
 ```
 
 ## TypeScript
@@ -102,11 +104,11 @@ supabase/                  schema, RLS policies, SQL functions
 ## UI
 
 A change that shows UI is done when it works **and** looks finished. Design target: the Memphis look (D66,
-`brand-guide/`, [`visual-design.md`](docs/decisions/visual-design.md)); the player:
+`docs/brand/`, [`visual-design.md`](docs/decisions/visual-design.md)); the player:
 [`player-look.md`](docs/decisions/player-look.md).
 
 - Reuse before you style: the classes in `apps/web/src/components/controls.ts` (`primaryButton`, `secondaryButton`,
-  `field`, `fieldLabel`, `segment`, …) and the colour tokens in `apps/web/src/index.css`. No one-off borders, paddings
+  `field`, `segment`, …) and the colour tokens in `apps/web/src/index.css`. No one-off borders, paddings
   or colours. A new shared look goes into `controls.ts` (or a token), then into the code.
 - Shared, visual-only components (logo, shapes, `Alert`, …) live in `apps/web/src/components/`. They can't import
   the api, React Query or `@ca-ra/backend-api` (lint-enforced, D79).

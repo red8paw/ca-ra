@@ -2,7 +2,7 @@
 
 ## D62 · A room: one shared queue, Google sign-in, polling
 
-- Code: `supabase/migrations/20261116120000_rooms.sql`, `Api` (`createRoom`, `joinRoom`, `listQueue`, `addToQueue`,
+- Code: `supabase/migrations`, `Api` (`createRoom`, `joinRoom`, `listQueue`, `addToQueue`,
   `removeFromQueue`), `apps/web/src/rooms/`, `apps/web/src/routes/rooms/`. Sam: a room, Google sign-in, polling;
   Claude: the details.
 - **At a party** one screen plays and everyone adds songs from their phone. The host starts a room and shares the
@@ -30,7 +30,7 @@
 
 ## D74 · The queue holds each song once
 
-- Code: `supabase/migrations/20261119120000_queue_song_once.sql`, `fake-api.ts` (`addToQueue`), `room-page.tsx`.
+- Code: `supabase/migrations`, `fake-api.ts` (`addToQueue`), `room-page.tsx`.
 - `unique (room_id, song_id)`: adding a song that is waiting or singing → `conflict`; the room says "“Title” is
   already in the queue." A sung or skipped song leaves the queue, so it can come back later.
 - **Why:** the same song twice is a mistake, mostly two friends picking it at once. A constraint, so two phones at the
@@ -59,6 +59,5 @@
   **Singing now**, then **Up next** with the search above it. Both lists use the same row; the host's ✕ is Skip on the
   current song, Remove on the others.
 - **A guest, an empty room, under 1024 px:** the same panel in one column (the host's player above it).
-- The search in a room hides "Can't find your song?": there it fills the queue.
 - **Rejected:** an "Up next" bar under the player (search must be on screen); a queue drawer; a framed "Singing now"
   card with a star.

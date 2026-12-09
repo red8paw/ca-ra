@@ -2,12 +2,15 @@
 
 Time lyrics word by word, for Vietnamese and English songs: a song's `vocals.m4a`, `original.m4a` and `lyrics.txt`
 in; a time for each word, or a lyrics error that says where, out. song-library's `align` step runs this flow
-(`flow.py`) on the library. Library songs are named by ISRC; [docs/songs.md](docs/songs.md) maps the docs' song
+(`flow.py`) on the library. Library songs are named by ISRC; [songs.md](../../docs/benches/alignment/songs.md) maps the docs' song
 numbers to them.
 
-- [docs/solution.md](docs/solution.md): the current flow, why each step, and its limits.
-- [docs/tried.md](docs/tried.md): every solution tried, and why it was dropped.
-- [docs/evaluation.md](docs/evaluation.md): test songs, scores, the lyrics test, bad lyrics found.
+Its notes are in [docs/benches/alignment/](../../docs/benches/alignment/):
+
+- [handoff.md](../../docs/benches/alignment/handoff.md): where it stands, and what to improve. Start here.
+- [solution.md](../../docs/benches/alignment/solution.md): the current flow, why each step, and its limits.
+- [tried.md](../../docs/benches/alignment/tried.md): every solution tried, and why it was dropped.
+- [evaluation.md](../../docs/benches/alignment/evaluation.md): test songs, scores, the lyrics test, bad lyrics found.
 
 ## Set up (once)
 

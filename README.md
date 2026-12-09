@@ -9,7 +9,7 @@ Node 24 (`.node-version`) and pnpm. No keys needed: the app runs on an in-memory
 
 ```sh
 pnpm install
-pnpm dev        # http://localhost:5173, signed in as admin, with sample songs
+pnpm dev        # http://localhost:5173, signed in as a user, with sample songs
 ```
 
 ## What it does
@@ -48,12 +48,14 @@ flowchart LR
 | `packages/lyrics-core`      | pure lyrics logic: format, timeline, canvas renderer | `src/timeline.ts`                                  |
 | `services/song-library`     | Python pipeline: split → lyrics → align → upload     | [`README.md`](services/song-library/README.md)     |
 | `services/separation-bench` | Compare vocal separation models by ear               | [`README.md`](services/separation-bench/README.md) |
+| `services/alignment-bench`  | Time lyrics word by word; song-library's `align`     | [`README.md`](services/alignment-bench/README.md)  |
 | `supabase/migrations`       | schema, RLS policies, SQL functions                  |                                                    |
+| `docs`                      | product, decisions, bench notes, brand               | [`README.md`](docs/README.md)                      |
 
 ## Quality
 
 - **Tests:** Vitest unit and component tests next to the code; contract tests that run the same suite on the fake
-  and on the real Supabase project; Playwright E2E against the production build; pytest for the worker.
+  and on the real Supabase project; Playwright E2E against the production build; pytest for the Python services.
 - **CI** runs lint, format, typecheck and all tests. A green push to `main` deploys to Cloudflare Pages.
 - **Security:** RLS on every table, song files in a private bucket behind signed links, a strict CSP, zod at
   every boundary.
@@ -65,6 +67,7 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm e2e
 ## Go deeper
 
 - [`apps/web/README.md`](apps/web/README.md): the frontend: libraries, styling, fonts, state, player, performance.
+- [`docs/README.md`](docs/README.md): a map of the docs.
 - [`docs/product.md`](docs/product.md): scope, priorities, performance budget, lessons from v1.
 - [`docs/decisions/`](docs/decisions/README.md): every technical choice and what we rejected. Code comments cite
   them by ID, e.g. `// D39: …`.

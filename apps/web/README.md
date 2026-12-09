@@ -4,7 +4,7 @@ The ca-ra frontend: a React + Vite single-page app. This page is a map; each rul
 ([`docs/decisions/`](../../docs/decisions/README.md)), linked by ID.
 
 ```sh
-pnpm dev           # http://localhost:5173, on the fake Api (signed in as admin, sample songs)
+pnpm dev           # http://localhost:5173, on the fake Api (signed in as a user, sample songs)
 pnpm screenshot /  # light + dark, desktop + phone, in test-results/screenshots/ (needs pnpm dev)
 ```
 
@@ -14,7 +14,7 @@ pnpm screenshot /  # light + dark, desktop + phone, in test-results/screenshots/
 | ------------- | ------------------------------------------------------------------------------------- |
 | `routes/`     | one file per URL (TanStack Router, file-based, each route its own chunk, D38)         |
 | `player/`     | the song page: audio, key change, lyrics canvas, settings, background                 |
-| `search/`     | search box, Vietnamese normalisation, match highlight, "request this song"            |
+| `search/`     | search box, Vietnamese normalisation, match highlight                                 |
 | `songs/`      | home page: song list (virtualized), favourites, covers                                |
 | `rooms/`      | the shared queue (D62, D73)                                                           |
 | `auth/`       | Google sign-in, the profile                                                           |
@@ -23,7 +23,7 @@ pnpm screenshot /  # light + dark, desktop + phone, in test-results/screenshots/
 | `components/` | visual-only pieces (logo, shapes, `Alert`, `controls.ts`); can't import the api (D79) |
 | `api/`        | `api.ts`: the one `api` the app imports, fake or Supabase (D39)                       |
 
-`functions/` (next to `src/`) holds the two Cloudflare Pages Functions that sign song file links (D81).
+`functions/` (next to `src/`) holds the Cloudflare Pages Function that signs song file links (D81).
 
 ## Libraries
 
@@ -43,7 +43,7 @@ pnpm screenshot /  # light + dark, desktop + phone, in test-results/screenshots/
 ## Styling
 
 - **Memphis look** (D66): paper background with dots, bold black borders, hard offset shadows, bright shapes.
-  Brand assets: [`brand-guide/`](../../brand-guide/). Rules: [`visual-design.md`](../../docs/decisions/visual-design.md).
+  Brand assets: [`docs/brand/`](../../docs/brand/memphis-design.md). Rules: [`visual-design.md`](../../docs/decisions/visual-design.md).
 - **Tokens, not colours.** `src/index.css` clears Tailwind's palette and defines our own in `@theme`
   (`bg`, `surface`, `ink`, `accent`, `danger`, the Memphis `pink`, `yellow`, …). So a class like `bg-red-500`
   doesn't exist; only tokens can be used. The lyrics canvas reads the same tokens.

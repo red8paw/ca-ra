@@ -1,20 +1,20 @@
 # Visual design
 
 The Memphis look, the themes, the header and images. How to apply it in code: [`AGENTS.md`](../../AGENTS.md#ui) and
-`brand-guide/`.
+[`docs/brand/`](../brand/memphis-design.md).
 
 ## D66 · The app looks Memphis; the logo is the chicken in any Memphis colour
 
 - Code: `apps/web/src/index.css`, `apps/web/src/components/` (`controls.ts`, `logo-mark.tsx`, `section-heading.tsx`,
   `memphis-shapes.tsx`, `alert.tsx`, `google-button.tsx`), `apps/web/src/routes/__root.tsx`. Sam, 2026-11-18.
-- **Memphis design** (1980s Memphis Group, `brand-guide/memphis-design.md`): bold geometric shapes, hard offset
+- **Memphis design** (1980s Memphis Group, [`docs/brand/memphis-design.md`](../brand/memphis-design.md)): bold geometric shapes, hard offset
   shadows, tilted cards, stripes, squiggles, confetti dots on a paper background. Every page, the player too (D70).
 - **Colours:** the Memphis palette (pink, yellow, teal, periwinkle, coral, aqua) is the same in both themes, for
   fills, shapes and borders. Text on it is `on-pop` (dark ink, 4.5:1 or more). Text on the paper is `ink`,
   `ink-muted`, and the `accent` / `danger` / `success` text colours (4.5:1 in both themes).
 - **Dark mode:** a "night paper" (deep navy) with the same bright shapes; shadows and borders use `ink`, so they turn
   light.
-- **Logo:** the singing chicken shape only (`LogoMark`, from `brand-guide/logo/c-ra-icon-color.svg`), in any Memphis
+- **Logo:** the singing chicken shape only (`LogoMark`, from `docs/brand/logo/c-ra-icon-color.svg`), in any Memphis
   colour, next to the name "Cà Ra".
 - **Font:** League Spartan (Fontsource, self-hosted): close to Futura, with Vietnamese letters.
 - **Interaction:** buttons lift on hover (the shadow grows) and press in on click; focus is a dashed ink ring.

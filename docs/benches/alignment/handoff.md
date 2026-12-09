@@ -8,21 +8,13 @@ For a new session. Read this, then [solution.md](solution.md) (each step, why, l
 - Sam accepted the direction: the alignment is close to perfect when the lyrics are right; most bad results come
   from wrong lyrics, which a person fixes easily. Next: rethink each step, and build a stronger harness around the
   model.
-- song-library's `align` step runs this flow (2026-12-08): a change here changes the pipeline. Its decisions live in
-  `docs/` here, never in the repo's `docs/decisions` (no D-IDs in bench code).
+- song-library's `align` step runs this flow (2026-12-08): a change here changes the pipeline. The bench's notes
+  live here, in `docs/benches/alignment/`: bench notes, so no D-IDs in them or in the bench code.
 - `song-library/library/` is git-ignored data, one folder per ISRC ([songs.md](songs.md): the numbers used here).
   The lyrics of 01, 09, 40, 44 and 65 were fixed there on purpose: don't revert them. `F:\cara-library` is Sam's
   music library: read it, never write to it.
 - GPU and Claude runs: about 6 songs per language until the flow is decided; larger samples after.
 - To watch a result: `python ass.py` writes `.ass` karaoke subtitles next to each stem; open the audio in mpv.
-
-## The flow in one paragraph
-
-From the lyrics text, pick the language. The language's wav2vec2 CTC model writes down what it hears; each lyrics
-line is compared with what was heard in its time, and Claude judges the lines the code reports: any error left
-stops the song (status `lyrics`, with the line or the time). Otherwise the same model places every letter in one
-path over the whole song (both stems, letters less likely in silence), untimed words are filled and held words
-stretched, and lines the model is unsure of go to a person (status `check`); none → `ok`.
 
 ## Topics to improve
 
@@ -48,7 +40,6 @@ Each with the number it should move. Measure before and after with `python bench
    with checked references) once the flow is set.
 7. **Licence:** the Vietnamese model is CC BY-NC 4.0 (no commercial use). Find or train another if needed.
 8. **Mixed-language songs:** one model per song today; the bench has no half-English, half-Vietnamese song.
-9. **Into the pipeline:** done 2026-12-08, song-library's `align` step (`karaoke.json` and `status.json`).
 
 ## Deferred: the lyrics fix loop (ideas, 2026-12-08)
 

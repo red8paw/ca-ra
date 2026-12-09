@@ -1,7 +1,7 @@
 # The library songs by number
 
 The docs here name a library song by its number (`65`, `65 line 41`): the old file names, `NN - Title.flac`. The
-library now names a song by its ISRC (song-library, D83); the code, the caches and `results/` use it. Filter by
+library now names a song by its ISRC (song-library); the code, the caches and `results/` use it. Filter by
 title: `python bench.py run "Ước Gì"`.
 
 | No. | ISRC         | Title                                                                            | Artist                                    |

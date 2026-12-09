@@ -42,14 +42,14 @@ How the player plays and changes the sound. The look is in [`player-look.md`](pl
   calls `resume()` (iOS stops the context after a call). Steps for a real iPhone: [`manual-tests.md`](../manual-tests.md).
 - **Tests:** E2E plays a 440 Hz tone, presses Key up twice, and measures ~494 Hz under the real CSP.
 - **Rejected:** SoundTouchJS (LGPL, no WASM, lower quality); Rubber Band (GPL); `bungee-pitch-shift` (unknown author);
-  the worker renders every key (13 files per song); `playbackRate` (changes the tempo); bypassing the node at key 0
+  the pipeline renders every key (13 files per song); `playbackRate` (changes the tempo); bypassing the node at key 0
   (a 120 ms jump on every change).
 
 ## D58 · The song starts by itself
 
 - Code: `apps/web/src/player/player.tsx`, `apps/web/e2e/player.spec.ts`.
 - When the audio URLs and the lyrics have loaded, the player calls `play()` once (Sam: a click on a song means "sing
-  it"). Not the admin review player (D77).
+  it").
 - Browsers allow it only after a tap on the page: Chrome remembers the tap on the song list. iOS Safari will likely
   refuse (the song loads after the tap); then the Play button stays. Unchecked on Safari and Firefox.
 - E2E tests that check Space or the canvas pause the song first (`openPaused`).

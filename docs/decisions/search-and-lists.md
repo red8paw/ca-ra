@@ -7,7 +7,7 @@
   `useDeferredValue`. Measure before moving it to a Web Worker (`search` is a pure module: a one-file change).
 - Vietnamese is folded with a tested `normalise()` (`đ → d`, no accents) as `processTerm`. Prefix search; typo
   tolerance by word length (none under 4 letters, 1 under 8, else 2); title boosted ×2; every word must match (`AND`).
-- **No results:** the box says so. Requesting a song comes back with the admin pages (admin.md).
+- **No results:** the box says so.
 - **Why:** ~50 KB of index for 1,000 songs; a query takes well under 1 ms, with no round trip.
 - **Rejected:** Fuse.js; Postgres full-text search per keystroke; one index with lyrics (titles would wait for every
   lyric).
@@ -37,8 +37,8 @@
   finds only rendered songs (the search box covers it).
 - **Tests:** component tests give rows a fixed height (no layout in jsdom); E2E checks the DOM stays small at 5,000,
   the last song is reachable, Tab moves past the first screen, and Back returns to the same song.
-- **Why:** scope up to 5,000 songs (real catalogue ~30). Search runs in the browser, so it needs every title; paging
-  would break it. The data is small (7 columns, ~150 bytes per song). At our size the cost is the DOM, not the data.
+- **Why:** scope up to 5,000 songs (Sam's library: under 100). Search runs in the browser, so it needs every title; paging
+  would break it. The data is small (6 columns, ~150 bytes per song). At our size the cost is the DOM, not the data.
 - **Measured** (`/?songs=5000`, production build, 6× CPU slowdown, 1280 × 800, grid):
 
   | 5,009 songs                      | before                 | after                   |

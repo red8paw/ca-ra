@@ -66,7 +66,7 @@ How to write the tests is in [`AGENTS.md`](../../AGENTS.md#tests). This file kee
 
 - E2E signs in without Google (D16): the test asks the admin API for a magic-link token (`generateLink`) and
   exchanges it with `verifyOtp`. No email is sent, no passwords exist.
-- Most E2E runs on the fake (`VITE_FAKE_ROLE=user`, D47). Only the auth, RLS and files specs use the real project:
+- Most E2E runs on the fake, signed in as a user (D47). Only the auth, RLS and files specs use the real project:
   their own users (`e2e-user@ca-ra.test`, `e2e-admin@ca-ra.test`) and songs (`XXE2E…`, files on the NAS), on a second
   build (`VITE_API=supabase`, port 4175) served by `wrangler pages dev` with the real headers and Function. Teardown
   deletes the songs by id and the users' rooms.

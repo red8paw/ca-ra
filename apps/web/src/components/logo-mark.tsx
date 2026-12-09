@@ -1,6 +1,6 @@
 /**
  * The logo mark: the singing chicken, in the current text colour (D66: any Memphis colour). Decorative: the
- * name next to it, or the page, says what it is. Traced from `brand-guide/logo/c-ra-icon-color.svg`, rounded to
+ * name next to it, or the page, says what it is. Traced from `docs/brand/logo/c-ra-icon-color.svg`, rounded to
  * whole units (invisible at this scale, 40 % smaller).
  */
 export const LogoMark = ({ className }: { className: string }) => (

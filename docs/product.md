@@ -17,32 +17,33 @@ Technical decisions are in [`decisions/`](decisions/README.md).
 6. Star favourite songs; they show in a row on the home page (D53).
 7. Sing together: a room with one shared queue; everyone adds songs, the host's screen plays them (D62).
 
-Admin: deferred (Sam, 2026-12-08): the pages come back later, rethought. The database is ready for them: publish and
-hide a song, edit its lyrics, align again (D35).
+Admin: no pages yet (Sam, 2026-12-08). They come back later with a new UX, for editing lyrics and aligning again
+(D47). The database is ready for them: publish and hide a song, edit its lyrics, align again (D35).
 
 ## Scope (PRD review, 2026-11-13)
 
-| PRD item                                    | v2                                                                                                  |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| 500 curated songs                           | Low priority (Sam, 2026-11-16): ~30 real songs; up to 5,000 generated songs test search (D44, D60). |
-| Search                                      | Kept, as a showcase (see Priorities).                                                               |
-| Instrumental + synced lyrics on canvas      | Kept. Highest priority.                                                                             |
-| Pitch shift                                 | Kept. What makes ca-ra more than a YouTube karaoke video (D57).                                     |
-| Themes                                      | Light, dark and system, in the Memphis look (D54, D66). No theme presets.                           |
-| Google OAuth                                | Google-only (D16).                                                                                  |
-| Mixpanel, AdSense                           | Cut. Error tracking later instead (D15).                                                            |
-| English + Vietnamese UI                     | Kept (D13).                                                                                         |
-| Cloudflare R2 storage                       | Replaced by Sam's NAS (S3 API); a Pages Function signs the links (D81, D65).                        |
-| Lyrics as `.ass` files                      | Replaced by the custom JSON format (`docs/custom-lyrics-json.md` in `ca-ra-legacy`).                |
-| Data model                                  | Songs keyed by ISRC (D35); no `spotifyId`, no `originalKey`; Supabase Auth + `profiles.role`.       |
-| Admin lyric sync                            | Deferred with the admin pages; the re-tap logic is kept (D51).                                      |
-| Performance requirements                    | Kept as the performance budget (below).                                                             |
-| Monetisation, analytics plan, legal, phases | Cut.                                                                                                |
-| Quality standards                           | Raised: unit + component + E2E tests, all in CI (D32, D33).                                         |
+| PRD item                                    | v2                                                                                                           |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| 500 curated songs                           | Low priority (Sam, 2026-11-16): Sam's own library (D83); up to 5,000 generated songs test search (D44, D60). |
+| Search                                      | Kept, as a showcase (see Priorities).                                                                        |
+| Instrumental + synced lyrics on canvas      | Kept. Highest priority.                                                                                      |
+| Pitch shift                                 | Kept. What makes ca-ra more than a YouTube karaoke video (D57).                                              |
+| Themes                                      | Light, dark and system, in the Memphis look (D54, D66). No theme presets.                                    |
+| Google OAuth                                | Google-only (D16).                                                                                           |
+| Mixpanel, AdSense                           | Cut. Error tracking later instead (D15).                                                                     |
+| English + Vietnamese UI                     | Kept (D13).                                                                                                  |
+| Cloudflare R2 storage                       | Replaced by Sam's NAS (S3 API); a Pages Function signs the links (D81, D65).                                 |
+| Lyrics as `.ass` files                      | Replaced by the custom JSON format (`docs/custom-lyrics-json.md` in `ca-ra-legacy`).                         |
+| Data model                                  | Songs keyed by ISRC (D35); no `spotifyId`, no `originalKey`; Supabase Auth + `profiles.role`.                |
+| Admin lyric sync                            | Deferred with the admin pages: editing lyrics and aligning again (D47).                                      |
+| Performance requirements                    | Kept as the performance budget (below).                                                                      |
+| Monetisation, analytics plan, legal, phases | Cut.                                                                                                         |
+| Quality standards                           | Raised: unit + component + E2E tests, all in CI (D32, D33).                                                  |
 
 ## Priorities (high → low)
 
-The build order. All of it is built (2026-11-19) except error tracking. Next: alignment quality.
+The build order. All of it is built except the admin pages and error tracking. Songs now come from Sam's library
+(D83), timed by the alignment bench's flow. Next (2026-12-09): prune the code and the docs, then new features.
 
 1. **Player:** instrumental + synced lyrics on canvas; switch to the original sound; **pitch shift** (WASM +
    AudioWorklet, D57).
@@ -50,7 +51,7 @@ The build order. All of it is built (2026-11-19) except error tracking. Next: al
    query in the URL, combobox keyboard and ARIA, match highlighting without `innerHTML`, table-driven unit tests.
 3. **Auth, roles, RLS and CSP**, with E2E tests for signed-out, user and admin.
 4. **i18n** (EN / VI) and the **themes** (light, dark, system).
-5. **Admin** (deferred: rethink later); error tracking (later, D15).
+5. **Admin pages** (deferred: a new UX later, D47); error tracking (later, D15).
 
 ## Performance budget
 
@@ -71,9 +72,9 @@ The build order. All of it is built (2026-11-19) except error tracking. Next: al
 
 ## Open questions
 
-- **Alignment quality:** pile-ups at backing vocals; the plan is in [`alignment.md`](alignment.md).
+- **Alignment quality:** what to improve next is in the bench's [`handoff.md`](benches/alignment/handoff.md).
 - **D61:** lyrics search, deferred; it will run on the server.
 - **D62:** the host plays on one device: a second device signed in as the host plays too.
 - **D33:** E2E runs in Chromium only; WebKit (iOS Safari audio) is checked by hand ([`manual-tests.md`](manual-tests.md)).
-- **D65:** Supabase's free egress (5 GB a month): each new listener downloads each song once. Supabase Pro if real
-  users come.
+- **D81:** the NAS must be on for anyone to sing; Cloudflare's cache on the NAS host can serve a cover without CORS
+  for up to 4 h (fix: a Cache Rule).

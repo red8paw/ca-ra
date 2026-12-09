@@ -1,7 +1,8 @@
 # Song pipeline
 
-From a `.flac` file in Sam's music library to a song in the app. Alignment quality: [`../alignment.md`](../alignment.md).
-The YouTube pipeline (requests, jobs, the worker, the admin pages) is in the tag `v1-youtube-r2`.
+From a `.flac` file in Sam's music library to a song in the app. The benches' notes (models, numbers, what was tried):
+[`separation.md`](../benches/separation.md) and [`alignment/`](../benches/alignment/handoff.md). The YouTube pipeline
+(requests, jobs, the worker, the admin pages) is in the tag `v1-youtube-r2`.
 
 ## D35 · Songs: one row per finished song, keyed by its ISRC
 
@@ -21,8 +22,8 @@ songs      id (the ISRC, check ^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$), title, artist, la
   column is `not null` (except `published_at`) and the app never meets a half-made song.
 - **The id is the ISRC** (D83), also the song's folder on the NAS (D10). Upsert by id: running `publish` again updates
   the song.
-- **Published** = `published_at` is set. A new song is published; an admin hides one by clearing it. `publish` never
-  sends `published_at`, so a hidden song stays hidden.
+- **Published** = `published_at` is set. A new song is published; an admin hides one by clearing it (in SQL until
+  the admin pages come back, D47). `publish` never sends `published_at`, so a hidden song stays hidden.
 - **For the admin pages to come:** `lyrics` is the text the timings were made from; an edit there, then `align` again,
   writes a new `karaoke.json`. Whether a song needs aligning again is the lyrics compared with the timings' words: no
   extra column. Known limit: `publish` overwrites `lyrics` from `lyrics.txt` (a `shortcut:` in `library.py`).
@@ -49,7 +50,8 @@ songs      id (the ISRC, check ^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$), title, artist, la
 
 ## D82 · Compare separation models by ear first (`separation-bench`)
 
-- Code: `services/separation-bench`.
+- Code: `services/separation-bench`. The models, the listening test and the times:
+  [`separation.md`](../benches/separation.md).
 - Sam: the best audio quality possible; try models better than demucs. The tool is Claude's recommendation, accepted.
 - **How:** `pnpm --filter @ca-ra/separation-bench compare "<file>"` splits one song with every model in
   `compare.py` (RoFormers through audio-separator, overlap 16) and writes AAC 256 kbps files to listen to, plus the
@@ -66,7 +68,8 @@ songs      id (the ISRC, check ^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$), title, artist, la
 - Code: `services/song-library`.
 - Sam: the main pipeline, for real use, not the demo; local files only (Antra gets them into Sam's music library,
   `{Artist}/{Year - Album}/` with a `cover.jpg`, so no YouTube download); gabox v2 for separation; AAC 256 kbps;
-  official lyrics only (the file's tag), missing ones added by hand; alignment-bench's flow for the word times. The name: Claude's recommendation, accepted.
+  official lyrics only (the file's tag), missing ones added by hand; alignment-bench's flow for the word times
+  ([its notes](../benches/alignment/solution.md)). The name: Claude's recommendation, accepted.
 - **A song is its ISRC** (Sam, 2026-12-08): every store release has one, and it names the recording, so the same
   song on two albums is one song. File names repeat across albums. A file with no ISRC, or the same ISRC as another
   file, is listed and skipped; other ids wait until such a song turns up.

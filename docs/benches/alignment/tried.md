@@ -7,17 +7,17 @@ The code of these is gone (git history keeps it: commit `bc1186a` and before). M
 
 Vietnamese, 65 songs, 2,836 lines, right lyrics:
 
-| Solution       | How                                                                   | within 0.5 s | lost | songs with no lost line | last line right | p90 (s) | auto-OK | false OK | lines to check | s/song |
-| -------------- | --------------------------------------------------------------------- | ------------ | ---- | ----------------------- | --------------- | ------- | ------- | -------- | -------------- | ------ |
-| `stable_ts`    | Whisper large-v3 aligned to the lyrics (stable-ts), the song worker's | 78%          | 6%   | 24%                     | 77%             | 0.92    | –       | –        | –              | 10.9   |
-| `ctc`          | CTC, Vietnamese model, vocals stem                                    | 97%          | 1%   | 84%                     | 92%             | 0.23    | 71%     | 2        | 3%             | 1.2    |
-| `ctc_original` | the same on the original mix                                          | 97%          | 1%   | 74%                     | 92%             | 0.22    | 60%     | 3        | 2%             | 1.2    |
-| `ctc_both`     | the same on both stems                                                | 98%          | 1%   | 84%                     | 92%             | 0.21    | 63%     | 2        | 2%             | 1.9    |
-| `ctc_finished` | `ctc_both`, then finish                                               | 98%          | 1%   | 84%                     | 92%             | 0.21    | 63%     | 2        | 2%             | 2.3    |
-| `ctc_lines`    | `ctc_both`, then each line again in its own window                    | 97%          | 1%   | 85%                     | 92%             | 0.23    | 69%     | 1        | 3%             | 1.2    |
-| `ctc_en_both`  | the English model, both stems                                         | 91%          | 3%   | 32%                     | 82%             | 0.43    | 3%      | 0        | 25%            | 1.0    |
-| `ctc_mms_both` | the multilingual MMS aligner, both stems                              | 97%          | 2%   | 77%                     | 89%             | 0.24    | 49%     | 0        | 5%             | 0.9    |
-| **current**    | model by language, both stems, silence penalty, finish                | 98%          | 0%   | 89%                     | 94%             | 0.22    | 63%     | 1        | 3%             | 1.9    |
+| Solution       | How                                                                       | within 0.5 s | lost | songs with no lost line | last line right | p90 (s) | auto-OK | false OK | lines to check | s/song |
+| -------------- | ------------------------------------------------------------------------- | ------------ | ---- | ----------------------- | --------------- | ------- | ------- | -------- | -------------- | ------ |
+| `stable_ts`    | Whisper large-v3 aligned to the lyrics (stable-ts), the old song worker's | 78%          | 6%   | 24%                     | 77%             | 0.92    | –       | –        | –              | 10.9   |
+| `ctc`          | CTC, Vietnamese model, vocals stem                                        | 97%          | 1%   | 84%                     | 92%             | 0.23    | 71%     | 2        | 3%             | 1.2    |
+| `ctc_original` | the same on the original mix                                              | 97%          | 1%   | 74%                     | 92%             | 0.22    | 60%     | 3        | 2%             | 1.2    |
+| `ctc_both`     | the same on both stems                                                    | 98%          | 1%   | 84%                     | 92%             | 0.21    | 63%     | 2        | 2%             | 1.9    |
+| `ctc_finished` | `ctc_both`, then finish                                                   | 98%          | 1%   | 84%                     | 92%             | 0.21    | 63%     | 2        | 2%             | 2.3    |
+| `ctc_lines`    | `ctc_both`, then each line again in its own window                        | 97%          | 1%   | 85%                     | 92%             | 0.23    | 69%     | 1        | 3%             | 1.2    |
+| `ctc_en_both`  | the English model, both stems                                             | 91%          | 3%   | 32%                     | 82%             | 0.43    | 3%      | 0        | 25%            | 1.0    |
+| `ctc_mms_both` | the multilingual MMS aligner, both stems                                  | 97%          | 2%   | 77%                     | 89%             | 0.24    | 49%     | 0        | 5%             | 0.9    |
+| **current**    | model by language, both stems, silence penalty, finish                    | 98%          | 0%   | 89%                     | 94%             | 0.22    | 63%     | 1        | 3%             | 1.9    |
 
 English, 20 songs, 868 lines, 5,693 words:
 
@@ -33,7 +33,7 @@ English, 20 songs, 868 lines, 5,693 words:
 
 | Tried                                                  | Why dropped                                                                                                                                                                                                               |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Whisper aligned to the lyrics (`stable_ts`)            | far behind CTC on both languages (Vietnamese 78% vs 98% within 0.5 s; English 21% lost), and 5 times slower. It's what the song worker uses today.                                                                        |
+| Whisper aligned to the lyrics (`stable_ts`)            | far behind CTC on both languages (Vietnamese 78% vs 98% within 0.5 s; English 21% lost), and 5 times slower. The old song worker used it.                                                                                 |
 | The mix only (`ctc_original`)                          | 74% songs with no lost line, against 84% on the vocals.                                                                                                                                                                   |
 | The vocals stem only (`ctc`, `ctc_en`)                 | loses lines a second voice sings (02, 46): both stems lose fewer lines (English 4% → 3%, songs with no lost line 55% → 60%).                                                                                              |
 | Geometric mean of the stems                            | 73% songs with no lost line, against 84% for the average.                                                                                                                                                                 |

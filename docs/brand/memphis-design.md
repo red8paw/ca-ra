@@ -1,5 +1,5 @@
 Source: https://www.uistyleguide.com/style/memphis-design#details. **What we changed** (League Spartan, not Jost; the
-palette for fills only, never text on the paper; a dark theme): [`docs/decisions/visual-design.md`](../docs/decisions/visual-design.md) (D66).
+palette for fills only, never text on the paper; a dark theme): [`docs/decisions/visual-design.md`](../decisions/visual-design.md) (D66).
 
 Apply the Memphis Design style to this interface.
 

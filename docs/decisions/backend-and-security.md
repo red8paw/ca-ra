@@ -55,7 +55,7 @@ Supabase is the whole backend. The data model of songs is in [`song-pipeline.md`
   `(select auth.uid())`. The admin check is `private.is_admin()` (`security definer`, in a schema the API doesn't
   expose). `UPDATE` policies have both `USING` and `WITH CHECK`.
 - **Why:** reads want flexible queries; actions want atomic, validated changes. Rules in the database can't be
-  skipped by the browser, and RLS covers files as well as rows.
+  skipped by the browser, and RLS also decides which files a user gets (D81).
 - **Rejected:** clients writing tables directly for multi-step actions; `bigint` ids (enumerable); Postgres `enum`
   types (harder to change).
 

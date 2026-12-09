@@ -1,7 +1,6 @@
-# Accounts: sign-in, profile, favourites
+# Accounts: sign-in, roles, profile, favourites
 
-The admin role is in [`admin.md`](admin.md) (D47); sessions and RLS in
-[`backend-and-security.md`](backend-and-security.md) (D45).
+Sessions and RLS are in [`backend-and-security.md`](backend-and-security.md) (D45).
 
 ## D16 · Google-only sign-in
 
@@ -9,6 +8,18 @@ The admin role is in [`admin.md`](admin.md) (D47); sessions and RLS in
   in without Google: Google blocks automated logins, and tests shouldn't test a third party's page.
 - The secret key lives only in CI secrets, the root `.env` (tests) and `services/song-library/.env`, never in the app.
 - **Rejected:** email + password in the UI; a public catalogue for signed-out users.
+
+## D47 · The admin role: RLS is the guard; no admin pages yet
+
+- Code: `supabase/migrations` (`profiles.role`, `private.is_admin`), `packages/backend-api/src/domain.ts` (`roles`),
+  `fake/fake-api.ts` (`signedInAs`).
+- **RLS is the guard:** an admin reads every song, published or not, and gets its files (a preview); a user only
+  published songs (contract tests, D46). A new user is a `user`; admins are promoted by hand in SQL (D45).
+- **No admin pages yet** (Sam, 2026-12-08): they come back later with a new UX, for editing lyrics and aligning
+  again (D35). The app's pages show published songs only, for admins too.
+- **The fake app signs in as a user.** The fake Api can still sign in as an admin (`signedInAs: "admin"`), for the
+  contract tests.
+- **Rejected:** a true/false `isAdmin` (the domain's `roles` already lists the values).
 
 ## D78 · The user's Google name and photo
 
@@ -28,7 +39,7 @@ The admin role is in [`admin.md`](admin.md) (D47); sessions and RLS in
 
 ## D53 · Favourites are a table, private to each user
 
-- Code: `supabase/migrations/20261115010000_favorites.sql`, `Api` (`listFavoriteSongIds`, `setFavorite`),
+- Code: `supabase/migrations`, `Api` (`listFavoriteSongIds`, `setFavorite`),
   `apps/web/src/player/song-actions.tsx`, `apps/web/src/songs/favorites-query.ts`, `favorite-songs.tsx`.
   Claude's recommendation, accepted.
 - **Table** `favorites`: `(user_id, song_id)` key, `user_id` defaults to `auth.uid()`, both cascade on delete, an

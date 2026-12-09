@@ -60,5 +60,4 @@ before 4 songs joined it.
 | 38 Qua Cơn Mê                | the last 3 lines are sung twice, the lyrics have them once | `BAD_LYRICS`                        |
 
 The fixes are in `song-library/library/<song>/lyrics.txt` (git-ignored); the `.flac` tag keeps the original, and
-the lyrics test uses it as a real case. 01, 09, 40 and 44 are skipped there until their tags are read again (the
-`.flac` files moved).
+the lyrics test uses it as a real case.
