@@ -13,15 +13,21 @@ What the player shows. The sound is in [`player-audio.md`](player-audio.md).
 - **Why:** the format and its reader change together; `lyrics-core` stays pure TypeScript, easy to test.
 - **Rejected:** the schema in `backend-api` (the pure package would depend on the backend one).
 
-## D41 · The word highlight follows the timestamps exactly
+## D41 · The word highlight runs a little ahead of the timestamps
 
-- Code: `packages/lyrics-core/src/timeline.ts`. Revisit with real data.
-- A word wipes from its `start` to its `end`, with no lead. A word with no duration (`start >= end`) wipes in 0.1 s.
-  Only the pitch-shift delay is subtracted (D57).
-- **Why:** first see the alignment as it is. Zero-length words exist (bracketed backing vocals, a word after a break
-  or before a held note); without a rule the progress divides by zero.
-- **Rejected for now:** a constant lead (~150 ms); guessing which words the alignment placed too early. Possible
-  later: a user "lyrics offset" setting (Bluetooth adds 150–250 ms).
+- Code: `packages/lyrics-core/src/timeline.ts`, `apps/web/src/player/lyrics/lyrics-canvas.tsx`.
+- A word wipes from its `start` to its `end`, moved earlier by the **Highlight early** lead (D55): Off, 100, 200
+  (default) or 400 ms. The lead moves the whole lyrics clock, so line changes and countdown dots move with it. A word
+  with no duration (`start >= end`) wipes in 0.1 s. The pitch-shift delay is subtracted too (D57).
+- **Seeking ignores the lead** (Sam): a click on a line, or ↑ / ↓, plays from the line's `start`, so the first word
+  is already one lead into its wipe. Intended, not a gap: the seek stays simple, and only the drawing knows the lead.
+- **Why:** the alignment puts each word where the voice starts it, and a singer reacts to the highlight ~200 ms
+  late, so an exact highlight felt too fast to sing. 400 ms also covers a Bluetooth speaker (150–250 ms more). Off
+  shows the alignment exactly. Zero-length words exist (bracketed backing vocals, a word after a break or before a
+  held note); without a rule the progress divides by zero.
+- **Rejected:** a lead on each line's first word only (more code, and the first wipe is slower than the rest); 500 ms
+  by default (in a fast song the highlight runs ~2 words ahead of the voice); a slider (the other settings are
+  segments; small steps are hard on a phone); guessing which words the alignment placed too early.
 
 ## D52, D69, D70 · Layout, controls and lyrics
 
@@ -64,8 +70,8 @@ What the player shows. The sound is in [`player-audio.md`](player-audio.md).
   `lyrics/lyrics-fonts.ts`),
   `apps/web/src/components/popover-button.tsx`.
 - **Settings:** font; size S / M / L / XL (×0.8, ×1, ×1.25, ×1.5 of the size the canvas gives, D76); left or centred;
-  sung colour: White (stored `white`, draws ink), Teal (`--color-lyrics-teal`), or the accent (pink); background
-  Moving / Still (D72).
+  sung colour: White (stored `white`, draws ink), Teal (`--color-lyrics-teal`), or the accent (pink); highlight
+  early Off / 100 / 200 / 400 ms (D41); background Moving / Still (D72).
 - **Saved on this device** (`localStorage`, key `ca-ra.karaoke`), parsed with zod: each bad value falls back on its own
   (an old `cream` becomes White). A phone and a TV want different sizes.
 - **One store for the page** (`useSyncExternalStore`): the lyrics and the background change together.

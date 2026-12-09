@@ -32,7 +32,7 @@ export const LyricsCanvas = ({
 }) => {
   const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { font, size, align, sungColor } = useKaraokeSettings();
+  const { font, size, align, sungColor, lead } = useKaraokeSettings();
   const theme = useSyncExternalStore(subscribeTheme, themeSnapshot);
   const fontFamily = useLyricsFontFamily(font, lyrics.lines.map((line) => line.text).join(" "));
 
@@ -77,7 +77,7 @@ export const LyricsCanvas = ({
     const loop = () => {
       const audio = audioRef.current;
       if (audio && audio.readyState > HTMLMediaElement.HAVE_NOTHING)
-        time = audio.currentTime - delayRef.current;
+        time = audio.currentTime - delayRef.current + Number(lead) / 1000; // D41: the lead
       renderer.draw(time);
       frame = requestAnimationFrame(loop);
     };
@@ -110,7 +110,7 @@ export const LyricsCanvas = ({
       controller.abort();
     };
     // A settings change builds a new renderer: it is rare, and the layout depends on all of them.
-  }, [lyrics, audioRef, delayRef, fontFamily, size, align, sungColor, theme]);
+  }, [lyrics, audioRef, delayRef, fontFamily, size, align, sungColor, lead, theme]);
 
   return (
     <canvas

@@ -6,6 +6,8 @@ import { lyricsFonts } from "../lyrics/lyrics-fonts";
 export const lyricsSizes = ["s", "m", "l", "xl"] as const;
 export const sungColors = ["white", "teal", "accent"] as const;
 export const motions = ["moving", "still"] as const;
+/** How many milliseconds the highlight runs ahead of the voice (D41). */
+export const leads = ["0", "100", "200", "400"] as const;
 
 /** Multiplies the lyrics font size the canvas width gives. */
 export const fontScales: Record<(typeof lyricsSizes)[number], number> = {
@@ -22,6 +24,7 @@ const settingsSchema = z.object({
   align: z.enum(lyricsAligns).catch("left"),
   sungColor: z.enum(sungColors).catch("white"),
   motion: z.enum(motions).catch("moving"),
+  lead: z.enum(leads).catch("200"),
 });
 export type KaraokeSettings = z.infer<typeof settingsSchema>;
 

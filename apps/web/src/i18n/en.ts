@@ -92,6 +92,7 @@ export const en = {
       size: { title: "Text size", s: "Small", m: "Medium", l: "Large", xl: "Extra large" },
       align: { title: "Alignment", left: "Left", center: "Centre" },
       sungColor: { title: "Sung words", white: "White", teal: "Teal", accent: "Pink" },
+      lead: { title: "Highlight early", off: "Off", ms: "{{ms}} ms" },
       motion: { title: "Background", moving: "Moving", still: "Still" },
     },
     copyLink: "Copy link",

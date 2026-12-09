@@ -6,6 +6,7 @@ import { cornerPanel, PopoverButton } from "../../components/popover-button";
 import {
   changeKaraokeSettings,
   defaultKaraokeSettings,
+  leads,
   lyricsSizes,
   motions,
   sungColors,
@@ -53,7 +54,7 @@ const Choices = <V extends string>({
   </fieldset>
 );
 
-/** Lyrics font, size, alignment, sung colour (D55) and background motion (D72), in a native popover. */
+/** Lyrics font, size, alignment, sung colour (D55), highlight lead (D41) and background motion (D72), in a native popover. */
 export const KaraokeSettingsButton = () => {
   const { t } = useTranslation();
   const settings = useKaraokeSettings();
@@ -131,6 +132,16 @@ export const KaraokeSettingsButton = () => {
             {t(`player.settings.sungColor.${color}`)}
           </>
         )}
+      />
+      {/* D41: a singer reacts to the highlight late, so it can run ahead of the voice. */}
+      <Choices
+        title={t("player.settings.lead.title")}
+        values={leads}
+        current={settings.lead}
+        choose={(lead) => changeKaraokeSettings({ lead })}
+        label={(lead) =>
+          lead === "0" ? t("player.settings.lead.off") : t("player.settings.lead.ms", { ms: lead })
+        }
       />
       {/* D72: the pause control for the drifting background (WCAG 2.2.2). */}
       <Choices

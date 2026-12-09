@@ -12,12 +12,14 @@ test("a choice is pressed at once and saved on this device (D55)", async () => {
   expect(choice("Medium")).toHaveAttribute("aria-pressed", "true");
   await user.click(choice("Extra large"));
   await user.click(choice("Centre"));
+  await user.click(choice("Off"));
 
   expect(choice("Extra large")).toHaveAttribute("aria-pressed", "true");
   expect(choice("Medium")).toHaveAttribute("aria-pressed", "false");
   expect(JSON.parse(localStorage.getItem("ca-ra.karaoke") ?? "{}")).toMatchObject({
     size: "xl",
     align: "center",
+    lead: "0",
   });
 });
 
