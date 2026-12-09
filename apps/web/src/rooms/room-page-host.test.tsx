@@ -1,7 +1,7 @@
 import { createFakeApi } from "@ca-ra/backend-api/fake";
 import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { api } from "../api/api";
 import { renderRoute } from "../test/render";
 
@@ -107,6 +107,24 @@ test("the host skips the song singing now and removes one coming up", async () =
   await user.click(screen.getByRole("button", { name: "Remove Lạc Trôi" }));
 
   await vi.waitFor(async () => expect(await upNextTitles()).toEqual([]));
+});
+
+test("the timer of an earlier add doesn't clear a later add's message", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  onTestFinished(() => void vi.useRealTimers());
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+  await renderRoom(["Perfect"]);
+  const search = await screen.findByRole("combobox", { name: "Search songs" });
+
+  await user.type(search, "lac");
+  await user.click(await screen.findByRole("option", { name: /Lạc Trôi/ }));
+  expect(await screen.findByText("Added “Lạc Trôi”.")).toBeInTheDocument();
+  await user.type(search, "lac");
+  await user.click(await screen.findByRole("option", { name: /Lạc Trôi/ }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("“Lạc Trôi” is already in the queue.");
+  await vi.advanceTimersByTimeAsync(3000);
+
+  expect(screen.getByRole("alert")).toHaveTextContent("“Lạc Trôi” is already in the queue.");
 });
 
 test("when adding a song fails, the room says so and the queue stays", async () => {

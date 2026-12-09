@@ -1,6 +1,6 @@
 import { ApiError, type QueueItem, type Song } from "@ca-ra/backend-api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/api";
 import { useProfile } from "../auth/use-profile";
@@ -38,10 +38,15 @@ export const RoomPage = ({ roomId }: { roomId: string }) => {
   });
   // A fresh read after every change: after a song ends, the next one is the latest queue's first.
   const refetchQueue = () => queryClient.invalidateQueries({ queryKey: queueKey });
+  const hideAdded = useRef<ReturnType<typeof setTimeout>>(undefined);
   const add = useMutation({
     mutationFn: (song: Song) => api.addToQueue({ roomId, songId: song.id }),
+    // A new add cancels the last one's timer, so it can't clear this add's message.
+    onMutate: () => clearTimeout(hideAdded.current),
     // The new song shows in the queue; the message only confirms it for a moment.
-    onSuccess: () => setTimeout(() => add.reset(), 3000),
+    onSuccess: () => {
+      hideAdded.current = setTimeout(() => add.reset(), 3000);
+    },
     onSettled: refetchQueue,
   });
   const remove = useMutation({
