@@ -1,8 +1,7 @@
 import { z } from "zod";
 
 // karaoke.json v2.0 (docs/custom-lyrics-json.md in ca-ra-legacy), parsed when it is fetched (D21, D40).
-// Only the fields the player uses are checked. The top level keeps the others (metadata, breaks): the
-// timing editor saves the file back whole (D51).
+// Only the fields the player uses are checked. The top level keeps the others (metadata, breaks).
 
 const seconds = z.number().nonnegative();
 const index = z.int().nonnegative();

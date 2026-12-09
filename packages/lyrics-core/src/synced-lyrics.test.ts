@@ -49,7 +49,7 @@ test.each([
   expect(syncedLyricsSchema.safeParse(data).success).toBe(false);
 });
 
-test("keeps the fields it doesn't check, so a saved edit loses nothing (D51)", () => {
+test("keeps the fields it doesn't check", () => {
   const file = { version: "2.0", words: [], lines: [], metadata: { title: "t" }, breaks: [] };
 
   expect(syncedLyricsSchema.parse(file)).toEqual(file);

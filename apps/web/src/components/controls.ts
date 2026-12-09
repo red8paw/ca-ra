@@ -14,20 +14,14 @@ export const pressable =
 export const highlight =
   "mx-1 inline-block -rotate-3 bg-yellow px-3 pt-[0.12em] leading-[0.9] text-on-pop shadow-hard";
 
-/** The main action of a form or row (save, publish, retry): Memphis pink, ink text in both themes. */
+/** The main action of a view (reload, back to the songs): Memphis pink, ink text in both themes. */
 export const primaryButton = `${pressable} px-5 py-2 text-sm font-bold bg-pink text-on-pop`;
 
 /** A page's call to action, bigger than a form's (Start a room on the home page). */
 export const bigPrimaryButton = `${pressable} px-6 py-3 text-lg font-bold bg-pink text-on-pop`;
 
-/** A second action next to a primary one (stop, approve, cancel). */
+/** A second action, or an action that is not the view's main one (try again). */
 export const secondaryButton = `${pressable} px-5 py-2 text-sm font-bold bg-surface text-ink`;
-
-/** An action repeated on every row of a long list (Re-tap a line). */
-export const smallButton = `${pressable} px-3 py-1 text-sm font-bold bg-surface text-ink`;
-
-/** A box of related content on the paper: a form, a section of a page. */
-export const card = "border-2 border-ink bg-surface p-5 shadow-hard";
 
 const headerBase = `${pressable} inline-flex h-10 items-center justify-center gap-2 bg-surface text-sm font-bold text-ink`;
 
@@ -41,12 +35,9 @@ export const iconButton = `${headerBase} w-10`;
 export const statusColors =
   "data-[status=ok]:bg-success data-[status=ok]:text-bg data-[status=failed]:bg-danger data-[status=failed]:text-bg";
 
-/** A row in a header menu (Admin, Sign out). */
+/** A row in a header menu (Sign out). */
 export const menuItem =
   "flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-bold text-ink transition-colors hover:bg-ink/10 disabled:opacity-60";
-
-/** A form field's label: the text above its input. */
-export const fieldLabel = "grid gap-1.5 text-sm font-medium text-ink-muted";
 
 /**
  * A text input or select (D66): ink frame, small hard shadow. Focused, like the search: the shadow grows in accent
@@ -55,9 +46,6 @@ export const fieldLabel = "grid gap-1.5 text-sm font-medium text-ink-muted";
 const fieldFrame =
   "border-2 border-ink bg-surface px-3 text-base text-ink shadow-hard-sm transition-shadow placeholder:text-ink-muted focus:shadow-[5px_5px_0_var(--color-accent)] focus-visible:outline-none";
 export const field = `h-11 ${fieldFrame}`;
-
-/** A multi-line field (lyrics): the field's look, as high as its rows. */
-export const textArea = `${fieldFrame} py-2 disabled:opacity-60`;
 
 /**
  * D66: a row of choices in one ink frame (language, song language, grid or list). The current one (aria-pressed for

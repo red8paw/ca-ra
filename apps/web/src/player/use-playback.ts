@@ -15,7 +15,7 @@ export const usePlayback = (songId: string) => {
   const lyrics = useQuery({
     queryKey: ["synced-lyrics", lyricsUrl],
     queryFn: lyricsUrl ? () => fetchSyncedLyrics(lyricsUrl) : skipToken,
-    // D29: a new timing edit is a new file, so a URL's content never changes.
+    // D29: a signed URL lives at most a day; new timings may show a day late (a known limit).
     staleTime: Infinity,
   });
   return { sources, lyrics };

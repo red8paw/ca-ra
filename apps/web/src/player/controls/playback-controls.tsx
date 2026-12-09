@@ -80,7 +80,7 @@ export const PlaybackControls = ({
     audio.addEventListener("canplay", () => setFailed(false), { signal });
 
     // Space plays / pauses, arrows seek (keyTarget). Each key keeps its own meaning where it has one: typing in a field,
-    // Space on a button or link (the timing editor taps Space on its own button, D51), arrows on the slider.
+    // Space on a button or link, arrows on the slider.
     // Modifiers are browser shortcuts (Shift+Space scrolls up); a held key would toggle again and again.
     window.addEventListener(
       "keydown",

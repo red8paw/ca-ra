@@ -49,8 +49,7 @@ export default defineConfig({
     {
       command: "pnpm build && pnpm preview --port 4173 --strictPort",
       // D45: these specs run on the fake, even when .env says supabase (an env var beats .env).
-      // D47: as a user; the admin flow runs on the real project.
-      env: { VITE_API: "fake", VITE_FAKE_ROLE: "user" },
+      env: { VITE_API: "fake" },
       url: "http://localhost:4173",
       // Never reuse a server we didn't start: it could be another build (D45).
       reuseExistingServer: false,

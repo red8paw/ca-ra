@@ -238,7 +238,7 @@ export const SearchBox = ({ initialQuery = "", onQueryChange, onChoose }: Search
       )}
       {/* oxlint-enable jsx-a11y/prefer-tag-over-role, jsx-a11y/interactive-supports-focus, jsx-a11y/click-events-have-key-events */}
       {/* <output> is a live region (role status). Always in the DOM, so screen readers announce the message. */}
-      {/* D66: in the accent colour with an icon, so it's noticed; the request form follows it. */}
+      {/* D66: in the accent colour with an icon, so it's noticed. */}
       <output className="mt-4 flex items-center gap-2 font-bold text-accent empty:hidden">
         {noResults ? (
           <>

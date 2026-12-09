@@ -1,5 +1,5 @@
 // Screenshots one page in light and dark, on desktop and phone, to look at before a UI change is done
-// (AGENTS.md, UI). Needs the dev server (`pnpm dev`, the fake Api). Usage: `pnpm screenshot /admin/add`.
+// (AGENTS.md, UI). Needs the dev server (`pnpm dev`, the fake Api). Usage: `pnpm screenshot /songs/XXTST2600001`.
 import { chromium } from "@playwright/test";
 
 const path = process.argv[2] ?? "/";

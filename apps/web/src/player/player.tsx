@@ -20,16 +20,13 @@ export const Player = ({
   lyrics,
   media,
   onEnded,
-  review = false,
 }: {
   sources: PlaybackSources;
   lyrics: SyncedLyrics;
-  /** The song for the lock screen and media keys; the admin review player has none. */
+  /** The song for the lock screen and media keys. */
   media?: MediaInfo;
   /** A room plays its next song (D62). */
   onEnded?: () => void;
-  /** D77: the admin review player doesn't start by itself and has only the sound switch and the timeline. */
-  review?: boolean;
 }) => {
   const { t } = useTranslation();
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -40,8 +37,8 @@ export const Player = ({
   // Starts once the audio and lyrics are here. Without a recent tap on the page (a direct link; iOS Safari, which
   // allows play() only inside the tap), the browser refuses it and Play stays.
   useEffect(() => {
-    if (!review) audioRef.current?.play().catch(() => {});
-  }, [review]);
+    audioRef.current?.play().catch(() => {});
+  }, []);
 
   const urls: Record<Sound, string> = {
     instrumental: sources.instrumentalUrl,
@@ -88,16 +85,12 @@ export const Player = ({
             </button>
           ))}
         </fieldset>
-        {!review && (
-          <>
-            <KeyControls audioRef={audioRef} delayRef={delayRef} />
-            <div className="ml-auto flex items-center gap-2 sm:gap-3">
-              <KaraokeSettingsButton />
-              <ShortcutsButton />
-              <FullscreenButton />
-            </div>
-          </>
-        )}
+        <KeyControls audioRef={audioRef} delayRef={delayRef} />
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          <KaraokeSettingsButton />
+          <ShortcutsButton />
+          <FullscreenButton />
+        </div>
       </div>
     </div>
   );

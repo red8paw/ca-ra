@@ -8,7 +8,7 @@ import { languages, roles } from "./domain";
 const timestamp = z.iso.datetime({ offset: true });
 /** A song's id: its ISRC, upper case (D83). Same rule as the check constraint on songs.id. */
 export const isrcPattern = "[A-Z]{2}[A-Z0-9]{3}[0-9]{7}";
-export const isrc = z.string().regex(new RegExp(`^${isrcPattern}$`));
+const isrc = z.string().regex(new RegExp(`^${isrcPattern}$`));
 const language = z.enum(languages);
 
 // ---- Tables: one schema per table, every column. ----

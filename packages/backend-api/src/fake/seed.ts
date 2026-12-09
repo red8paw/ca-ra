@@ -73,7 +73,7 @@ export const createSeed = () => ({
   users: [
     { id: userId, user_metadata: { full_name: "Sam Doan" } },
     { id: otherUserId, user_metadata: { full_name: "Minh Trần" } },
-    // A long Vietnamese name: the dev default (admin) shows the long-text case.
+    // A long Vietnamese name: the long-text case.
     { id: adminId, user_metadata: { full_name: "Nguyễn Hoàng Bảo Ngọc Thanh" } },
   ],
   profiles: [

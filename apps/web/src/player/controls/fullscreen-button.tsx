@@ -15,7 +15,7 @@ export const FullscreenButton = () => {
   }, []);
 
   if (!document.fullscreenEnabled) return null;
-  // D75: the song's article only, not the app; the admin's review player has none.
+  // D75: the song's article only, not the app.
   const toggle = (button: HTMLElement) =>
     // A refused request (no user gesture, a policy) leaves the page as it is.
     (fullscreen

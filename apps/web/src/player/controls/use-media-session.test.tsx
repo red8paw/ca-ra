@@ -56,7 +56,7 @@ test("shows the song and answers the media keys; cleans up on unmount", () => {
   expect(handlers.get("seekto")).toBeNull();
 });
 
-test("without song info (the admin review player) it sets nothing; info that comes later is shown", () => {
+test("before the song info is here it sets nothing; info that comes later is shown", () => {
   const { rerender } = render(<Audio />);
 
   expect(session.metadata).toBeNull();
