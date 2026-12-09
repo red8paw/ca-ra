@@ -25,7 +25,8 @@ ENV_FILE = Path(__file__).parent / ".env"
 API = "https://api.spotify.com/v1"
 # Spotify accepts a loopback IP, not "localhost". The same URI is set in the app's dashboard.
 REDIRECT_URI = "http://127.0.0.1:8888/callback"
-SCOPES = "playlist-modify-public"
+# Both: Spotify can treat a playlist as private even when the app shows it on the profile.
+SCOPES = "playlist-modify-public playlist-modify-private"
 # The API takes at most 100 tracks per request.
 BATCH = 100
 
@@ -136,13 +137,13 @@ def search(token: str, query: str) -> list[dict]:
 
 
 def playlist_keys(token: str, playlist_id: str) -> set[str]:
-    """The song keys already in the playlist, page by page."""
+    """The song keys already in the playlist, page by page. Only the owner's playlists return their items."""
     keys: set[str] = set()
-    fields = "next,items(track(uri,external_ids(isrc)))"
-    path = f"/playlists/{playlist_id}/tracks?fields={fields}&limit={BATCH}"
+    path = f"/playlists/{playlist_id}/items?limit=50"  # 50: allowed before and after the 2026 limits
     while path:
         page = call(token, "GET", path)
-        keys |= {song_key(item["track"]) for item in page["items"] if item["track"]}
+        # A removed or local track comes back as null.
+        keys |= {song_key(entry["item"]) for entry in page["items"] if entry.get("item")}
         path = (page["next"] or "").removeprefix(API)
     return keys
 
@@ -171,7 +172,7 @@ def add_songs(list_file: Path, playlist_id: str) -> None:
             print(f"  add      {artist} - {title}  →  {track['artists'][0]['name']} - {track['name']}")
 
     for start in range(0, len(new), BATCH):
-        call(token, "POST", f"/playlists/{playlist_id}/tracks", {"uris": new[start : start + BATCH]})
+        call(token, "POST", f"/playlists/{playlist_id}/items", {"uris": new[start : start + BATCH]})
 
     print(f"\n{len(new)} added, {len(songs) - len(new) - len(missing)} already there, {len(missing)} not found.")
     if missing:
