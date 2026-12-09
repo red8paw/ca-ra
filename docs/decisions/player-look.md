@@ -71,7 +71,7 @@ What the player shows. The sound is in [`player-audio.md`](player-audio.md).
   `apps/web/src/components/popover-button.tsx`.
 - **Settings:** font; size S / M / L / XL (×0.8, ×1, ×1.25, ×1.5 of the size the canvas gives, D76); left or centred;
   sung colour: White (stored `white`, draws ink), Teal (`--color-lyrics-teal`), or the accent (pink); highlight
-  early Off / 100 / 200 / 400 ms (D41); background Moving / Still (D72).
+  early Off / Less / Normal / More (stored `0` / `100` / `200` / `400` ms, D41); background Moving / Still (D72).
 - **Saved on this device** (`localStorage`, key `ca-ra.karaoke`), parsed with zod: each bad value falls back on its own
   (an old `cream` becomes White). A phone and a TV want different sizes.
 - **One store for the page** (`useSyncExternalStore`): the lyrics and the background change together.

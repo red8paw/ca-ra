@@ -17,6 +17,8 @@ import { fonts, lyricsFonts } from "../lyrics/lyrics-fonts";
 // The size choices are an "A" in growing sizes; each has its name for screen readers.
 const sizeGlyphs = { s: "text-xs", m: "text-sm", l: "text-base", xl: "text-lg" } as const;
 const swatches = { white: "bg-ink", teal: "bg-lyrics-teal", accent: "bg-accent" } as const;
+// The leads are stored in ms; people see words, with the default as Normal.
+const leadNames = { 0: "off", 100: "less", 200: "normal", 400: "more" } as const;
 
 /** One row of choices for one setting, as pressed buttons (like the sound switch). */
 const Choices = <V extends string>({
@@ -139,9 +141,7 @@ export const KaraokeSettingsButton = () => {
         values={leads}
         current={settings.lead}
         choose={(lead) => changeKaraokeSettings({ lead })}
-        label={(lead) =>
-          lead === "0" ? t("player.settings.lead.off") : t("player.settings.lead.ms", { ms: lead })
-        }
+        label={(lead) => t(`player.settings.lead.${leadNames[lead]}`)}
       />
       {/* D72: the pause control for the drifting background (WCAG 2.2.2). */}
       <Choices
