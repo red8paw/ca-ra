@@ -14,7 +14,7 @@ It runs in song-library's conda env (`ca-ra-separation`): only Python's own modu
 ## Run
 
 ```sh
-pnpm --filter @ca-ra/spotify-playlist playlist playlists/en-karaoke.txt "ca-ra English karaoke"
+pnpm --filter @ca-ra/spotify-playlist playlist playlists/en-karaoke.txt "Cà Ra [Eng]"
 ```
 
 The browser opens to sign in. Each line prints its match (`ok  Artist - Title  →  what Spotify found`), then the
