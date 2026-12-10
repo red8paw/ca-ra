@@ -32,6 +32,7 @@ python bench.py report [song filter]     # each song's status (lyrics, check, ok
 python lyrics_eval.py code "" 3          # the lyrics test, no Claude (claude: with Claude)
 pnpm --filter @ca-ra/alignment-bench py:test
 python -m pytest cases_test.py           # fixed cases from the real songs, about 20 s (needs the caches)
+python lyrics_changes.py                 # every change Claude made to the library's lyrics → docs (pnpm: lyrics-changes)
 ```
 
 A song filter is a regular expression on the song id. GPU and Claude runs: a few songs first.

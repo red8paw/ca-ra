@@ -13,6 +13,8 @@ is "not sung". That is right for the karaoke: backing vocals are not shown (Sam'
 import json
 import re
 import subprocess
+from collections import Counter
+from difflib import SequenceMatcher
 from pathlib import Path
 
 import lyrics_check
@@ -104,6 +106,52 @@ def pick(own: list[dict], others: list[dict]) -> tuple[dict, list[dict]]:
 
 def bad_words(lines: list[list[str]], allowed: set[str]) -> list[str]:
     return sorted({key(w) for line in lines for w in line if key(w) not in allowed and not is_interjection(w)})
+
+
+def as_text(lines: list[list[str]]) -> list[str]:
+    return [" ".join(line) for line in lines]
+
+
+def line_kind(line: list[str], here: int, there: int, verb: str) -> str:
+    """A line only on one side: here, its count on that side; there, on the other side."""
+    if here <= there:
+        return "line moved"
+    if all(is_interjection(w) for w in line):
+        return f"sound {verb}"
+    return f"repeat {verb}" if there else f"line {verb}"
+
+
+def changes(before: list[list[str]], after: list[list[str]]) -> list[dict]:
+    """What Claude changed, line by line, each with a kind: the data for code rules that could do it later.
+    "at" is the line number in the new lyrics."""
+    # "Ooh-ooh" and "ooh ooh" are the same words.
+    keys = lambda lines: [" ".join(key(p) for w in line for p in re.split(r"[-–]", w) if key(p)) for line in lines]
+    old, new = keys(before), keys(after)
+    count_old, count_new = Counter(old), Counter(new)
+    out = []
+    for op, i1, i2, j1, j2 in SequenceMatcher(None, old, new, autojunk=False).get_opcodes():
+        if op == "equal":
+            continue
+        words_old, words_new = " ".join(old[i1:i2]).split(), " ".join(new[j1:j2]).split()
+        same = SequenceMatcher(None, words_old, words_new, autojunk=False)
+        # Half the words or more kept: the same lines with words changed, not other lines.
+        if op == "replace" and same.ratio() >= 0.5:
+            swaps = [
+                f"{' '.join(words_old[a1:a2]) or '-'} → {' '.join(words_new[b1:b2]) or '-'}"
+                for tag, a1, a2, b1, b2 in same.get_opcodes()
+                if tag != "equal"
+            ]
+            kind = "words changed" if swaps else "line breaks"
+            entry = {"kind": kind, "at": j1 + 1, "from": as_text(before[i1:i2]), "to": as_text(after[j1:j2])}
+            out.append(entry | ({"words": swaps} if swaps else {}))
+            continue
+        for i in range(i1, i2):
+            kind = line_kind(before[i], count_old[old[i]], count_new[old[i]], "removed")
+            out.append({"kind": kind, "at": j1 + 1, "from": as_text(before[i : i + 1])})
+        for j in range(j1, j2):
+            kind = line_kind(after[j], count_new[new[j]], count_old[new[j]], "added")
+            out.append({"kind": kind, "at": j + 1, "to": as_text(after[j : j + 1])})
+    return out
 
 
 def parse_reply(text: str) -> dict:
@@ -228,6 +276,7 @@ def find(audio, versions: dict, song: dict, run_flow) -> dict:
         "verdict": verdict,
         "lyrics": "\n".join(" ".join(line) for line in current) + "\n",
         "start": start["name"],
+        "start_lyrics": "\n".join(as_text(start["lines"])) + "\n",
         "versions": [{k: v[k] for k in ("name", "own", "share", "status")} for v in own + others],
         "rounds": rounds,
         "tokens": {k: sum(r["tokens"][k] for r in rounds) for k in ("input", "output")},

@@ -8,6 +8,7 @@
     "align": "conda run --no-capture-output -n ca-ra-alignment python bench.py run",
     "score": "conda run --no-capture-output -n ca-ra-alignment python bench.py score",
     "py:test": "conda run --no-capture-output -n ca-ra-alignment python -m pytest",
-    "ass": "conda run --no-capture-output -n ca-ra-alignment python ass.py --karaoke"
+    "ass": "conda run --no-capture-output -n ca-ra-alignment python ass.py --karaoke",
+    "lyrics-changes": "conda run --no-capture-output -n ca-ra-alignment python lyrics_changes.py"
   }
 }

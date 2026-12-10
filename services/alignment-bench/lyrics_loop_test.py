@@ -1,6 +1,6 @@
 import pytest
 
-from lyrics_loop import bad_words, clean_share, clean_version, parse_reply, pick, unique
+from lyrics_loop import bad_words, changes, clean_share, clean_version, parse_reply, pick, unique
 
 
 def test_clean_version_drops_backing_vocals_and_lrc_times() -> None:
@@ -55,3 +55,37 @@ def test_parse_reply_reads_the_json_in_the_answer() -> None:
         parse_reply('{"verdict": "maybe"}')
     with pytest.raises(ValueError):
         parse_reply("no json")
+
+
+def lines(text: str) -> list[list[str]]:
+    return [line.split() for line in text.split("/")]
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "kinds"),
+    [
+        ("a b / c d", "a b c d", ["line breaks"]),
+        ("Ooh-ooh-ooh / c d", "Ooh ooh ooh / c d", []),
+        ("dừng lại đi / c d", "ngừng lại đi / c d", ["words changed"]),
+        ("a b / c d", "a b / c d / a b", ["repeat added"]),
+        ("a b / c d / a b", "a b / c d", ["repeat removed"]),
+        ("a b / c d", "a b / Oh oh / c d", ["sound added"]),
+        ("a b / Hoh / c d", "a b / c d", ["sound removed"]),
+        ("a b / c d", "a b", ["line removed"]),
+        ("a b", "x y z / a b", ["line added"]),
+        ("a b / c d / e f", "c d / e f / a b", ["line moved", "line moved"]),
+    ],
+)
+def test_changes_names_each_kind(before: str, after: str, kinds: list[str]) -> None:
+    assert [c["kind"] for c in changes(lines(before), lines(after))] == kinds
+
+
+def test_changes_lists_the_swapped_words() -> None:
+    [change] = changes(lines("Dừng lại đi em"), lines("Ngừng lại đi em"))
+    assert change == {
+        "kind": "words changed",
+        "at": 1,
+        "from": ["Dừng lại đi em"],
+        "to": ["Ngừng lại đi em"],
+        "words": ["dừng → ngừng"],
+    }
