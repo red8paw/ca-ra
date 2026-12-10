@@ -49,6 +49,18 @@ test("Start a room opens a new, empty room", async () => {
   expect(screen.getByText(/friends can add songs too/)).toBeInTheDocument();
 });
 
+test("while the room loads, the host sees no guest hint", async () => {
+  const room = await api.createRoom();
+  const joined = Promise.withResolvers<typeof room>();
+  vi.spyOn(api, "joinRoom").mockReturnValueOnce(joined.promise);
+  await renderRoute(`/rooms/${room.id}`);
+  await screen.findByRole("heading", { name: "Karaoke room" });
+
+  expect(screen.queryByText(/plays on the host’s screen/)).not.toBeInTheDocument();
+  joined.resolve(room);
+  expect(await screen.findByText(/friends can add songs too/)).toBeInTheDocument();
+});
+
 test("when a room can't be started, the home card says what to try", async () => {
   const user = userEvent.setup();
   vi.spyOn(api, "createRoom").mockRejectedValueOnce(new TypeError("Failed to fetch"));

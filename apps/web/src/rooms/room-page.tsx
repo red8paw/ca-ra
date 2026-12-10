@@ -111,7 +111,10 @@ export const RoomPage = ({ roomId }: { roomId: string }) => {
           </h1>
           <CopyLinkButton label={t("rooms.share")} />
         </div>
-        <p className="text-ink-muted">{isHost ? t("rooms.hostHint") : t("rooms.guestHint")}</p>
+        {/* Empty until the room says who hosts it: the host never sees the guest's hint first. min-h-lh: no shift. */}
+        <p className="min-h-lh text-ink-muted">
+          {room.data && (isHost ? t("rooms.hostHint") : t("rooms.guestHint"))}
+        </p>
       </div>
       {current && (
         <section aria-labelledby={singingId} className="space-y-3">
