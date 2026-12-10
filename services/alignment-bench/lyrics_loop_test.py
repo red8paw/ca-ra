@@ -14,6 +14,8 @@ def test_unique_keeps_one_version_per_words() -> None:
         {"name": "same words, other lines", "text": "Anh sẽ vì em làm thơ."},
         {"name": "only backing", "text": "(oh oh)"},
         {"name": "other", "text": "Anh sẽ vì em"},
+        {"name": "Japanese", "text": "忘れかけていた あの冬 love"},
+        {"name": "Korean", "text": "미안해요 미안해요"},
     ]
     assert [v["name"] for v in unique(versions)] == ["tag", "other"]
 

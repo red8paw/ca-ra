@@ -13,6 +13,7 @@ is "not sung". That is right for the karaoke: backing vocals are not shown (Sam'
 import json
 import re
 import subprocess
+import unicodedata
 from collections import Counter
 from difflib import SequenceMatcher
 from pathlib import Path
@@ -79,12 +80,20 @@ def clean_version(text: str) -> list[list[str]]:
     return lyric_lines(BRACKETS.sub(" ", text))
 
 
+def latin(word: str) -> bool:
+    """Written in Latin letters, Vietnamese marks allowed: what the aligners' models can spell."""
+    return any("a" <= ch <= "z" for ch in unicodedata.normalize("NFD", key(word).replace("đ", "d")))
+
+
 def unique(versions: list[dict]) -> list[dict]:
-    """Each version's lines, cleaned; a version with the same words as one before it, or none, is dropped."""
+    """Each version's lines, cleaned; a version with the same words as one before it, or none, is dropped, and so
+    is one in another script (a Japanese or Korean version: the models can't spell it)."""
     out, seen = [], set()
     for v in versions:
         lines = clean_version(v["text"])
         words = tuple(key(w) for line in lines for w in line)
+        if sum(map(latin, words)) * 2 < len(words):
+            continue
         if any(words) and words not in seen:
             seen.add(words)
             out.append(v | {"lines": lines})
