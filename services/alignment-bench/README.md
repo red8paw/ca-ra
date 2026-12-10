@@ -39,3 +39,4 @@ A song filter is a regular expression on the song id. GPU and Claude runs: a few
 
 `python ass.py [song filter]` writes each song's result as a karaoke subtitle next to its stems:
 `instrumental.ass`, `original.ass` and `vocals.ass`. mpv loads the `.ass` with the same name as the audio.
+`python ass.py --karaoke ../song-library/library/<ISRC>` does the same from song-library's `karaoke.json`.

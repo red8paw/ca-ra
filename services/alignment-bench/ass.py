@@ -2,10 +2,12 @@
 subtitle next to each stem (instrumental.ass, original.ass, vocals.ass), so mpv loads it with the audio.
 
   python ass.py [song filter]
+  python ass.py --karaoke <song folder>...   # song-library's karaoke.json, e.g. ../song-library/library/<ISRC>
 """
 
 import json
 import sys
+from pathlib import Path
 
 import bench
 
@@ -56,12 +58,29 @@ def to_ass(lines: list[list[dict]]) -> str:
     return HEADER + "\n".join(events) + "\n"
 
 
-if __name__ == "__main__":
+def karaoke_lines(karaoke: dict) -> list[list[dict]]:
+    """song-library's karaoke.json v2.0 → the flow's lines of words."""
+    words = karaoke["words"]
+    return [
+        [{"word": w["text"], "start": w["start"], "end": w["end"]} for w in words[line["wordStartIndex"] : line["wordEndIndex"] + 1]]
+        for line in karaoke["lines"]
+    ]
+
+
+def write(folder: Path, lines: list[list[dict]]) -> None:
+    ass = to_ass(lines)
+    for stem in STEMS:
+        (folder / f"{stem}.ass").write_text(ass, encoding="utf-8")
+
+
+if __name__ == "__main__" and sys.argv[1:2] == ["--karaoke"]:
+    for folder in map(Path, sys.argv[2:]):
+        write(folder, karaoke_lines(json.loads((folder / "karaoke.json").read_text(encoding="utf-8"))))
+        print(folder.name, flush=True)
+elif __name__ == "__main__":
     for song in bench.songs(sys.argv[1] if len(sys.argv) > 1 else ""):
         result = bench.RESULTS / f"{song['id']}.json"
         if not result.is_file():
             continue
-        ass = to_ass(json.loads(result.read_text(encoding="utf-8"))["lines"])
-        for stem in STEMS:
-            (song["dir"] / f"{stem}.ass").write_text(ass, encoding="utf-8")
+        write(song["dir"], json.loads(result.read_text(encoding="utf-8"))["lines"])
         print(song["id"], flush=True)

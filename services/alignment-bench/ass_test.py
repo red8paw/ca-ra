@@ -1,4 +1,4 @@
-from ass import clock, to_ass
+from ass import clock, karaoke_lines, to_ass
 
 
 def test_clock() -> None:
@@ -14,3 +14,18 @@ def test_to_ass_waits_then_fills_each_word() -> None:
     assert events[0] == r"Dialogue: 0,0:00:01.00,0:00:03.20,Default,,0,0,0,,{\k100}{\kf50}Có {\k50}{\kf20}người"
     # the second line shows when the first ends, not 1 s before its word
     assert events[1] == r"Dialogue: 0,0:00:03.20,0:00:04.00,Default,,0,0,0,,{\k30}{\kf50}hỏi"
+
+
+def test_karaoke_lines_groups_words_by_line() -> None:
+    karaoke = {
+        "words": [
+            {"text": "Có", "start": 2.0, "end": 2.5},
+            {"text": "người", "start": 3.0, "end": 3.2},
+            {"text": "hỏi", "start": 3.5, "end": 4.0},
+        ],
+        "lines": [{"wordStartIndex": 0, "wordEndIndex": 1}, {"wordStartIndex": 2, "wordEndIndex": 2}],
+    }
+    assert karaoke_lines(karaoke) == [
+        [{"word": "Có", "start": 2.0, "end": 2.5}, {"word": "người", "start": 3.0, "end": 3.2}],
+        [{"word": "hỏi", "start": 3.5, "end": 4.0}],
+    ]
