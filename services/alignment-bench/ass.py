@@ -2,7 +2,8 @@
 subtitle next to each stem (instrumental.ass, original.ass, vocals.ass), so mpv loads it with the audio.
 
   python ass.py [song filter]
-  python ass.py --karaoke <song folder>...   # song-library's karaoke.json, e.g. ../song-library/library/<ISRC>
+  python ass.py --karaoke [folder]...   # song-library's karaoke.json: a song's folder, or every song in a folder
+                                        # (no folder: every song in ../song-library/library)
 """
 
 import json
@@ -62,9 +63,21 @@ def karaoke_lines(karaoke: dict) -> list[list[dict]]:
     """song-library's karaoke.json v2.0 → the flow's lines of words."""
     words = karaoke["words"]
     return [
-        [{"word": w["text"], "start": w["start"], "end": w["end"]} for w in words[line["wordStartIndex"] : line["wordEndIndex"] + 1]]
+        [
+            {"word": w["text"], "start": w["start"], "end": w["end"]}
+            for w in words[line["wordStartIndex"] : line["wordEndIndex"] + 1]
+        ]
         for line in karaoke["lines"]
     ]
+
+
+LIBRARY = Path(__file__).parent.parent / "song-library" / "library"
+
+
+def karaoke_folders(paths: list[Path]) -> list[Path]:
+    """The song folders with a karaoke.json: each path, and the folders in it."""
+    files = [file for path in paths for file in [*path.glob("karaoke.json"), *sorted(path.glob("*/karaoke.json"))]]
+    return [file.parent for file in files]
 
 
 def write(folder: Path, lines: list[list[dict]]) -> None:
@@ -74,7 +87,7 @@ def write(folder: Path, lines: list[list[dict]]) -> None:
 
 
 if __name__ == "__main__" and sys.argv[1:2] == ["--karaoke"]:
-    for folder in map(Path, sys.argv[2:]):
+    for folder in karaoke_folders([Path(path) for path in sys.argv[2:]] or [LIBRARY]):
         write(folder, karaoke_lines(json.loads((folder / "karaoke.json").read_text(encoding="utf-8"))))
         print(folder.name, flush=True)
 elif __name__ == "__main__":

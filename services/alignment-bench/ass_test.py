@@ -1,4 +1,6 @@
-from ass import clock, karaoke_lines, to_ass
+from pathlib import Path
+
+from ass import clock, karaoke_folders, karaoke_lines, to_ass
 
 
 def test_clock() -> None:
@@ -29,3 +31,12 @@ def test_karaoke_lines_groups_words_by_line() -> None:
         [{"word": "Có", "start": 2.0, "end": 2.5}, {"word": "người", "start": 3.0, "end": 3.2}],
         [{"word": "hỏi", "start": 3.5, "end": 4.0}],
     ]
+
+
+def test_karaoke_folders_takes_a_song_or_every_song_in_a_folder(tmp_path: Path) -> None:
+    for song in ("A", "B", "C"):
+        (tmp_path / song).mkdir()
+    for song in ("A", "C"):
+        (tmp_path / song / "karaoke.json").write_text("{}", encoding="utf-8")
+    assert karaoke_folders([tmp_path]) == [tmp_path / "A", tmp_path / "C"]
+    assert karaoke_folders([tmp_path / "C", tmp_path / "B"]) == [tmp_path / "C"]
