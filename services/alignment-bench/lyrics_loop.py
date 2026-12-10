@@ -19,6 +19,7 @@ import lyrics_check
 from align import FRAME_SECONDS, both_stems, load_model
 from text import INTERJECTIONS, is_interjection, key, language, lyric_lines
 
+MODEL = "sonnet"
 MAX_ROUNDS = 4
 # Below this share of lines without a code report, the singer's own versions are broken (another song, lines
 # A to Z) and other singers' versions join. On 49 Vietnamese songs: broken 0% or less, all others 77% or more.
@@ -113,10 +114,10 @@ def parse_reply(text: str) -> dict:
 
 
 def ask_claude(prompt: str) -> tuple[str, dict]:
-    """Claude (claude -p, Sonnet, no tools), the prompt on stdin (too long for a Windows command line)."""
+    """Claude (claude -p, MODEL, no tools), the prompt on stdin (too long for a Windows command line)."""
     CWD.mkdir(parents=True, exist_ok=True)
     out = subprocess.run(
-        ["claude", "-p", "--model", "sonnet", "--output-format", "json", "--no-session-persistence"]
+        ["claude", "-p", "--model", MODEL, "--output-format", "json", "--no-session-persistence"]
         + ["--tools", "", "--strict-mcp-config", "--disable-slash-commands", "--setting-sources", ""]
         + ["--system-prompt", SYSTEM],
         input=prompt,
