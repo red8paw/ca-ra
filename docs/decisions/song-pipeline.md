@@ -65,40 +65,67 @@ songs      id (the ISRC, check ^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$), title, artist, la
 
 ## D83 · The main pipeline: local `.flac` files (`song-library`)
 
-- Code: `services/song-library`.
-- Sam: the main pipeline, for real use, not the demo; local files only (Antra gets them into Sam's music library,
-  `{Artist}/{Year - Album}/` with a `cover.jpg`, so no YouTube download); gabox v2 for separation; AAC 256 kbps;
-  official lyrics only (the file's tag), missing ones added by hand; alignment-bench's flow for the word times
-  ([its notes](../benches/alignment/solution.md)). The name: Claude's recommendation, accepted.
+- Code: `services/song-library`. The name: Claude's recommendation, accepted.
+- Sam: the main pipeline, for real use, not the demo. Local files only: Antra downloads them from the music stores
+  (Spotify, Tidal, …) into Sam's music library, `{Artist}/{Year - Album}/` with a `cover.jpg`. No YouTube download.
 - **A song is its ISRC** (Sam, 2026-12-08): every store release has one, and it names the recording, so the same
   song on two albums is one song. File names repeat across albums. Dashes in the tag are dropped. A file with no
   ISRC, one the database refuses (`songs.id`'s check), or the same ISRC as another file, is listed and skipped; other
   ids wait until such a song turns up.
-- **Steps:** `songs` (every `.flac` under the folder: its tags and its album's `cover.jpg` → `library/songs.json`),
-  `separate` (`mel_band_roformer_karaoke_gabox_v2`, overlap 16, D82 → wav → `original.m4a`, `vocals.m4a`,
-  `instrumental.m4a`), `lyrics` (the `LYRICS` tag → `lyrics.txt`), `align` (alignment-bench's `flow.py`, in its
-  `ca-ra-alignment` env → `karaoke.json` v2.0 and `status.json`), `upload` and `publish` (below). One command per step, run by
-  hand; each skips what is done.
-- **Quality:** `status.json` says `ok`, `check` (lines the aligner is unsure of) or `lyrics` (the lyrics don't match
-  the singing: no `karaoke.json`). `check` and `lyrics` are the warnings: `align` lists them, and a person fixes
-  `lyrics.txt` (a newer `lyrics.txt` is aligned again). Only `ok` songs upload (Sam, 2026-12-08): a `check` song
-  uploads once a fix makes it `ok`.
-- **Audio:** AAC-LC 256 kbps with `+faststart`, one lossy encode from the lossless source or the model's wav.
-- **Lyrics:** the official lyrics in the file's tag. A song with none is listed; its `lyrics.txt` is added by hand and
-  never overwritten.
+- **Steps:** one command per step, run by hand; each skips what is done.
+  1. `songs`: every `.flac` under the folder, its tags and its album's `cover.jpg` → `library/songs.json`.
+  2. `separate`: `mel_band_roformer_karaoke_gabox_v2`, overlap 16 (D82) → wav → `original.m4a`, `vocals.m4a`,
+     `instrumental.m4a`.
+  3. `lyrics`: the song's lyrics versions, edited by Claude till they are what is sung (below) → `lyrics.txt` and
+     `lyrics.json` (its log).
+  4. `align`: alignment-bench's `flow.py` ([its notes](../benches/alignment/solution.md)) without its lyrics check
+     (step 3 did it), in its `ca-ra-alignment` env → `karaoke.json` v2.0 and `status.json`.
+  5. `upload` and 6. `publish` (below).
 - **Its own folder per song** (`library/<ISRC>/`): the working copy; the database holds only finished songs.
-- **Upload to Sam's NAS** (Sam, 2026-12-08; it replaces R2, D81): an S3 API (Garage), at `<ISRC>/<file>`. `aws s3 sync` of `original.m4a`, `instrumental.m4a`, `vocals.m4a` (not played, D42;
-  Sam's choice, a copy off the PC), `karaoke.json` and `cover.jpg` (the album's, fit in 600 × 600 px by ffmpeg: the
-  albums' are 3000 px, up to 4 MB; the app shows them small, D50). Endpoint, region, keys and bucket
-  in `services/song-library/.env` (Sam: one place, easy to switch), under the AWS CLI's own names; the keys reach it
-  through its environment, never its command line. The AWS CLI and ffmpeg are already here: no new
-  dependency. Never deletes: the NAS rejects the AWS CLI's DELETE today (2026-12-08).
+- **Audio:** AAC-LC 256 kbps with `+faststart`, one lossy encode from the lossless source or the model's wav.
+- **Lyrics: Claude in place of a person** (Sam, 2026-12-10). Lyrics sites are noise (lines A to Z, a repeat written
+  once, another version or song), and no code rule finds the sung lyrics. `lrclib.py` and alignment-bench's
+  `lyrics_loop.py`. Plain text only (no LRC times to handle):
+  1. **Versions:** the `LYRICS` tag (Antra fills it from LRCLIB) and LRCLIB's records of the title by the singer: any
+     of the song's artists, as whole words; the search uses the first. Bracketed parts are dropped (backing vocals,
+     `[x2]`), then versions with the same words.
+  2. **Each version aligned** and checked against what is heard; its score is the share of lines with no report.
+     Verify alone can't pick: it passes lines A to Z.
+  3. **Other singers' records** of the title join only when the singer's best version scores under 50% (on 49
+     Vietnamese songs: broken ones 0% or less, all others 77% or more), and only those with 60% of their words in the
+     singer's versions (a cover, not another song of the same title). Claude's recommendations, accepted. They are
+     secondary: covers change words ("anh" → "em"), so Claude keeps the singer's own words.
+  4. **Claude** (`claude -p`, Sonnet, at most 4 rounds), from the best version: each round it sees every version, what
+     was heard by time, and each line's time, sureness and heard words, and answers `done`, `edit` (new lyrics, with
+     words from the versions and sung sounds only, else refused) or `incomplete` (singing no version has). **Backing
+     vocals are not kept** (Sam): the speech model hears the lead vocals stem only, so a line the separation moved to
+     the backing is dropped, as it should be.
+  - `done` → `lyrics.txt`. `incomplete`, 4 rounds without `done`, or no versions → no `lyrics.txt`: `lyrics` lists
+    the song, and a person writes it (a draft is in `lyrics.json`). `lyrics.txt` is never overwritten, and a song with
+    a `lyrics.json` isn't run again (delete it to run again).
+  - Tested (2026-12-10): on 49 Vietnamese songs, 20 that stopped at the old lyrics check → 0; Sam checked 9 by ear,
+    lyrics and timing all right. About 20,000 input and 2,000 output tokens a song; `lyrics.json` logs each song's.
+- **Quality:** `status.json` says `ok` or `check` (lines the aligner is unsure of). `check` is the warning: `align`
+  lists it, and a person fixes `lyrics.txt` (a newer `lyrics.txt` is aligned again). Only `ok` songs upload (Sam,
+  2026-12-08): a `check` song uploads once a fix makes it `ok`.
+- **Upload to Sam's NAS** (Sam, 2026-12-08; it replaces R2, D81): an S3 API (Garage), at `<ISRC>/<file>`.
+  `aws s3 sync` of `original.m4a`, `instrumental.m4a`, `vocals.m4a` (not played, D42; Sam's choice, a copy off the
+  PC), `karaoke.json` and `cover.jpg` (the album's, fit in 600 × 600 px by ffmpeg: the albums' are 3000 px, up to
+  4 MB; the app shows them small, D50). Endpoint, region, keys and bucket in `services/song-library/.env` (Sam: one
+  place, easy to switch), under the AWS CLI's own names; the keys reach it through its environment, never its command
+  line. The AWS CLI and ffmpeg are already here: no new dependency. Never deletes: the NAS rejects the AWS CLI's
+  DELETE today (2026-12-08).
 - **Publish to Supabase:** `publish` upserts the `ok` songs that have a `cover.jpg` (made by `upload`, so they went
   through it) into `songs` (D35), with the secret key from `.env` (`SUPABASE_URL`, `SUPABASE_SECRET_KEY`), through
   PostgREST with Python's own `urllib`: no new dependency. The language is the bench's rule (`text.language`). One
   request for all songs, and one bad row fails it, so a song with no title or artist tag is listed and not sent.
-- **Rejected:** extending the YouTube worker (built around jobs in Supabase; removed with them); BS-RoFormer for bolero songs (one
-  model for now, Sam's call); LRCLIB (official lyrics are better); overlap 50 (about 3 times slower, for little gain).
+- **Rejected:** extending the YouTube worker (built around jobs in Supabase; removed with them); BS-RoFormer for bolero
+  songs (one model for now, Sam's call); overlap 50 (about 3 times slower, for little gain); the `SYNCEDLYRICS` tag in
+  place of `LYRICS` (Sam, 2026-12-10: on 199 songs both have the same words in 183, and the flow stops 46 songs instead
+  of 48; too small a gain, and plain text needs no LRC handling, such as times and header tags); picking the best
+  version by code alone (verify passes lines A to Z, and often no version has the sung order or repeats); the code
+  lyrics check and its Claude judge in `align` (they stopped right lyrics on spoken words; the loop replaces them);
+  Musixmatch (Sam: the price) and Genius (it blocks scripts).
 
 ## D85 · Song lists to Spotify playlists, for Antra (`spotify-playlist`)
 

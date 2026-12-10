@@ -3,12 +3,14 @@ at a time. Each step skips what is already done, so a stopped run goes on where 
 
   songs <folder>  library/songs.json: one entry per .flac in the folder and its subfolders, from its tags
   separate        library/<song>/original.m4a, vocals.m4a, instrumental.m4a (gabox v2, AAC 256 kbps)
-  lyrics          library/<song>/lyrics.txt, from the file's LYRICS tag; none → add it by hand
-  align           library/<song>/status.json (ok, check or lyrics) and karaoke.json (alignment-bench's flow)
+  lyrics          library/<song>/lyrics.txt: the LYRICS tag and LRCLIB's versions, edited by Claude till they are
+                  what is sung; lyrics.json, its log. No lyrics.txt → a person writes it
+  align           library/<song>/status.json (ok or check) and karaoke.json (alignment-bench's flow)
   upload          the ok songs' files and a 600 px cover.jpg → s3://<S3_BUCKET>/<song>/ (settings in .env)
   publish         the uploaded songs → Supabase's songs table, added or updated (settings in .env)
 """
 
+import functools
 import json
 import os
 import re
@@ -165,19 +167,46 @@ def separate_step() -> None:
 
 
 def lyrics_step() -> None:
-    missing = []
-    for song in load_songs():
-        out = LIBRARY / song["id"] / "lyrics.txt"
-        # Never overwrite: lyrics fixed by hand stay.
-        if out.is_file():
+    # Needs the bench's conda env (ca-ra-alignment), as align does, and the Claude CLI.
+    sys.path.insert(0, str(BENCH))
+    import bench
+    import flow
+    import lrclib
+    import lyrics_loop
+
+    run_flow = flow.load(check_lyrics=False)
+    songs = load_songs()
+    person, failed, tokens = [], [], {"input": 0, "output": 0}
+    for n, song in enumerate(songs, 1):
+        folder = LIBRARY / song["id"]
+        out, log = folder / "lyrics.txt", folder / "lyrics.json"
+        # Never overwrite: lyrics fixed by hand stay. A lyrics.json means Claude is done: a person writes the rest.
+        if out.is_file() or log.is_file() or not (folder / "vocals.m4a").is_file():
             continue
-        text = probe(Path(song["file"]))["tags"].get("lyrics", "").strip()
-        if not text:
-            missing.append(song["id"])
+        print(f"== {n}/{len(songs)} {song['id']} {song['title']}", flush=True)
+        entry = {"dir": folder}
+        audio = functools.cache(lambda stem: bench.audio(entry, stem))
+        try:
+            tag = probe(Path(song["file"]))["tags"].get("lyrics", "")
+            done = lyrics_loop.find(audio, lrclib.versions(song, tag), song, run_flow)
+        # One bad song shouldn't stop a long run (LRCLIB, ffmpeg, the GPU, the Claude CLI).
+        except Exception as error:
+            failed.append(f"{song['id']}: {error!r}")
             continue
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(text + "\n", encoding="utf-8")
-    print("\n".join(["No LYRICS tag (add lyrics.txt by hand):", *missing]) if missing else "Lyrics done.")
+        log.write_text(json.dumps(done, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        if done["verdict"] == "done":
+            out.write_text(done["lyrics"], encoding="utf-8")
+        else:
+            person.append(f"{song['id']} {song['artist']} - {song['title']}: {done['verdict']}")
+        for name in tokens:
+            tokens[name] += done["tokens"].get(name, 0)
+        used = f"{done['tokens'].get('input', 0)} in, {done['tokens'].get('output', 0)} out"
+        print(f"   {done['verdict']}, {len(done['rounds'])} rounds, Claude tokens {used}", flush=True)
+    print(f"Claude tokens: {tokens['input']} in, {tokens['output']} out")
+    if person:
+        print("\n".join(["No lyrics.txt: write it by hand (a draft is in lyrics.json):", *person]))
+    if failed:
+        print("\n".join(["Failed:", *failed]))
 
 
 def to_karaoke(lines: list[list[str]], timings: list[list[tuple[float, float]]]) -> dict:
@@ -213,17 +242,7 @@ def to_karaoke(lines: list[list[str]], timings: list[list[tuple[float, float]]])
 
 
 def to_status(done: dict, lines: list[list[str]]) -> dict:
-    """The flow's result → status.json: check and lyrics are the warnings, a person looks at those songs."""
-    if done["status"] == "lyrics":
-        errors = [
-            {
-                "start": round(float(error["start"]), 1),
-                "why": error["why"],
-                "line": None if error["line"] is None else " ".join(lines[error["line"]]),
-            }
-            for error in done["errors"]
-        ]
-        return {"status": "lyrics", "errors": errors}
+    """The flow's result → status.json: check is the warning, a person looks at those songs."""
     check = [{"line": index + 1, "text": " ".join(lines[index])} for index in done["check"]]
     return {"status": done["status"], "check": check}
 
@@ -250,7 +269,8 @@ def align_step() -> None:
     import bench
     import flow
 
-    run_flow = flow.load()
+    # The lyrics step checked the lyrics against the singing (D83).
+    run_flow = flow.load(check_lyrics=False)
     songs = load_songs()
     failed = []
     for n, song in enumerate(songs, 1):
@@ -266,16 +286,13 @@ def align_step() -> None:
         lines = bench.lyrics(entry)
         try:
             done = run_flow(lambda stem: bench.audio(entry, stem), lines)
-            karaoke = None if done["status"] == "lyrics" else to_karaoke(lines, done["lines"])
+            karaoke = to_karaoke(lines, done["lines"])
         # One bad song shouldn't stop a long run (ffmpeg, the GPU, the Claude CLI, a broken result).
         except Exception as error:
             failed.append(f"{song['id']}: {error!r}")
             continue
-        if karaoke is None:
-            (folder / "karaoke.json").unlink(missing_ok=True)
-        else:
-            text = json.dumps(karaoke, ensure_ascii=False) + "\n"
-            (folder / "karaoke.json").write_text(text, encoding="utf-8")
+        text = json.dumps(karaoke, ensure_ascii=False) + "\n"
+        (folder / "karaoke.json").write_text(text, encoding="utf-8")
         text = json.dumps(to_status(done, lines), ensure_ascii=False, indent=2) + "\n"
         status.write_text(text, encoding="utf-8")
         print(f"   {done['status']}", flush=True)

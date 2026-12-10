@@ -132,22 +132,6 @@ LINES = [["Em", "là"], ["mưa"]]
             {"status": "check", "check": [1]},
             {"status": "check", "check": [{"line": 2, "text": "mưa"}]},
         ),
-        (
-            {
-                "status": "lyrics",
-                "errors": [
-                    {"line": 0, "start": 12.34, "end": 13.0, "why": "wrong line"},
-                    {"line": None, "start": 40.0, "end": 44.0, "why": "missing words"},
-                ],
-            },
-            {
-                "status": "lyrics",
-                "errors": [
-                    {"start": 12.3, "why": "wrong line", "line": "Em là"},
-                    {"start": 40.0, "why": "missing words", "line": None},
-                ],
-            },
-        ),
     ],
 )
 def test_to_status(done: dict, status: dict) -> None:
