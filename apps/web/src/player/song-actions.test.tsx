@@ -1,6 +1,6 @@
 import { createFakeApi } from "@ca-ra/backend-api/fake";
 import { fireEvent, screen } from "@testing-library/react";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { api } from "../api/api";
 import { renderWithProviders } from "../test/render";
 import { SongActions } from "./song-actions";
@@ -42,6 +42,23 @@ test.each([
 
   expect(await screen.findByText("Could not copy the link")).toBeInTheDocument();
   expect(button).toHaveAttribute("data-status", "failed");
+});
+
+test("the timer of an earlier copy doesn't clear a later copy's result", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  onTestFinished(() => void vi.useRealTimers());
+  setClipboard({ writeText: () => Promise.resolve() });
+  renderWithProviders(<SongActions songId={await publishedSongId()} />);
+  const button = await screen.findByRole("button", { name: "Copy link" });
+
+  fireEvent.click(button);
+  await vi.advanceTimersByTimeAsync(1500);
+  fireEvent.click(button);
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(button).toHaveAttribute("data-status", "ok");
+
+  await vi.advanceTimersByTimeAsync(1000);
+  await vi.waitFor(() => expect(button).not.toHaveAttribute("data-status"));
 });
 
 test("the star saves the favourite, and unstarring removes it (D53)", async () => {
