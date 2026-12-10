@@ -88,14 +88,18 @@ songs      id (the ISRC, check ^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$), title, artist, la
   `lyrics_loop.py`. Plain text only (no LRC times to handle):
   1. **Versions:** the `LYRICS` tag (Antra fills it from LRCLIB) and LRCLIB's records of the title by the singer: any
      of the song's artists, as whole words; the search uses the first. Bracketed parts are dropped (backing vocals,
-     `[x2]`), then versions with the same words.
+     `[x2]`), then versions with the same words, and versions in another script (a Japanese or Korean version: the
+     aligners can't spell it).
   2. **Each version aligned** and checked against what is heard; its score is the share of lines with no report.
      Verify alone can't pick: it passes lines A to Z.
   3. **Other singers' records** of the title join only when the singer's best version scores under 50% (on 49
      Vietnamese songs: broken ones 0% or less, all others 77% or more), and only those with 60% of their words in the
      singer's versions (a cover, not another song of the same title). Claude's recommendations, accepted. They are
      secondary: covers change words ("anh" → "em"), so Claude keeps the singer's own words.
-  4. **Claude** (`claude -p`, Sonnet, at most 4 rounds), from the best version: each round it sees every version, what
+  4. **Claude** (`claude -p`, Sonnet, at most 4 rounds), from the best version, **unless that version is clean**
+     (verify `ok` and no line report; Claude's recommendation, accepted 2026-12-10): on 44 songs Claude changed a word
+     at most from a clean start (it missed one: Hơn Cả Yêu's sung intro), and 43 of 50 live Vietnamese songs start
+     clean, so a batch needs Claude for about 1 song in 7. Each round it sees every version, what
      was heard by time, and each line's time, sureness and heard words, and answers `done`, `edit` (new lyrics, with
      words from the versions and sung sounds only, else refused) or `incomplete` (singing no version has). **Backing
      vocals are not kept** (Sam): the speech model hears the lead vocals stem only, so a line the separation moved to
@@ -104,7 +108,9 @@ songs      id (the ISRC, check ^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$), title, artist, la
     the song, and a person writes it (a draft is in `lyrics.json`). `lyrics.txt` is never overwritten, and a song with
     a `lyrics.json` isn't run again (delete it to run again).
   - Tested (2026-12-10): on 49 Vietnamese songs, 20 that stopped at the old lyrics check → 0; Sam checked 9 by ear,
-    lyrics and timing all right. About 20,000 input and 2,000 output tokens a song; `lyrics.json` logs each song's.
+    lyrics and timing all right. About 20,000 input and 2,000 output tokens a song Claude runs on; `lyrics.json`
+    logs each song's, and `lyrics_changes.py` (alignment-bench) lists every change Claude made, by kind, with the
+    alignment before and after: the data for code rules later.
 - **Quality:** `status.json` says `ok` or `check` (lines the aligner is unsure of). `check` is the warning: `align`
   lists it, and a person fixes `lyrics.txt` (a newer `lyrics.txt` is aligned again). Only `ok` songs upload (Sam,
   2026-12-08): a `check` song uploads once a fix makes it `ok`.

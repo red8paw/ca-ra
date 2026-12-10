@@ -67,6 +67,7 @@ def report(logs: list[tuple[dict, dict]]) -> str:
             swaps.update(change.get("words", []))
         said = [f"  - Round {r['round']}: {r['changes']}" for r in log.get("rounds", []) if r.get("changes")]
         start = f"started from {log['start']}" if log.get("start") else "no versions"
+        start += ", no Claude (a clean start)" if log.get("skipped") else ""
         reasons.append("\n".join([f"- **{name}**: {log['verdict']}, {start}", *said]))
     rows = [
         f"| {kind} | {len(songs_by_kind[kind])} | {len(cases)} |"

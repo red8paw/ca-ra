@@ -3,8 +3,8 @@ at a time. Each step skips what is already done, so a stopped run goes on where 
 
   songs <folder>  library/songs.json: one entry per .flac in the folder and its subfolders, from its tags
   separate        library/<song>/original.m4a, vocals.m4a, instrumental.m4a (gabox v2, AAC 256 kbps)
-  lyrics          library/<song>/lyrics.txt: the LYRICS tag and LRCLIB's versions, edited by Claude till they are
-                  what is sung; lyrics.json, its log. No lyrics.txt → a person writes it
+  lyrics          library/<song>/lyrics.txt: the best of the LYRICS tag and LRCLIB's versions, edited by Claude till
+                  it is what is sung (unless already clean); lyrics.json, its log. No lyrics.txt → a person writes it
   align           library/<song>/status.json (ok or check) and karaoke.json (alignment-bench's flow)
   upload          the ok songs' files and a 600 px cover.jpg → s3://<S3_BUCKET>/<song>/ (settings in .env)
   publish         the uploaded songs → Supabase's songs table, added or updated (settings in .env)

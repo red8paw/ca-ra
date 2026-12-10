@@ -19,9 +19,9 @@ music library.
 - `songs` reads the folder again each time: new files join the list. It lists and skips a file with no ISRC, a bad
   ISRC, or the ISRC of a file before it (dashes don't count), and lists songs with no title, artist or cover. A song
   with no title or artist is never published: fix its tags, then run `songs` again.
-- `lyrics` gathers each song's versions (the `LYRICS` tag, LRCLIB), aligns them, and lets Claude edit the best one
-  (D83). `lyrics.json` logs the versions, Claude's rounds and tokens. It writes `lyrics.txt` only when Claude says the
-  lyrics are what is sung; it lists the other songs: write their `lyrics.txt` by hand (a draft is in `lyrics.json`).
+- `lyrics` gathers each song's versions (the `LYRICS` tag, LRCLIB), aligns them, and lets Claude edit the best one,
+  unless it is already clean: verify `ok` and every line like what is heard (D83). `lyrics.json` logs the versions,
+  Claude's rounds and tokens. It writes `lyrics.txt` for a clean start, or when Claude says the lyrics are what is sung; it lists the other songs: write their `lyrics.txt` by hand (a draft is in `lyrics.json`).
   It never overwrites `lyrics.txt`, so hand fixes stay, and skips a song with a `lyrics.json`: delete it to run
   Claude again. It needs the separated stems, and keeps going when a song fails.
 - `separate` keeps going when a song fails and lists the failed songs at the end. The model writes wav into
@@ -52,7 +52,7 @@ In the Miniforge Prompt (or Anaconda Prompt), from the repo root:
 ```sh
 pnpm --filter @ca-ra/song-library songs "F:\cara-library"
 pnpm --filter @ca-ra/song-library separate     # about 6 to 7 min per song on an RTX 3060 Ti
-pnpm --filter @ca-ra/song-library lyrics       # about 1 min and 20,000 Claude tokens per song
+pnpm --filter @ca-ra/song-library lyrics       # a clean song: seconds; else about 1 min and 20,000 Claude tokens
 pnpm --filter @ca-ra/song-library align        # about 2 s per song once the models' output is cached
 pnpm --filter @ca-ra/song-library upload
 pnpm --filter @ca-ra/song-library publish-songs

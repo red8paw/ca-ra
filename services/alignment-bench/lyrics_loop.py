@@ -4,7 +4,9 @@
   2. score     each version aligned (flow.py, steps 3 to 5) and checked against what is heard (lyrics_check.py)
   3. others    when the singer's own versions are broken, other singers' versions of the song join
   4. Claude    from the best version, Claude edits the lyrics with words from the versions only, seeing each
-               line's time, sureness and what was heard there, until it answers that they are what is sung
+               line's time, sureness and what was heard there, until it answers that they are what is sung.
+               Skipped when the best version is already clean (verify ok, every line like what is heard): there
+               Claude changed a word at most (on 44 songs), and 43 of 50 live songs start clean.
 
 Claude can't hear: it reads what the speech model heard, so a line the separation moved to the backing vocals
 is "not sung". That is right for the karaoke: backing vocals are not shown (Sam's rule).
@@ -113,6 +115,11 @@ def pick(own: list[dict], others: list[dict]) -> tuple[dict, list[dict]]:
     return max(pool, key=lambda v: (v["share"], v["status"] == "ok", v["own"])), pool
 
 
+def is_clean(version: dict) -> bool:
+    """Verify ok and no code report: Claude would change a word at most."""
+    return version["status"] == "ok" and version["share"] == 1
+
+
 def bad_words(lines: list[list[str]], allowed: set[str]) -> list[str]:
     return sorted({key(w) for line in lines for w in line if key(w) not in allowed and not is_interjection(w)})
 
@@ -198,7 +205,8 @@ def ask_claude(prompt: str) -> tuple[str, dict]:
 def find(audio, versions: dict, song: dict, run_flow) -> dict:
     """versions: {"own": [...], "others": [...]}, each {"name", "text"}; run_flow: flow.load(check_lyrics=False).
     → {"verdict": "done" | "incomplete" | "gave up" | "no lyrics", "lyrics": text, "start", "versions",
-    "rounds", "tokens"}. Only "done" lyrics are ready; the others wait for a person."""
+    "rounds", "tokens"}, and "skipped" when a clean start needed no Claude. Only "done" lyrics are ready; the
+    others wait for a person."""
     own, others = unique(versions["own"]), unique(versions["others"])
     if not own:
         return {"verdict": "no lyrics", "lyrics": "", "versions": [], "rounds": [], "tokens": {}}
@@ -212,11 +220,23 @@ def find(audio, versions: dict, song: dict, run_flow) -> dict:
         done = run_flow(audio, lines)
         # Each text in its own language's model, as the flow does: a tag can hold another language's lyrics.
         share = clean_share(lines, lyrics_check.check(audio, lines, language(lines), ask_claude=False))
-        return {"status": done["status"], "check": len(done["check"]), "share": share, "lines": len(lines)}
+        return {"status": done["status"], "check": len(done["check"]), "share": share}
 
     for v in own + others:
         v |= score(v["lines"])
     start, pool = pick(own, others)
+    log = {
+        "start": start["name"],
+        "start_lyrics": "\n".join(as_text(start["lines"])) + "\n",
+        "versions": [{k: v[k] for k in ("name", "own", "share", "status", "check")} for v in own + others],
+        # The same scores for the version Claude started from and for its lyrics.
+        "before": {k: start[k] for k in ("status", "check", "share")} | {"lines": len(start["lines"])},
+    }
+    if is_clean(start):
+        lyrics = log["start_lyrics"]
+        empty = {"input": 0, "output": 0}
+        done = {"verdict": "done", "skipped": "clean start", "lyrics": lyrics, "after": log["before"]}
+        return log | done | {"rounds": [], "tokens": empty}
 
     log_probs, tokens = load_model(language(start["lines"]))
     names = {i: letter.lower() for letter, i in tokens.letters.items()} | {tokens.separator: "|"}
@@ -286,15 +306,10 @@ def find(audio, versions: dict, song: dict, run_flow) -> dict:
             continue
         history.append(f"Round {n}: you changed: {rounds[-1]['changes']}")
         current = new
-    return {
+    return log | {
         "verdict": verdict,
-        "lyrics": "\n".join(" ".join(line) for line in current) + "\n",
-        "start": start["name"],
-        "start_lyrics": "\n".join(as_text(start["lines"])) + "\n",
-        "versions": [{k: v[k] for k in ("name", "own", "share", "status", "check")} for v in own + others],
-        # The same scores for the version Claude started from and for its lyrics.
-        "before": {k: start[k] for k in ("status", "check", "share", "lines")},
-        "after": score(current),
+        "lyrics": "\n".join(as_text(current)) + "\n",
+        "after": score(current) | {"lines": len(current)},
         "rounds": rounds,
         "tokens": {k: sum(r["tokens"][k] for r in rounds) for k in ("input", "output")},
     }

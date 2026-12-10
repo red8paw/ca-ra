@@ -1,6 +1,8 @@
 import pytest
 
-from lyrics_loop import bad_words, changes, clean_share, clean_version, parse_reply, pick, unique
+import lyrics_check
+import lyrics_loop
+from lyrics_loop import bad_words, changes, clean_share, clean_version, is_clean, parse_reply, pick, unique
 
 
 def test_clean_version_drops_backing_vocals_and_lrc_times() -> None:
@@ -91,3 +93,21 @@ def test_changes_lists_the_swapped_words() -> None:
         "to": ["Ngừng lại đi em"],
         "words": ["dừng → ngừng"],
     }
+
+
+@pytest.mark.parametrize(
+    ("status", "share", "clean"),
+    [("ok", 1.0, True), ("ok", 0.98, False), ("check", 1.0, False)],
+)
+def test_is_clean_needs_verify_ok_and_no_report(status: str, share: float, clean: bool) -> None:
+    assert is_clean({"status": status, "share": share}) is clean
+
+
+def test_find_skips_claude_on_a_clean_start(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(lyrics_check, "check", lambda audio, lines, language, ask_claude: [])
+    monkeypatch.setattr(lyrics_loop, "ask_claude", lambda prompt: pytest.fail("Claude was called"))
+    versions = {"own": [{"name": "the file tag", "text": "Anh sẽ vì em (oh)\nLàm thơ tình ái"}], "others": []}
+    done = lyrics_loop.find(None, versions, {}, lambda audio, lines: {"status": "ok", "check": []})
+    assert done["verdict"] == "done" and done["skipped"] == "clean start"
+    assert done["lyrics"] == "Anh sẽ vì em\nLàm thơ tình ái\n"
+    assert done["before"] == done["after"] == {"status": "ok", "check": 0, "share": 1.0, "lines": 2}
