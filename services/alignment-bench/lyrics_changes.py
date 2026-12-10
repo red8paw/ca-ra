@@ -33,6 +33,26 @@ def change_text(change: dict) -> str:
     return " / ".join(change.get("from", []) + change.get("to", []))
 
 
+def score_text(score: dict) -> str:
+    return f"{score['status']}, {score['check']} to check, {score['share']:.0%} clean, {score['lines']} lines"
+
+
+def scores(logs: list[tuple[dict, dict]]) -> str:
+    """The alignment before (the version Claude started from) and after (its lyrics), per song and in total."""
+    scored = [(song, log) for song, log in logs if "before" in log]
+    rows = [
+        f"| {song['title']} ({song['id']}) | {score_text(log['before'])} | {score_text(log['after'])} |"
+        for song, log in scored
+    ]
+    total = lambda side: (
+        f"{sum(log[side]['status'] == 'ok' for _, log in scored)} ok, "
+        f"{sum(log[side]['check'] for _, log in scored)} to check, "
+        f"{sum(log[side]['share'] for _, log in scored) / max(1, len(scored)):.0%} clean on average"
+    )
+    head = "| Song | Before | After |\n| --- | --- | --- |\n"
+    return head + "\n".join([*rows, f"| **All {len(scored)} songs** | {total('before')} | {total('after')} |"])
+
+
 def report(logs: list[tuple[dict, dict]]) -> str:
     """logs: (song, lyrics.json) pairs → the markdown."""
     by_kind: dict[str, list[str]] = defaultdict(list)
@@ -56,6 +76,10 @@ def report(logs: list[tuple[dict, dict]]) -> str:
         INTRO,
         f"## Count ({len(logs)} songs)",
         "| Kind | Songs | Changes |\n| --- | --- | --- |\n" + "\n".join(rows),
+        "## Alignment before and after\n\nverify's status and its lines to check; \"clean\": the share of lines"
+        " like what is heard (no lyrics-check report). Right lyrics can score lower: an added intro or repeat is harder"
+        " to time, and a lead line the separation put in the backing is not heard (Lạc Trôi). The ear decides.",
+        scores(logs),
         "## Words changed most",
         "\n".join(f"- {swap}: {n}" for swap, n in swaps.most_common() if n > 1) or "None twice yet.",
         *(f"## {kind}\n\n" + "\n".join(cases) for kind, cases in sorted(by_kind.items())),

@@ -193,18 +193,23 @@ def find(audio, versions: dict, song: dict, run_flow) -> dict:
     own, others = unique(versions["own"]), unique(versions["others"])
     if not own:
         return {"verdict": "no lyrics", "lyrics": "", "versions": [], "rounds": [], "tokens": {}}
-    lang = language(own[0]["lines"])
     for v in own:
         v["own"] = True
     for v in others:
         v["own"] = False
+
+    def score(lines: list[list[str]]) -> dict:
+        """The alignment's verify status and lines to check, and the share of lines like what is heard."""
+        done = run_flow(audio, lines)
+        # Each text in its own language's model, as the flow does: a tag can hold another language's lyrics.
+        share = clean_share(lines, lyrics_check.check(audio, lines, language(lines), ask_claude=False))
+        return {"status": done["status"], "check": len(done["check"]), "share": share, "lines": len(lines)}
+
     for v in own + others:
-        done = run_flow(audio, v["lines"])
-        v["status"] = done["status"]
-        v["share"] = clean_share(v["lines"], lyrics_check.check(audio, v["lines"], lang, ask_claude=False))
+        v |= score(v["lines"])
     start, pool = pick(own, others)
 
-    log_probs, tokens = load_model(lang)
+    log_probs, tokens = load_model(language(start["lines"]))
     names = {i: letter.lower() for letter, i in tokens.letters.items()} | {tokens.separator: "|"}
     lead, both = log_probs(audio("vocals")), both_stems(log_probs, audio)
     heard = lyrics_check.heard_words(lead.argmax(-1).tolist(), names, tokens.blank, FRAME_SECONDS)
@@ -277,7 +282,10 @@ def find(audio, versions: dict, song: dict, run_flow) -> dict:
         "lyrics": "\n".join(" ".join(line) for line in current) + "\n",
         "start": start["name"],
         "start_lyrics": "\n".join(as_text(start["lines"])) + "\n",
-        "versions": [{k: v[k] for k in ("name", "own", "share", "status")} for v in own + others],
+        "versions": [{k: v[k] for k in ("name", "own", "share", "status", "check")} for v in own + others],
+        # The same scores for the version Claude started from and for its lyrics.
+        "before": {k: start[k] for k in ("status", "check", "share", "lines")},
+        "after": score(current),
         "rounds": rounds,
         "tokens": {k: sum(r["tokens"][k] for r in rounds) for k in ("input", "output")},
     }

@@ -23,6 +23,58 @@ number in the new lyrics.
 | sound removed | 5 | 7 |
 | sound added | 1 | 4 |
 
+## Alignment before and after
+
+verify's status and its lines to check; "clean": the share of lines like what is heard (no lyrics-check report). Right lyrics can score lower: an added intro or repeat is harder to time, and a lead line the separation put in the backing is not heard (Lạc Trôi). The ear decides.
+
+| Song | Before | After |
+| --- | --- | --- |
+| Em Dạo Này (BGA471804541) | ok, 0 to check, 100% clean, 32 lines | ok, 0 to check, 100% clean, 32 lines |
+| Khóc (DGA052072405) | check, 2 to check, 96% clean, 77 lines | check, 2 to check, 96% clean, 77 lines |
+| Nơi Này Có Anh (FR10S1774874) | check, 7 to check, 98% clean, 53 lines | check, 7 to check, 98% clean, 53 lines |
+| Anh Ơi Ở Lại (FR59R1907567) | ok, 0 to check, 92% clean, 39 lines | ok, 0 to check, 100% clean, 35 lines |
+| Em Của Ngày Hôm Qua (FR6V82609910) | check, 6 to check, 84% clean, 55 lines | check, 21 to check, 82% clean, 74 lines |
+| Lạc Trôi (FRX201661143) | check, 14 to check, 82% clean, 50 lines | check, 20 to check, 74% clean, 58 lines |
+| Nơi Tình Yêu Bắt Đầu (FRX202164819) | ok, 0 to check, 100% clean, 24 lines | ok, 0 to check, 100% clean, 24 lines |
+| Đếm Ngày Xa Em (FRX282087971) | check, 2 to check, 99% clean, 71 lines | check, 2 to check, 97% clean, 74 lines |
+| Tôi Không Tin (FRX282577880) | check, 3 to check, 100% clean, 56 lines | check, 3 to check, 100% clean, 56 lines |
+| Em Không Quay Về (FRX452103431) | check, 8 to check, 99% clean, 70 lines | check, 8 to check, 99% clean, 70 lines |
+| Hoa Hải Đường (FRX762098796) | check, 3 to check, 93% clean, 61 lines | check, 1 to check, 97% clean, 59 lines |
+| Xe Đạp (HKA411800155) | check, 4 to check, 91% clean, 43 lines | check, 4 to check, 91% clean, 43 lines |
+| Hơn Cả Yêu (HKK972213796) | ok, 0 to check, 100% clean, 47 lines | check, 3 to check, 100% clean, 52 lines |
+| Cơn Mơ Băng Giá (QM48F1556305) | ok, 0 to check, 100% clean, 36 lines | ok, 0 to check, 100% clean, 41 lines |
+| Bùa Yêu (QM7281803558) | check, 16 to check, 96% clean, 54 lines | check, 17 to check, 96% clean, 56 lines |
+| Nơi Tình Yêu Bắt Đầu (QM7281994556) | check, 1 to check, 95% clean, 37 lines | check, 1 to check, 95% clean, 38 lines |
+| Em Gái Mưa (QMFME2228983) | check, 1 to check, 100% clean, 56 lines | check, 1 to check, 100% clean, 56 lines |
+| Chiec Khan Gio Am (QZCE61823934) | check, 3 to check, 93% clean, 46 lines | ok, 0 to check, 100% clean, 44 lines |
+| Vì Em Quá Yêu Anh (TCABS1319195) | check, 1 to check, 100% clean, 49 lines | ok, 0 to check, 100% clean, 48 lines |
+| Chuyện Như Chưa Bắt Đầu (TCABS1324289) | check, 1 to check, 98% clean, 46 lines | ok, 0 to check, 100% clean, 45 lines |
+| Phép Màu - Đàn Cá Gỗ Original Soundtrack (TCAJH2591780) | check, 2 to check, 100% clean, 38 lines | check, 2 to check, 100% clean, 38 lines |
+| Qua Cơn Mê (USJ3V1129006) | ok, 0 to check, 94% clean, 62 lines | check, 1 to check, 97% clean, 65 lines |
+| Tình Thôi Xót Xa (USJ3V1230176) | ok, 0 to check, 21% clean, 29 lines | ok, 0 to check, 21% clean, 29 lines |
+| Mắt Nai Cha Cha Cha (VNA0F1798413) | check, 1 to check, 100% clean, 73 lines | ok, 0 to check, 100% clean, 72 lines |
+| Diễm Xưa (VNA0F2106402) | ok, 0 to check, 89% clean, 28 lines | ok, 0 to check, 100% clean, 32 lines |
+| Trống Vắng (VNA0F2408499) | check, 2 to check, 37% clean, 19 lines | check, 3 to check, 88% clean, 40 lines |
+| Dấu Mưa (VNA0M1800501) | ok, 0 to check, 98% clean, 48 lines | ok, 0 to check, 100% clean, 48 lines |
+| Suýt Nữa Thì... (VNA0M1811249) | ok, 0 to check, 100% clean, 32 lines | ok, 0 to check, 100% clean, 32 lines |
+| Hết Thương Cạn Nhớ (VNA0M1906212) | check, 1 to check, 98% clean, 40 lines | check, 1 to check, 98% clean, 40 lines |
+| Nàng Thơ (VNA0M1908145) | check, 1 to check, 97% clean, 39 lines | check, 1 to check, 97% clean, 39 lines |
+| Tháng Tư Là Lời Nói Dối Của Em (VNA0M1924883) | check, 40 to check, 0% clean, 49 lines | check, 1 to check, 98% clean, 42 lines |
+| Cơn Mưa Tình Yêu (VNA0M1925362) | ok, 0 to check, 100% clean, 55 lines | ok, 0 to check, 100% clean, 55 lines |
+| Đừng Làm Trái Tim Anh Đau (VNA0M1936465) | check, 14 to check, 94% clean, 78 lines | check, 14 to check, 94% clean, 78 lines |
+| Có Chàng Trai Viết Lên Cây (Original) (VNA0M1940250) | ok, 0 to check, 98% clean, 47 lines | ok, 0 to check, 98% clean, 47 lines |
+| Để Mị Nói Cho Mà Nghe (VNA0R1900087) | check, 5 to check, 90% clean, 52 lines | check, 1 to check, 98% clean, 54 lines |
+| Yêu Lại Từ Đầu (VNA0R1900164) | check, 12 to check, 79% clean, 39 lines | check, 12 to check, 79% clean, 39 lines |
+| Giấc Mơ Trưa (VNA0R2001023) | check, 49 to check, 0% clean, 49 lines | check, 49 to check, 0% clean, 49 lines |
+| Anh Là Ngoại Lệ Của Em (VNA112300858) | ok, 0 to check, 98% clean, 41 lines | ok, 0 to check, 98% clean, 41 lines |
+| Hoang Mang (VNA2C2200211) | check, 3 to check, 97% clean, 58 lines | check, 2 to check, 98% clean, 57 lines |
+| Anh Nhớ Em (VNR011023844) | check, 2 to check, 95% clean, 43 lines | ok, 0 to check, 95% clean, 41 lines |
+| Lâu Đài Tình Ái (VNR011038646) | ok, 0 to check, -31% clean, 26 lines | ok, 0 to check, 94% clean, 54 lines |
+| Nếu Như Anh Đến (VNR011038772) | check, 16 to check, 2% clean, 46 lines | ok, 0 to check, 100% clean, 73 lines |
+| Khi Người Lớn Cô Đơn (VNR011051542) | check, 2 to check, 96% clean, 51 lines | check, 2 to check, 96% clean, 51 lines |
+| Thật Bất Ngờ (VNR011080863) | check, 2 to check, 99% clean, 68 lines | check, 2 to check, 99% clean, 79 lines |
+| **All 44 songs** | 14 ok, 224 to check, 83% clean on average | 18 ok, 181 to check, 93% clean on average |
+
 ## Words changed most
 
 - em → anh: 8
