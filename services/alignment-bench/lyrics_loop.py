@@ -1,0 +1,233 @@
+"""Find the sung lyrics among a song's lyrics versions (D83), in place of a person:
+
+  1. clean     each version without its bracketed parts (backing vocals, LRC times); the same words only once
+  2. score     each version aligned (flow.py, steps 3 to 5) and checked against what is heard (lyrics_check.py)
+  3. others    when the singer's own versions are broken, other singers' versions of the song join
+  4. Claude    from the best version, Claude edits the lyrics with words from the versions only, seeing each
+               line's time, sureness and what was heard there, until it answers that they are what is sung
+
+Claude can't hear: it reads what the speech model heard, so a line the separation moved to the backing vocals
+is "not sung". That is right for the karaoke: backing vocals are not shown (D83).
+"""
+
+import json
+import re
+import subprocess
+from pathlib import Path
+
+import lyrics_check
+from align import FRAME_SECONDS, both_stems, load_model
+from text import INTERJECTIONS, is_interjection, key, language, lyric_lines
+
+MAX_ROUNDS = 4
+# Below this share of lines without a code report, the singer's own versions are broken (another song, lines
+# A to Z) and other singers' versions join. On 49 Vietnamese songs: broken 0% or less, all others 77% or more.
+BROKEN = 0.5
+# Backing vocals "(oh baby)", "[x2]" and LRC times "[00:19.90]".
+BRACKETS = re.compile(r"\([^)]*\)|\[[^\]]*\]")
+CWD = Path(__file__).parent / "cache" / "claude"
+
+SYSTEM = """You fix karaoke lyrics for one recording. You cannot hear the song. A speech model wrote down what the lead
+singer sings, with times. It is imperfect: it mishears fast singing, merges or splits words, drops tone marks, writes
+words of another language as sounds of the song's language, adds noise letters during the music, and does not hear
+backing vocals. The lyrics come from lyrics sites, as several versions of the song, and are often wrong for this
+recording: lines in A to Z order, a repeated part written only once, a missing intro or verse, lines nobody sings,
+the lyrics of another version or of another song."""
+
+ASK = """Song: {title} - {artist}, {duration}.
+
+Goal: the lyrics exactly as the lead singer sings them in this recording, in sung order, one karaoke line per line:
+every sung line, each repeat written out where it is sung, and sung sounds (ah, oh, woah, la la) as lines where the
+singer sings them. No backing vocals.
+
+Rules:
+- Use only words that appear in the versions below, plus sung sounds ({sounds}). Never write a word that only the
+  speech model heard.
+- The singer's own versions come first. Another singer's version may change words: use it for the order, repeats
+  and lines the singer's versions lack; where words differ, keep the singer's own words.
+- Keep lines short, like the versions (one karaoke screen line). Keep the versions' spelling.
+
+How to read the evidence for the current lyrics: each line has the time the aligner gave it, the aligner's sureness
+(0 to 1; under 0.2 is weak), how alike (%) its letters are to what was heard in its time, and what was heard there.
+CHECK marks a line the aligner is unsure of. "Heard in no line" is singing that no lyrics line covers: likely
+missing lines or a missing repeat. A line much less alike than its neighbours is likely not sung there.
+
+Answer only JSON: {{"verdict": "done" | "edit" | "incomplete", "changes": "what you changed and why, short",
+"lyrics": "with edit: the full new lyrics, one line per line; else empty"}}
+- done: the current lyrics are what is sung.
+- edit: you give new lyrics.
+- incomplete: part of the singing is in none of the versions, so no lyrics from them can be complete. Say where.
+
+## Versions
+{versions}
+
+## What was heard (lead vocals), by time
+{timeline}
+
+## Current lyrics (round {round} of {max_rounds}), with evidence
+{current}{history}"""
+
+
+def clock(seconds: float) -> str:
+    return f"{int(seconds // 60)}:{seconds % 60:04.1f}"
+
+
+def clean_version(text: str) -> list[list[str]]:
+    return lyric_lines(BRACKETS.sub(" ", text))
+
+
+def unique(versions: list[dict]) -> list[dict]:
+    """Each version's lines, cleaned; a version with the same words as one before it, or none, is dropped."""
+    out, seen = [], set()
+    for v in versions:
+        lines = clean_version(v["text"])
+        words = tuple(key(w) for line in lines for w in line)
+        if any(words) and words not in seen:
+            seen.add(words)
+            out.append(v | {"lines": lines})
+    return out
+
+
+def clean_share(lines: list[list[str]], reports: list[dict]) -> float:
+    """The share of lines with no code report (a report of missing words counts as one line)."""
+    return 1 - len(reports) / len(lines)
+
+
+def pick(own: list[dict], others: list[dict]) -> tuple[dict, list[dict]]:
+    """The version to start from and the versions Claude may take words from. Other singers' versions only
+    when the own ones are broken; on a tie, the singer's own version wins."""
+    best_own = max(own, key=lambda v: v["share"])
+    pool = own + others if best_own["share"] < BROKEN else own
+    return max(pool, key=lambda v: (v["share"], v["status"] == "ok", v["own"])), pool
+
+
+def bad_words(lines: list[list[str]], allowed: set[str]) -> list[str]:
+    return sorted({key(w) for line in lines for w in line if key(w) not in allowed and not is_interjection(w)})
+
+
+def parse_reply(text: str) -> dict:
+    reply = json.loads(text[text.index("{") : text.rindex("}") + 1])
+    if reply.get("verdict") not in ("done", "edit", "incomplete"):
+        raise ValueError(f"verdict {reply.get('verdict')!r}")
+    return reply
+
+
+def ask_claude(prompt: str) -> tuple[str, dict]:
+    """Claude (claude -p, Sonnet, no tools), the prompt on stdin (too long for a Windows command line)."""
+    CWD.mkdir(parents=True, exist_ok=True)
+    out = subprocess.run(
+        ["claude", "-p", "--model", "sonnet", "--output-format", "json", "--no-session-persistence"]
+        + ["--tools", "", "--strict-mcp-config", "--disable-slash-commands", "--setting-sources", ""]
+        + ["--system-prompt", SYSTEM],
+        input=prompt,
+        capture_output=True,
+        encoding="utf-8",
+        cwd=CWD,
+        timeout=900,
+        check=True,
+    ).stdout
+    answer = json.loads(out)
+    used = answer.get("usage", {})
+    tokens = {
+        "input": used.get("input_tokens", 0)
+        + used.get("cache_creation_input_tokens", 0)
+        + used.get("cache_read_input_tokens", 0),
+        "output": used.get("output_tokens", 0),
+    }
+    return answer["result"], tokens
+
+
+def find(audio, versions: dict, song: dict, run_flow) -> dict:
+    """versions: {"own": [...], "others": [...]}, each {"name", "text"}; run_flow: flow.load(check_lyrics=False).
+    → {"verdict": "done" | "incomplete" | "gave up" | "no lyrics", "lyrics": text, "start", "versions",
+    "rounds", "tokens"}. Only "done" lyrics are ready; the others wait for a person."""
+    own, others = unique(versions["own"]), unique(versions["others"])
+    if not own:
+        return {"verdict": "no lyrics", "lyrics": "", "versions": [], "rounds": [], "tokens": {}}
+    lang = language(own[0]["lines"])
+    for v in own:
+        v["own"] = True
+    for v in others:
+        v["own"] = False
+    for v in own + others:
+        done = run_flow(audio, v["lines"])
+        v["status"] = done["status"]
+        v["share"] = clean_share(v["lines"], lyrics_check.check(audio, v["lines"], lang, ask_claude=False))
+    start, pool = pick(own, others)
+
+    log_probs, tokens = load_model(lang)
+    names = {i: letter.lower() for letter, i in tokens.letters.items()} | {tokens.separator: "|"}
+    lead, both = log_probs(audio("vocals")), both_stems(log_probs, audio)
+    heard = lyrics_check.heard_words(lead.argmax(-1).tolist(), names, tokens.blank, FRAME_SECONDS)
+    mix = lyrics_check.heard_words(both.argmax(-1).tolist(), names, tokens.blank, FRAME_SECONDS)
+
+    def evidence(lines: list[list[str]]) -> str:
+        done = run_flow(audio, lines)
+        timings, check = done["lines"], set(done["check"])
+        likeness = lyrics_check.compare(lines, timings, heard)
+        rows = []
+        for i, line in enumerate(lines):
+            s, e = timings[i][0][0], timings[i][-1][1]
+            known = [x for x in done["sure"][i] if x is not None]
+            sure = sum(known) / len(known) if known else 0.0
+            flag = " CHECK" if i in check else ""
+            rows.append(
+                f"L{i + 1} [{clock(s)}-{clock(e)}] sure {sure:.2f} alike {likeness['lines'][i]:.0%}{flag}"
+                f" | {' '.join(line)} | heard: {lyrics_check.words_in(heard, s, e) or '-'}"
+                f" | heard in the whole mix: {lyrics_check.words_in(mix, s, e) or '-'}"
+            )
+        extra = "".join(f"Heard in no line: {clock(a)}-{clock(b)}: {w}\n" for a, b, w in likeness["extra"])
+        return "\n".join(rows) + "\n" + extra
+
+    by_5s: dict[int, list[str]] = {}
+    for word, at in heard:
+        by_5s.setdefault(int(at // 5) * 5, []).append(word)
+    timeline = "\n".join(f"{clock(at)}: {' '.join(words)}" for at, words in by_5s.items())
+    shown = []
+    for n, v in enumerate(pool, 1):
+        whose = "the singer's own" if v["own"] else "another singer's"
+        shown.append(f"### Version {n}, {whose}: {v['name']}\n" + "\n".join(" ".join(line) for line in v["lines"]))
+    allowed = {key(w) for v in pool for line in v["lines"] for w in line} | INTERJECTIONS
+
+    current, history, rounds, verdict = start["lines"], [], [], "gave up"
+    for n in range(1, MAX_ROUNDS + 1):
+        prompt = ASK.format(
+            title=song["title"],
+            artist=song["artist"],
+            duration=clock(song["duration_seconds"]),
+            sounds=", ".join(sorted(INTERJECTIONS)),
+            versions="\n\n".join(shown),
+            timeline=timeline,
+            round=n,
+            max_rounds=MAX_ROUNDS,
+            current=evidence(current),
+            history="\n## Earlier rounds\n" + "\n".join(history) if history else "",
+        )
+        text, used = ask_claude(prompt)
+        rounds.append({"round": n, "tokens": used})
+        try:
+            reply = parse_reply(text)
+        except ValueError as error:  # json's error is a ValueError too
+            rounds[-1]["error"] = str(error)[:200]
+            history.append(f"Round {n}: your answer was not the JSON asked for.")
+            continue
+        rounds[-1] |= {"verdict": reply["verdict"], "changes": reply.get("changes", "")}
+        if reply["verdict"] != "edit":
+            verdict = reply["verdict"]
+            break
+        new = lyric_lines(reply.get("lyrics") or "")
+        if not new or (bad := bad_words(new, allowed)):
+            rejected = ", ".join(bad[:30]) if new else "(no lyrics)"
+            rounds[-1]["rejected"] = rejected
+            history.append(f"Round {n}: rejected, words in no version: {rejected}.")
+            continue
+        history.append(f"Round {n}: you changed: {rounds[-1]['changes']}")
+        current = new
+    return {
+        "verdict": verdict,
+        "lyrics": "\n".join(" ".join(line) for line in current) + "\n",
+        "start": start["name"],
+        "versions": [{k: v[k] for k in ("name", "own", "share", "status")} for v in own + others],
+        "rounds": rounds,
+        "tokens": {k: sum(r["tokens"][k] for r in rounds) for k in ("input", "output")},
+    }
