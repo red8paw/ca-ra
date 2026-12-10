@@ -3,7 +3,7 @@
 Time lyrics word by word, for Vietnamese and English songs: a song's `vocals.m4a`, `original.m4a` and `lyrics.txt`
 in; a time for each word, or a lyrics error that says where, out. song-library's `align` step runs this flow
 (`flow.py`) on the library, without its lyrics check: its `lyrics` step finds the sung lyrics with `lyrics_loop.py`
-(Claude edits the lyrics versions, D83). Library songs are named by ISRC; [songs.md](../../docs/benches/alignment/songs.md) maps the docs' song
+(Claude edits the lyrics versions). Library songs are named by ISRC; [songs.md](../../docs/benches/alignment/songs.md) maps the docs' song
 numbers to them.
 
 Its notes are in [docs/benches/alignment/](../../docs/benches/alignment/):

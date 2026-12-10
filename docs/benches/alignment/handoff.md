@@ -24,9 +24,8 @@ Each with the number it should move. Measure before and after with `python bench
 1. **English wrong words** (lyrics check finds 29%; 57% of right English songs reported). The English model hears
    singing badly. Ideas: a model trained on sung English; a listener only on the reported lines; better input to
    the Claude judge.
-2. **The lyrics fix step** (deferred bench). Today a bad song stops with a line or a time. A person needs a fast
-   way to fix it: what was heard there, a suggested line, then a rerun. Claude can suggest; a person decides.
-   Sam deferred it on 2026-12-08: it needs many experiments. Ideas below.
+2. **The lyrics fix step.** Done 2026-12-10: `lyrics_loop.py`, Claude edits the lyrics versions (song-library's
+   `lyrics` step); Sam checked 19 songs by ear, all right. The deferred ideas below came before it.
 3. **English songs that need a person** (17% of lines to check, 20% auto-OK). The English model's confidence
    separates right from wrong lines poorly. Ideas: a second signal per line; calibrate on more English songs.
 4. **Lost interjection and backing lines** ("Haw oh woh", "aw ah aw"), the main lost lines left. Ideas: time them
@@ -40,6 +39,17 @@ Each with the number it should move. Measure before and after with `python bench
    with checked references) once the flow is set.
 7. **Licence:** the Vietnamese model is CC BY-NC 4.0 (no commercial use). Find or train another if needed.
 8. **Mixed-language songs:** one model per song today; the bench has no half-English, half-Vietnamese song.
+9. **Lead vocals the separation puts in the backing** (Sam, 2026-12-10). The lyrics are right, but the karaoke model
+   (gabox v2) leaves a lead line out of `vocals.m4a`, so the line is timed badly (Lạc Trôi, FRX201661143), or the
+   lyrics loop hears nothing there and drops it (Chuyện Như Chưa Bắt Đầu, TCABS1324289: the line was really sung).
+   Ideas, both Sam's:
+   - Align on `original.m4a` only, then drop `vocals.m4a` (space; alignment no longer depends on separation).
+     Already measured: the mix alone keeps every line in 74% of Vietnamese songs, against 84% on the vocals and
+     89% for the current flow (`tried.md`). The vocals stem also drives the silence penalty, `finish` and the loop's
+     "heard" text.
+   - A non-karaoke model (BS-RoFormer, in separation-bench) for the vocals stem: it keeps the backing voices'
+     lines too. Costs: 9 to 15 min more per song (the karaoke model still makes the instrumental), and the loop then
+     hears backing vocals, which the lyrics must not keep. Try on the 2 songs above first.
 
 ## Deferred: the lyrics fix loop (ideas, 2026-12-08)
 

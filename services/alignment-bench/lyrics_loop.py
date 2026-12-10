@@ -1,4 +1,4 @@
-"""Find the sung lyrics among a song's lyrics versions (D83), in place of a person:
+"""Find the sung lyrics among a song's lyrics versions, in place of a person (song-library's lyrics step):
 
   1. clean     each version without its bracketed parts (backing vocals, LRC times); the same words only once
   2. score     each version aligned (flow.py, steps 3 to 5) and checked against what is heard (lyrics_check.py)
@@ -7,7 +7,7 @@
                line's time, sureness and what was heard there, until it answers that they are what is sung
 
 Claude can't hear: it reads what the speech model heard, so a line the separation moved to the backing vocals
-is "not sung". That is right for the karaoke: backing vocals are not shown (D83).
+is "not sung". That is right for the karaoke: backing vocals are not shown (Sam's rule).
 """
 
 import json
