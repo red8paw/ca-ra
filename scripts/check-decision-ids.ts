@@ -23,7 +23,7 @@ const cited = execFileSync(
   "git",
   [
     "grep",
-    "-nowE",
+    "-InowE",
     String.raw`D[0-9]{2}b?`,
     "--",
     ".",
