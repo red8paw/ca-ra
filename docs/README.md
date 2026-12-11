@@ -12,4 +12,5 @@ package and service has a short README for set up and run.
     what was tried ([`tried.md`](benches/alignment/tried.md)), how it is measured
     ([`evaluation.md`](benches/alignment/evaluation.md)), the test songs ([`songs.md`](benches/alignment/songs.md)).
 - [`brand/`](brand/memphis-design.md): the Memphis style guide and the logo files.
+- [`screenshots/`](screenshots/): the picture at the top of the main README.
 - [`manual-tests.md`](manual-tests.md): what E2E can't check: a real iPhone, other browsers.

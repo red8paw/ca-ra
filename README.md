@@ -3,6 +3,8 @@
 A karaoke web app for Vietnamese and English songs. Search for a song, play the instrumental, and sing with lyrics
 that light up word by word. Live: https://cara-99y.pages.dev
 
+![The player: an instrumental plays and the lyrics light up word by word](docs/screenshots/player.png)
+
 ## Run it in one minute
 
 Node 24 (`.node-version`) and pnpm. No keys needed: the app runs on an in-memory fake backend.
