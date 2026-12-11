@@ -1,6 +1,6 @@
 # spotify-playlist
 
-Add a song list to a public Spotify playlist (D85). Antra downloads the playlist into the music library, and
+Add a song list to a public Spotify playlist (D85). A music downloader gets the playlist into the music library, and
 [song-library](../song-library/README.md) takes it from there. Not a song-library step: a helper to fill the library.
 
 ## Set up (once)
@@ -21,7 +21,7 @@ pnpm --filter @ca-ra/spotify-playlist vi    # playlists/vi-karaoke.txt → Cà R
 
 The browser opens: sign in with the account that owns the playlists. Each line prints `add` (with what Spotify
 found), `have` (the same recording, by ISRC, is already in the playlist) or `missing`. Each song is the first
-studio result of a search, so check the `add` lines before Antra downloads them: a cover or a re-recording can come
+studio result of a search, so check the `add` lines before the downloader gets them: a cover or a re-recording can come
 first. Running again adds only the new lines.
 
 ## Song lists

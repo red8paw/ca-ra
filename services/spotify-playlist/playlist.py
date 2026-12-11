@@ -1,9 +1,9 @@
-"""Add a song list to a public Spotify playlist (D85), for Antra to download into the music library.
+"""Add a song list to a public Spotify playlist (D85), for a music downloader to get into the music library.
 
   python playlist.py <list.txt> <playlist id>
 
 The list has one "Artist - Title" per line. Each song is the first studio match of a Spotify search: check the
-printed matches before Antra downloads them. Songs already in the playlist are skipped, so a list can grow and run
+printed matches before the downloader gets them. Songs already in the playlist are skipped, so a list can grow and run
 again. SPOTIFY_CLIENT_ID comes from .env (see README.md).
 """
 

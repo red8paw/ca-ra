@@ -66,7 +66,7 @@ songs      id (the ISRC, check ^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$), title, artist, la
 ## D83 · The main pipeline: local `.flac` files (`song-library`)
 
 - Code: `services/song-library`. The name: Claude's recommendation, accepted.
-- Sam: the main pipeline, for real use, not the demo. Local files only: Antra downloads them from the music stores
+- Sam: the main pipeline, for real use, not the demo. Local files only: a music downloader gets them from the music stores
   (Spotify, Tidal, …) into Sam's music library, `{Artist}/{Year - Album}/` with a `cover.jpg`. No YouTube download.
 - **A song is its ISRC** (Sam, 2026-12-08): every store release has one, and it names the recording, so the same
   song on two albums is one song. File names repeat across albums. Dashes in the tag are dropped. A file with no
@@ -86,7 +86,7 @@ songs      id (the ISRC, check ^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$), title, artist, la
 - **Lyrics: Claude in place of a person** (Sam, 2026-12-10). Lyrics sites are noise (lines A to Z, a repeat written
   once, another version or song), and no code rule finds the sung lyrics. `lrclib.py` and alignment-bench's
   `lyrics_loop.py`. Plain text only (no LRC times to handle):
-  1. **Versions:** the `LYRICS` tag (Antra fills it from LRCLIB) and LRCLIB's records of the title by the singer: any
+  1. **Versions:** the `LYRICS` tag (the downloader fills it from LRCLIB) and LRCLIB's records of the title by the singer: any
      of the song's artists, as whole words; the search uses the first. Bracketed parts are dropped (backing vocals,
      `[x2]`), then versions with the same words, and versions in another script (a Japanese or Korean version: the
      aligners can't spell it).
@@ -181,10 +181,10 @@ songs      id (the ISRC, check ^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$), title, artist, la
 - **Not decided yet** (Sam, later): the song id (no ISRC in the pack; the file name for now, which the database
   refuses), the covers (maybe a public song search for both), upload and publish.
 
-## D85 · Song lists to Spotify playlists, for Antra (`spotify-playlist`)
+## D85 · Song lists to Spotify playlists, for a music downloader (`spotify-playlist`)
 
 - Code: `services/spotify-playlist`.
-- Sam: Antra downloads a public Spotify playlist into the music library (D83), and making a playlist of 100 songs by
+- Sam: the music downloader gets a public Spotify playlist into the music library (D83), and making a playlist of 100 songs by
   hand is slow; a helper in the repo, not a song-library step; the song lists in git; two playlists Sam made,
   `Cà Ra [Eng]` and `Cà Ra [Vie]` (2026-12-09).
 - **How:** `en` and `vi` (the playlists' ids in `package.json`): each `Artist - Title` line of the list is a Spotify
@@ -192,7 +192,7 @@ songs      id (the ISRC, check ^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$), title, artist, la
   when nothing else comes back). A cover by another singer is `missing`, never added. A song already in
   the playlist (the same ISRC, D83, so the single and the album count once; the URI when Spotify has no ISRC) is
   skipped, so a list grows and runs again. The matches are printed: a person checks them before
-  Antra downloads.
+  the downloader gets them.
 - **Sign-in:** the authorization code flow with PKCE, so only the app's Client ID (in `.env`), no secret. Spotify
   needs the app's owner to have Premium. Python's own modules, in song-library's conda env: no new dependency.
 - **Rejected:** a song-library step (the library starts at the `.flac` files, D83); making the playlist by hand.

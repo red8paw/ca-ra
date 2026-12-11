@@ -1,7 +1,7 @@
 # song-library
 
-The main song pipeline (D83): it turns a music library of `.flac` files (Antra's `{Artist}/{Year - Album}/`) into the
-karaoke library and publishes it to the app. Antra gets the files; this one never downloads, and never writes to the
+The main song pipeline (D83): it turns a music library of `.flac` files (a music downloader's `{Artist}/{Year - Album}/`) into the
+karaoke library and publishes it to the app. The downloader gets the files; this one never downloads, and never writes to the
 music library.
 
 | Step       | Does                                                                                                | Writes                                                          |
