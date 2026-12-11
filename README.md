@@ -23,21 +23,50 @@ pnpm dev        # http://localhost:5173, signed in as a user, with sample songs
 
 ## How it fits together
 
+### Now: self-hosted (since 2026-12-08)
+
+```mermaid
+flowchart LR
+  web[apps/web<br>React SPA, Cloudflare Pages] --> api[backend-api<br>one Api type]
+  api --> sb[(Supabase<br>Postgres + Auth)]
+  api --> fn[Pages Function<br>signs file links] --> nas[("Sam's NAS<br>Garage, S3 API")]
+  web -- plays signed links --> nas
+  flac[(Music library<br>.flac files)] --> lib[song-library<br>Python, GPU PC]
+  lib -- uploads files --> nas
+  lib -- publishes songs --> sb
+  pack[karaoke-pack<br>.mkv karaoke videos] -. upload not decided yet .-> nas
+```
+
+- **Song files** are in a private bucket on Sam's NAS. The browser never holds a key: a Pages Function checks with
+  RLS that the user can see the song, then signs a read link for 24 h (D81).
+- **A song's life:** a `.flac` in Sam's music library → `song-library` splits the vocals, gets the lyrics right
+  (with Claude) and times every word → a song the aligner is sure of goes to the NAS and into Supabase → users
+  play it (D83). `karaoke-pack` does the same for karaoke videos, from their own two audio tracks (D87).
+- **Free, with one limit:** the NAS must be on for anyone to sing. To set one up and check it reads:
+  [`docs/self-host.md`](docs/self-host.md).
+
+### Before: v1 on Cloudflare R2 (tag `v1-youtube-r2`)
+
 ```mermaid
 flowchart LR
   web[apps/web<br>React SPA] --> api[backend-api<br>one Api type]
   api --> sb[(Supabase<br>Postgres + Auth)]
-  api --> fn[Pages Function<br>signs file links] --> nas[(NAS<br>S3 API, song files)]
-  lib[song-library<br>Python, GPU PC] -- uploads files --> nas
-  lib -- publishes songs --> sb
+  api --> fn[Pages Functions<br>sign file links] --> r2[(R2<br>song files)]
+  worker[song-worker<br>Python, GPU PC] -- claims jobs --> sb
+  worker -- uploads files --> r2
 ```
+
+- **A song's life:** a user requests a YouTube video → an admin approves → the worker downloads it, splits the
+  vocals, finds the lyrics and times every word → the admin checks and publishes → users play it.
+- **Replaced** because self-hosted is free (D81), and songs now come from Sam's own library, not YouTube. Only
+  the fake's 2 sample songs are still on R2 (D30).
+
+### In both
 
 1. **No backend server.** Supabase is the backend; Postgres RLS decides who can read and write what.
 2. **The app sees one `Api` type**, never Supabase. It has two implementations: the real one and an in-memory
    fake (for `pnpm dev` and tests).
-3. **A song's life:** a `.flac` in Sam's library → `song-library` splits the vocals, takes the lyrics from the file
-   and times every word → a song the aligner is sure of goes to the NAS and into Supabase → users play it.
-4. **The player draws outside React.** Playback time lives in the audio element; the canvas has its own animation
+3. **The player draws outside React.** Playback time lives in the audio element; the canvas has its own animation
    loop, so React does not re-render 60 times a second.
 
 ## Where things are
