@@ -202,11 +202,11 @@ def ask_claude(prompt: str) -> tuple[str, dict]:
     return answer["result"], tokens
 
 
-def find(audio, versions: dict, song: dict, run_flow) -> dict:
+def find(audio, versions: dict, song: dict, run_flow, claude: bool = True) -> dict:
     """versions: {"own": [...], "others": [...]}, each {"name", "text"}; run_flow: flow.load(check_lyrics=False).
-    → {"verdict": "done" | "incomplete" | "gave up" | "no lyrics", "lyrics": text, "start", "versions",
-    "rounds", "tokens"}, and "skipped" when a clean start needed no Claude. Only "done" lyrics are ready; the
-    others wait for a person."""
+    → {"verdict": "done" | "incomplete" | "gave up" | "no lyrics" | "claude off", "lyrics": text, "start",
+    "versions", "rounds", "tokens"}, and "skipped" when a clean start needed no Claude. Only "done" lyrics are
+    ready; the others wait for a person, or for Claude ("claude off": claude=False and not a clean start)."""
     own, others = unique(versions["own"]), unique(versions["others"])
     if not own:
         return {"verdict": "no lyrics", "lyrics": "", "versions": [], "rounds": [], "tokens": {}}
@@ -237,6 +237,9 @@ def find(audio, versions: dict, song: dict, run_flow) -> dict:
         empty = {"input": 0, "output": 0}
         done = {"verdict": "done", "skipped": "clean start", "lyrics": lyrics, "after": log["before"]}
         return log | done | {"rounds": [], "tokens": empty}
+    if not claude:
+        off = {"verdict": "claude off", "lyrics": log["start_lyrics"], "after": log["before"], "rounds": []}
+        return log | off | {"tokens": {"input": 0, "output": 0}}
 
     log_probs, tokens = load_model(language(start["lines"]))
     names = {i: letter.lower() for letter, i in tokens.letters.items()} | {tokens.separator: "|"}

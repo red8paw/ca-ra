@@ -111,3 +111,12 @@ def test_find_skips_claude_on_a_clean_start(monkeypatch: pytest.MonkeyPatch) -> 
     assert done["verdict"] == "done" and done["skipped"] == "clean start"
     assert done["lyrics"] == "Anh sẽ vì em\nLàm thơ tình ái\n"
     assert done["before"] == done["after"] == {"status": "ok", "check": 0, "share": 1.0, "lines": 2}
+
+
+def test_find_with_claude_off_keeps_the_best_version_for_later(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(lyrics_check, "check", lambda audio, lines, language, ask_claude: [])
+    monkeypatch.setattr(lyrics_loop, "ask_claude", lambda prompt: pytest.fail("Claude was called"))
+    versions = {"own": [{"name": "the file tag", "text": "Anh sẽ vì em\nLàm thơ tình ái"}], "others": []}
+    done = lyrics_loop.find(None, versions, {}, lambda audio, lines: {"status": "check", "check": [1]}, claude=False)
+    assert done["verdict"] == "claude off" and done["lyrics"] == "Anh sẽ vì em\nLàm thơ tình ái\n"
+    assert done["rounds"] == [] and done["tokens"] == {"input": 0, "output": 0}

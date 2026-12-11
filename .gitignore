@@ -28,6 +28,8 @@ services/separation-bench/models/
 # song-library (D83): the separated songs and the model checkpoint.
 services/song-library/library/
 services/song-library/models/
+# karaoke-pack (D87): the songs made from the karaoke videos.
+services/karaoke-pack/library/
 # wrangler pages dev: its local state, and the Function's variables (secrets, like .env).
 .wrangler/
 .dev.vars

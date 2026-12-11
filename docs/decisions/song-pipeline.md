@@ -155,6 +155,32 @@ songs      id (the ISRC, check ^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$), title, artist, la
 - **Open:** the lyrics step hears the vocals stem, and Kim's keeps the backing vocals, which the lyrics must not keep
   (D83). Not tested.
 
+## D87 · The karaoke pack pipeline (`karaoke-pack`)
+
+- Code: `services/karaoke-pack`. Sam, 2026-12-11: a pack of karaoke videos (`.mkv`, about 5,000 songs; 49 to test),
+  each with a Music and a Karaoke audio track in the same timing, and hard subtitles. Its own service: it reuses
+  song-library's code (`lrclib.py`, `library.py`) and alignment-bench's flow, and changes neither.
+- **Steps**, run by hand, each skipping what is done (as D83):
+  1. `audio <folder>`: title and singers from the file name (`00008 Title - Singer  Singer`; "Nhạc Ngoại" is no
+     singer), and the two audio tracks → `original.m4a`, `instrumental.m4a`. The video stays as it is (Sam deletes
+     the pack later).
+  2. `separate`: Kim's Mel-Band RoFormer, overlap 2, on the original → `vocals.m4a`, for alignment only (D86).
+  3. `lyrics`: song-library's LRCLIB versions; when none is by the singer (no name, or a cover singer), every
+     record of the title (Sam). Then the lyrics loop as D83: the best version, Claude unless it is clean.
+  4. `align`: the flow → `karaoke.json`, `status.json`, as D83.
+- **Which track is the Music:** the track's "Music" tag; else the track where the Vietnamese speech model hears more
+  letters. The order changes from video to video: on the 49, the voice was in track 2 for 3, tags and model agreeing.
+  Under 1.5 times more, it is listed for a person to hear (1 of the 3 tested).
+- **Audio:** AAC-LC in `.m4a` (D63), at most 256 kbps. A stereo AAC-LC track at 256 kbps or less is copied (no second
+  lossy encode); any other is encoded at its own bitrate, at most 256 kbps, in stereo (DVD tracks are AC3 5.1). The
+  pack has AAC at about 125 to 320 kbps, AC3 at 192 kbps, one MP3 and one PCM track.
+- **French songs are skipped** (Sam): French versions are dropped (more French than English common words), so a
+  French song has no lyrics and stops. Other languages are not handled.
+- **Claude:** on for the 49 test songs. `lyrics --no-claude` for a large run: a song that needs Claude gets a
+  `lyrics.json` with the verdict `claude off` and no `lyrics.txt`; a later `lyrics` run with Claude does those songs.
+- **Not decided yet** (Sam, later): the song id (no ISRC in the pack; the file name for now, which the database
+  refuses), the covers (maybe a public song search for both), upload and publish.
+
 ## D85 · Song lists to Spotify playlists, for Antra (`spotify-playlist`)
 
 - Code: `services/spotify-playlist`.

@@ -1,0 +1,12 @@
+{
+  "name": "@ca-ra/karaoke-pack",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "audio": "conda run --no-capture-output -n ca-ra-alignment python karaoke_pack.py audio",
+    "separate": "conda run --no-capture-output -n ca-ra-separation python karaoke_pack.py separate",
+    "lyrics": "conda run --no-capture-output -n ca-ra-alignment python karaoke_pack.py lyrics",
+    "align": "conda run --no-capture-output -n ca-ra-alignment python karaoke_pack.py align",
+    "py:test": "conda run --no-capture-output -n ca-ra-alignment python -m pytest"
+  }
+}
