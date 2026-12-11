@@ -43,14 +43,12 @@ Each with the number it should move. Measure before and after with `python bench
    (gabox v2) leaves a lead line out of `vocals.m4a`, so the line is timed badly (Lạc Trôi, FRX201661143), or the
    lyrics loop hears nothing there and drops it (Chuyện Như Chưa Bắt Đầu, TCABS1324289: the line was really sung).
    Em Của Ngày Hôm Qua (FR6V82609910) too: timed badly, from the audio.
-   Ideas, both Sam's:
-   - Align on `original.m4a` only, then drop `vocals.m4a` (space; alignment no longer depends on separation).
-     Already measured: the mix alone keeps every line in 74% of Vietnamese songs, against 84% on the vocals and
-     89% for the current flow (`tried.md`). The vocals stem also drives the silence penalty, `finish` and the loop's
-     "heard" text.
-   - A non-karaoke model (BS-RoFormer, in separation-bench) for the vocals stem: it keeps the backing voices'
-     lines too. Costs: 9 to 15 min more per song (the karaoke model still makes the instrumental), and the loop then
-     hears backing vocals, which the lyrics must not keep. Try on the 2 songs above first.
+   Measured 2026-12-11 (`stems.py`, [tried.md](tried.md)), for songs that already have an instrumental:
+   - The original only: English loses lines in 57% of songs. Dropped.
+   - A non-karaoke model for the vocals stem, which keeps every voice: Mel-Band RoFormer (Kim), overlap 2, 52 s a
+     song, agrees with the current flow as well as anything tried (Sam chose it for alignment only, song-pipeline.md).
+     Not yet tried on the 3 songs above (their gabox timing is the reference here, and they are not `ok`), and the
+     lyrics loop then hears backing vocals, which the lyrics must not keep.
 
 ## Deferred: the lyrics fix loop (ideas, 2026-12-08)
 

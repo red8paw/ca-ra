@@ -35,6 +35,13 @@ python -m pytest cases_test.py           # fixed cases from the real songs, abou
 python lyrics_changes.py                 # every change Claude made to the library's lyrics → docs (pnpm: lyrics-changes)
 ```
 
+Vocals stems for alignment only (the `ok` library songs, against their `karaoke.json`; [tried.md](../../docs/benches/alignment/tried.md)):
+
+```sh
+conda run --no-capture-output -n ca-ra-separation python stems.py separate   # the vocals stems, about 1 h a model
+conda run --no-capture-output -n ca-ra-alignment python stems.py score       # → results/stems/table.txt
+```
+
 A song filter is a regular expression on the song id. GPU and Claude runs: a few songs first.
 
 ## Watch a result in mpv (a testing helper, not part of the bench)

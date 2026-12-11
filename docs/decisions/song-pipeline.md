@@ -133,6 +133,28 @@ songs      id (the ISRC, check ^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$), title, artist, la
   lyrics check and its Claude judge in `align` (they stopped right lyrics on spoken words; the loop replaces them);
   Musixmatch (Sam: the price) and Genius (it blocks scripts).
 
+## D86 · Separation for alignment only: Mel-Band RoFormer (Kim), overlap 2
+
+- Code: alignment-bench's `stems.py` (the measure). The pipeline for these songs is not built yet.
+- Sam, 2026-12-11: about 5,000 karaoke videos (`.mkv`, hard subtitles) already have an instrumental: a Music track
+  and a Karaoke track, in the same timing. Separating them for the best instrumental would take weeks of GPU.
+- **Two separations, by job:**
+  - **Full flow** (D83: the instrumental is played): gabox v2 or BS-RoFormer at overlap 16 (D82). Slow, instrumental
+    first.
+  - **Alignment only** (the instrumental is already there): `vocals_mel_band_roformer` (Kim), overlap 2, on the
+    original → the vocals stem for `flow.py`. Fast, voice first. It takes out every voice, backing vocals too, so a
+    lead line can't be lost in the backing (gabox's fault on 3 library songs).
+- **Measured** on the 91 `ok` library songs, against their `karaoke.json` (gabox, overlap 16; RTX 3060 Ti): 52 s a
+  song (5,000 songs: about 3 days); no lost line (over 2 s off) of its own: its 2 Vietnamese ones are lost by every
+  stem tried, so they are probably gabox's; English, every song with no lost line. Numbers:
+  [`tried.md`](../benches/alignment/tried.md).
+- **Rejected:** the original only, no separation (English: lost lines in 57% of songs); vocals = Music − Karaoke
+  (the Karaoke tracks are another render: the music doesn't cancel, and spectral subtraction sounds broken, Sam);
+  BS-RoFormer at overlap 2 (twice as slow, more lost lines) or 4 (4 times as slow, no gain); overlap 1 (5 s faster
+  on Kim, and no overlap at the chunk joins).
+- **Open:** the lyrics step hears the vocals stem, and Kim's keeps the backing vocals, which the lyrics must not keep
+  (D83). Not tested.
+
 ## D85 · Song lists to Spotify playlists, for Antra (`spotify-playlist`)
 
 - Code: `services/spotify-playlist`.

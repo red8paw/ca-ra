@@ -99,3 +99,25 @@ Results of `ctc3` (code) against the current check (code, then Claude):
 | English, current                | 57%          | 43%          | 100%           | 71%        | 43%        | 29%         | 86%            |
 | English, Whisper (3 songs)      | 100%         | 67%          | 100%           | 100%       | 100%       | 33%         | 100%           |
 | English, Whisper + Claude (3)   | 33%          | 33%          | 100%           | 100%       | 67%        | 0%          | 67%            |
+
+## Vocals stems for alignment only (2026-12-11)
+
+For songs that already have an instrumental (karaoke videos: a Music and a Karaoke track), the vocals stem only
+feeds the aligner. `stems.py` ran the flow (lyrics check off) with other stems on the 91 `ok` library songs, and
+compared it with their `karaoke.json` (gabox, overlap 16). So "lost" (over 2 s off) is against the current flow, not
+a person's timing. Time: separation only, on the AAC `original.m4a`, RTX 3060 Ti.
+
+| Stems (and the original)    | Vietnamese, 70 songs: lines within 0.3 s | lost | songs with no lost line | ok   | English, 21 songs: lines within 0.3 s | lost | songs with no lost line | ok  | time a song |
+| --------------------------- | ---------------------------------------- | ---- | ----------------------- | ---- | ------------------------------------- | ---- | ----------------------- | --- | ----------- |
+| the original only           | 99.5%                                    | 8    | 89%                     | 93%  | 78%                                   | 77   | 43%                     | 10% | –           |
+| BS-RoFormer, overlap 2      | 99.7%                                    | 3    | 96%                     | 100% | 98.1%                                 | 2    | 95%                     | 81% | 1:44        |
+| BS-RoFormer, overlap 4      | 99.8%                                    | 2    | 97%                     | 100% | 98.2%                                 | 1    | 95%                     | 86% | 3:19        |
+| **Mel-Band RoFormer (Kim)** | 99.8%                                    | 2    | 97%                     | 99%  | 98.6%                                 | 0    | 100%                    | 90% | 0:52        |
+
+- Kim at overlap 2 won (song-pipeline.md). Its 2 Vietnamese lost lines (Ước Gì line 42, Chiec Khan Gio Am line 39)
+  are lost by every stem tried, the original included: probably gabox's timing is the wrong one (not checked by ear).
+- On one song (Em Dạo Này, 4 min): Kim overlap 1 0:34, 2 0:39, 4 1:13; BS-RoFormer overlap 1 0:47, 2 1:19, 4 2:32.
+  Overlap 1 (no overlap at the chunk joins) and Kim at 4 were not run on every song: too little gain.
+- **Music − Karaoke** (no model): the Karaoke tracks of the karaoke videos are another render of the backing, not the
+  original less the voice. On 49 videos the music fell by 17 dB at best (about half didn't match at all); spectral
+  subtraction (by level per frequency) sounded broken to Sam.
